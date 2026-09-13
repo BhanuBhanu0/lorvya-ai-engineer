@@ -1,6 +1,7 @@
 import { AgentContext } from "./agentContext";
 import { makeDecision } from "./decisionEngine";
 import { executeTool } from "./toolExecutor";
+import { analyzeFailure } from "./errorRecovery";
 
 export async function runAgentLoop(
   context: AgentContext
@@ -26,7 +27,6 @@ export async function runAgentLoop(
       `\n=== AGENT STEP ${step} ===`
     );
 
-
     // =====================================================
     // AI DECISION
     // =====================================================
@@ -49,7 +49,6 @@ export async function runAgentLoop(
     console.log(
       `Tool: ${decision.tool}`
     );
-
 
     // =====================================================
     // TOOL VALIDATION
@@ -94,7 +93,6 @@ export async function runAgentLoop(
       );
     }
 
-
     // =====================================================
     // TOOL EXECUTION
     // =====================================================
@@ -113,7 +111,6 @@ export async function runAgentLoop(
           context
         );
 
-
       console.log(
         "\n=== TOOL RESULT ==="
       );
@@ -122,25 +119,13 @@ export async function runAgentLoop(
         result
       );
 
-
       // ===================================================
       // RECORD TOOL EXECUTION
       // ===================================================
 
-      /*
-       * Every tool execution is recorded.
-       *
-       * This is important because the decision engine
-       * uses toolHistory to know what has already happened.
-       *
-       * testRunner is also stored in testResults by
-       * toolExecutor.ts, but it must still be recorded
-       * here so the agent can count test attempts.
-       */
       context.toolHistory.push(
         selectedTool
       );
-
 
       // ===================================================
       // RECORD SELECTED TOOL
@@ -149,7 +134,6 @@ export async function runAgentLoop(
       context.selectedTools.push(
         selectedTool
       );
-
 
       // ===================================================
       // UPDATE CONTEXT AFTER PROJECT SCAN
@@ -211,7 +195,6 @@ export async function runAgentLoop(
         }
       }
 
-
       // ===================================================
       // UPDATE CONTEXT AFTER FILE READING
       // ===================================================
@@ -236,7 +219,6 @@ export async function runAgentLoop(
         );
       }
 
-
       // ===================================================
       // UPDATE CONTEXT AFTER CODE ANALYSIS
       // ===================================================
@@ -245,10 +227,6 @@ export async function runAgentLoop(
         selectedTool === "codeAnalyzer"
       ) {
 
-        /*
-         * Store the analyzed file as
-         * the current file.
-         */
         if (
           decision.targetFile
         ) {
@@ -257,14 +235,9 @@ export async function runAgentLoop(
             decision.targetFile;
         }
 
-        /*
-         * Keep the analyzer output available
-         * to later agent decisions.
-         */
         context.currentFileContent =
           result;
       }
-
 
       // ===================================================
       // UPDATE CONTEXT AFTER COMMAND RUNNER
@@ -274,15 +247,10 @@ export async function runAgentLoop(
         selectedTool === "commandRunner"
       ) {
 
-        /*
-         * Command results can be useful when
-         * investigating project problems.
-         */
         context.testResults.push(
           result
         );
       }
-
 
       // ===================================================
       // TEST RUNNER RESULT
@@ -292,12 +260,6 @@ export async function runAgentLoop(
         selectedTool === "testRunner"
       ) {
 
-        /*
-         * testRunner already stores its result
-         * inside executeTool().
-         *
-         * We only display the current count here.
-         */
         console.log(
           "\nTest result stored in Agent Context."
         );
@@ -314,8 +276,39 @@ export async function runAgentLoop(
             ).length
           }`
         );
-      }
 
+        // =================================================
+        // ERROR RECOVERY
+        // =================================================
+
+        const recovery =
+          analyzeFailure(context);
+
+        console.log(
+          "\n=== RECOVERY DECISION ==="
+        );
+
+        console.log(
+          `Has Error: ${recovery.hasError}`
+        );
+
+        console.log(
+          `Next Action: ${recovery.nextAction}`
+        );
+
+        console.log(
+          `Recommended Tool: ${recovery.recommendedTool}`
+        );
+
+        if (
+          recovery.hasError
+        ) {
+
+          console.log(
+            "Error Recovery recommends investigating the failure."
+          );
+        }
+      }
 
       // ===================================================
       // UPDATED AGENT CONTEXT
@@ -350,7 +343,6 @@ export async function runAgentLoop(
         `Test Results: ${context.testResults.length}`
       );
 
-
       // ===================================================
       // REPORT = FINAL RESULT
       // ===================================================
@@ -365,7 +357,6 @@ export async function runAgentLoop(
 
         return result;
       }
-
 
       // ===================================================
       // CONTINUE AUTONOMOUSLY
@@ -390,11 +381,6 @@ export async function runAgentLoop(
           error.message
         );
 
-        /*
-         * Store the error so the next
-         * agent decision can potentially
-         * investigate it.
-         */
         context.testResults.push(
           `Tool execution error: ${error.message}`
         );
@@ -406,16 +392,11 @@ export async function runAgentLoop(
         );
       }
 
-      /*
-       * Stop this run rather than hiding
-       * an unexpected tool failure.
-       */
       return (
         "Tool execution failed."
       );
     }
   }
-
 
   // =======================================================
   // MAXIMUM STEP LIMIT
@@ -433,5 +414,3 @@ export async function runAgentLoop(
     `Agent reached the maximum number of steps (${maxSteps}) without completing the task.`
   );
 }
-
-
