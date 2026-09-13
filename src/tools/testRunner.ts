@@ -1,4 +1,5 @@
 import { exec } from "child_process";
+import path from "path";
 
 export interface TestRunResult {
   success: boolean;
@@ -8,14 +9,29 @@ export interface TestRunResult {
   stderr: string;
 }
 
+function validateProjectPath(projectPath: string): string {
+  const resolvedProjectPath = path.resolve(projectPath);
+
+  if (!path.isAbsolute(resolvedProjectPath)) {
+    throw new Error(
+      "Invalid project path."
+    );
+  }
+
+  return resolvedProjectPath;
+}
+
 export function runTests(
   projectPath: string
 ): Promise<string> {
 
+  const safeProjectPath =
+    validateProjectPath(projectPath);
+
   return new Promise((resolve) => {
 
     console.log("\n=== TEST RUNNER ===");
-    console.log(`Project: ${projectPath}`);
+    console.log(`Project: ${safeProjectPath}`);
     console.log("Running: npm test\n");
 
     const command = "npm test";
@@ -23,7 +39,7 @@ export function runTests(
     exec(
       command,
       {
-        cwd: projectPath,
+        cwd: safeProjectPath,
         windowsHide: true,
         maxBuffer: 10 * 1024 * 1024
       },
