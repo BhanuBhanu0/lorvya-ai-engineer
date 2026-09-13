@@ -46,4 +46,26 @@ describe("Error Recovery", () => {
     expect(result.hasError).toBe(false);
     expect(result.recommendedTool).toBe("report");
   });
+
+  it("does not treat the word error as a test failure when success is true", () => {
+    const context = createAgentContext(
+      "Run the tests",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.testResults.push(
+      JSON.stringify({
+        success: true,
+        command: "npm test",
+        exitCode: 0,
+        stdout: "No error detected. All tests passed.",
+        stderr: ""
+      })
+    );
+
+    const result = analyzeFailure(context);
+
+    expect(result.hasError).toBe(false);
+    expect(result.recommendedTool).toBe("report");
+  });
 });

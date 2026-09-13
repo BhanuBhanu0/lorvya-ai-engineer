@@ -7,6 +7,14 @@ export interface RecoveryDecision {
   recommendedTool: string;
 }
 
+interface TestRunResult {
+  success: boolean;
+  command: string;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+}
+
 export function analyzeFailure(
   context: AgentContext
 ): RecoveryDecision {
@@ -29,14 +37,21 @@ export function analyzeFailure(
       context.testResults.length - 1
     ];
 
-  const resultText = latestResult.toLowerCase();
+  let parsedResult: TestRunResult;
 
-  const hasError =
-    resultText.includes("failed") ||
-    resultText.includes("error") ||
-    resultText.includes("failure");
+  try {
+    parsedResult = JSON.parse(latestResult);
+  } catch {
+    return {
+      hasError: true,
+      errorMessage: latestResult,
+      nextAction:
+        "Investigate the invalid test result.",
+      recommendedTool: "fileReader",
+    };
+  }
 
-  if (!hasError) {
+  if (parsedResult.success) {
     console.log("No test failure detected.");
 
     return {
