@@ -54,7 +54,7 @@ describe("Agent Loop", () => {
       );
 
     const { runAgentLoop } =
-      await import("../src/agent/agentLoop");
+      await import("../src/agent/agentLoop.js");
 
     const context = createAgentContext(
       "Scan project",
