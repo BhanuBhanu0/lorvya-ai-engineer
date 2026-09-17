@@ -2,6 +2,7 @@ import { AgentContext } from "./agentContext";
 import { makeDecision } from "./decisionEngine";
 import { executeTool } from "./toolExecutor";
 import { analyzeFailure } from "./errorRecovery";
+import { createRetryState, evaluateRetry } from "./retryController";
 
 export async function runAgentLoop(
   context: AgentContext
@@ -16,6 +17,7 @@ export async function runAgentLoop(
    * the agent can make in a single run.
    */
   const maxSteps = 10;
+  let retryState = createRetryState(3);
 
   for (
     let step = 1;
@@ -307,6 +309,30 @@ export async function runAgentLoop(
           console.log(
             "Error Recovery recommends investigating the failure."
           );
+
+          // =================================================
+          // RETRY CONTROLLER
+          // =================================================
+
+          const retryDecision =
+            evaluateRetry(
+              context,
+              retryState
+            );
+
+          retryState = retryDecision;
+
+          console.log(
+            `Retry Allowed: ${retryDecision.shouldRetry}`
+          );
+
+          if (!retryDecision.shouldRetry) {
+            console.log(
+              "Retry Controller stopped further retries."
+            );
+
+            return "Agent stopped after reaching the maximum retry attempts.";
+          }
         }
       }
 
