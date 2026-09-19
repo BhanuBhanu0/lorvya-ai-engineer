@@ -87,4 +87,23 @@ describe("Retry Controller", () => {
       "No error detected."
     );
   });
+  it("retries safely when the latest test result is malformed", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.testResults.push(
+      "THIS IS NOT VALID JSON"
+    );
+
+    const state = createRetryState(3);
+    const result = evaluateRetry(context, state);
+
+    expect(result.attempt).toBe(1);
+    expect(result.shouldRetry).toBe(true);
+    expect(result.reason).toContain(
+      "Investigate the invalid test result"
+    );
+  });
 });
