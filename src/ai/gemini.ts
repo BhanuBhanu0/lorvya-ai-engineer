@@ -11,8 +11,30 @@ function wait(ms: number): Promise<void> {
   });
 }
 
-function isRetryableError(error: unknown): boolean {
+function isQuotaExhaustedError(
+  error: unknown
+): boolean {
   if (!(error instanceof Error)) {
+    return false;
+  }
+
+  const message = error.message.toLowerCase();
+
+  return (
+    message.includes("quota exceeded") ||
+    message.includes("resource_exhausted") ||
+    message.includes("free_tier_requests")
+  );
+}
+
+function isRetryableError(
+  error: unknown
+): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  if (isQuotaExhaustedError(error)) {
     return false;
   }
 
