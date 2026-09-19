@@ -106,3 +106,63 @@ describe("Decision Engine - Agent Memory", () => {
     expect(decision.tool).toBe("projectScanner");
   });
 });
+
+describe("Decision Engine - Autonomous Verification", () => {
+  it("chooses verification after analysis when no code change is required", () => {
+    const context = createAgentContext(
+      "Analyze the project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push(
+      "src/agent/agent.ts"
+    );
+
+    context.toolHistory.push(
+      "projectScanner",
+      "fileReader",
+      "codeAnalyzer"
+    );
+
+    context.analysisRequests.push(
+      "Analyze the project structure and code."
+    );
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("testRunner");
+  });
+});
+
+describe("Decision Engine - Autonomous Code Change", () => {
+  it("chooses code editing when analysis is complete and a change is required", () => {
+    const context = createAgentContext(
+      "Fix the bug in the project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push(
+      "src/agent/agent.ts"
+    );
+
+    context.toolHistory.push(
+      "projectScanner",
+      "fileReader",
+      "codeAnalyzer"
+    );
+
+    context.analysisRequests.push(
+      "Analyze the bug and determine the required code change."
+    );
+
+    context.currentFilePath =
+      "src/agent/agent.ts";
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("fileEditor");
+    expect(decision.targetFile).toBe(
+      "src/agent/agent.ts"
+    );
+  });
+});
