@@ -42,3 +42,67 @@ describe("Decision Engine - Error Recovery", () => {
     );
   });
 });
+
+describe("Decision Engine - Agent Memory", () => {
+  it("uses known issues to continue investigating unresolved problems", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push(
+      "src/agent/agentLoop.ts",
+      "tests/agentLoop.test.ts"
+    );
+
+    context.toolHistory.push(
+      "projectScanner"
+    );
+
+    context.knownIssues.push(
+      "The agent loop still needs investigation."
+    );
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("fileReader");
+  });
+
+  it("uses current observations when selecting the next plan action", () => {
+    const context = createAgentContext(
+      "Analyze the project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push(
+      "src/agent/agent.ts"
+    );
+
+    context.toolHistory.push(
+      "projectScanner"
+    );
+
+    context.observations.push(
+      "Project scanner discovered the project files."
+    );
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("fileReader");
+  });
+
+  it("preserves decision history without changing normal planning", () => {
+    const context = createAgentContext(
+      "Analyze the project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.decisionsMade.push(
+      "Plan step 1: Inspect the project structure. -> projectScanner"
+    );
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("projectScanner");
+  });
+});

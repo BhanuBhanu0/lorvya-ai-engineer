@@ -28,6 +28,9 @@ export function makeDecision(
   const completedTools =
     new Set(context.toolHistory);
 
+  const memorySignal =
+    getMemorySignal(context);
+
   // =====================================================
   // PLAN-AWARE EXECUTION
   // =====================================================
@@ -69,7 +72,10 @@ export function makeDecision(
               "Recover from the test failure.",
 
             reasoning:
-              recovery.errorMessage,
+              combineReasoning(
+                recovery.errorMessage,
+                memorySignal
+              ),
 
             nextAction:
               recovery.nextAction,
@@ -91,7 +97,10 @@ export function makeDecision(
             "Analyze the failure before continuing.",
 
           reasoning:
-            recovery.errorMessage,
+            combineReasoning(
+              recovery.errorMessage,
+              memorySignal
+            ),
 
           nextAction:
             recovery.nextAction,
@@ -112,7 +121,10 @@ export function makeDecision(
             "Stop recovery and generate the final report.",
 
           reasoning:
-            recovery.errorMessage,
+            combineReasoning(
+              recovery.errorMessage,
+              memorySignal
+            ),
 
           nextAction:
             recovery.nextAction,
@@ -138,7 +150,10 @@ export function makeDecision(
         "Inspect the project structure.",
 
       reasoning:
-        "The current plan requires the project structure to be inspected first.",
+        combineReasoning(
+          "The current plan requires the project structure to be inspected first.",
+          memorySignal
+        ),
 
       nextAction:
         "Scan the project and discover its files.",
@@ -161,7 +176,10 @@ export function makeDecision(
         "Inspect the project structure.",
 
       reasoning:
-        "The project has not been scanned yet.",
+        combineReasoning(
+          "The project has not been scanned yet.",
+          memorySignal
+        ),
 
       nextAction:
         "Scan the project and discover its files.",
@@ -188,7 +206,10 @@ export function makeDecision(
         "Read a relevant project file.",
 
       reasoning:
-        "The current plan requires the relevant source files to be inspected.",
+        combineReasoning(
+          "The current plan requires the relevant source files to be inspected.",
+          memorySignal
+        ),
 
       nextAction:
         targetFile
@@ -218,7 +239,10 @@ export function makeDecision(
         "Read a relevant project file.",
 
       reasoning:
-        "The project structure is known, so the next step is to inspect source code.",
+        combineReasoning(
+          "The project structure is known, so the next step is to inspect source code.",
+          memorySignal
+        ),
 
       nextAction:
         targetFile
@@ -249,7 +273,10 @@ export function makeDecision(
         "Analyze the relevant source code.",
 
       reasoning:
-        "The current plan requires the relevant code to be analyzed.",
+        combineReasoning(
+          "The current plan requires the relevant code to be analyzed.",
+          memorySignal
+        ),
 
       nextAction:
         targetFile
@@ -285,7 +312,10 @@ export function makeDecision(
           "Analyze the relevant source code.",
 
         reasoning:
-          "The user's request requires code analysis.",
+          combineReasoning(
+            "The user's request requires code analysis.",
+            memorySignal
+          ),
 
         nextAction:
           targetFile
@@ -318,7 +348,10 @@ export function makeDecision(
         "Make the required code changes.",
 
       reasoning:
-        "The current plan requires the analyzed code to be modified.",
+        combineReasoning(
+          "The current plan requires the analyzed code to be modified.",
+          memorySignal
+        ),
 
       nextAction:
         targetFile
@@ -354,7 +387,10 @@ export function makeDecision(
         "Make the required code changes.",
 
       reasoning:
-        "The relevant code has been analyzed and the user's request requires a code change.",
+        combineReasoning(
+          "The relevant code has been analyzed and the user's request requires a code change.",
+          memorySignal
+        ),
 
       nextAction:
         targetFile
@@ -382,7 +418,10 @@ export function makeDecision(
         "Run the project's tests.",
 
       reasoning:
-        "The current plan requires the project changes to be verified.",
+        combineReasoning(
+          "The current plan requires the project changes to be verified.",
+          memorySignal
+        ),
 
       nextAction:
         "Run the test suite.",
@@ -424,7 +463,10 @@ export function makeDecision(
               "Tests passed. Generate the final report.",
 
             reasoning:
-              "The latest test run completed successfully.",
+              combineReasoning(
+                "The latest test run completed successfully.",
+                memorySignal
+              ),
 
             nextAction:
               "Generate the final agent report.",
@@ -450,7 +492,10 @@ export function makeDecision(
               "Run the tests again after the recovery attempt.",
 
             reasoning:
-              "The previous test run failed and the agent has made a recovery attempt.",
+              combineReasoning(
+                "The previous test run failed and the agent has made a recovery attempt.",
+                memorySignal
+              ),
 
             nextAction:
               "Run the test suite again.",
@@ -468,7 +513,10 @@ export function makeDecision(
               "Stop retrying and generate the final report.",
 
             reasoning:
-              "The maximum controlled test retry count has been reached.",
+              combineReasoning(
+                "The maximum controlled test retry count has been reached.",
+                memorySignal
+              ),
 
             nextAction:
               "Generate the final agent report.",
@@ -495,7 +543,10 @@ export function makeDecision(
         "Run the project's tests.",
 
       reasoning:
-        "The project has been inspected and should now be verified.",
+        combineReasoning(
+          "The project has been inspected and should now be verified.",
+          memorySignal
+        ),
 
       nextAction:
         "Run the test suite.",
@@ -519,7 +570,10 @@ export function makeDecision(
         "Generate the final project report.",
 
       reasoning:
-        "The current plan has reached its final reporting stage.",
+        combineReasoning(
+          "The current plan has reached its final reporting stage.",
+          memorySignal
+        ),
 
       nextAction:
         "Generate the final report.",
@@ -542,7 +596,10 @@ export function makeDecision(
         "Generate the final project report.",
 
       reasoning:
-        "The required agent work has been completed.",
+        combineReasoning(
+          "The required agent work has been completed.",
+          memorySignal
+        ),
 
       nextAction:
         "Generate the final report.",
@@ -560,13 +617,93 @@ export function makeDecision(
       "Finish the agent task.",
 
     reasoning:
-      "No further tool action is required.",
+      combineReasoning(
+        "No further tool action is required.",
+        memorySignal
+      ),
 
     nextAction:
       "Return the final result.",
 
     tool: "none",
   };
+}
+
+// =======================================================
+// AGENT MEMORY
+// =======================================================
+
+function getMemorySignal(
+  context: AgentContext
+): string {
+
+  const signals: string[] = [];
+
+  if (
+    context.observations.length > 0
+  ) {
+
+    const latestObservation =
+      context.observations[
+        context.observations.length - 1
+      ];
+
+    signals.push(
+      `Latest observation: ${latestObservation}`
+    );
+  }
+
+  if (
+    context.decisionsMade.length > 0
+  ) {
+
+    const latestDecision =
+      context.decisionsMade[
+        context.decisionsMade.length - 1
+      ];
+
+    signals.push(
+      `Previous decision: ${latestDecision}`
+    );
+  }
+
+  if (
+    context.knownIssues.length > 0
+  ) {
+
+    const latestIssue =
+      context.knownIssues[
+        context.knownIssues.length - 1
+      ];
+
+    signals.push(
+      `Known issue: ${latestIssue}`
+    );
+  }
+
+  if (
+    signals.length === 0
+  ) {
+
+    return "";
+  }
+
+  return signals.join(" | ");
+}
+
+function combineReasoning(
+  baseReasoning: string,
+  memorySignal: string
+): string {
+
+  if (
+    !memorySignal
+  ) {
+
+    return baseReasoning;
+  }
+
+  return `${baseReasoning} Agent memory: ${memorySignal}`;
 }
 
 // =======================================================
