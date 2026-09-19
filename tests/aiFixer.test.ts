@@ -109,4 +109,32 @@ describe("AI Fixer Security", () => {
       "numeric test expectation"
     );
   });
+
+  it("rejects a path traversal attempt", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath = "../outside.ts";
+    context.currentFileContent = "const value = 1;";
+
+    expect(() => generateLocalFix(context)).toThrow(
+      "AI Fixer refused to modify a file outside the project directory."
+    );
+  });
+
+  it("rejects an absolute path outside the project", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath = "C:\\Windows\\Temp\\outside.ts";
+    context.currentFileContent = "const value = 1;";
+
+    expect(() => generateLocalFix(context)).toThrow(
+      "AI Fixer refused to modify a file outside the project directory."
+    );
+  });
 });
