@@ -168,6 +168,17 @@ export async function runAgent(
   );
 
   /*
+   * Store local decision in agent memory.
+   */
+  context.decisionsMade.push(
+    `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+  );
+
+  context.observations.push(
+    `Local agent selected ${localDecision.tool} for the initial task analysis.`
+  );
+
+  /*
    * Initial project scan.
    */
   if (
@@ -211,14 +222,26 @@ export async function runAgent(
                   item.path || ""
               )
               .filter(Boolean);
+
+          context.observations.push(
+            `Project scanner discovered ${context.discoveredFiles.length} files and directories.`
+          );
         }
       } catch {
         console.log(
           "Could not parse project scan result."
         );
+
+        context.knownIssues.push(
+          "Project scanner result could not be parsed."
+        );
       }
 
       context.toolHistory.push(
+        "projectScanner"
+      );
+
+      context.selectedTools.push(
         "projectScanner"
       );
 
@@ -236,6 +259,18 @@ export async function runAgent(
 
       if (error instanceof Error) {
         console.log(error.message);
+
+        context.knownIssues.push(
+          `Initial project scan failed: ${error.message}`
+        );
+
+        context.observations.push(
+          "Initial project scan failed before file discovery completed."
+        );
+      } else {
+        context.knownIssues.push(
+          "Initial project scan failed with an unknown error."
+        );
       }
     }
   }
@@ -258,6 +293,10 @@ export async function runAgent(
       await analyzeWithGemini(
         contextText
       );
+
+    context.observations.push(
+      "Gemini project analysis completed successfully."
+    );
   } catch (error) {
     console.log(
       "\nGemini analysis was unavailable."
@@ -265,7 +304,19 @@ export async function runAgent(
 
     if (error instanceof Error) {
       console.log(error.message);
+
+      context.knownIssues.push(
+        `Gemini analysis unavailable: ${error.message}`
+      );
+    } else {
+      context.knownIssues.push(
+        "Gemini analysis was unavailable due to an unknown error."
+      );
     }
+
+    context.observations.push(
+      "Agent continued using the local fallback after Gemini analysis failed."
+    );
   }
 
   console.log(
@@ -296,6 +347,17 @@ export async function runAgent(
   );
 
   /*
+   * Store final decision in agent memory.
+   */
+  context.decisionsMade.push(
+    `Final decision: ${finalDecision.decision} -> ${finalDecision.tool}`
+  );
+
+  context.observations.push(
+    `Final decision selected ${finalDecision.tool} as the next tool.`
+  );
+
+  /*
    * Return discovered files directly
    * when the user asks for the project files.
    */
@@ -322,6 +384,10 @@ export async function runAgent(
       );
 
     console.log(result);
+
+    context.observations.push(
+      "Returned the discovered project files directly to the user."
+    );
 
     console.log(
       "\n=== AGENT LOOP COMPLETE ==="
@@ -351,9 +417,20 @@ export async function runAgent(
       console.log(
         `Selected target file: ${targetFile}`
       );
+
+      context.currentFilePath =
+        targetFile;
+
+      context.observations.push(
+        `Selected ${targetFile} as the target file for tool execution.`
+      );
     } else {
       console.log(
         "No suitable source file was found."
+      );
+
+      context.knownIssues.push(
+        "No suitable source file was found for the requested task."
       );
     }
 
@@ -375,6 +452,14 @@ export async function runAgent(
       finalDecision.tool
     );
 
+    context.selectedTools.push(
+      finalDecision.tool
+    );
+
+    context.observations.push(
+      `Tool ${finalDecision.tool} executed successfully.`
+    );
+
     console.log(
       `\nDiscovered files stored: ${context.discoveredFiles.length}`
     );
@@ -389,6 +474,30 @@ export async function runAgent(
 
     if (error instanceof Error) {
       console.log(error.message);
+
+      context.testResults.push(
+        `Tool execution error: ${error.message}`
+      );
+
+      context.knownIssues.push(
+        `Tool execution failed for ${finalDecision.tool}: ${error.message}`
+      );
+
+      context.observations.push(
+        `Tool ${finalDecision.tool} failed during execution.`
+      );
+    } else {
+      context.testResults.push(
+        "Tool execution failed with an unknown error."
+      );
+
+      context.knownIssues.push(
+        `Tool execution failed for ${finalDecision.tool} with an unknown error.`
+      );
+
+      context.observations.push(
+        `Tool ${finalDecision.tool} failed with an unknown error.`
+      );
     }
 
     toolResult =
