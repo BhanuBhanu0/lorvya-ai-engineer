@@ -14,6 +14,10 @@ export interface AgentContext {
   selectedTools: string[];
   toolHistory: string[];
 
+  observations: string[];
+  decisionsMade: string[];
+  knownIssues: string[];
+
   taskGoal: string;
 
   // Current step being executed
@@ -42,6 +46,10 @@ export function createAgentContext(
     changesMade: [],
     selectedTools: [],
     toolHistory: [],
+
+    observations: [],
+    decisionsMade: [],
+    knownIssues: [],
 
     taskGoal: userRequest,
 

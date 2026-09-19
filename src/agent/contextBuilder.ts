@@ -39,6 +39,31 @@ export function buildAgentContext(
       ? context.selectedTools.join(", ")
       : "No tools selected yet.";
 
+  const toolHistory =
+    context.toolHistory.length > 0
+      ? context.toolHistory.join(", ")
+      : "No tool history yet.";
+
+  const observations =
+    context.observations.length > 0
+      ? context.observations.join("\n")
+      : "No observations recorded yet.";
+
+  const decisionsMade =
+    context.decisionsMade.length > 0
+      ? context.decisionsMade.join("\n")
+      : "No decisions recorded yet.";
+
+  const knownIssues =
+    context.knownIssues.length > 0
+      ? context.knownIssues.join("\n")
+      : "No known issues recorded yet.";
+
+  const completedPlanSteps =
+    context.completedPlanSteps.length > 0
+      ? context.completedPlanSteps.join(", ")
+      : "None";
+
   const aiContext = `
 === AI SOFTWARE ENGINEER CONTEXT ===
 
@@ -47,6 +72,12 @@ ${context.taskGoal}
 
 PROJECT PATH:
 ${context.projectPath}
+
+CURRENT PLAN STEP:
+${context.currentPlanStep}
+
+COMPLETED PLAN STEPS:
+${completedPlanSteps}
 
 DISCOVERED FILES:
 ${discoveredFiles}
@@ -68,6 +99,18 @@ ${testResults}
 
 TOOLS USED:
 ${selectedTools}
+
+TOOL HISTORY:
+${toolHistory}
+
+OBSERVATIONS:
+${observations}
+
+DECISIONS MADE:
+${decisionsMade}
+
+KNOWN ISSUES:
+${knownIssues}
 
 === END AGENT CONTEXT ===
 `;
