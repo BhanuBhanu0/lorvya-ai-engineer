@@ -14,7 +14,64 @@ describe("AI Fixer Security", () => {
 
     const fix = generateLocalFix(context);
 
-    expect(fix.filePath).toBe("tests/project.test.ts");
+    expect(fix.filePath).toBe(
+      "tests/project.test.ts"
+    );
+
     expect(fix.filePath).not.toContain("..");
+  });
+
+  it("returns a controlled fix for the known failing test", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath = "tests/project.test.ts";
+    context.currentFileContent = `
+      const actualValue = 1;
+      const expectedValue = 2;
+
+      expect(actualValue).toBe(expectedValue);
+    `;
+
+    const fix = generateLocalFix(context);
+
+    expect(fix.filePath).toBe(
+      "tests/project.test.ts"
+    );
+
+    expect(fix.fixedCode).toContain(
+      "expect(actualValue).toBe(expectedValue)"
+    );
+
+    expect(fix.explanation).toContain(
+      "actual value"
+    );
+  });
+
+  it("does not modify unsupported files", () => {
+    const context = createAgentContext(
+      "Fix the failing code",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath = "src/example.ts";
+    context.currentFileContent =
+      "const value = 1;";
+
+    const fix = generateLocalFix(context);
+
+    expect(fix.filePath).toBe(
+      "src/example.ts"
+    );
+
+    expect(fix.fixedCode).toBe(
+      "const value = 1;"
+    );
+
+    expect(fix.explanation).toContain(
+      "No automatic local fix"
+    );
   });
 });
