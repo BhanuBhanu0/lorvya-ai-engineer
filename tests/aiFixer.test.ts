@@ -74,4 +74,39 @@ describe("AI Fixer Security", () => {
       "No automatic local fix"
     );
   });
+
+  it("fixes a simple numeric expectation mismatch", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath =
+      "tests/example.test.ts";
+
+    context.currentFileContent = `
+      const actualValue = 42;
+      const expectedValue = 10;
+
+      expect(actualValue).toBe(expectedValue);
+    `;
+
+    const fix = generateLocalFix(context);
+
+    expect(fix.filePath).toBe(
+      "tests/example.test.ts"
+    );
+
+    expect(fix.fixedCode).toContain(
+      "const expectedValue = 42"
+    );
+
+    expect(fix.fixedCode).toContain(
+      "expect(actualValue).toBe(expectedValue)"
+    );
+
+    expect(fix.explanation).toContain(
+      "numeric test expectation"
+    );
+  });
 });
