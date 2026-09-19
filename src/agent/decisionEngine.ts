@@ -28,173 +28,19 @@ export function makeDecision(
   const completedTools =
     new Set(context.toolHistory);
 
-  // STEP 1: Scan project
+  // =====================================================
+  // PLAN-AWARE EXECUTION
+  // =====================================================
 
-  if (
-    context.discoveredFiles.length === 0 &&
-    !completedTools.has("projectScanner")
-  ) {
+  const planStep =
+    getCurrentPlanStep(context);
 
-    return {
-      decision:
-        "Inspect the project structure.",
-
-      reasoning:
-        "The project has not been scanned yet.",
-
-      nextAction:
-        "Scan the project and discover its files.",
-
-      tool: "projectScanner",
-    };
-  }
-
-  // STEP 2: Read a relevant file
-
-  if (
-    context.discoveredFiles.length > 0 &&
-    !completedTools.has("fileReader")
-  ) {
-
-    const targetFile =
-      chooseRelevantFile(context);
-
-    return {
-      decision:
-        "Read a relevant project file.",
-
-      reasoning:
-        "The project structure is known, so the next step is to inspect source code.",
-
-      nextAction:
-        targetFile
-          ? `Read ${targetFile}.`
-          : "Read a relevant source file.",
-
-      tool: "fileReader",
-
-      targetFile,
-    };
-  }
-
-  // STEP 3: Analyze code when requested
-
-  if (
-    context.analysisRequests.length > 0 ||
-    context.userRequest
-      .toLowerCase()
-      .includes("analyze")
-  ) {
-
-    if (!completedTools.has("codeAnalyzer")) {
-
-      const targetFile =
-        chooseSourceFile(context);
-
-      return {
-        decision:
-          "Analyze the relevant source code.",
-
-        reasoning:
-          "The user's request requires code analysis.",
-
-        nextAction:
-          targetFile
-            ? `Analyze ${targetFile}.`
-            : "Analyze the relevant source code.",
-
-        tool: "codeAnalyzer",
-
-        targetFile,
-      };
-    }
-  }
-
-  // STEP 4: Identify the exact failing test file
+  // =====================================================
+  // RECOVERY HAS PRIORITY
+  // =====================================================
 
   const failureFile =
     extractFailureFile(context);
-
-  if (
-    failureFile &&
-    context.currentFilePath !== failureFile
-  ) {
-
-    return {
-      decision:
-        "Investigate the failing test file.",
-
-      reasoning:
-        "The latest test result identifies the file that caused the failure.",
-
-      nextAction:
-        `Read ${failureFile}.`,
-
-      tool: "fileReader",
-
-      targetFile: failureFile,
-    };
-  }
-
-  // STEP 5: Analyze the failing file after it has been read
-
-  if (
-    failureFile &&
-    context.currentFilePath === failureFile &&
-    !completedTools.has("codeAnalyzer")
-  ) {
-
-    return {
-      decision:
-        "Analyze the failing test file.",
-
-      reasoning:
-        "The failing test file has been identified and read.",
-
-      nextAction:
-        `Analyze ${failureFile}.`,
-
-      tool: "codeAnalyzer",
-
-      targetFile: failureFile,
-    };
-  }
-
-  // STEP 6: Make required code changes
-
-  if (
-    completedTools.has("codeAnalyzer") &&
-    !completedTools.has("fileEditor") &&
-    context.userRequest
-      .toLowerCase()
-      .match(
-        /(fix|change|modify|update|edit|implement|repair|correct|build)/
-      )
-  ) {
-
-    const targetFile =
-      failureFile ||
-      chooseSourceFile(context);
-
-    return {
-      decision:
-        "Make the required code changes.",
-
-      reasoning:
-        "The relevant code has been analyzed and the user's request requires a code change.",
-
-      nextAction:
-        targetFile
-          ? `Edit ${targetFile}.`
-          : "Apply the required code changes.",
-
-      tool: "fileEditor",
-
-      targetFile,
-    };
-  }
-
-  // STEP 7: Handle test results with Error Recovery
 
   if (
     context.testResults.length > 0
@@ -275,6 +121,283 @@ export function makeDecision(
         };
       }
     }
+  }
+
+  // =====================================================
+  // PLAN STEP 1: INSPECT PROJECT
+  // =====================================================
+
+  if (
+    planStep === 1 &&
+    context.discoveredFiles.length === 0 &&
+    !completedTools.has("projectScanner")
+  ) {
+
+    return {
+      decision:
+        "Inspect the project structure.",
+
+      reasoning:
+        "The current plan requires the project structure to be inspected first.",
+
+      nextAction:
+        "Scan the project and discover its files.",
+
+      tool: "projectScanner",
+    };
+  }
+
+  // =====================================================
+  // STEP 1 FALLBACK
+  // =====================================================
+
+  if (
+    context.discoveredFiles.length === 0 &&
+    !completedTools.has("projectScanner")
+  ) {
+
+    return {
+      decision:
+        "Inspect the project structure.",
+
+      reasoning:
+        "The project has not been scanned yet.",
+
+      nextAction:
+        "Scan the project and discover its files.",
+
+      tool: "projectScanner",
+    };
+  }
+
+  // =====================================================
+  // PLAN STEP 2: READ RELEVANT FILE
+  // =====================================================
+
+  if (
+    planStep === 2 &&
+    context.discoveredFiles.length > 0 &&
+    !completedTools.has("fileReader")
+  ) {
+
+    const targetFile =
+      chooseRelevantFile(context);
+
+    return {
+      decision:
+        "Read a relevant project file.",
+
+      reasoning:
+        "The current plan requires the relevant source files to be inspected.",
+
+      nextAction:
+        targetFile
+          ? `Read ${targetFile}.`
+          : "Read a relevant source file.",
+
+      tool: "fileReader",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // STEP 2 FALLBACK
+  // =====================================================
+
+  if (
+    context.discoveredFiles.length > 0 &&
+    !completedTools.has("fileReader")
+  ) {
+
+    const targetFile =
+      chooseRelevantFile(context);
+
+    return {
+      decision:
+        "Read a relevant project file.",
+
+      reasoning:
+        "The project structure is known, so the next step is to inspect source code.",
+
+      nextAction:
+        targetFile
+          ? `Read ${targetFile}.`
+          : "Read a relevant source file.",
+
+      tool: "fileReader",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // PLAN STEP 3: ANALYZE CODE
+  // =====================================================
+
+  if (
+    planStep === 3 &&
+    !completedTools.has("codeAnalyzer")
+  ) {
+
+    const targetFile =
+      failureFile ||
+      chooseSourceFile(context);
+
+    return {
+      decision:
+        "Analyze the relevant source code.",
+
+      reasoning:
+        "The current plan requires the relevant code to be analyzed.",
+
+      nextAction:
+        targetFile
+          ? `Analyze ${targetFile}.`
+          : "Analyze the relevant source code.",
+
+      tool: "codeAnalyzer",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // STEP 3 FALLBACK
+  // =====================================================
+
+  if (
+    context.analysisRequests.length > 0 ||
+    context.userRequest
+      .toLowerCase()
+      .includes("analyze")
+  ) {
+
+    if (
+      !completedTools.has("codeAnalyzer")
+    ) {
+
+      const targetFile =
+        chooseSourceFile(context);
+
+      return {
+        decision:
+          "Analyze the relevant source code.",
+
+        reasoning:
+          "The user's request requires code analysis.",
+
+        nextAction:
+          targetFile
+            ? `Analyze ${targetFile}.`
+            : "Analyze the relevant source code.",
+
+        tool: "codeAnalyzer",
+
+        targetFile,
+      };
+    }
+  }
+
+  // =====================================================
+  // PLAN STEP 4: MAKE CODE CHANGES
+  // =====================================================
+
+  if (
+    planStep === 4 &&
+    completedTools.has("codeAnalyzer") &&
+    !completedTools.has("fileEditor")
+  ) {
+
+    const targetFile =
+      failureFile ||
+      chooseSourceFile(context);
+
+    return {
+      decision:
+        "Make the required code changes.",
+
+      reasoning:
+        "The current plan requires the analyzed code to be modified.",
+
+      nextAction:
+        targetFile
+          ? `Edit ${targetFile}.`
+          : "Apply the required code changes.",
+
+      tool: "fileEditor",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // STEP 4 FALLBACK
+  // =====================================================
+
+  if (
+    completedTools.has("codeAnalyzer") &&
+    !completedTools.has("fileEditor") &&
+    context.userRequest
+      .toLowerCase()
+      .match(
+        /(fix|change|modify|update|edit|implement|repair|correct|build)/
+      )
+  ) {
+
+    const targetFile =
+      failureFile ||
+      chooseSourceFile(context);
+
+    return {
+      decision:
+        "Make the required code changes.",
+
+      reasoning:
+        "The relevant code has been analyzed and the user's request requires a code change.",
+
+      nextAction:
+        targetFile
+          ? `Edit ${targetFile}.`
+          : "Apply the required code changes.",
+
+      tool: "fileEditor",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // PLAN STEP 5: RUN TESTS
+  // =====================================================
+
+  if (
+    planStep === 5 &&
+    context.testResults.length === 0 &&
+    !completedTools.has("testRunner")
+  ) {
+
+    return {
+      decision:
+        "Run the project's tests.",
+
+      reasoning:
+        "The current plan requires the project changes to be verified.",
+
+      nextAction:
+        "Run the test suite.",
+
+      tool: "testRunner",
+    };
+  }
+
+  // =====================================================
+  // TEST RESULTS
+  // =====================================================
+
+  if (
+    context.testResults.length > 0
+  ) {
 
     const latestResult =
       context.testResults[
@@ -357,7 +480,9 @@ export function makeDecision(
     }
   }
 
-  // STEP 8: Run tests when no result exists
+  // =====================================================
+  // PLAN STEP 5 FALLBACK
+  // =====================================================
 
   if (
     context.discoveredFiles.length > 0 &&
@@ -379,7 +504,33 @@ export function makeDecision(
     };
   }
 
-  // STEP 9: Generate final report
+  // =====================================================
+  // PLAN STEP 6: FINAL REPORT
+  // =====================================================
+
+  if (
+    planStep === 6 &&
+    context.discoveredFiles.length > 0 &&
+    !completedTools.has("report")
+  ) {
+
+    return {
+      decision:
+        "Generate the final project report.",
+
+      reasoning:
+        "The current plan has reached its final reporting stage.",
+
+      nextAction:
+        "Generate the final report.",
+
+      tool: "report",
+    };
+  }
+
+  // =====================================================
+  // FINAL REPORT FALLBACK
+  // =====================================================
 
   if (
     context.discoveredFiles.length > 0 &&
@@ -400,6 +551,10 @@ export function makeDecision(
     };
   }
 
+  // =====================================================
+  // FINISH
+  // =====================================================
+
   return {
     decision:
       "Finish the agent task.",
@@ -413,6 +568,73 @@ export function makeDecision(
     tool: "none",
   };
 }
+
+// =======================================================
+// PLAN STEP DETECTION
+// =======================================================
+
+function getCurrentPlanStep(
+  context: AgentContext
+): number {
+
+  const history =
+    context.toolHistory;
+
+  if (
+    !history.includes("projectScanner")
+  ) {
+
+    return 1;
+  }
+
+  if (
+    !history.includes("fileReader")
+  ) {
+
+    return 2;
+  }
+
+  if (
+    context.analysisRequests.length > 0 &&
+    !history.includes("codeAnalyzer")
+  ) {
+
+    return 3;
+  }
+
+  if (
+    context.userRequest
+      .toLowerCase()
+      .match(
+        /(fix|change|modify|update|edit|implement|repair|correct|build)/
+      ) &&
+    history.includes("codeAnalyzer") &&
+    !history.includes("fileEditor")
+  ) {
+
+    return 4;
+  }
+
+  if (
+    !history.includes("testRunner")
+  ) {
+
+    return 5;
+  }
+
+  if (
+    !history.includes("report")
+  ) {
+
+    return 6;
+  }
+
+  return 6;
+}
+
+// =======================================================
+// TEST RESULT PARSER
+// =======================================================
 
 function parseTestResult(
   result: string
@@ -433,6 +655,10 @@ function parseTestResult(
     return null;
   }
 }
+
+// =======================================================
+// RELEVANT FILE SELECTION
+// =======================================================
 
 function chooseRelevantFile(
   context: AgentContext
@@ -467,6 +693,10 @@ function chooseRelevantFile(
       )
     : undefined;
 }
+
+// =======================================================
+// SOURCE FILE SELECTION
+// =======================================================
 
 function chooseSourceFile(
   context: AgentContext
@@ -512,6 +742,10 @@ function chooseSourceFile(
     : undefined;
 }
 
+// =======================================================
+// FAILURE FILE EXTRACTION
+// =======================================================
+
 function extractFailureFile(
   context: AgentContext
 ): string | undefined {
@@ -545,6 +779,10 @@ function extractFailureFile(
     "/"
   );
 }
+
+// =======================================================
+// RELATIVE PATH
+// =======================================================
 
 function makeRelativePath(
   projectPath: string,

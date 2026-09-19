@@ -13,7 +13,14 @@ export interface AgentContext {
   changesMade: string[];
   selectedTools: string[];
   toolHistory: string[];
+
   taskGoal: string;
+
+  // Current step being executed
+  currentPlanStep: number;
+
+  // Successfully completed plan steps
+  completedPlanSteps: number[];
 }
 
 export function createAgentContext(
@@ -37,5 +44,9 @@ export function createAgentContext(
     toolHistory: [],
 
     taskGoal: userRequest,
+
+    currentPlanStep: 1,
+
+    completedPlanSteps: [],
   };
 }

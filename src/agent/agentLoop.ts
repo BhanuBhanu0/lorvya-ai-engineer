@@ -2,7 +2,11 @@ import { AgentContext } from "./agentContext";
 import { makeDecision } from "./decisionEngine";
 import { executeTool } from "./toolExecutor";
 import { analyzeFailure } from "./errorRecovery";
-import { createRetryState, evaluateRetry } from "./retryController";
+import {
+  createRetryState,
+  evaluateRetry
+} from "./retryController";
+import { createPlan } from "./planner";
 
 export async function runAgentLoop(
   context: AgentContext
@@ -12,26 +16,89 @@ export async function runAgentLoop(
   console.log("          AGENT LOOP");
   console.log("================================");
 
-  /*
-   * Maximum number of autonomous decisions
-   * the agent can make in a single run.
-   */
-  const maxSteps = 10;
-  let retryState = createRetryState(3);
+  // ============================================
+  // CREATE AGENT PLAN
+  // ============================================
 
-  for (
-    let step = 1;
-    step <= maxSteps;
-    step++
-  ) {
+  if (context.analysisRequests.length === 0) {
+
+    const plan = createPlan({
+      goal: context.taskGoal,
+      createdAt: new Date()
+    });
+
+    context.analysisRequests =
+      plan.map(
+        (planStep) => planStep.description
+      );
+  }
+
+  console.log("\n=== AGENT PLAN ===");
+
+  context.analysisRequests.forEach(
+    (planStep, index) => {
+      console.log(
+        `${index + 1}. ${planStep}`
+      );
+    }
+  );
+
+  // ============================================
+  // RETRY STATE
+  // ============================================
+
+  const retryState = createRetryState();
+
+  // ============================================
+  // AGENT LOOP
+  // ============================================
+
+  for (let step = 1; step <= 10; step++) {
+
+    // ==========================================
+    // CURRENT PLAN STEP
+    // ==========================================
+
+    if (
+      context.completedPlanSteps.length > 0
+    ) {
+
+      const nextPlanStep =
+        context.completedPlanSteps[
+          context.completedPlanSteps.length - 1
+        ] + 1;
+
+      if (
+        nextPlanStep <=
+        context.analysisRequests.length
+      ) {
+
+        context.currentPlanStep =
+          nextPlanStep;
+      }
+    }
 
     console.log(
       `\n=== AGENT STEP ${step} ===`
     );
 
-    // =====================================================
-    // AI DECISION
-    // =====================================================
+    console.log(
+      `Current Plan Step: ${
+        context.currentPlanStep
+      }`
+    );
+
+    console.log(
+      `Plan: ${
+        context.analysisRequests[
+          context.currentPlanStep - 1
+        ]
+      }`
+    );
+
+    // ==========================================
+    // MAKE DECISION
+    // ==========================================
 
     const decision =
       makeDecision(context);
@@ -52,25 +119,35 @@ export async function runAgentLoop(
       `Tool: ${decision.tool}`
     );
 
-    // =====================================================
-    // TOOL VALIDATION
-    // =====================================================
+    // ==========================================
+    // FINISH
+    // ==========================================
 
-    const validTools = [
-      "projectScanner",
-      "codeAnalyzer",
-      "fileReader",
-      "fileEditor",
-      "commandRunner",
-      "testRunner",
-      "report"
-    ] as const;
+    if (
+      decision.tool === "none"
+    ) {
 
-    type AgentTool =
-      typeof validTools[number];
+      console.log(
+        "\n=== AGENT LOOP COMPLETE ==="
+      );
+
+      return decision.reasoning;
+    }
 
     const selectedTool =
-      decision.tool as AgentTool;
+      decision.tool;
+
+    // ==========================================
+    // RECORD TOOL SELECTION
+    // ==========================================
+
+    context.toolHistory.push(
+      selectedTool
+    );
+
+    context.selectedTools.push(
+      selectedTool
+    );
 
     console.log(
       "\n=== TOOL SELECTION ==="
@@ -80,32 +157,20 @@ export async function runAgentLoop(
       `Selected Tool: ${selectedTool}`
     );
 
-    if (
-      !validTools.includes(
-        selectedTool
-      )
-    ) {
-
-      console.log(
-        "Invalid or unsupported tool selected."
-      );
-
-      return (
-        `Agent selected an unsupported tool: ${decision.tool}`
-      );
-    }
-
-    // =====================================================
+    // ==========================================
     // TOOL EXECUTION
-    // =====================================================
+    // ==========================================
 
-    console.log(
-      "\n=== TOOL EXECUTION ==="
-    );
+    let result: string;
+    let testFailed = false;
 
     try {
 
-      const result =
+      console.log(
+        "\n=== TOOL EXECUTION ==="
+      );
+
+      result =
         await executeTool(
           selectedTool,
           context.projectPath,
@@ -117,29 +182,11 @@ export async function runAgentLoop(
         "\n=== TOOL RESULT ==="
       );
 
-      console.log(
-        result
-      );
+      console.log(result);
 
-      // ===================================================
-      // RECORD TOOL EXECUTION
-      // ===================================================
-
-      context.toolHistory.push(
-        selectedTool
-      );
-
-      // ===================================================
-      // RECORD SELECTED TOOL
-      // ===================================================
-
-      context.selectedTools.push(
-        selectedTool
-      );
-
-      // ===================================================
-      // UPDATE CONTEXT AFTER PROJECT SCAN
-      // ===================================================
+      // ========================================
+      // PROJECT SCANNER
+      // ========================================
 
       if (
         selectedTool === "projectScanner"
@@ -155,37 +202,17 @@ export async function runAgentLoop(
           ) {
 
             context.discoveredFiles =
-              files
-                .map(
-                  (item) => {
-
-                    if (
-                      typeof item ===
-                      "string"
-                    ) {
-
-                      return item;
-                    }
-
-                    if (
-                      item &&
-                      typeof item ===
-                        "object" &&
-                      "path" in item &&
-                      typeof item.path ===
-                        "string"
-                    ) {
-
-                      return item.path;
-                    }
-
-                    return "";
-                  }
-                )
-                .filter(Boolean);
+              files.filter(
+                (
+                  file
+                ): file is string =>
+                  typeof file === "string"
+              );
 
             console.log(
-              `\nAgent Context updated with ${context.discoveredFiles.length} discovered items.`
+              `\nAgent Context updated with ${
+                context.discoveredFiles.length
+              } discovered items.`
             );
           }
 
@@ -197,77 +224,32 @@ export async function runAgentLoop(
         }
       }
 
-      // ===================================================
-      // UPDATE CONTEXT AFTER FILE READING
-      // ===================================================
-
-      if (
-        selectedTool === "fileReader"
-      ) {
-
-        context.currentFileContent =
-          result;
-
-        if (
-          decision.targetFile
-        ) {
-
-          context.currentFilePath =
-            decision.targetFile;
-        }
-
-        console.log(
-          `Current File: ${context.currentFilePath || "Unknown"}`
-        );
-      }
-
-      // ===================================================
-      // UPDATE CONTEXT AFTER CODE ANALYSIS
-      // ===================================================
-
-      if (
-        selectedTool === "codeAnalyzer"
-      ) {
-
-        if (
-          decision.targetFile
-        ) {
-
-          context.currentFilePath =
-            decision.targetFile;
-        }
-
-        context.currentFileContent =
-          result;
-      }
-
-      // ===================================================
-      // UPDATE CONTEXT AFTER COMMAND RUNNER
-      // ===================================================
-
-      if (
-        selectedTool === "commandRunner"
-      ) {
-
-        context.testResults.push(
-          result
-        );
-      }
-
-      // ===================================================
-      // TEST RUNNER RESULT
-      // ===================================================
+      // ========================================
+      // TEST RUNNER
+      // ========================================
 
       if (
         selectedTool === "testRunner"
       ) {
+
+        testFailed =
+          !result.includes(
+            '"success":true'
+          );
+
+        /*
+         * executeTool() already stores the
+         * test result in context.testResults.
+         */
 
         console.log(
           "\nTest result stored in Agent Context."
         );
 
         console.log(
-          `Total Test Results: ${context.testResults.length}`
+          `Total Test Results: ${
+            context.testResults.length
+          }`
         );
 
         console.log(
@@ -279,9 +261,9 @@ export async function runAgentLoop(
           }`
         );
 
-        // =================================================
+        // ======================================
         // ERROR RECOVERY
-        // =================================================
+        // ======================================
 
         const recovery =
           analyzeFailure(context);
@@ -291,16 +273,27 @@ export async function runAgentLoop(
         );
 
         console.log(
-          `Has Error: ${recovery.hasError}`
+          `Has Error: ${
+            recovery.hasError
+          }`
         );
 
         console.log(
-          `Next Action: ${recovery.nextAction}`
+          `Next Action: ${
+            recovery.nextAction
+          }`
         );
 
-        console.log(
-          `Recommended Tool: ${recovery.recommendedTool}`
-        );
+        if (
+          recovery.recommendedTool
+        ) {
+
+          console.log(
+            `Recommended Tool: ${
+              recovery.recommendedTool
+            }`
+          );
+        }
 
         if (
           recovery.hasError
@@ -310,9 +303,9 @@ export async function runAgentLoop(
             "Error Recovery recommends investigating the failure."
           );
 
-          // =================================================
+          // ====================================
           // RETRY CONTROLLER
-          // =================================================
+          // ====================================
 
           const retryDecision =
             evaluateRetry(
@@ -320,58 +313,130 @@ export async function runAgentLoop(
               retryState
             );
 
-          retryState = retryDecision;
+          // IMPORTANT:
+          // Persist the updated retry state.
+          retryState.attempt =
+            retryDecision.attempt;
+
+          retryState.maxAttempts =
+            retryDecision.maxAttempts;
+
+          retryState.shouldRetry =
+            retryDecision.shouldRetry;
+
+          retryState.reason =
+            retryDecision.reason;
 
           console.log(
-            `Retry Allowed: ${retryDecision.shouldRetry}`
+            "\n=== RETRY CONTROLLER ==="
           );
 
-          if (!retryDecision.shouldRetry) {
+          console.log(
+            retryDecision.reason
+          );
+
+          console.log(
+            `Retry Allowed: ${
+              retryDecision.shouldRetry
+            }`
+          );
+
+          if (
+            !retryDecision.shouldRetry
+          ) {
+
             console.log(
               "Retry Controller stopped further retries."
             );
 
-            return "Agent stopped after reaching the maximum retry attempts.";
+            return (
+              "Agent stopped after reaching the maximum retry attempts."
+            );
           }
         }
       }
 
-      // ===================================================
-      // UPDATED AGENT CONTEXT
-      // ===================================================
+      // ========================================
+      // PLAN STEP COMPLETION
+      // ========================================
+
+      if (!testFailed) {
+
+        if (
+          !context.completedPlanSteps.includes(
+            context.currentPlanStep
+          )
+        ) {
+
+          context.completedPlanSteps.push(
+            context.currentPlanStep
+          );
+
+          console.log(
+            `\nPlan Step ${
+              context.currentPlanStep
+            } completed.`
+          );
+        }
+
+      } else {
+
+        console.log(
+          `\nPlan Step ${
+            context.currentPlanStep
+          } NOT completed because the test failed.`
+        );
+      }
+
+      // ========================================
+      // UPDATED CONTEXT
+      // ========================================
 
       console.log(
         "\n=== UPDATED AGENT CONTEXT ==="
       );
 
       console.log(
-        `Discovered Files: ${context.discoveredFiles.length}`
+        `Current Plan Step: ${
+          context.currentPlanStep
+        }`
       );
 
       console.log(
-        `Tool History: ${context.toolHistory.join(", ")}`
+        `Completed Plan Steps: ${
+          context.completedPlanSteps.length > 0
+            ? context.completedPlanSteps.join(", ")
+            : "None"
+        }`
       );
 
       console.log(
-        `Selected Tools: ${context.selectedTools.join(", ")}`
+        `Discovered Files: ${
+          context.discoveredFiles.length
+        }`
       );
-
-      if (
-        context.currentFilePath
-      ) {
-
-        console.log(
-          `Current File: ${context.currentFilePath}`
-        );
-      }
 
       console.log(
-        `Test Results: ${context.testResults.length}`
+        `Tool History: ${
+          context.toolHistory.join(", ")
+        }`
       );
 
-      // ===================================================
-      // REPORT = FINAL RESULT
-      // ===================================================
+      console.log(
+        `Selected Tools: ${
+          context.selectedTools.join(", ")
+        }`
+      );
+
+      console.log(
+        `Test Results: ${
+          context.testResults.length
+        }`
+      );
+
+      // ========================================
+      // REPORT
+      // ========================================
 
       if (
         selectedTool === "report"
@@ -384,18 +449,31 @@ export async function runAgentLoop(
         return result;
       }
 
-      // ===================================================
-      // CONTINUE AUTONOMOUSLY
-      // ===================================================
+      // ========================================
+      // PLAN COMPLETE
+      // ========================================
+
+      if (
+        context.completedPlanSteps.length >=
+        context.analysisRequests.length
+      ) {
+
+        console.log(
+          "\n=== AGENT LOOP COMPLETE ==="
+        );
+
+        return result;
+      }
 
       console.log(
-        `\nAgent will continue to step ${step + 1}.`
+        `\nAgent will continue to step ${
+          context.currentPlanStep + 1
+        }.`
       );
-    }
 
-    catch (error) {
+    } catch (error) {
 
-      console.log(
+      console.error(
         "\nTool execution failed."
       );
 
@@ -403,40 +481,32 @@ export async function runAgentLoop(
         error instanceof Error
       ) {
 
-        console.log(
+        console.error(
           error.message
-        );
-
-        context.testResults.push(
-          `Tool execution error: ${error.message}`
         );
 
       } else {
 
-        context.testResults.push(
-          "Tool execution error: Unknown error."
-        );
+        console.error(error);
       }
 
-      return (
-        "Tool execution failed."
-      );
+      return "Tool execution failed.";
     }
   }
 
-  // =======================================================
-  // MAXIMUM STEP LIMIT
-  // =======================================================
+  // ============================================
+  // MAXIMUM STEPS
+  // ============================================
 
   console.log(
     "\n=== AGENT LOOP STOPPED ==="
   );
 
   console.log(
-    `Maximum autonomous steps reached: ${maxSteps}`
+    "Maximum autonomous steps reached."
   );
 
   return (
-    `Agent reached the maximum number of steps (${maxSteps}) without completing the task.`
+    "Agent reached the maximum number of steps (10) without completing the task."
   );
 }
