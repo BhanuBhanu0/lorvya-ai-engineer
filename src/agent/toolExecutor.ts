@@ -51,7 +51,8 @@ export async function executeTool(
     case "fileReader": {
       console.log("\n=== FILE READER ===");
 
-      const fileToRead = targetFile || "package.json";
+      const fileToRead =
+        targetFile || "package.json";
 
       const safePath = getSafeProjectPath(
         projectPath,
@@ -70,14 +71,20 @@ export async function executeTool(
       const fileToAnalyze =
         targetFile || "src/agent/agent.ts";
 
-      const fullPath = getSafeProjectPath(
-        projectPath,
-        fileToAnalyze
+      const fullPath =
+        getSafeProjectPath(
+          projectPath,
+          fileToAnalyze
+        );
+
+      const result =
+        await analyzeCodeFile(fullPath);
+
+      return JSON.stringify(
+        result,
+        null,
+        2
       );
-
-      const result = await analyzeCodeFile(fullPath);
-
-      return JSON.stringify(result, null, 2);
     }
 
     case "fileEditor": {
@@ -107,7 +114,8 @@ export async function executeTool(
           safeCurrentFilePath
         );
 
-      const fix = generateLocalFix(context);
+      const fix =
+        generateLocalFix(context);
 
       const safeFixPath =
         getSafeProjectPath(
@@ -115,18 +123,22 @@ export async function executeTool(
           fix.filePath
         );
 
-      const result = writeFile(
-        projectPath,
-        safeFixPath,
-        fix.fixedCode
-      );
+      const result =
+        writeFile(
+          projectPath,
+          safeFixPath,
+          fix.fixedCode
+        );
 
       context.changesMade.push(
         `${safeFixPath}: ${fix.explanation}`
       );
 
-      context.currentFilePath = safeFixPath;
-      context.currentFileContent = fix.fixedCode;
+      context.currentFilePath =
+        safeFixPath;
+
+      context.currentFileContent =
+        fix.fixedCode;
 
       console.log(
         `File Editor successfully updated: ${safeFixPath}`
@@ -136,9 +148,12 @@ export async function executeTool(
     }
 
     case "commandRunner": {
-      console.log("\n=== COMMAND RUNNER ===");
+      console.log(
+        "\n=== COMMAND RUNNER ==="
+      );
 
-      const command = "node --version";
+      const command =
+        "node --version";
 
       return await runCommand(
         command,
@@ -147,19 +162,26 @@ export async function executeTool(
     }
 
     case "testRunner": {
-      console.log("\n=== TEST RUNNER ===");
+      console.log(
+        "\n=== TEST RUNNER ==="
+      );
 
-      const result = await runTests(projectPath);
+      const result =
+        await runTests(projectPath);
 
       if (context) {
-        context.testResults.push(result);
+        context.testResults.push(
+          result
+        );
       }
 
       return result;
     }
 
     case "report": {
-      console.log("\n=== REPORT ===");
+      console.log(
+        "\n=== REPORT ==="
+      );
 
       if (!context) {
         return "No agent context available.";
@@ -168,12 +190,28 @@ export async function executeTool(
       const report = {
         task: context.userRequest,
         taskGoal: context.taskGoal,
-        discoveredFiles: context.discoveredFiles,
-        currentFile: context.currentFilePath,
-        selectedTools: context.selectedTools,
-        toolHistory: context.toolHistory,
-        changesMade: context.changesMade,
-        testResults: context.testResults
+        discoveredFiles:
+          context.discoveredFiles,
+        currentFile:
+          context.currentFilePath,
+        selectedTools:
+          context.selectedTools,
+        toolHistory:
+          context.toolHistory,
+        changesMade:
+          context.changesMade,
+        testResults:
+          context.testResults,
+        observations:
+          context.observations,
+        decisionsMade:
+          context.decisionsMade,
+        knownIssues:
+          context.knownIssues,
+        currentPlanStep:
+          context.currentPlanStep,
+        completedPlanSteps:
+          context.completedPlanSteps
       };
 
       return JSON.stringify(
