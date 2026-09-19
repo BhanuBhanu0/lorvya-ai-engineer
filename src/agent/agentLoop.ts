@@ -103,6 +103,10 @@ export async function runAgentLoop(
     const decision =
       makeDecision(context);
 
+    context.decisionsMade.push(
+      `Plan step ${context.currentPlanStep}: ${decision.decision} -> ${decision.tool}`
+    );
+
     console.log(
       `Decision: ${decision.decision}`
     );
@@ -138,16 +142,8 @@ export async function runAgentLoop(
       decision.tool;
 
     // ==========================================
-    // RECORD TOOL SELECTION
+    // TOOL SELECTION
     // ==========================================
-
-    context.toolHistory.push(
-      selectedTool
-    );
-
-    context.selectedTools.push(
-      selectedTool
-    );
 
     console.log(
       "\n=== TOOL SELECTION ==="
@@ -178,11 +174,25 @@ export async function runAgentLoop(
           context
         );
 
+      // Record tool history only after
+      // successful execution.
+      context.toolHistory.push(
+        selectedTool
+      );
+
+      context.selectedTools.push(
+        selectedTool
+      );
+
       console.log(
         "\n=== TOOL RESULT ==="
       );
 
       console.log(result);
+
+      context.observations.push(
+        `Plan step ${context.currentPlanStep}: ${selectedTool} returned a result.`
+      );
 
       // ========================================
       // PROJECT SCANNER
@@ -209,6 +219,10 @@ export async function runAgentLoop(
                   typeof file === "string"
               );
 
+            context.observations.push(
+              `Project scanner discovered ${context.discoveredFiles.length} project items.`
+            );
+
             console.log(
               `\nAgent Context updated with ${
                 context.discoveredFiles.length
@@ -217,6 +231,10 @@ export async function runAgentLoop(
           }
 
         } catch {
+
+          context.knownIssues.push(
+            "Project scanner returned data that could not be parsed."
+          );
 
           console.log(
             "Could not parse project scanner result."
@@ -236,6 +254,19 @@ export async function runAgentLoop(
           !result.includes(
             '"success":true'
           );
+
+        if (testFailed) {
+
+          context.knownIssues.push(
+            `Plan step ${context.currentPlanStep}: testRunner reported a failure.`
+          );
+
+        } else {
+
+          context.observations.push(
+            `Plan step ${context.currentPlanStep}: testRunner completed successfully.`
+          );
+        }
 
         /*
          * executeTool() already stores the
@@ -303,6 +334,10 @@ export async function runAgentLoop(
             "Error Recovery recommends investigating the failure."
           );
 
+          context.observations.push(
+            `Error recovery analyzed the failure at plan step ${context.currentPlanStep}.`
+          );
+
           // ====================================
           // RETRY CONTROLLER
           // ====================================
@@ -313,8 +348,6 @@ export async function runAgentLoop(
               retryState
             );
 
-          // IMPORTANT:
-          // Persist the updated retry state.
           retryState.attempt =
             retryDecision.attempt;
 
@@ -345,6 +378,10 @@ export async function runAgentLoop(
             !retryDecision.shouldRetry
           ) {
 
+            context.knownIssues.push(
+              "Retry Controller reached the maximum retry attempts."
+            );
+
             console.log(
               "Retry Controller stopped further retries."
             );
@@ -370,6 +407,10 @@ export async function runAgentLoop(
 
           context.completedPlanSteps.push(
             context.currentPlanStep
+          );
+
+          context.observations.push(
+            `Plan step ${context.currentPlanStep} completed successfully.`
           );
 
           console.log(
@@ -434,6 +475,24 @@ export async function runAgentLoop(
         }`
       );
 
+      console.log(
+        `Observations: ${
+          context.observations.length
+        }`
+      );
+
+      console.log(
+        `Decisions Made: ${
+          context.decisionsMade.length
+        }`
+      );
+
+      console.log(
+        `Known Issues: ${
+          context.knownIssues.length
+        }`
+      );
+
       // ========================================
       // REPORT
       // ========================================
@@ -481,11 +540,35 @@ export async function runAgentLoop(
         error instanceof Error
       ) {
 
+        context.testResults.push(
+          `Tool execution error: ${error.message}`
+        );
+
+        context.knownIssues.push(
+          `Tool execution failed for ${selectedTool}: ${error.message}`
+        );
+
+        context.observations.push(
+          `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+        );
+
         console.error(
           error.message
         );
 
       } else {
+
+        context.testResults.push(
+          "Tool execution error: Unknown error"
+        );
+
+        context.knownIssues.push(
+          `Tool execution failed for ${selectedTool}: unknown error`
+        );
+
+        context.observations.push(
+          `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+        );
 
         console.error(error);
       }
@@ -497,6 +580,10 @@ export async function runAgentLoop(
   // ============================================
   // MAXIMUM STEPS
   // ============================================
+
+  context.knownIssues.push(
+    "Agent reached the maximum autonomous step limit."
+  );
 
   console.log(
     "\n=== AGENT LOOP STOPPED ==="
