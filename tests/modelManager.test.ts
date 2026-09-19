@@ -1,38 +1,88 @@
-import { describe, it, expect, vi } from "vitest";
-import { createTask } from "../src/agent/task";
+import {
+  describe,
+  it,
+  expect,
+  vi
+} from "vitest";
 
-const createLocalPlanMock = vi.fn();
+import {
+  askAI
+} from "../src/ai/modelManager";
 
-vi.mock("../src/agent/localPlanner", () => ({
-  createLocalPlan: createLocalPlanMock
+import {
+  createTask
+} from "../src/agent/task";
+
+vi.mock("../src/agent/aiPlanner", () => ({
+  createAIPlan: vi.fn()
 }));
 
-describe("Model Manager Integration", () => {
-  it("uses the selected model manager to create an agent plan", async () => {
-    createLocalPlanMock.mockReturnValue([
-      {
-        step: 1,
-        description: "Inspect the project structure."
-      }
-    ]);
+import {
+  createAIPlan
+} from "../src/agent/aiPlanner";
 
-    const { askAI } =
-      await import("../src/ai/modelManager.js");
+describe("AI Model Manager", () => {
 
-    const task =
-      createTask("Analyze the project");
+  const task =
+    createTask("Analyze the project");
+
+  it("uses the local planner when local is selected", async () => {
 
     const result =
-      await askAI("local", task);
+      await askAI(
+        "local",
+        task
+      );
 
-    expect(createLocalPlanMock)
+    expect(result).toHaveLength(6);
+
+    expect(result[0].step)
+      .toBe(1);
+
+    expect(result[0].description)
+      .toBe(
+        "Inspect the project structure."
+      );
+  });
+
+  it("uses Gemini planner when Gemini is selected", async () => {
+
+    vi.mocked(createAIPlan)
+      .mockResolvedValue(
+        `1. Inspect the project.
+2. Read the relevant files.
+3. Analyze the code.
+4. Make the required changes.
+5. Run the tests.`
+      );
+
+    const result =
+      await askAI(
+        "gemini",
+        task
+      );
+
+    expect(createAIPlan)
       .toHaveBeenCalledTimes(1);
 
-    expect(result).toHaveLength(1);
+    expect(createAIPlan)
+      .toHaveBeenCalledWith(task);
 
-    expect(result[0]).toEqual({
-      step: 1,
-      description: "Inspect the project structure."
-    });
+    expect(result)
+      .toHaveLength(5);
+
+    expect(result[0])
+      .toEqual({
+        step: 1,
+        description:
+          "Inspect the project."
+      });
+
+    expect(result[4])
+      .toEqual({
+        step: 5,
+        description:
+          "Run the tests."
+      });
   });
 });
