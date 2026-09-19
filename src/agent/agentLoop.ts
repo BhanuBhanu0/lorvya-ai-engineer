@@ -9,7 +9,8 @@ import {
 import { askAI } from "../ai/modelManager";
 
 export async function runAgentLoop(
-  context: AgentContext
+  context: AgentContext,
+  model: "gemini" | "local" = "local"
 ): Promise<string> {
 
   console.log("\n================================");
@@ -23,7 +24,7 @@ export async function runAgentLoop(
   if (context.analysisRequests.length === 0) {
 
     const plan = await askAI(
-      "local",
+      model,
       {
         goal: context.taskGoal,
         createdAt: new Date()

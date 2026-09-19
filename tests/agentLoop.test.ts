@@ -11,6 +11,7 @@ import { createAgentContext } from "../src/agent/agentContext";
 const makeDecisionMock = vi.fn();
 const executeToolMock = vi.fn();
 const analyzeFailureMock = vi.fn();
+const askAIMock = vi.fn();
 
 vi.mock("../src/agent/decisionEngine", () => ({
   makeDecision: makeDecisionMock
@@ -24,8 +25,23 @@ vi.mock("../src/agent/errorRecovery", () => ({
   analyzeFailure: analyzeFailureMock
 }));
 
+vi.mock("../src/ai/modelManager", () => ({
+  askAI: askAIMock
+}));
+
 beforeEach(() => {
   vi.clearAllMocks();
+
+  askAIMock.mockResolvedValue([
+    {
+      step: 1,
+      description: "Inspect the project structure."
+    },
+    {
+      step: 2,
+      description: "Read the relevant source files."
+    }
+  ]);
 });
 
 describe("Agent Loop", () => {
@@ -175,6 +191,48 @@ describe("Agent Loop", () => {
     expect(result).toBe(
       "Agent stopped after reaching the maximum retry attempts."
     );
+  });
+
+
+  it("uses Gemini when Gemini is explicitly selected", async () => {
+
+    makeDecisionMock.mockReturnValue({
+      decision: "report",
+      reasoning: "Generate the final report.",
+      nextAction: "generate report",
+      tool: "report"
+    });
+
+    executeToolMock.mockResolvedValue(
+      JSON.stringify({
+        task: "Analyze the project",
+        status: "completed"
+      })
+    );
+
+    const { runAgentLoop } =
+      await import("../src/agent/agentLoop.js");
+
+    const context = createAgentContext(
+      "Analyze the project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    await runAgentLoop(
+      context,
+      "gemini"
+    );
+
+    expect(askAIMock)
+      .toHaveBeenCalledTimes(1);
+
+    expect(askAIMock)
+      .toHaveBeenCalledWith(
+        "gemini",
+        expect.objectContaining({
+          goal: "Analyze the project"
+        })
+      );
   });
 
 });
