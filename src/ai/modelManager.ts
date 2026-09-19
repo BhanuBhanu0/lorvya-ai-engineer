@@ -1,5 +1,6 @@
 import { createLocalPlan } from "../agent/localPlanner";
 import { AgentTask } from "../agent/task";
+import { PlanStep } from "../agent/planner";
 
 export type AIModel =
   | "gemini"
@@ -8,7 +9,7 @@ export type AIModel =
 export async function askAI(
   model: AIModel,
   task: AgentTask
-): Promise<string> {
+): Promise<PlanStep[]> {
   console.log("\n=== AI MODEL MANAGER ===");
   console.log(`Selected AI model: ${model}`);
 
@@ -16,25 +17,9 @@ export async function askAI(
     console.log(
       "Gemini is selected, but the current implementation uses the local fallback."
     );
-
-    const plan = createLocalPlan(task);
-
-    return plan
-      .map(
-        (step) =>
-          `${step.step}. ${step.description}`
-      )
-      .join("\n");
+  } else {
+    console.log("Using local AI fallback.");
   }
 
-  console.log("Using local AI fallback.");
-
-  const plan = createLocalPlan(task);
-
-  return plan
-    .map(
-      (step) =>
-        `${step.step}. ${step.description}`
-    )
-    .join("\n");
+  return createLocalPlan(task);
 }

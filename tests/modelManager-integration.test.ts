@@ -28,8 +28,11 @@ describe("Model Manager Integration", () => {
     expect(createLocalPlanMock)
       .toHaveBeenCalledTimes(1);
 
-    expect(result).toContain(
-      "1. Inspect the project structure."
-    );
+    expect(result).toHaveLength(1);
+
+    expect(result[0]).toEqual({
+      step: 1,
+      description: "Inspect the project structure."
+    });
   });
 });

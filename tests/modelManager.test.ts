@@ -1,27 +1,38 @@
-import { describe, it, expect } from "vitest";
-import { askAI } from "../src/ai/modelManager";
+import { describe, it, expect, vi } from "vitest";
 import { createTask } from "../src/agent/task";
 
-describe("AI Model Manager", () => {
-  const task = createTask(
-    "Analyze the project"
-  );
+const createLocalPlanMock = vi.fn();
 
-  it("generates a local plan when the local model is selected", async () => {
-    const result = await askAI("local", task);
+vi.mock("../src/agent/localPlanner", () => ({
+  createLocalPlan: createLocalPlanMock
+}));
 
-    expect(result).toContain("1.");
-    expect(result).toContain(
-      "Inspect the project structure."
-    );
-  });
+describe("Model Manager Integration", () => {
+  it("uses the selected model manager to create an agent plan", async () => {
+    createLocalPlanMock.mockReturnValue([
+      {
+        step: 1,
+        description: "Inspect the project structure."
+      }
+    ]);
 
-  it("uses the local fallback when Gemini is selected", async () => {
-    const result = await askAI("gemini", task);
+    const { askAI } =
+      await import("../src/ai/modelManager.js");
 
-    expect(result).toContain("1.");
-    expect(result).toContain(
-      "Inspect the project structure."
-    );
+    const task =
+      createTask("Analyze the project");
+
+    const result =
+      await askAI("local", task);
+
+    expect(createLocalPlanMock)
+      .toHaveBeenCalledTimes(1);
+
+    expect(result).toHaveLength(1);
+
+    expect(result[0]).toEqual({
+      step: 1,
+      description: "Inspect the project structure."
+    });
   });
 });

@@ -6,7 +6,7 @@ import {
   createRetryState,
   evaluateRetry
 } from "./retryController";
-import { createPlan } from "./planner";
+import { askAI } from "../ai/modelManager";
 
 export async function runAgentLoop(
   context: AgentContext
@@ -22,10 +22,13 @@ export async function runAgentLoop(
 
   if (context.analysisRequests.length === 0) {
 
-    const plan = createPlan({
-      goal: context.taskGoal,
-      createdAt: new Date()
-    });
+    const plan = await askAI(
+      "local",
+      {
+        goal: context.taskGoal,
+        createdAt: new Date()
+      }
+    );
 
     context.analysisRequests =
       plan.map(
