@@ -32,6 +32,43 @@ function isSafeFilePath(
   );
 }
 
+/**
+ * Extract useful failure information from the
+ * latest test result stored in the agent context.
+ */
+function extractFailureInformation(
+  context: AgentContext
+): string {
+  if (context.testResults.length === 0) {
+    return "";
+  }
+
+  const latestResult =
+    context.testResults[
+      context.testResults.length - 1
+    ];
+
+  try {
+    const parsedResult = JSON.parse(
+      latestResult
+    );
+
+    const stdout =
+      typeof parsedResult.stdout === "string"
+        ? parsedResult.stdout
+        : "";
+
+    const stderr =
+      typeof parsedResult.stderr === "string"
+        ? parsedResult.stderr
+        : "";
+
+    return `${stdout}\n${stderr}`.trim();
+  } catch {
+    return latestResult;
+  }
+}
+
 function fixNumericExpectation(
   content: string
 ): string | null {
@@ -93,6 +130,15 @@ export function generateLocalFix(
     );
   }
 
+  const failureInformation =
+    extractFailureInformation(context);
+
+  if (failureInformation) {
+    console.log(
+      "Failure information extracted from the latest test result."
+    );
+  }
+
   if (
     normalizedPath.endsWith(
       "tests/project.test.ts"
@@ -143,7 +189,9 @@ export function generateLocalFix(
 
   return {
     explanation:
-      "No automatic local fix is available for this file yet.",
+      failureInformation
+        ? "Failure information was extracted from the latest test result, but no automatic local fix is available for this file yet."
+        : "No automatic local fix is available for this file yet.",
     filePath: normalizedPath,
     fixedCode: context.currentFileContent,
   };
