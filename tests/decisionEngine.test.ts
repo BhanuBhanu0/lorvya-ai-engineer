@@ -166,3 +166,46 @@ describe("Decision Engine - Autonomous Code Change", () => {
     );
   });
 });
+
+describe("Decision Engine - Recovery Code Change", () => {
+  it("chooses code editing after a failed test has already been investigated", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push(
+      "tests/project.test.ts"
+    );
+
+    context.toolHistory.push(
+      "projectScanner",
+      "fileReader",
+      "codeAnalyzer"
+    );
+
+    context.currentFilePath =
+      "tests/project.test.ts";
+
+    context.currentFileContent =
+      "const actualValue = 1;\nconst expectedValue = 2;";
+
+    context.testResults.push(
+      JSON.stringify({
+        success: false,
+        command: "npm test",
+        exitCode: 1,
+        stdout:
+          "tests/project.test.ts: expected 2 to be 1",
+        stderr: ""
+      })
+    );
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("fileEditor");
+    expect(decision.targetFile).toBe(
+      "tests/project.test.ts"
+    );
+  });
+});

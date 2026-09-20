@@ -56,6 +56,46 @@ export function makeDecision(
       recovery.hasError
     ) {
 
+      // =====================================================
+      // STEP 23: RECOVERY CODE FIX
+      // =====================================================
+
+      if (
+        recovery.recommendedTool === "fileReader" &&
+        completedTools.has("fileReader") &&
+        completedTools.has("codeAnalyzer") &&
+        !completedTools.has("fileEditor")
+      ) {
+
+        const recoveryFailureFile =
+          extractFailureFile(context) ||
+          context.currentFilePath;
+
+        if (
+          recoveryFailureFile
+        ) {
+
+          return {
+            decision:
+              "Apply the recovery fix identified during failure investigation.",
+
+            reasoning:
+              combineReasoning(
+                recovery.errorMessage,
+                memorySignal
+              ),
+
+            nextAction:
+              `Edit ${recoveryFailureFile} to apply the recovery fix.`,
+
+            tool: "fileEditor",
+
+            targetFile:
+              recoveryFailureFile,
+          };
+        }
+      }
+
       if (
         recovery.recommendedTool === "fileReader"
       ) {
