@@ -18,7 +18,9 @@ describe("AI Fixer Security", () => {
       "tests/project.test.ts"
     );
 
-    expect(fix.filePath).not.toContain("..");
+    expect(fix.filePath).not.toContain(
+      ".."
+    );
   });
 
   it("returns a controlled fix for the known failing test", () => {
@@ -27,7 +29,9 @@ describe("AI Fixer Security", () => {
       "F:\\Chrome\\files\\AI-Software-Engineer"
     );
 
-    context.currentFilePath = "tests/project.test.ts";
+    context.currentFilePath =
+      "tests/project.test.ts";
+
     context.currentFileContent = `
       const actualValue = 1;
       const expectedValue = 2;
@@ -56,7 +60,9 @@ describe("AI Fixer Security", () => {
       "F:\\Chrome\\files\\AI-Software-Engineer"
     );
 
-    context.currentFilePath = "src/example.ts";
+    context.currentFilePath =
+      "src/example.ts";
+
     context.currentFileContent =
       "const value = 1;";
 
@@ -138,16 +144,60 @@ describe("AI Fixer Security", () => {
     );
   });
 
+  it("uses failure information from the latest test result", () => {
+    const context = createAgentContext(
+      "Fix the failing code",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath =
+      "src/example.ts";
+
+    context.currentFileContent =
+      "const value = 1;";
+
+    context.testResults.push(
+      JSON.stringify({
+        success: false,
+        command: "npm test",
+        exitCode: 1,
+        stdout:
+          "tests/example.test.ts failed",
+        stderr:
+          "AssertionError: expected 1 to be 2"
+      })
+    );
+
+    const fix = generateLocalFix(context);
+
+    expect(fix.filePath).toBe(
+      "src/example.ts"
+    );
+
+    expect(fix.fixedCode).toBe(
+      "const value = 1;"
+    );
+
+    expect(fix.explanation).toContain(
+      "Failure information was extracted"
+    );
+  });
+
   it("rejects a path traversal attempt", () => {
     const context = createAgentContext(
       "Fix the failing test",
       "F:\\Chrome\\files\\AI-Software-Engineer"
     );
 
-    context.currentFilePath = "../outside.ts";
-    context.currentFileContent = "const value = 1;";
+    context.currentFilePath =
+      "../outside.ts";
 
-    expect(() => generateLocalFix(context)).toThrow(
+    context.currentFileContent =
+      "const value = 1;";
+
+    expect(() =>
+      generateLocalFix(context)
+    ).toThrow(
       "AI Fixer refused to modify a file outside the project directory."
     );
   });
@@ -164,7 +214,9 @@ describe("AI Fixer Security", () => {
     context.currentFileContent =
       "const value = 1;";
 
-    expect(() => generateLocalFix(context)).toThrow(
+    expect(() =>
+      generateLocalFix(context)
+    ).toThrow(
       "AI Fixer refused to modify a file outside the project directory."
     );
   });
