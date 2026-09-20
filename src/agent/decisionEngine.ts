@@ -101,7 +101,8 @@ export function makeDecision(
       ) {
 
         const recoveryFailureFile =
-          extractFailureFile(context);
+          failureFile ||
+          context.currentFilePath;
 
         if (
           recoveryFailureFile
@@ -470,103 +471,104 @@ export function makeDecision(
     };
   }
 
-  // =====================================================
-  // TEST RESULTS
-  // =====================================================
+ // =====================================================
+// TEST RESULTS
+// =====================================================
+
+if (
+  context.testResults.length > 0
+) {
+
+  const latestResult =
+    context.testResults[
+      context.testResults.length - 1
+    ];
+
+  const testResult =
+    parseTestResult(latestResult);
 
   if (
-    context.testResults.length > 0
+    testResult
   ) {
 
-    const latestResult =
-      context.testResults[
-        context.testResults.length - 1
-      ];
-
-    const testResult =
-      parseTestResult(latestResult);
-
     if (
-      testResult
+      testResult.success
     ) {
 
       if (
-        testResult.success
+        !completedTools.has("report")
       ) {
 
-        if (
-          !completedTools.has("report")
-        ) {
+        return {
+          decision:
+            "Tests passed. Generate the final report.",
 
-          return {
-            decision:
-              "Tests passed. Generate the final report.",
+          reasoning:
+            combineReasoning(
+              "The latest test run completed successfully.",
+              memorySignal
+            ),
 
-            reasoning:
-              combineReasoning(
-                "The latest test run completed successfully.",
-                memorySignal
-              ),
+          nextAction:
+            "Generate the final agent report.",
 
-            nextAction:
-              "Generate the final agent report.",
+          tool: "report",
+        };
+      }
 
-            tool: "report",
-          };
-        }
+    } else {
 
-      } else {
+      const testRuns =
+        context.toolHistory.filter(
+          (tool) =>
+            tool === "testRunner"
+        ).length;
 
-        const testRuns =
-          context.toolHistory.filter(
-            (tool) =>
-              tool === "testRunner"
-          ).length;
+      if (
+        testRuns > 0 &&
+        testRuns < 2
+      ) {
 
-        if (
-          testRuns < 2
-        ) {
+        return {
+          decision:
+            "Run the tests again after the recovery attempt.",
 
-          return {
-            decision:
-              "Run the tests again after the recovery attempt.",
+          reasoning:
+            combineReasoning(
+              "The previous test run failed and the agent has made a recovery attempt.",
+              memorySignal
+            ),
 
-            reasoning:
-              combineReasoning(
-                "The previous test run failed and the agent has made a recovery attempt.",
-                memorySignal
-              ),
+          nextAction:
+            "Run the test suite again.",
 
-            nextAction:
-              "Run the test suite again.",
+          tool: "testRunner",
+        };
+      }
 
-            tool: "testRunner",
-          };
-        }
+      if (
+        !completedTools.has("report")
+      ) {
 
-        if (
-          !completedTools.has("report")
-        ) {
+        return {
+          decision:
+            "Stop retrying and generate the final report.",
 
-          return {
-            decision:
-              "Stop retrying and generate the final report.",
+          reasoning:
+            combineReasoning(
+              "The maximum controlled test retry count has been reached.",
+              memorySignal
+            ),
 
-            reasoning:
-              combineReasoning(
-                "The maximum controlled test retry count has been reached.",
-                memorySignal
-              ),
+          nextAction:
+            "Generate the final agent report.",
 
-            nextAction:
-              "Generate the final agent report.",
-
-            tool: "report",
-          };
-        }
+          tool: "report",
+        };
       }
     }
   }
+}
 
   // =====================================================
   // PLAN STEP 5 FALLBACK
@@ -930,7 +932,6 @@ function extractFailureFile(
   if (
     context.testResults.length === 0
   ) {
-
     return undefined;
   }
 
@@ -939,22 +940,27 @@ function extractFailureFile(
       context.testResults.length - 1
     ];
 
-  const match =
+  const matches = [
     latestResult.match(
-      /tests[\\/][^\s"'`]+\.test\.ts/
-    );
+      /((?:tests|src)[\\/][A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)*\.ts)(?::\d+(?::\d+)?)?/m
+    ),
+  ];
 
-  if (
-    !match
+  for (
+    const match of matches
   ) {
-
-    return undefined;
+    if (
+      match &&
+      match[1]
+    ) {
+      return match[1].replace(
+        /\\/g,
+        "/"
+      );
+    }
   }
 
-  return match[0].replace(
-    /\\/g,
-    "/"
-  );
+  return undefined;
 }
 
 // =======================================================
