@@ -9,8 +9,11 @@ describe("AI Fixer Security", () => {
       "F:\\Chrome\\files\\AI-Software-Engineer"
     );
 
-    context.currentFilePath = "tests/project.test.ts";
-    context.currentFileContent = "test content";
+    context.currentFilePath =
+      "tests/project.test.ts";
+
+    context.currentFileContent =
+      "test content";
 
     const fix = generateLocalFix(context);
 
@@ -141,6 +144,34 @@ describe("AI Fixer Security", () => {
 
     expect(fix.explanation).toContain(
       "direct numeric test expectation"
+    );
+  });
+
+  it("fixes a direct string expectation mismatch", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath =
+      "tests/example.test.ts";
+
+    context.currentFileContent = `
+      expect("hello").toBe("world");
+    `;
+
+    const fix = generateLocalFix(context);
+
+    expect(fix.filePath).toBe(
+      "tests/example.test.ts"
+    );
+
+    expect(fix.fixedCode).toContain(
+      'expect("hello").toBe("hello")'
+    );
+
+    expect(fix.explanation).toContain(
+      "direct string test expectation"
     );
   });
 

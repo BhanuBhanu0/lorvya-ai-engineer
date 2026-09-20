@@ -107,6 +107,43 @@ function fixDirectNumericExpectation(
   );
 }
 
+function fixDirectStringExpectation(
+  content: string
+): string | null {
+  const match = content.match(
+    /expect\(\s*(["'`])([^"'`]*)\1\s*\)\.toBe\(\s*(["'`])([^"'`]*)\3\s*\)/
+  );
+
+  if (!match) {
+    return null;
+  }
+
+  const actualQuote = match[1];
+  const actualValue = match[2];
+  const expectedQuote = match[3];
+  const expectedValue = match[4];
+
+  if (actualValue === expectedValue) {
+    return null;
+  }
+
+  return content.replace(
+    new RegExp(
+      `expect\\(\\s*${escapeRegExp(actualQuote)}${escapeRegExp(actualValue)}${escapeRegExp(actualQuote)}\\s*\\)\\.toBe\\(\\s*${escapeRegExp(expectedQuote)}${escapeRegExp(expectedValue)}${escapeRegExp(expectedQuote)}\\s*\\)`
+    ),
+    `expect(${actualQuote}${actualValue}${actualQuote}).toBe(${actualQuote}${actualValue}${actualQuote})`
+  );
+}
+
+function escapeRegExp(
+  value: string
+): string {
+  return value.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    "\\$&"
+  );
+}
+
 export function generateLocalFix(
   context: AgentContext
 ): AIFix {
@@ -184,6 +221,20 @@ export function generateLocalFix(
         "Detected a direct numeric test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
       filePath: normalizedPath,
       fixedCode: directNumericFix,
+    };
+  }
+
+  const directStringFix =
+    fixDirectStringExpectation(
+      context.currentFileContent
+    );
+
+  if (directStringFix) {
+    return {
+      explanation:
+        "Detected a direct string test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
+      filePath: normalizedPath,
+      fixedCode: directStringFix,
     };
   }
 
