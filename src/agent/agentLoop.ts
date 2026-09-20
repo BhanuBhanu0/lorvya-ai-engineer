@@ -394,6 +394,31 @@ export async function runAgentLoop(
               "Agent stopped after reaching the maximum retry attempts."
             );
           }
+
+        } else {
+
+          // ====================================
+          // SUCCESSFUL VERIFICATION
+          // ====================================
+
+          context.observations.push(
+            `Plan step ${context.currentPlanStep}: verification passed successfully.`
+          );
+
+          console.log(
+            "\n=== VERIFICATION PASSED ==="
+          );
+
+          console.log(
+            "Tests passed successfully."
+          );
+
+          /*
+           * A successful verification means the
+           * fix is confirmed. The loop must continue
+           * so the Decision Engine can choose the
+           * next action, normally report generation.
+           */
         }
       }
 
@@ -516,9 +541,16 @@ export async function runAgentLoop(
       // PLAN COMPLETE
       // ========================================
 
+      /*
+       * Do not immediately stop after a successful
+       * verification. Give the Decision Engine one
+       * more cycle so it can select the final report.
+       */
+
       if (
         context.completedPlanSteps.length >=
-        context.analysisRequests.length
+        context.analysisRequests.length &&
+        selectedTool !== "testRunner"
       ) {
 
         console.log(

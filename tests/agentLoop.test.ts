@@ -235,4 +235,82 @@ describe("Agent Loop", () => {
       );
   });
 
+
+  it("applies a fix and verifies it with a successful test run", async () => {
+
+    makeDecisionMock
+      .mockReturnValueOnce({
+        decision: "fix",
+        reasoning: "Apply the recovery fix.",
+        nextAction: "edit the failing test",
+        tool: "fileEditor",
+        targetFile: "tests/project.test.ts"
+      })
+      .mockReturnValueOnce({
+        decision: "verify",
+        reasoning: "Run tests to verify the fix.",
+        nextAction: "run tests",
+        tool: "testRunner"
+      })
+      .mockReturnValueOnce({
+        decision: "report",
+        reasoning: "Fix verified successfully.",
+        nextAction: "generate report",
+        tool: "report"
+      });
+
+    analyzeFailureMock.mockReturnValue({
+      hasError: false,
+      nextAction: "none",
+      recommendedTool: "none"
+    });
+
+    executeToolMock
+      .mockResolvedValueOnce(
+        "File successfully written: tests/project.test.ts"
+      )
+      .mockResolvedValueOnce(
+        JSON.stringify({
+          success: true,
+          command: "npm test",
+          exitCode: 0,
+          stdout: "Tests passed",
+          stderr: ""
+        })
+      )
+      .mockResolvedValueOnce(
+        JSON.stringify({
+          task: "Fix failing test",
+          status: "completed"
+        })
+      );
+
+    const { runAgentLoop } =
+      await import("../src/agent/agentLoop.js");
+
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    const result =
+      await runAgentLoop(context);
+
+    expect(executeToolMock)
+      .toHaveBeenCalledTimes(3);
+
+    expect(context.toolHistory).toEqual([
+      "fileEditor",
+      "testRunner",
+      "report"
+    ]);
+
+    expect(context.completedPlanSteps.length)
+      .toBeGreaterThan(0);
+
+    expect(result).toContain(
+      "completed"
+    );
+  });
+
 });
