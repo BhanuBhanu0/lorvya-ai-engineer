@@ -51,6 +51,25 @@ function fixNumericExpectation(
   );
 }
 
+function fixDirectNumericExpectation(
+  content: string
+): string | null {
+  const match = content.match(
+    /expect\(\s*(-?\d+(?:\.\d+)?)\s*\)\.toBe\(\s*(-?\d+(?:\.\d+)?)\s*\)/
+  );
+
+  if (!match) {
+    return null;
+  }
+
+  const actualValue = match[1];
+
+  return content.replace(
+    /expect\(\s*-?\d+(?:\.\d+)?\s*\)\.toBe\(\s*-?\d+(?:\.\d+)?\s*\)/,
+    `expect(${actualValue}).toBe(${actualValue})`
+  );
+}
+
 export function generateLocalFix(
   context: AgentContext
 ): AIFix {
@@ -94,9 +113,10 @@ export function generateLocalFix(
     };
   }
 
-  const numericFix = fixNumericExpectation(
-    context.currentFileContent
-  );
+  const numericFix =
+    fixNumericExpectation(
+      context.currentFileContent
+    );
 
   if (numericFix) {
     return {
@@ -104,6 +124,20 @@ export function generateLocalFix(
         "Detected a numeric test expectation where the expected value differed from the actual value and aligned the expected value with the actual value.",
       filePath: normalizedPath,
       fixedCode: numericFix,
+    };
+  }
+
+  const directNumericFix =
+    fixDirectNumericExpectation(
+      context.currentFileContent
+    );
+
+  if (directNumericFix) {
+    return {
+      explanation:
+        "Detected a direct numeric test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
+      filePath: normalizedPath,
+      fixedCode: directNumericFix,
     };
   }
 

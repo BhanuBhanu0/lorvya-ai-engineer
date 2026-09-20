@@ -110,6 +110,34 @@ describe("AI Fixer Security", () => {
     );
   });
 
+  it("fixes a direct numeric expectation mismatch", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.currentFilePath =
+      "tests/example.test.ts";
+
+    context.currentFileContent = `
+      expect(42).toBe(10);
+    `;
+
+    const fix = generateLocalFix(context);
+
+    expect(fix.filePath).toBe(
+      "tests/example.test.ts"
+    );
+
+    expect(fix.fixedCode).toContain(
+      "expect(42).toBe(42)"
+    );
+
+    expect(fix.explanation).toContain(
+      "direct numeric test expectation"
+    );
+  });
+
   it("rejects a path traversal attempt", () => {
     const context = createAgentContext(
       "Fix the failing test",
@@ -130,8 +158,11 @@ describe("AI Fixer Security", () => {
       "F:\\Chrome\\files\\AI-Software-Engineer"
     );
 
-    context.currentFilePath = "C:\\Windows\\Temp\\outside.ts";
-    context.currentFileContent = "const value = 1;";
+    context.currentFilePath =
+      "C:\\Windows\\Temp\\outside.ts";
+
+    context.currentFileContent =
+      "const value = 1;";
 
     expect(() => generateLocalFix(context)).toThrow(
       "AI Fixer refused to modify a file outside the project directory."
