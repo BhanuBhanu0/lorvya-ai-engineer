@@ -65,9 +65,14 @@ export function analyzeFailure(
 
   console.log("Test failure detected.");
 
+  const failureDetails =
+    `${parsedResult.stdout}\n${parsedResult.stderr}`.trim();
+
   return {
     hasError: true,
-    errorMessage: latestResult,
+    errorMessage:
+      failureDetails ||
+      "The test command failed without output.",
     nextAction:
       "Investigate the test failure and identify the source of the problem.",
     recommendedTool: "fileReader",
