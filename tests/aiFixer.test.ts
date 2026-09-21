@@ -252,3 +252,30 @@ describe("AI Fixer Security", () => {
     );
   });
 });
+it("fixes a direct boolean expectation mismatch", () => {
+  const context = createAgentContext(
+    "Fix the failing test",
+    "F:\\Chrome\\files\\AI-Software-Engineer"
+  );
+
+  context.currentFilePath =
+    "tests/example.test.ts";
+
+  context.currentFileContent = `
+      expect(true).toBe(false);
+    `;
+
+  const fix = generateLocalFix(context);
+
+  expect(fix.filePath).toBe(
+    "tests/example.test.ts"
+  );
+
+  expect(fix.fixedCode).toContain(
+    "expect(true).toBe(true)"
+  );
+
+  expect(fix.explanation).toContain(
+    "direct boolean test expectation"
+  );
+});

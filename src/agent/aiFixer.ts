@@ -32,10 +32,6 @@ function isSafeFilePath(
   );
 }
 
-/**
- * Extract useful failure information from the
- * latest test result stored in the agent context.
- */
 function extractFailureInformation(
   context: AgentContext
 ): string {
@@ -100,10 +96,24 @@ function fixDirectNumericExpectation(
   }
 
   const actualValue = match[1];
+  const expectedValue = match[2];
+
+  if (actualValue === expectedValue) {
+    return null;
+  }
 
   return content.replace(
     /expect\(\s*-?\d+(?:\.\d+)?\s*\)\.toBe\(\s*-?\d+(?:\.\d+)?\s*\)/,
     `expect(${actualValue}).toBe(${actualValue})`
+  );
+}
+
+function escapeRegExp(
+  value: string
+): string {
+  return value.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    "\\$&"
   );
 }
 
@@ -135,12 +145,27 @@ function fixDirectStringExpectation(
   );
 }
 
-function escapeRegExp(
-  value: string
-): string {
-  return value.replace(
-    /[.*+?^${}()|[\]\\]/g,
-    "\\$&"
+function fixDirectBooleanExpectation(
+  content: string
+): string | null {
+  const match = content.match(
+    /expect\(\s*(true|false)\s*\)\.toBe\(\s*(true|false)\s*\)/
+  );
+
+  if (!match) {
+    return null;
+  }
+
+  const actualValue = match[1];
+  const expectedValue = match[2];
+
+  if (actualValue === expectedValue) {
+    return null;
+  }
+
+  return content.replace(
+    /expect\(\s*(true|false)\s*\)\.toBe\(\s*(true|false)\s*\)/,
+    `expect(${actualValue}).toBe(${actualValue})`
   );
 }
 
@@ -235,6 +260,20 @@ export function generateLocalFix(
         "Detected a direct string test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
       filePath: normalizedPath,
       fixedCode: directStringFix,
+    };
+  }
+
+  const directBooleanFix =
+    fixDirectBooleanExpectation(
+      context.currentFileContent
+    );
+
+  if (directBooleanFix) {
+    return {
+      explanation:
+        "Detected a direct boolean test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
+      filePath: normalizedPath,
+      fixedCode: directBooleanFix,
     };
   }
 
