@@ -31,7 +31,7 @@ describe("Gemini AI", () => {
           lowerMessage.includes("quota")
         ) {
           console.log(
-            "\nGemini API quota is currently exhausted."
+            "Gemini API quota is currently exhausted."
           );
 
           console.log(
@@ -62,12 +62,12 @@ describe("Gemini AI", () => {
           lowerMessage.includes(
             "etimedout"
           ) ||
-          lowerMessage.includes(
-            "econnreset"
-          )
-        ) {
+          lowerMessage.includes("econnreset") ||
+          lowerMessage.includes("503") ||
+          lowerMessage.includes("unavailable") ||
+          lowerMessage.includes("high demand")        ) {
           console.log(
-            "\nGemini service could not be reached."
+            "Gemini service could not be reached."
           );
 
           console.log(
@@ -88,3 +88,5 @@ describe("Gemini AI", () => {
     30000
   );
 });
+
+
