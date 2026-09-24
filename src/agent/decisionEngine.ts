@@ -3,9 +3,7 @@ import { analyzeFailure } from "./errorRecovery";
 
 export interface AIDecision {
   decision: string;
-
   reasoning: string;
-
   nextAction: string;
 
   tool:
@@ -56,9 +54,38 @@ export function makeDecision(
       recovery.hasError
     ) {
 
-      // =====================================================
+      // =================================================
+      // RECOVERY VERIFICATION
+      // =================================================
+
+      if (
+        context.toolHistory.at(-1) === "fileEditor" &&
+        Boolean(context.currentFileContent)
+      ) {
+
+        return {
+          decision:
+            "Verify the recovery code change.",
+
+          reasoning:
+            combineReasoning(
+              "A recovery code change was just applied. Run the tests again to verify the fix.",
+              memorySignal
+            ),
+
+          nextAction:
+            "Run the test suite again.",
+
+          tool: "testRunner",
+
+          targetFile:
+            context.currentFilePath,
+        };
+      }
+
+      // =================================================
       // STEP 23: RECOVERY CODE FIX
-      // =====================================================
+      // =================================================
 
       if (
         recovery.recommendedTool === "fileReader" &&
@@ -471,104 +498,104 @@ export function makeDecision(
     };
   }
 
- // =====================================================
-// TEST RESULTS
-// =====================================================
-
-if (
-  context.testResults.length > 0
-) {
-
-  const latestResult =
-    context.testResults[
-      context.testResults.length - 1
-    ];
-
-  const testResult =
-    parseTestResult(latestResult);
+  // =====================================================
+  // TEST RESULTS
+  // =====================================================
 
   if (
-    testResult
+    context.testResults.length > 0
   ) {
 
+    const latestResult =
+      context.testResults[
+        context.testResults.length - 1
+      ];
+
+    const testResult =
+      parseTestResult(latestResult);
+
     if (
-      testResult.success
+      testResult
     ) {
 
       if (
-        !completedTools.has("report")
+        testResult.success
       ) {
 
-        return {
-          decision:
-            "Tests passed. Generate the final report.",
+        if (
+          !completedTools.has("report")
+        ) {
 
-          reasoning:
-            combineReasoning(
-              "The latest test run completed successfully.",
-              memorySignal
-            ),
+          return {
+            decision:
+              "Tests passed. Generate the final report.",
 
-          nextAction:
-            "Generate the final agent report.",
+            reasoning:
+              combineReasoning(
+                "The latest test run completed successfully.",
+                memorySignal
+              ),
 
-          tool: "report",
-        };
-      }
+            nextAction:
+              "Generate the final agent report.",
 
-    } else {
+            tool: "report",
+          };
+        }
 
-      const testRuns =
-        context.toolHistory.filter(
-          (tool) =>
-            tool === "testRunner"
-        ).length;
+      } else {
 
-      if (
-        testRuns > 0 &&
-        testRuns < 2
-      ) {
+        const testRuns =
+          context.toolHistory.filter(
+            (tool) =>
+              tool === "testRunner"
+          ).length;
 
-        return {
-          decision:
-            "Run the tests again after the recovery attempt.",
+        if (
+          testRuns > 0 &&
+          testRuns < 2
+        ) {
 
-          reasoning:
-            combineReasoning(
-              "The previous test run failed and the agent has made a recovery attempt.",
-              memorySignal
-            ),
+          return {
+            decision:
+              "Run the tests again after the recovery attempt.",
 
-          nextAction:
-            "Run the test suite again.",
+            reasoning:
+              combineReasoning(
+                "The previous test run failed and the agent has made a recovery attempt.",
+                memorySignal
+              ),
 
-          tool: "testRunner",
-        };
-      }
+            nextAction:
+              "Run the test suite again.",
 
-      if (
-        !completedTools.has("report")
-      ) {
+            tool: "testRunner",
+          };
+        }
 
-        return {
-          decision:
-            "Stop retrying and generate the final report.",
+        if (
+          !completedTools.has("report")
+        ) {
 
-          reasoning:
-            combineReasoning(
-              "The maximum controlled test retry count has been reached.",
-              memorySignal
-            ),
+          return {
+            decision:
+              "Stop retrying and generate the final report.",
 
-          nextAction:
-            "Generate the final agent report.",
+            reasoning:
+              combineReasoning(
+                "The maximum controlled test retry count has been reached.",
+                memorySignal
+              ),
 
-          tool: "report",
-        };
+            nextAction:
+              "Generate the final agent report.",
+
+            tool: "report",
+          };
+        }
       }
     }
   }
-}
 
   // =====================================================
   // PLAN STEP 5 FALLBACK

@@ -209,3 +209,43 @@ describe("Decision Engine - Recovery Code Change", () => {
     );
   });
 });
+describe("Decision Engine - Recovery Verification", () => {
+  it("chooses testRunner after a recovery fix has been applied", () => {
+    const context = createAgentContext(
+      "Fix the failing test",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push(
+      "tests/project.test.ts"
+    );
+
+    context.toolHistory.push(
+      "projectScanner",
+      "fileReader",
+      "codeAnalyzer",
+      "fileEditor"
+    );
+
+    context.currentFilePath =
+      "tests/project.test.ts";
+
+    context.currentFileContent =
+      "const actualValue = 1;\nconst expectedValue = 1;";
+
+    context.testResults.push(
+      JSON.stringify({
+        success: false,
+        command: "npm test",
+        exitCode: 1,
+        stdout:
+          "tests/project.test.ts: expected 2 to be 1",
+        stderr: ""
+      })
+    );
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("testRunner");
+  });
+});
