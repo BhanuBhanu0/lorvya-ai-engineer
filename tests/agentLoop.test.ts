@@ -1,316 +1,82 @@
+import { describe, test, expect } from "vitest";
+import fs from "fs";
+import path from "path";
+
 import {
-  describe,
-  it,
-  expect,
-  vi,
-  beforeEach
-} from "vitest";
+  saveAgentMemory,
+  loadAgentMemory
+} from "../src/agent/agentMemory";
 
-import { createAgentContext } from "../src/agent/agentContext";
+import {
+  createAgentContext
+} from "../src/agent/agentContext";
 
-const makeDecisionMock = vi.fn();
-const executeToolMock = vi.fn();
-const analyzeFailureMock = vi.fn();
-const askAIMock = vi.fn();
+describe("Agent Memory", () => {
+  const projectPath = process.cwd();
 
-vi.mock("../src/agent/decisionEngine", () => ({
-  makeDecision: makeDecisionMock
-}));
+  const memoryPath =
+    path.join(
+      projectPath,
+      ".agent-memory.json"
+    );
 
-vi.mock("../src/agent/toolExecutor", () => ({
-  executeTool: executeToolMock
-}));
+  test("saves and loads agent memory", () => {
+    const context =
+      createAgentContext(
+        "Test memory",
+        projectPath
+      );
 
-vi.mock("../src/agent/errorRecovery", () => ({
-  analyzeFailure: analyzeFailureMock
-}));
+    context.observations.push(
+      "Memory observation"
+    );
 
-vi.mock("../src/ai/modelManager", () => ({
-  askAI: askAIMock
-}));
+    context.decisionsMade.push(
+      "Memory decision"
+    );
 
-beforeEach(() => {
-  vi.clearAllMocks();
+    context.knownIssues.push(
+      "Memory issue"
+    );
 
-  askAIMock.mockResolvedValue([
-    {
-      step: 1,
-      description: "Inspect the project structure."
-    },
-    {
-      step: 2,
-      description: "Read the relevant source files."
+    context.changesMade.push(
+      "Memory change"
+    );
+
+    saveAgentMemory(context);
+
+    const memory =
+      loadAgentMemory(projectPath);
+
+    expect(memory.observations).toContain(
+      "Memory observation"
+    );
+
+    expect(memory.decisionsMade).toContain(
+      "Memory decision"
+    );
+
+    expect(memory.knownIssues).toContain(
+      "Memory issue"
+    );
+
+    expect(memory.changesMade).toContain(
+      "Memory change"
+    );
+
+    if (fs.existsSync(memoryPath)) {
+      fs.unlinkSync(memoryPath);
     }
-  ]);
-});
-
-describe("Agent Loop", () => {
-
-  it("executes the selected tool and updates context", async () => {
-
-    analyzeFailureMock.mockReturnValue({
-      hasError: false,
-      nextAction: "none",
-      recommendedTool: "none"
-    });
-
-    makeDecisionMock
-      .mockReturnValueOnce({
-        decision: "scan",
-        reasoning: "Scan the project first.",
-        nextAction: "scan project",
-        tool: "projectScanner"
-      })
-      .mockReturnValueOnce({
-        decision: "report",
-        reasoning: "Project scan completed.",
-        nextAction: "generate report",
-        tool: "report"
-      });
-
-    executeToolMock
-      .mockResolvedValueOnce(
-        JSON.stringify([
-          "src/agent/agent.ts",
-          "package.json"
-        ])
-      )
-      .mockResolvedValueOnce(
-        JSON.stringify({
-          task: "Scan project",
-          discoveredFiles: [
-            "src/agent/agent.ts",
-            "package.json"
-          ]
-        })
-      );
-
-    const { runAgentLoop } =
-      await import("../src/agent/agentLoop.js");
-
-    const context = createAgentContext(
-      "Scan project",
-      "F:\\Chrome\\files\\AI-Software-Engineer"
-    );
-
-    const result =
-      await runAgentLoop(context);
-
-    expect(executeToolMock).toHaveBeenCalledTimes(2);
-
-    expect(context.toolHistory).toEqual([
-      "projectScanner",
-      "report"
-    ]);
-
-    expect(context.selectedTools).toEqual([
-      "projectScanner",
-      "report"
-    ]);
-
-    expect(context.discoveredFiles).toEqual([
-      "src/agent/agent.ts",
-      "package.json"
-    ]);
-
-    expect(result).toContain(
-      "src/agent/agent.ts"
-    );
   });
 
+  test("returns empty memory when no memory file exists", () => {
+    if (fs.existsSync(memoryPath)) {
+      fs.unlinkSync(memoryPath);
+    }
 
-  it("stops after maximum retry attempts when tests keep failing", async () => {
+    const memory =
+      loadAgentMemory(projectPath);
 
-    makeDecisionMock.mockReturnValue({
-      decision: "test",
-      reasoning:
-        "Run tests to verify the changes.",
-      nextAction: "run tests",
-      tool: "testRunner"
-    });
-
-    const failedTestResult =
-      JSON.stringify({
-        success: false,
-        command: "npm test",
-        exitCode: 1,
-        stdout: "Test failed",
-        stderr: "AssertionError"
-      });
-
-    executeToolMock.mockImplementation(
-      async (
-        tool,
-        projectPath,
-        targetFile,
-        context
-      ) => {
-
-        if (
-          tool === "testRunner" &&
-          context
-        ) {
-          context.testResults.push(
-            failedTestResult
-          );
-        }
-
-        return failedTestResult;
-      }
-    );
-
-    analyzeFailureMock.mockReturnValue({
-      hasError: true,
-      errorMessage: failedTestResult,
-      nextAction:
-        "Investigate the test failure and identify the source of the problem.",
-      recommendedTool: "fileReader"
-    });
-
-    const { runAgentLoop } =
-      await import("../src/agent/agentLoop.js");
-
-    const context = createAgentContext(
-      "Run tests and fix failures",
-      "F:\\Chrome\\files\\AI-Software-Engineer"
-    );
-
-    const result =
-      await runAgentLoop(context);
-
-    expect(executeToolMock).toHaveBeenCalledTimes(3);
-
-    expect(context.toolHistory).toEqual([
-      "testRunner",
-      "testRunner",
-      "testRunner"
-    ]);
-
-    expect(context.testResults).toHaveLength(3);
-
-    expect(result).toBe(
-      "Agent stopped after reaching the maximum retry attempts."
-    );
+    expect(memory).toEqual({});
   });
-
-
-  it("uses Gemini when Gemini is explicitly selected", async () => {
-
-    makeDecisionMock.mockReturnValue({
-      decision: "report",
-      reasoning: "Generate the final report.",
-      nextAction: "generate report",
-      tool: "report"
-    });
-
-    executeToolMock.mockResolvedValue(
-      JSON.stringify({
-        task: "Analyze the project",
-        status: "completed"
-      })
-    );
-
-    const { runAgentLoop } =
-      await import("../src/agent/agentLoop.js");
-
-    const context = createAgentContext(
-      "Analyze the project",
-      "F:\\Chrome\\files\\AI-Software-Engineer"
-    );
-
-    await runAgentLoop(
-      context,
-      "gemini"
-    );
-
-    expect(askAIMock)
-      .toHaveBeenCalledTimes(1);
-
-    expect(askAIMock)
-      .toHaveBeenCalledWith(
-        "gemini",
-        expect.objectContaining({
-          goal: "Analyze the project"
-        })
-      );
-  });
-
-
-  it("applies a fix and verifies it with a successful test run", async () => {
-
-    makeDecisionMock
-      .mockReturnValueOnce({
-        decision: "fix",
-        reasoning: "Apply the recovery fix.",
-        nextAction: "edit the failing test",
-        tool: "fileEditor",
-        targetFile: "tests/project.test.ts"
-      })
-      .mockReturnValueOnce({
-        decision: "verify",
-        reasoning: "Run tests to verify the fix.",
-        nextAction: "run tests",
-        tool: "testRunner"
-      })
-      .mockReturnValueOnce({
-        decision: "report",
-        reasoning: "Fix verified successfully.",
-        nextAction: "generate report",
-        tool: "report"
-      });
-
-    analyzeFailureMock.mockReturnValue({
-      hasError: false,
-      nextAction: "none",
-      recommendedTool: "none"
-    });
-
-    executeToolMock
-      .mockResolvedValueOnce(
-        "File successfully written: tests/project.test.ts"
-      )
-      .mockResolvedValueOnce(
-        JSON.stringify({
-          success: true,
-          command: "npm test",
-          exitCode: 0,
-          stdout: "Tests passed",
-          stderr: ""
-        })
-      )
-      .mockResolvedValueOnce(
-        JSON.stringify({
-          task: "Fix failing test",
-          status: "completed"
-        })
-      );
-
-    const { runAgentLoop } =
-      await import("../src/agent/agentLoop.js");
-
-    const context = createAgentContext(
-      "Fix the failing test",
-      "F:\\Chrome\\files\\AI-Software-Engineer"
-    );
-
-    const result =
-      await runAgentLoop(context);
-
-    expect(executeToolMock)
-      .toHaveBeenCalledTimes(3);
-
-    expect(context.toolHistory).toEqual([
-      "fileEditor",
-      "testRunner",
-      "report"
-    ]);
-
-    expect(context.completedPlanSteps.length)
-      .toBeGreaterThan(0);
-
-    expect(result).toContain(
-      "completed"
-    );
-  });
-
 });

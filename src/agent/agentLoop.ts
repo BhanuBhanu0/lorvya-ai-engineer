@@ -7,6 +7,10 @@ import {
   evaluateRetry
 } from "./retryController";
 import { askAI } from "../ai/modelManager";
+import {
+  loadAgentMemory,
+  saveAgentMemory
+} from "./agentMemory";
 
 export async function runAgentLoop(
   context: AgentContext,
@@ -18,10 +22,86 @@ export async function runAgentLoop(
   console.log("================================");
 
   // ============================================
+  // LOAD PREVIOUS AGENT MEMORY
+  // ============================================
+
+  const previousMemory =
+    loadAgentMemory(context.projectPath);
+
+  if (
+    previousMemory.observations ||
+    previousMemory.decisionsMade ||
+    previousMemory.knownIssues ||
+    previousMemory.changesMade ||
+    previousMemory.toolHistory
+  ) {
+
+    context.observations.push(
+      ...(previousMemory.observations ?? [])
+    );
+
+    context.decisionsMade.push(
+      ...(previousMemory.decisionsMade ?? [])
+    );
+
+    context.knownIssues.push(
+      ...(previousMemory.knownIssues ?? [])
+    );
+
+    context.changesMade.push(
+      ...(previousMemory.changesMade ?? [])
+    );
+
+    context.toolHistory.push(
+      ...(previousMemory.toolHistory ?? [])
+    );
+
+    context.observations.push(
+      "Previous agent memory loaded successfully."
+    );
+
+    console.log(
+      "\n=== AGENT MEMORY LOADED ==="
+    );
+
+    console.log(
+      `Previous observations: ${
+        previousMemory.observations?.length ?? 0
+      }`
+    );
+
+    console.log(
+      `Previous decisions: ${
+        previousMemory.decisionsMade?.length ?? 0
+      }`
+    );
+
+    console.log(
+      `Previous known issues: ${
+        previousMemory.knownIssues?.length ?? 0
+      }`
+    );
+
+    console.log(
+      `Previous changes: ${
+        previousMemory.changesMade?.length ?? 0
+      }`
+    );
+
+    console.log(
+      `Previous tool history: ${
+        previousMemory.toolHistory?.length ?? 0
+      }`
+    );
+  }
+
+  // ============================================
   // CREATE AGENT PLAN
   // ============================================
 
-  if (context.analysisRequests.length === 0) {
+  if (
+    context.analysisRequests.length === 0
+  ) {
 
     const plan = await askAI(
       model,
@@ -33,7 +113,8 @@ export async function runAgentLoop(
 
     context.analysisRequests =
       plan.map(
-        (planStep) => planStep.description
+        (planStep) =>
+          planStep.description
       );
   }
 
@@ -51,13 +132,18 @@ export async function runAgentLoop(
   // RETRY STATE
   // ============================================
 
-  const retryState = createRetryState();
+  const retryState =
+    createRetryState();
 
   // ============================================
   // AGENT LOOP
   // ============================================
 
-  for (let step = 1; step <= 10; step++) {
+  for (
+    let step = 1;
+    step <= 10;
+    step++
+  ) {
 
     // ==========================================
     // CURRENT PLAN STEP
@@ -134,6 +220,12 @@ export async function runAgentLoop(
     if (
       decision.tool === "none"
     ) {
+
+      saveAgentMemory(context);
+
+      console.log(
+        "\n=== AGENT MEMORY SAVED ==="
+      );
 
       console.log(
         "\n=== AGENT LOOP COMPLETE ==="
@@ -386,6 +478,12 @@ export async function runAgentLoop(
               "Retry Controller reached the maximum retry attempts."
             );
 
+            saveAgentMemory(context);
+
+            console.log(
+              "\n=== AGENT MEMORY SAVED ==="
+            );
+
             console.log(
               "Retry Controller stopped further retries."
             );
@@ -459,6 +557,16 @@ export async function runAgentLoop(
       }
 
       // ========================================
+      // SAVE AGENT MEMORY
+      // ========================================
+
+      saveAgentMemory(context);
+
+      console.log(
+        "\n=== AGENT MEMORY SAVED ==="
+      );
+
+      // ========================================
       // UPDATED CONTEXT
       // ========================================
 
@@ -530,6 +638,12 @@ export async function runAgentLoop(
         selectedTool === "report"
       ) {
 
+        saveAgentMemory(context);
+
+        console.log(
+          "\n=== AGENT MEMORY SAVED ==="
+        );
+
         console.log(
           "\n=== AGENT LOOP COMPLETE ==="
         );
@@ -552,6 +666,12 @@ export async function runAgentLoop(
         context.analysisRequests.length &&
         selectedTool !== "testRunner"
       ) {
+
+        saveAgentMemory(context);
+
+        console.log(
+          "\n=== AGENT MEMORY SAVED ==="
+        );
 
         console.log(
           "\n=== AGENT LOOP COMPLETE ==="
@@ -609,6 +729,13 @@ export async function runAgentLoop(
         console.error(error);
       }
 
+      // Save memory even when a tool fails.
+      saveAgentMemory(context);
+
+      console.log(
+        "\n=== AGENT MEMORY SAVED ==="
+      );
+
       return "Tool execution failed.";
     }
   }
@@ -619,6 +746,12 @@ export async function runAgentLoop(
 
   context.knownIssues.push(
     "Agent reached the maximum autonomous step limit."
+  );
+
+  saveAgentMemory(context);
+
+  console.log(
+    "\n=== AGENT MEMORY SAVED ==="
   );
 
   console.log(
