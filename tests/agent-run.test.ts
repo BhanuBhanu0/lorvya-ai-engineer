@@ -17,4 +17,53 @@ describe("AI Software Engineer Agent", () => {
     },
     30000
   );
+
+  it("rejects an empty task", async () => {
+    await expect(
+      runAgent(
+        "",
+        "F:\\Chrome\\files\\AI-Software-Engineer"
+      )
+    ).rejects.toThrow();
+  });
+
+  it("rejects a whitespace-only task", async () => {
+    await expect(
+      runAgent(
+        "   ",
+        "F:\\Chrome\\files\\AI-Software-Engineer"
+      )
+    ).rejects.toThrow();
+  });
+
+  it("rejects an empty project path", async () => {
+    await expect(
+      runAgent(
+        "Analyze the project.",
+        ""
+      )
+    ).rejects.toThrow();
+  });
+
+  it("rejects a non-existent project path", async () => {
+    await expect(
+      runAgent(
+        "Analyze the project.",
+        "F:\\Chrome\\files\\AI-Software-Engineer\\does-not-exist"
+      )
+    ).rejects.toThrow(
+      "Project path does not exist"
+    );
+  });
+
+  it("rejects a project path that points to a file", async () => {
+    await expect(
+      runAgent(
+        "Analyze the project.",
+        "F:\\Chrome\\files\\AI-Software-Engineer\\package.json"
+      )
+    ).rejects.toThrow(
+      "Project path must be a directory"
+    );
+  });
 });

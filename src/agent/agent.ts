@@ -1,3 +1,5 @@
+import fs from "fs";
+
 import {
   AgentContext,
   createAgentContext
@@ -129,6 +131,30 @@ export async function runAgent(
   task: string,
   projectPath: string
 ): Promise<string> {
+  if (!task || task.trim().length === 0) {
+    throw new Error(
+      "Agent task cannot be empty."
+    );
+  }
+
+  if (!projectPath || projectPath.trim().length === 0) {
+    throw new Error(
+      "Project path cannot be empty."
+    );
+  }
+
+  if (!fs.existsSync(projectPath)) {
+    throw new Error(
+      `Project path does not exist: ${projectPath}`
+    );
+  }
+
+  if (!fs.statSync(projectPath).isDirectory()) {
+    throw new Error(
+      "Project path must be a directory."
+    );
+  }
+
   console.log("\n================================");
   console.log("       AI SOFTWARE ENGINEER");
   console.log("================================");
