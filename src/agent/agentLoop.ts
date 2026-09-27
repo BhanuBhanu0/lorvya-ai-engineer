@@ -11,11 +11,27 @@ import {
   loadAgentMemory,
   saveAgentMemory
 } from "./agentMemory";
+import {
+  recordTaskHistory
+} from "./taskHistory";
 
 export async function runAgentLoop(
   context: AgentContext,
   model: "gemini" | "local" = "local"
 ): Promise<string> {
+
+  const recordHistory = (
+    success: boolean,
+    result: string
+  ): void => {
+    recordTaskHistory(
+      context.projectPath,
+      context.userRequest,
+      success,
+      context.changesMade,
+      result
+    );
+  };
 
   console.log("\n================================");
   console.log("          AGENT LOOP");
@@ -32,8 +48,7 @@ export async function runAgentLoop(
     previousMemory.observations ||
     previousMemory.decisionsMade ||
     previousMemory.knownIssues ||
-    previousMemory.changesMade ||
-    previousMemory.toolHistory
+    previousMemory.changesMade
   ) {
 
     context.observations.push(
@@ -50,10 +65,6 @@ export async function runAgentLoop(
 
     context.changesMade.push(
       ...(previousMemory.changesMade ?? [])
-    );
-
-    context.toolHistory.push(
-      ...(previousMemory.toolHistory ?? [])
     );
 
     context.observations.push(
@@ -85,12 +96,6 @@ export async function runAgentLoop(
     console.log(
       `Previous changes: ${
         previousMemory.changesMade?.length ?? 0
-      }`
-    );
-
-    console.log(
-      `Previous tool history: ${
-        previousMemory.toolHistory?.length ?? 0
       }`
     );
   }
@@ -220,6 +225,11 @@ export async function runAgentLoop(
     if (
       decision.tool === "none"
     ) {
+
+      recordHistory(
+        true,
+        decision.reasoning
+      );
 
       saveAgentMemory(context);
 
@@ -364,11 +374,6 @@ export async function runAgentLoop(
           );
         }
 
-        /*
-         * executeTool() already stores the
-         * test result in context.testResults.
-         */
-
         console.log(
           "\nTest result stored in Agent Context."
         );
@@ -478,6 +483,11 @@ export async function runAgentLoop(
               "Retry Controller reached the maximum retry attempts."
             );
 
+            recordHistory(
+              false,
+              "Agent stopped after reaching the maximum retry attempts."
+            );
+
             saveAgentMemory(context);
 
             console.log(
@@ -510,13 +520,6 @@ export async function runAgentLoop(
           console.log(
             "Tests passed successfully."
           );
-
-          /*
-           * A successful verification means the
-           * fix is confirmed. The loop must continue
-           * so the Decision Engine can choose the
-           * next action, normally report generation.
-           */
         }
       }
 
@@ -638,6 +641,11 @@ export async function runAgentLoop(
         selectedTool === "report"
       ) {
 
+        recordHistory(
+          true,
+          result
+        );
+
         saveAgentMemory(context);
 
         console.log(
@@ -655,17 +663,16 @@ export async function runAgentLoop(
       // PLAN COMPLETE
       // ========================================
 
-      /*
-       * Do not immediately stop after a successful
-       * verification. Give the Decision Engine one
-       * more cycle so it can select the final report.
-       */
-
       if (
         context.completedPlanSteps.length >=
         context.analysisRequests.length &&
         selectedTool !== "testRunner"
       ) {
+
+        recordHistory(
+          true,
+          result
+        );
 
         saveAgentMemory(context);
 
@@ -729,7 +736,11 @@ export async function runAgentLoop(
         console.error(error);
       }
 
-      // Save memory even when a tool fails.
+      recordHistory(
+        false,
+        "Tool execution failed."
+      );
+
       saveAgentMemory(context);
 
       console.log(
@@ -748,6 +759,14 @@ export async function runAgentLoop(
     "Agent reached the maximum autonomous step limit."
   );
 
+  const finalResult =
+    "Agent reached the maximum number of steps (10) without completing the task.";
+
+  recordHistory(
+    false,
+    finalResult
+  );
+
   saveAgentMemory(context);
 
   console.log(
@@ -762,7 +781,5 @@ export async function runAgentLoop(
     "Maximum autonomous steps reached."
   );
 
-  return (
-    "Agent reached the maximum number of steps (10) without completing the task."
-  );
+  return finalResult;
 }
