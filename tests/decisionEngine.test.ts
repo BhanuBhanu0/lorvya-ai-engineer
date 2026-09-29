@@ -264,3 +264,28 @@ expect(decision.targetFile).toBe(
 
 });
 });
+describe("Decision Engine - Plan Progress", () => {
+  it("uses completed plan steps to continue the plan", () => {
+    const context = createAgentContext(
+      "Analyze the project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push(
+      "src/agent/example.ts"
+    );
+
+    context.completedPlanSteps.push(1);
+
+    context.toolHistory.push(
+      "projectScanner"
+    );
+
+    const decision =
+      makeDecision(context);
+
+    expect(decision.tool).toBe(
+      "fileReader"
+    );
+  });
+});
