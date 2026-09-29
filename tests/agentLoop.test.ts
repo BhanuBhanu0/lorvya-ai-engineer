@@ -48,16 +48,16 @@ beforeEach(() => {
     fs.unlinkSync(memoryPath);
   }
 
-  askAIMock.mockResolvedValue([
-    {
-      step: 1,
-      description: "Inspect the project structure."
-    },
-    {
-      step: 2,
-      description: "Read the relevant source files."
-    }
-  ]);
+  askAIMock.mockResolvedValue(
+    Array.from(
+      { length: 20 },
+      (_, index) => ({
+        step: index + 1,
+        description:
+          `Autonomous analysis step ${index + 1}.`
+      })
+    )
+  );
 });
 
 afterEach(() => {
@@ -332,6 +332,50 @@ describe("Agent Loop", () => {
 
     expect(result).toContain(
       "completed"
+    );
+  });
+
+
+  it("stops after the maximum autonomous step limit", async () => {
+
+    makeDecisionMock.mockReturnValue({
+      decision: "analyze",
+      reasoning:
+        "Continue analyzing the project.",
+      nextAction: "continue analysis",
+      tool: "codeAnalyzer"
+    });
+
+    executeToolMock.mockResolvedValue(
+      "Analysis completed."
+    );
+
+    analyzeFailureMock.mockReturnValue({
+      hasError: false,
+      nextAction: "continue",
+      recommendedTool: "codeAnalyzer"
+    });
+
+    const { runAgentLoop } =
+      await import("../src/agent/agentLoop.js");
+
+    const context = createAgentContext(
+      "Analyze the project continuously",
+      projectPath
+    );
+
+    const result =
+      await runAgentLoop(context);
+
+    expect(executeToolMock)
+      .toHaveBeenCalledTimes(10);
+
+    expect(result).toBe(
+      "Agent reached the maximum number of steps (10) without completing the task."
+    );
+
+    expect(context.knownIssues).toContain(
+      "Agent reached the maximum autonomous step limit."
     );
   });
 

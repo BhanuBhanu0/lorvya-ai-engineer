@@ -15,6 +15,8 @@ import {
   recordTaskHistory
 } from "./taskHistory";
 
+const MAX_AUTONOMOUS_STEPS = 10;
+
 export async function runAgentLoop(
   context: AgentContext,
   model: "gemini" | "local" = "local"
@@ -146,7 +148,7 @@ export async function runAgentLoop(
 
   for (
     let step = 1;
-    step <= 10;
+    step <= MAX_AUTONOMOUS_STEPS;
     step++
   ) {
 
@@ -760,7 +762,7 @@ export async function runAgentLoop(
   );
 
   const finalResult =
-    "Agent reached the maximum number of steps (10) without completing the task.";
+    `Agent reached the maximum number of steps (${MAX_AUTONOMOUS_STEPS}) without completing the task.`;
 
   recordHistory(
     false,
