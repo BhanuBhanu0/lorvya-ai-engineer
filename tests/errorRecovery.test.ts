@@ -69,3 +69,21 @@ describe("Error Recovery", () => {
     expect(result.recommendedTool).toBe("report");
   });
 });
+  it("detects an invalid test result", () => {
+    const context = createAgentContext(
+      "Investigate the test result",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.testResults.push(
+      "invalid test result data"
+    );
+
+    const result = analyzeFailure(context);
+
+    expect(result.hasError).toBe(true);
+    expect(result.recommendedTool).toBe("fileReader");
+    expect(result.nextAction).toBe(
+      "Investigate the invalid test result."
+    );
+  });
