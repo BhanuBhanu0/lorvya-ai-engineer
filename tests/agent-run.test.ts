@@ -1,4 +1,16 @@
-import { describe, it, expect } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  vi
+} from "vitest";
+
+vi.mock("../src/ai/geminiAnalyzer", () => ({
+  analyzeWithGemini: vi.fn().mockResolvedValue(
+    "SCAN_PROJECT"
+  )
+}));
+
 import { runAgent } from "../src/agent/agent";
 
 describe("AI Software Engineer Agent", () => {
