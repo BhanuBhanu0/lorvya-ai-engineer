@@ -1,9 +1,23 @@
 import express from "express";
+import path from "path";
 import { runAgent } from "../agent/agent";
 
 const app = express();
 
 app.use(express.json());
+
+const webPath = path.join(
+  process.cwd(),
+  "src/web"
+);
+
+app.use(express.static(webPath));
+
+app.get("/", (_req, res) => {
+  res.sendFile(
+    path.join(webPath, "index.html")
+  );
+});
 
 app.get("/api/health", (_req, res) => {
   res.json({
