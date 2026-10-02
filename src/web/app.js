@@ -85,7 +85,6 @@ async function sendTask() {
                 );
 
         addMessage(result, "agent");
-
     } catch (error) {
         addMessage(
             `Error: ${error.message}`,
