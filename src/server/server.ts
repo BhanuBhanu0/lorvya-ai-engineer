@@ -1,6 +1,7 @@
 import express from "express";
 import path from "path";
 import { runAgent } from "../agent/agent";
+import authRoutes from "../auth/authRoutes";
 
 const app = express();
 
@@ -19,12 +20,23 @@ app.get("/", (_req, res) => {
   );
 });
 
+/* Authentication */
+
+app.use(
+  "/api/auth",
+  authRoutes
+);
+
+/* Health */
+
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
     service: "AI Software Engineer"
   });
 });
+
+/* AI Agent */
 
 app.post("/api/agent", async (req, res) => {
   try {
