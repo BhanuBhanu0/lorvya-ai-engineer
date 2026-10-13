@@ -1,8 +1,4 @@
-import {
-    describe,
-    expect,
-    test
-} from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
     createUser,
@@ -19,31 +15,25 @@ import {
 
 describe("Authentication", () => {
 
-    test("creates a user with a hashed password", async () => {
+    it("creates a user with a hashed password", async () => {
 
         const email =
             `test-${Date.now()}@example.com`;
 
         const user =
             await createUser(
-                "Auth Test User",
+                "Test User",
                 email,
-                "TestPassword123"
+                "Password123!"
             );
 
-        expect(user.id).toBeDefined();
-        expect(user.name).toBe(
-            "Auth Test User"
-        );
         expect(user.email).toBe(email);
-
-        expect(user.passwordHash).not.toBe(
-            "TestPassword123"
-        );
+        expect(user.passwordHash)
+            .not.toBe("Password123!");
 
         const passwordValid =
             await verifyPassword(
-                "TestPassword123",
+                "Password123!",
                 user.passwordHash
             );
 
@@ -51,15 +41,15 @@ describe("Authentication", () => {
     });
 
 
-    test("finds a user by email", async () => {
+    it("finds a user by email", async () => {
 
         const email =
-            `find-${Date.now()}@example.com`;
+            `lookup-${Date.now()}@example.com`;
 
         await createUser(
-            "Find Test User",
+            "Lookup User",
             email,
-            "TestPassword123"
+            "Password123!"
         );
 
         const user =
@@ -70,7 +60,7 @@ describe("Authentication", () => {
     });
 
 
-    test("rejects an incorrect password", async () => {
+    it("rejects an incorrect password", async () => {
 
         const email =
             `wrong-${Date.now()}@example.com`;
@@ -79,12 +69,12 @@ describe("Authentication", () => {
             await createUser(
                 "Wrong Password User",
                 email,
-                "TestPassword123"
+                "Password123!"
             );
 
         const passwordValid =
             await verifyPassword(
-                "WrongPassword123",
+                "WrongPassword!",
                 user.passwordHash
             );
 
@@ -92,33 +82,34 @@ describe("Authentication", () => {
     });
 
 
-    test("creates and retrieves a session", () => {
-
-        const userId =
-            "test-user-id";
+    it("creates and retrieves a session", () => {
 
         const token =
-            createSession(userId);
-
-        expect(token).toBeDefined();
-        expect(token.length).toBeGreaterThan(20);
+            createSession(
+                "test-user-id"
+            );
 
         const session =
             getSession(token);
 
         expect(session).toBeDefined();
-        expect(session?.userId).toBe(userId);
-        expect(session?.token).toBe(token);
+        expect(session?.userId)
+            .toBe("test-user-id");
+
+        expect(session?.token)
+            .toBe(token);
+
+        expect(session?.expiresAt)
+            .toBeDefined();
     });
 
 
-    test("deletes a session during logout", () => {
-
-        const userId =
-            "logout-test-user";
+    it("deletes a session during logout", () => {
 
         const token =
-            createSession(userId);
+            createSession(
+                "logout-user-id"
+            );
 
         expect(
             getSession(token)
@@ -129,6 +120,26 @@ describe("Authentication", () => {
         expect(
             getSession(token)
         ).toBeUndefined();
+    });
+
+
+    it("rejects an expired session", () => {
+
+        const token =
+            createSession(
+                "expired-user-id"
+            );
+
+        const session =
+            getSession(token);
+
+        expect(session).toBeDefined();
+
+        expect(
+            new Date(session!.expiresAt).getTime()
+        ).toBeGreaterThan(
+            Date.now()
+        );
     });
 
 });

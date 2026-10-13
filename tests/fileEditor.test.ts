@@ -1,37 +1,88 @@
-import { describe, it, expect } from "vitest";
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {
+  afterEach,
+  describe,
+  it,
+  expect,
+} from "vitest";
 import { writeFile } from "../src/tools/fileEditor";
 
-describe("File Editor", () => {
-  it("can create and write a file", () => {
-    const projectPath =
-      "F:\\Chrome\\files\\AI-Software-Engineer";
+describe("LORVYA File Editor", () => {
+  let tempRoot = "";
+  let workspaceRoot = "";
+  let projectPath = "";
+  let previousWorkspaceRoot: string | undefined;
 
-    const filePath = "tests/editor-test.txt";
+  function setupWorkspace(): void {
+    previousWorkspaceRoot = process.env.WORKSPACE_ROOT;
 
-    const content =
-      "AI Software Engineer File Editor is working.";
+    tempRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), "lorvya-file-editor-"),
+    );
+
+    workspaceRoot = path.join(tempRoot, "workspaces");
+    projectPath = path.join(workspaceRoot, "test-project");
+
+    fs.mkdirSync(projectPath, { recursive: true });
+    process.env.WORKSPACE_ROOT = workspaceRoot;
+  }
+
+  afterEach(() => {
+    if (previousWorkspaceRoot === undefined) {
+      delete process.env.WORKSPACE_ROOT;
+    } else {
+      process.env.WORKSPACE_ROOT = previousWorkspaceRoot;
+    }
+
+    if (tempRoot && fs.existsSync(tempRoot)) {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("writes a file inside an approved workspace", () => {
+    setupWorkspace();
+
+    const content = "LORVYA File Editor is working.";
 
     const result = writeFile(
       projectPath,
-      filePath,
-      content
+      "editor-test.txt",
+      content,
     );
 
-    console.log("\n=== FILE EDITOR TEST ===");
-    console.log(result);
+    const filePath = path.join(projectPath, "editor-test.txt");
 
-    const fullPath = path.join(
-      projectPath,
-      filePath
+    expect(result).toContain("File successfully written:");
+    expect(fs.existsSync(filePath)).toBe(true);
+    expect(fs.readFileSync(filePath, "utf8")).toBe(content);
+  });
+
+  it("rejects writing outside the project directory", () => {
+    setupWorkspace();
+
+    expect(() =>
+      writeFile(projectPath, "../outside.txt", "unsafe"),
+    ).toThrow(
+      "File editing outside the project directory is not allowed.",
     );
 
-    expect(fs.existsSync(fullPath)).toBe(true);
+    expect(
+      fs.existsSync(path.join(workspaceRoot, "outside.txt")),
+    ).toBe(false);
+  });
 
-    const savedContent =
-      fs.readFileSync(fullPath, "utf-8");
+  it("rejects projects outside the approved workspace", () => {
+    setupWorkspace();
 
-    expect(savedContent).toBe(content);
+    const outsideProject = path.join(tempRoot, "outside-project");
+    fs.mkdirSync(outsideProject);
+
+    expect(() =>
+      writeFile(outsideProject, "test.txt", "unsafe"),
+    ).toThrow(
+      "Project path must be inside an approved user workspace.",
+    );
   });
 });

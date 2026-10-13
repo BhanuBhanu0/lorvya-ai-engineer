@@ -1,83 +1,129 @@
+
 import express from "express";
-import path from "path";
+import path from "node:path";
+import { rateLimit } from "express-rate-limit";
+
 import { runAgent } from "../agent/agent";
 import authRoutes from "../auth/authRoutes";
+import {
+  requireAuth,
+  type AuthenticatedRequest,
+} from "../auth/authMiddleware";
+import { getUserWorkspace } from "./workspaceManager";
 
 const app = express();
 
-app.use(express.json());
+const MAX_TASK_LENGTH = 10_000;
 
-const webPath = path.join(
-  process.cwd(),
-  "src/web"
-);
+app.disable("x-powered-by");
+
+app.use(express.json({ limit: "1mb" }));
+
+const webPath = path.join(process.cwd(), "src/web");
 
 app.use(express.static(webPath));
 
 app.get("/", (_req, res) => {
-  res.sendFile(
-    path.join(webPath, "index.html")
-  );
+  res.sendFile(path.join(webPath, "index.html"));
 });
 
 /* Authentication */
-
-app.use(
-  "/api/auth",
-  authRoutes
-);
+app.use("/api/auth", authRoutes);
 
 /* Health */
-
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
-    service: "AI Software Engineer"
+    service: "AI Software Engineer",
   });
 });
 
+/* Agent request rate limiter */
+const agentRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many agent requests. Please try again later.",
+  },
+});
+
 /* AI Agent */
+app.post(
+  "/api/agent",
+  requireAuth,
+  agentRateLimit,
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const { task } = req.body ?? {};
 
-app.post("/api/agent", async (req, res) => {
-  try {
-    const { task, projectPath } = req.body;
+      if (
+        typeof task !== "string" ||
+        task.trim().length === 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "A non-empty task is required.",
+        });
+      }
 
-    if (
-      typeof task !== "string" ||
-      typeof projectPath !== "string"
-    ) {
-      return res.status(400).json({
-        error:
-          "task and projectPath must both be strings."
+      if (task.length > MAX_TASK_LENGTH) {
+        return res.status(400).json({
+          success: false,
+          error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+        });
+      }
+
+      if (!req.userId) {
+        return res.status(401).json({
+          success: false,
+          error: "Authentication required.",
+        });
+      }
+
+      // Always select the workspace using the authenticated user.
+      // Never trust a project path supplied by the browser.
+      const projectPath = getUserWorkspace(req.userId);
+
+      const result = await runAgent(task.trim(), projectPath);
+
+      return res.json({
+        success: true,
+        result,
+      });
+    } catch (error) {
+      console.error(
+        "Agent request failed:",
+        error instanceof Error
+          ? error.message
+          : "Unknown server error.",
+      );
+
+      return res.status(500).json({
+        success: false,
+        error: "The agent could not complete the request.",
       });
     }
+  },
+);
 
-    const result = await runAgent(
-      task,
-      projectPath
+export default app;
+
+// Start the server only when this file is run directly.
+const entryFile = process.argv[1]
+  ? path.resolve(process.argv[1])
+  : "";
+
+const currentFile = path.resolve(__filename);
+
+if (entryFile === currentFile) {
+  const PORT = Number(process.env.PORT) || 3000;
+
+  app.listen(PORT, () => {
+    console.log(
+      `AI Software Engineer API running on http://localhost:${PORT}`,
     );
-
-    return res.json({
-      success: true,
-      result
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Unknown server error.";
-
-    return res.status(500).json({
-      success: false,
-      error: message
-    });
-  }
-});
-
-const PORT = 3000;
-
-app.listen(PORT, () => {
-  console.log(
-    `AI Software Engineer API running on http://localhost:${PORT}`
-  );
-});
+  });
+}

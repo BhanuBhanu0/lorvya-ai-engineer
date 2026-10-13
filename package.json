@@ -5,13 +5,16 @@
   "main": "src/agent/index.ts",
   "scripts": {
     "dev": "tsx src/agent/index.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "tsx src/server/server.ts",
+    "test:unit": "vitest run --exclude tests/gemini.test.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.1"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

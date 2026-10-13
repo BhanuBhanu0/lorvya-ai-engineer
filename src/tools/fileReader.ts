@@ -1,25 +1,112 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
+
+function isPathInside(parent: string, candidate: string): boolean {
+  const relative = path.relative(parent, candidate);
+
+  return (
+    relative !== "" &&
+    relative !== ".." &&
+    !relative.startsWith(".." + path.sep) &&
+    !path.isAbsolute(relative)
+  );
+}
+
+function getApprovedWorkspaceRoot(): string {
+  const configuredRoot =
+    process.env.WORKSPACE_ROOT ??
+    path.join(process.cwd(), "workspaces");
+
+  fs.mkdirSync(configuredRoot, { recursive: true });
+
+  return fs.realpathSync(configuredRoot);
+}
 
 export async function readFile(
   projectPath: string,
-  filePath: string
+  targetFile: string,
 ): Promise<string> {
-  const fullPath = path.isAbsolute(filePath)
-    ? filePath
-    : path.join(projectPath, filePath);
-
-  console.log(`Reading file: ${fullPath}`);
-
-  if (!fs.existsSync(fullPath)) {
-    throw new Error(`File not found: ${fullPath}`);
+  if (
+    typeof projectPath !== "string" ||
+    projectPath.trim() === "" ||
+    typeof targetFile !== "string" ||
+    targetFile.trim() === ""
+  ) {
+    throw new Error("Invalid file reading arguments.");
   }
 
-  const stats = fs.statSync(fullPath);
+  const workspaceRoot = getApprovedWorkspaceRoot();
+  const project = path.resolve(projectPath);
 
-  if (!stats.isFile()) {
-    throw new Error(`Path is not a file: ${fullPath}`);
+  if (!isPathInside(workspaceRoot, project)) {
+    throw new Error(
+      "Project path must be inside an approved user workspace.",
+    );
   }
 
-  return fs.readFileSync(fullPath, "utf-8");
+  if (!fs.existsSync(project)) {
+    throw new Error("Project directory does not exist.");
+  }
+
+  // Reject symbolic links in the project path.
+  const relativeProject = path.relative(workspaceRoot, project);
+  let current = workspaceRoot;
+
+  for (const part of relativeProject.split(path.sep)) {
+    if (!part) continue;
+
+    current = path.join(current, part);
+    const stats = fs.lstatSync(current);
+
+    if (stats.isSymbolicLink()) {
+      throw new Error("Symbolic links are not allowed.");
+    }
+  }
+
+  const realProject = fs.realpathSync(project);
+
+  if (!isPathInside(workspaceRoot, realProject)) {
+    throw new Error("Project path resolves outside the workspace.");
+  }
+
+  if (!fs.statSync(realProject).isDirectory()) {
+    throw new Error("Project path must be a directory.");
+  }
+
+  const filePath = path.resolve(realProject, targetFile);
+
+  if (!isPathInside(realProject, filePath)) {
+    throw new Error(
+      "File reading outside the project directory is not allowed.",
+    );
+  }
+
+  // Check each path component to reject symbolic links.
+  const relativeFile = path.relative(realProject, filePath);
+  const parts = relativeFile.split(path.sep);
+  current = realProject;
+
+  for (let i = 0; i < parts.length; i++) {
+    current = path.join(current, parts[i]);
+
+    if (!fs.existsSync(current)) {
+      throw new Error("File does not exist.");
+    }
+
+    const stats = fs.lstatSync(current);
+
+    if (stats.isSymbolicLink()) {
+      throw new Error("Reading through symbolic links is not allowed.");
+    }
+
+    if (i < parts.length - 1 && !stats.isDirectory()) {
+      throw new Error("A parent path component is not a directory.");
+    }
+
+    if (i === parts.length - 1 && !stats.isFile()) {
+      throw new Error("Target must be a regular file.");
+    }
+  }
+
+  return fs.promises.readFile(filePath, "utf8");
 }

@@ -1,17 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
     <title>AI Software Engineer</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
+<body>
     <div class="app">
 
+        <!-- SIDEBAR -->
         <aside class="sidebar">
-
             <div class="logo">
                 AI Software Engineer
             </div>
@@ -22,21 +27,88 @@
 
             <div class="sidebar-bottom">
 
-                <button id="settingsButton" class="settings-button">
+                <button
+                    id="settingsButton"
+                    class="settings-button"
+                >
                     ⚙ Settings
                 </button>
 
-                <button id="accountButton" class="account-button">
-                    👤 Account
+                <button
+                    id="accountButton"
+                    class="account-button"
+                >
+                    <span class="account-button-icon">👤</span>
+
+                    <span class="account-button-info">
+                        <span
+                            id="sidebarAccountName"
+                            class="account-button-name"
+                        >
+                            Account
+                        </span>
+
+                        <span
+                            id="sidebarAccountEmail"
+                            class="account-button-email"
+                        >
+                            Not signed in
+                        </span>
+                    </span>
                 </button>
+
+                <!-- PROFILE MENU -->
+                <div id="profileMenu" class="profile-menu">
+
+                    <div class="profile-menu-user">
+                        <div
+                            id="profileMenuAvatar"
+                            class="profile-menu-avatar"
+                        >
+                            👤
+                        </div>
+
+                        <div class="profile-menu-user-info">
+                            <strong id="profileMenuName">
+                                Guest User
+                            </strong>
+
+                            <span id="profileMenuEmail">
+                                Not signed in
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="profile-menu-divider"></div>
+
+                    <button
+                        id="profileButton"
+                        class="profile-menu-item"
+                    >
+                        👤 Profile
+                    </button>
+
+                    <button
+                        id="profileSettingsButton"
+                        class="profile-menu-item"
+                    >
+                        ⚙ Settings
+                    </button>
+
+                    <button
+                        id="profileLogoutButton"
+                        class="profile-menu-item profile-logout"
+                    >
+                        🚪 Log Out
+                    </button>
+                </div>
 
                 <span>AI Software Engineer</span>
                 <span>Local Agent</span>
-
             </div>
-
         </aside>
 
+        <!-- MAIN -->
         <main class="main">
 
             <header class="topbar">
@@ -44,32 +116,22 @@
                 <span id="status">Offline</span>
             </header>
 
+            <!-- CHAT -->
             <section id="chat" class="chat">
-
                 <div class="welcome">
-
                     <h2>What can I help you build?</h2>
 
                     <p>
-                        Ask the AI Software Engineer to analyze,
-                        inspect, test, or work on your project.
+                        Ask the AI Software Engineer to
+                        analyze, inspect, test, or work
+                        on your project.
                     </p>
-
                 </div>
-
             </section>
 
+            <!-- TASK INPUT: NO CLIENT-SUPPLIED PROJECT PATH -->
             <div class="input-area">
-
-                <input
-                    id="projectPath"
-                    type="text"
-                    placeholder="Project path"
-                    value="F:\Chrome\files\AI-Software-Engineer"
-                >
-
                 <div class="input-row">
-
                     <textarea
                         id="taskInput"
                         placeholder="Ask your AI Software Engineer..."
@@ -79,53 +141,32 @@
                     <button id="sendButton">
                         Send
                     </button>
-
                 </div>
-
             </div>
 
         </main>
 
-
-        <!-- Settings Panel -->
-
+        <!-- SETTINGS PANEL -->
         <div id="settingsPanel" class="settings-panel">
 
             <div class="settings-header">
-
                 <h2>Settings</h2>
-
-                <button id="closeSettings">
-                    ×
-                </button>
-
+                <button id="closeSettings">×</button>
             </div>
 
             <div class="settings-content">
 
-
-                <!-- Account -->
-
+                <!-- ACCOUNT -->
                 <div class="settings-section">
-
                     <h2>Account</h2>
 
                     <div class="account-card">
-
-                        <div class="account-avatar">
-                            👤
-                        </div>
+                        <div class="account-avatar">👤</div>
 
                         <div>
-                            <h3 id="accountName">
-                                Guest User
-                            </h3>
-
-                            <p id="accountEmail">
-                                Not signed in
-                            </p>
+                            <h3 id="accountName">Guest User</h3>
+                            <p id="accountEmail">Not signed in</p>
                         </div>
-
                     </div>
 
                     <button
@@ -141,81 +182,54 @@
                     >
                         Create Account
                     </button>
-
                 </div>
 
-
-                <!-- Appearance -->
-
+                <!-- APPEARANCE -->
                 <div class="settings-section">
-
                     <h2>Appearance</h2>
 
                     <div class="setting-item">
-
                         <div>
                             <h3>Theme</h3>
-
                             <p>
-                                Choose the appearance of the application.
+                                Choose the appearance
+                                of the application.
                             </p>
                         </div>
 
                         <select id="themeSelect">
-
-                            <option value="dark">
-                                Dark
-                            </option>
-
-                            <option value="light">
-                                Light
-                            </option>
-
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
                         </select>
-
                     </div>
-
                 </div>
 
-
                 <!-- AI -->
-
                 <div class="settings-section">
-
                     <h2>AI</h2>
 
                     <div class="setting-item">
-
                         <div>
                             <h3>AI Model</h3>
-
                             <p>
-                                Select the AI model used by the agent.
+                                Select the AI model
+                                used by the agent.
                             </p>
                         </div>
 
                         <select id="modelSelect">
-
-                            <option value="gemini">
-                                Gemini
-                            </option>
-
-                            <option value="local">
-                                Local
-                            </option>
-
+                            <option value="gemini">Gemini</option>
+                            <option value="local">Local</option>
                         </select>
-
                     </div>
 
                     <div class="setting-item">
-
                         <div>
                             <h3>Autonomous Agent</h3>
-
                             <p>
-                                Allow the agent to continue working
-                                through multiple steps automatically.
+                                Allow the agent to continue
+                                working through multiple
+                                steps automatically.
                             </p>
                         </div>
 
@@ -224,43 +238,19 @@
                             type="checkbox"
                             checked
                         >
-
                     </div>
-
                 </div>
 
-
-                <!-- Project -->
-
+                <!-- PROJECT -->
                 <div class="settings-section">
-
                     <h2>Project</h2>
 
                     <div class="setting-item">
-
-                        <div>
-                            <h3>Default Project Path</h3>
-
-                            <p>
-                                Path used when starting a new task.
-                            </p>
-                        </div>
-
-                        <input
-                            id="defaultPath"
-                            type="text"
-                            value="F:\Chrome\files\AI-Software-Engineer"
-                        >
-
-                    </div>
-
-                    <div class="setting-item">
-
                         <div>
                             <h3>Auto Run Tests</h3>
-
                             <p>
-                                Automatically run tests after changes.
+                                Automatically run tests
+                                after changes.
                             </p>
                         </div>
 
@@ -269,25 +259,19 @@
                             type="checkbox"
                             checked
                         >
-
                     </div>
-
                 </div>
 
-
-                <!-- Notifications -->
-
+                <!-- NOTIFICATIONS -->
                 <div class="settings-section">
-
                     <h2>Notifications</h2>
 
                     <div class="setting-item">
-
                         <div>
                             <h3>Task Notifications</h3>
-
                             <p>
-                                Show notifications when tasks finish.
+                                Show notifications when
+                                tasks finish.
                             </p>
                         </div>
 
@@ -296,17 +280,12 @@
                             type="checkbox"
                             checked
                         >
-
                     </div>
-
                 </div>
 
-
-                <!-- Privacy -->
-
+                <!-- PRIVACY & SECURITY -->
                 <div class="settings-section">
-
-                    <h2>Privacy & Security</h2>
+                    <h2>Privacy &amp; Security</h2>
 
                     <button
                         id="clearChatButton"
@@ -321,37 +300,84 @@
                     >
                         Clear Local Settings
                     </button>
-
                 </div>
 
-
-                <!-- About -->
-
+                <!-- ABOUT -->
                 <div class="about-section">
-
                     <h2>About</h2>
-
-                    <p>
-                        AI Software Engineer
-                    </p>
-
-                    <span>
-                        Local Agent • v1.0.0
-                    </span>
-
+                    <p>AI Software Engineer</p>
+                    <span>Local Agent • v1.0.0</span>
                 </div>
 
             </div>
-
         </div>
 
+        <!-- PROFILE MODAL -->
+        <div id="profileModal" class="profile-modal">
 
-        <!-- Account Modal -->
+            <div class="profile-modal-card">
 
-        <div
-            id="accountModal"
-            class="account-modal"
-        >
+                <button
+                    id="closeProfileModal"
+                    class="profile-modal-close"
+                >
+                    ×
+                </button>
+
+                <div class="profile-modal-header">
+                    <div
+                        id="profileModalAvatar"
+                        class="profile-modal-avatar"
+                    >
+                        👤
+                    </div>
+
+                    <h2 id="profileModalName">Guest User</h2>
+                    <p id="profileModalEmail">Not signed in</p>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Name</span>
+                    <strong id="profileDetailName">Guest User</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Email</span>
+                    <strong id="profileDetailEmail">Not signed in</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Account Status
+                    </span>
+                    <strong id="profileDetailStatus">
+                        Signed out
+                    </strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Member Since
+                    </span>
+                    <strong id="profileDetailCreated">—</strong>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <button
+                    id="profileModalLogoutButton"
+                    class="profile-modal-logout"
+                >
+                    🚪 Log Out
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ACCOUNT / AUTH MODAL -->
+        <div id="accountModal" class="account-modal">
 
             <div class="account-modal-card">
 
@@ -364,18 +390,13 @@
 
                 <div class="login-view">
 
-                    <div class="login-logo">
-                        AI
-                    </div>
+                    <div class="login-logo">AI</div>
 
-                    <h2 id="authTitle">
-                        Welcome back
-                    </h2>
+                    <h2 id="authTitle">Welcome back</h2>
 
                     <p id="authSubtitle">
                         Sign in to your AI Software Engineer account.
                     </p>
-
 
                     <input
                         id="authName"
@@ -399,7 +420,6 @@
                         placeholder="Password"
                     >
 
-
                     <button
                         id="emailAuthButton"
                         class="auth-primary-button"
@@ -407,11 +427,9 @@
                         Log In
                     </button>
 
-
                     <div class="auth-divider">
                         <span>OR</span>
                     </div>
-
 
                     <button
                         id="googleAuthButton"
@@ -421,7 +439,6 @@
                         Continue with Google
                     </button>
 
-
                     <button
                         id="githubAuthButton"
                         class="social-auth-button"
@@ -430,9 +447,7 @@
                         Continue with GitHub
                     </button>
 
-
                     <p class="auth-switch">
-
                         <span id="authSwitchText">
                             Don't have an account?
                         </span>
@@ -440,18 +455,15 @@
                         <button id="authSwitchButton">
                             Sign Up
                         </button>
-
                     </p>
 
                 </div>
-
             </div>
-
         </div>
 
     </div>
 
     <script src="app.js"></script>
-
 </body>
+
 </html>

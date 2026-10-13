@@ -1,80 +1,113 @@
-import {
-  describe,
-  it,
-  expect
-} from "vitest";
 
-import express from "express";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
+vi.mock("../src/agent/agent", () => ({
+  runAgent: vi.fn().mockResolvedValue("Agent test result"),
+}));
+
+vi.mock("../src/server/workspaceManager", () => ({
+  getUserWorkspace: vi.fn((userId: string) =>
+    `C:/test-workspaces/${userId}`
+  ),
+}));
+
+import app from "../src/server/server";
 import { runAgent } from "../src/agent/agent";
+import { getUserWorkspace } from "../src/server/workspaceManager";
+import { createSession, deleteSession } from "../src/auth/authSession";
 
-const app = express();
+describe("Real API server", () => {
+  const tokens: string[] = [];
 
-app.use(express.json());
+  afterEach(() => {
+    vi.clearAllMocks();
 
-app.get("/api/health", (_req, res) => {
-  res.json({
-    status: "ok",
-    service: "AI Software Engineer"
-  });
-});
-
-app.post("/api/agent", async (req, res) => {
-  try {
-    const { task, projectPath } = req.body;
-
-    if (
-      typeof task !== "string" ||
-      typeof projectPath !== "string"
-    ) {
-      return res.status(400).json({
-        error:
-          "task and projectPath must both be strings."
-      });
+    for (const token of tokens.splice(0)) {
+      deleteSession(token);
     }
+  });
 
-    const result = await runAgent(
-      task,
-      projectPath
-    );
-
-    return res.json({
-      success: true,
-      result
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Unknown server error.";
-
-    return res.status(500).json({
-      success: false,
-      error: message
-    });
-  }
-});
-
-describe("API server", () => {
   it("returns a healthy status", async () => {
-    const response = await request(app)
-      .get("/api/health");
+    const response = await request(app).get("/api/health");
 
     expect(response.status).toBe(200);
     expect(response.body.status).toBe("ok");
   });
 
-  it("rejects an invalid agent request", async () => {
+  it("rejects an unauthenticated agent request", async () => {
     const response = await request(app)
       .post("/api/agent")
-      .send({
-        task: "Analyze the project."
-      });
+      .send({ task: "Analyze the project." });
+
+    expect(response.status).toBe(401);
+    expect(runAgent).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid session token", async () => {
+    const response = await request(app)
+      .post("/api/agent")
+      .set("Authorization", "Bearer invalid-token")
+      .send({ task: "Analyze the project." });
+
+    expect(response.status).toBe(401);
+    expect(runAgent).not.toHaveBeenCalled();
+  });
+
+  it("rejects an empty task for an authenticated user", async () => {
+    const userId = "11111111-1111-4111-8111-111111111111";
+    const token = createSession(userId);
+    tokens.push(token);
+
+    const response = await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ task: "   " });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toBe(
-      "task and projectPath must both be strings."
+    expect(runAgent).not.toHaveBeenCalled();
+  });
+
+  it("uses the authenticated user's workspace, not a client-supplied path", async () => {
+    const userId = "22222222-2222-4222-8222-222222222222";
+    const token = createSession(userId);
+    tokens.push(token);
+
+    const response = await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        task: "Analyze the project.",
+        projectPath: "C:/another-users-private-files",
+      });
+
+    expect(response.status).toBe(200);
+    expect(getUserWorkspace).toHaveBeenCalledWith(userId);
+    expect(runAgent).toHaveBeenCalledWith(
+      "Analyze the project.",
+      `C:/test-workspaces/${userId}`
     );
+  });
+
+  it("assigns separate workspaces to different authenticated users", async () => {
+    const userA = "33333333-3333-4333-8333-333333333333";
+    const userB = "44444444-4444-4444-8444-444444444444";
+
+    const tokenA = createSession(userA);
+    const tokenB = createSession(userB);
+    tokens.push(tokenA, tokenB);
+
+    await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${tokenA}`)
+      .send({ task: "Analyze project A." });
+
+    await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${tokenB}`)
+      .send({ task: "Analyze project B." });
+
+    expect(getUserWorkspace).toHaveBeenNthCalledWith(1, userA);
+    expect(getUserWorkspace).toHaveBeenNthCalledWith(2, userB);
   });
 });

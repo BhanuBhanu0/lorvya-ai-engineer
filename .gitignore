@@ -1,11 +1,21 @@
+﻿
 node_modules/
 .env
 .env.*
 !.env.example
+
 dist/
 build/
 .vscode/
 *.log
+
 # Agent runtime persistence
 .agent-memory.json
 .agent-history.json
+
+# Private local data
+/data/*.json
+
+# Local backup files
+*.backup
+

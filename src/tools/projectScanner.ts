@@ -1,3 +1,4 @@
+
 import fs from "fs";
 import path from "path";
 
@@ -7,9 +8,61 @@ export interface ProjectFile {
   type: "file" | "directory";
 }
 
+const IGNORED_DIRECTORIES = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".venv",
+  "venv",
+  "coverage",
+]);
+
+const IGNORED_FILES = new Set([
+  ".agent-history.json",
+  ".agent-memory.json",
+  "agent-output.txt",
+  "users.json",
+  "sessions.json",
+]);
+
+function shouldIgnore(name: string): boolean {
+  // Exclude environment files and common secret files.
+  if (
+    name === ".env" ||
+    name.startsWith(".env.") ||
+    name === ".env.example"
+  ) {
+    return true;
+  }
+
+  if (IGNORED_FILES.has(name)) {
+    return true;
+  }
+
+  // Exclude private keys and certificate files.
+  if (
+    /\.(pem|key|p12|pfx)$/i.test(name) ||
+    name === "id_rsa" ||
+    name === "id_ed25519"
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 export function scanProject(projectPath: string): ProjectFile[] {
-  if (!fs.existsSync(projectPath)) {
-    throw new Error(`Project path does not exist: ${projectPath}`);
+  const resolvedProjectPath = path.resolve(projectPath);
+
+  if (!fs.existsSync(resolvedProjectPath)) {
+    throw new Error(
+      `Project path does not exist: ${resolvedProjectPath}`
+    );
+  }
+
+  if (!fs.statSync(resolvedProjectPath).isDirectory()) {
+    throw new Error("Project path must be a directory.");
   }
 
   const results: ProjectFile[] = [];
@@ -20,13 +73,21 @@ export function scanProject(projectPath: string): ProjectFile[] {
     });
 
     for (const entry of entries) {
-      const fullPath = path.join(currentPath, entry.name);
+      if (shouldIgnore(entry.name)) {
+        continue;
+      }
 
-      // Ignore unnecessary folders
       if (
         entry.isDirectory() &&
-        ["node_modules", ".git", "dist", "build"].includes(entry.name)
+        IGNORED_DIRECTORIES.has(entry.name)
       ) {
+        continue;
+      }
+
+      const fullPath = path.join(currentPath, entry.name);
+
+      // Do not follow symbolic links.
+      if (entry.isSymbolicLink()) {
         continue;
       }
 
@@ -38,7 +99,7 @@ export function scanProject(projectPath: string): ProjectFile[] {
         });
 
         scan(fullPath);
-      } else {
+      } else if (entry.isFile()) {
         results.push({
           name: entry.name,
           path: fullPath,
@@ -48,7 +109,7 @@ export function scanProject(projectPath: string): ProjectFile[] {
     }
   }
 
-  scan(projectPath);
+  scan(resolvedProjectPath);
 
   return results;
 }
