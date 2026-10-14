@@ -22,3 +22,7 @@ build/
 
 # Private Day 3 backup
 /data/day3-backup/
+
+# Day 3 recovery backups
+/src/auth/authSession.ts.day3-backup
+/tests/auth.test.ts.day3-backup
