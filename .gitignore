@@ -19,3 +19,6 @@ build/
 # Local backup files
 *.backup
 
+
+# Private Day 3 backup
+/data/day3-backup/
