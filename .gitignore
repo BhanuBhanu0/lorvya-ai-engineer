@@ -29,3 +29,6 @@ build/
 
 # Step 63 session backup
 /src/auth/authSession.ts.step63-backup
+
+# Generated test coverage reports
+/coverage/
