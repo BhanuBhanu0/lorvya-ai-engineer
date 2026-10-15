@@ -1,4 +1,4 @@
-import fs from "fs";
+﻿import fs from "fs";
 import path from "path";
 import bcrypt from "bcryptjs";
 
@@ -10,26 +10,27 @@ export interface User {
     createdAt: string;
 }
 
-const dataDirectory = path.join(
-    process.cwd(),
-    "data"
-);
+function getDataDirectory(): string {
+    return path.resolve(
+        process.env.AUTH_DATA_DIR ??
+        path.join(process.cwd(), "data")
+    );
+}
 
-const usersFile = path.join(
-    dataDirectory,
-    "users.json"
-);
+function getUsersFile(): string {
+    return path.join(getDataDirectory(), "users.json");
+}
 
 function ensureUserFile(): void {
-    if (!fs.existsSync(dataDirectory)) {
-        fs.mkdirSync(dataDirectory, {
+    if (!fs.existsSync(getDataDirectory())) {
+        fs.mkdirSync(getDataDirectory(), {
             recursive: true
         });
     }
 
-    if (!fs.existsSync(usersFile)) {
+    if (!fs.existsSync(getUsersFile())) {
         fs.writeFileSync(
-            usersFile,
+            getUsersFile(),
             "[]",
             "utf8"
         );
@@ -41,7 +42,7 @@ function readUsers(): User[] {
 
     const content =
         fs.readFileSync(
-            usersFile,
+            getUsersFile(),
             "utf8"
         );
 
@@ -54,7 +55,7 @@ function writeUsers(
     ensureUserFile();
 
     fs.writeFileSync(
-        usersFile,
+        getUsersFile(),
         JSON.stringify(
             users,
             null,

@@ -1,4 +1,4 @@
-import fs from "fs";
+﻿import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 
@@ -9,15 +9,16 @@ interface Session {
     expiresAt: string;
 }
 
-const dataDirectory = path.join(
-    process.cwd(),
-    "data"
-);
+function getDataDirectory(): string {
+    return path.resolve(
+        process.env.AUTH_DATA_DIR ??
+        path.join(process.cwd(), "data")
+    );
+}
 
-const sessionsFile = path.join(
-    dataDirectory,
-    "sessions.json"
-);
+function getSessionsFile(): string {
+    return path.join(getDataDirectory(), "sessions.json");
+}
 
 const SESSION_DURATION_MS =
     7 * 24 * 60 * 60 * 1000;
@@ -25,15 +26,15 @@ const SESSION_DURATION_MS =
 
 function ensureSessionFile(): void {
 
-    if (!fs.existsSync(dataDirectory)) {
-        fs.mkdirSync(dataDirectory, {
+    if (!fs.existsSync(getDataDirectory())) {
+        fs.mkdirSync(getDataDirectory(), {
             recursive: true
         });
     }
 
-    if (!fs.existsSync(sessionsFile)) {
+    if (!fs.existsSync(getSessionsFile())) {
         fs.writeFileSync(
-            sessionsFile,
+            getSessionsFile(),
             "[]",
             "utf8"
         );
@@ -47,7 +48,7 @@ function readSessions(): Session[] {
 
     const content =
         fs.readFileSync(
-            sessionsFile,
+            getSessionsFile(),
             "utf8"
         );
 
@@ -64,7 +65,7 @@ function writeSessions(
     ensureSessionFile();
 
     fs.writeFileSync(
-        sessionsFile,
+        getSessionsFile(),
         JSON.stringify(
             sessions,
             null,

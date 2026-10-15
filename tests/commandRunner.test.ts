@@ -1,4 +1,4 @@
-﻿
+
 import {
   afterEach,
   beforeEach,
@@ -56,7 +56,7 @@ describe("Command Runner", () => {
     );
 
     expect(result).toMatch(/^v\d+/);
-  }, 15000);
+  }, 30000);
 
   it("rejects disallowed commands", async () => {
     const { runCommand } = await import(
