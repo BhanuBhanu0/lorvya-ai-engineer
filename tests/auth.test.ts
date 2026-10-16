@@ -1,4 +1,4 @@
-﻿import fs from "node:fs";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -60,6 +60,18 @@ describe("Authentication", () => {
         expect(await verifyPassword("WrongPassword!", user.passwordHash)).toBe(false);
     });
 
+    it("creates a session token with a 64-character hexadecimal format", () => {
+        const token = createSession("format-test-user");
+
+        expect(token).toMatch(/^[a-f0-9]{64}$/);
+    });
+
+    it("creates unique tokens for separate sessions", () => {
+        const firstToken = createSession("unique-test-user");
+        const secondToken = createSession("unique-test-user");
+
+        expect(secondToken).not.toBe(firstToken);
+    });
     it("creates and retrieves a session", () => {
         const token = createSession("test-user-id");
         const session = getSession(token);

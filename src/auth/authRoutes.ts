@@ -21,13 +21,31 @@ import {
     AuthenticatedRequest
 } from "./authMiddleware";
 
+import { rateLimit } from "express-rate-limit";
+
 const router = express.Router();
+const signupRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => process.env.NODE_ENV === "test"
+});
+
+const loginRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => process.env.NODE_ENV === "test"
+});
 
 
 /* Signup */
 
 router.post(
     "/signup",
+    signupRateLimit,
     async (
         req: Request,
         res: Response
@@ -113,6 +131,7 @@ router.post(
 
 router.post(
     "/login",
+    loginRateLimit,
     async (
         req: Request,
         res: Response

@@ -32,3 +32,11 @@ build/
 
 # Generated test coverage reports
 /coverage/
+
+# Timestamped and SaaS recovery backups
+*.bak
+*.saas-backup
+
+# Day-specific test recovery backups
+*.day5-backup
+*.day6-backup
