@@ -2871,3 +2871,74 @@ body.light-theme .new-task, body.light-theme .settings-button {
     .profile-modal-card, .account-modal-card { border-radius: 18px; }
 
 }
+/* ==========================================
+   LORVYA — PREMIUM BRAND FINISH
+   ========================================== */
+
+:root {
+    --lorvya-violet: #8b7cff;
+    --lorvya-cyan: #55d6e8;
+    --lorvya-border: rgba(153, 143, 255, 0.18);
+}
+
+.logo {
+    letter-spacing: 0.06em;
+    font-weight: 800;
+    color: #f3f0ff;
+    text-shadow: 0 0 22px rgba(139, 124, 255, 0.16);
+}
+
+.sidebar {
+    border-right-color: var(--lorvya-border);
+}
+
+.chat {
+    scrollbar-color: rgba(139, 124, 255, 0.35) transparent;
+}
+
+#sendButton {
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+#sendButton:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(139, 124, 255, 0.22);
+    filter: brightness(1.08);
+}
+
+.settings-button,
+.account-button,
+.new-task {
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.settings-button:hover,
+.account-button:hover {
+    border-color: var(--lorvya-border);
+}
+
+.auth-primary-button {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.auth-primary-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(139, 124, 255, 0.18);
+}
+
+:focus-visible {
+    outline: 2px solid var(--lorvya-cyan);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
