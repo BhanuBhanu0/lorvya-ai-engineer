@@ -34,7 +34,7 @@ app.use("/api/auth", authRoutes);
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
-    service: "AI Software Engineer",
+    service: "LORVYA",
   });
 });
 
@@ -123,7 +123,7 @@ if (entryFile === currentFile) {
 
   app.listen(PORT, () => {
     console.log(
-      `AI Software Engineer API running on http://localhost:${PORT}`,
+      `LORVYA API running on http://localhost:${PORT}`,
     );
   });
 }

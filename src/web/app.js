@@ -2,7 +2,7 @@
 "use strict";
 
 /* =========================================================
-   AI SOFTWARE ENGINEER — PREMIUM FRONTEND
+   LORVYA — PREMIUM FRONTEND
    ========================================================= */
 
 /* DOM elements */
@@ -200,7 +200,7 @@ function clearChat() {
         <div class="welcome">
             <h2>What can I help you build?</h2>
             <p>
-                Ask the AI Software Engineer to analyze, inspect,
+                Ask the LORVYA to analyze, inspect,
                 test, or work on your project.
             </p>
         </div>
@@ -228,7 +228,7 @@ async function sendTask() {
 
     if (!auth?.token) {
         addMessage(
-            "Please log in before using the AI Software Engineer.",
+            "Please log in before using the LORVYA.",
             "agent"
         );
 
@@ -328,7 +328,7 @@ function showNotification(message) {
         "Notification" in window &&
         Notification.permission === "granted"
     ) {
-        new Notification("AI Software Engineer", {
+        new Notification("LORVYA", {
             body: message
         });
     }
@@ -425,7 +425,7 @@ function setAuthMode(mode) {
 
         if (authSubtitle) {
             authSubtitle.textContent =
-                "Create an account for your AI Software Engineer.";
+                "Create an account for your LORVYA.";
         }
 
         if (authName) authName.style.display = "block";
@@ -446,7 +446,7 @@ function setAuthMode(mode) {
 
         if (authSubtitle) {
             authSubtitle.textContent =
-                "Sign in to your AI Software Engineer account.";
+                "Sign in to your LORVYA account.";
         }
 
         if (authName) authName.style.display = "none";
