@@ -72,4 +72,32 @@ describe("Gemini Decision Processor", () => {
       "package.json"
     );
   });
+
+  it("recognizes FINISH even when the explanation mentions another action", () => {
+    const context = createAgentContext(
+      "Finish the task",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push("package.json");
+
+    const decision = createDecisionFromGemini(
+      context,
+      "FINISH\n\nThe next step might otherwise be to read a file."
+    );
+
+    expect(decision.tool).toBe("report");
+  });
+
+  it("handles an empty Gemini response safely", () => {
+    const context = createAgentContext(
+      "Analyze the project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    const decision = createDecisionFromGemini(context, "");
+
+    expect(decision).toBeDefined();
+    expect(decision.tool).toBeDefined();
+  });
 });

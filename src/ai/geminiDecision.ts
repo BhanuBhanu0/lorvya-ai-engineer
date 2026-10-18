@@ -17,6 +17,18 @@ export function createDecisionFromGemini(
   const analysisText =
     analysis.toLowerCase().trim();
 
+  // Give an exact FINISH action token priority over its explanation.
+  const firstLine = analysis.trim().split(/\r?\n/, 1)[0].trim().toLowerCase();
+
+  if (firstLine === "finish") {
+    return {
+      decision: "Finish the task.",
+      reasoning: "Gemini determined that the requested task is complete.",
+      nextAction: "Return the collected project results.",
+      tool: "report"
+    };
+  }
+
 
   // =====================================================
   // 1. SCAN PROJECT
