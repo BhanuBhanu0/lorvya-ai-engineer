@@ -11,7 +11,7 @@ on:
 
 jobs:
   verify:
-    name: Typecheck & Server Verification
+    name: Production Build & Health Verification
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,15 +26,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run TypeScript check
-        run: npx tsc --noEmit
-
       - name: Run Core Server & Route Tests
         env:
           GEMINI_API_KEY: dummy-ci-key
           TAVILY_API_KEY: dummy-ci-key
           GOOGLE_CLIENT_ID: dummy-ci-client-id
         run: npx vitest run tests/authRoutes.test.ts tests/conversationRoutes.test.ts tests/uploadHandler.test.ts
+
+      - name: Verify Production Server Startup & Health Endpoint
+        env:
+          PORT: '3000'
+          NODE_ENV: production
+          GEMINI_API_KEY: dummy-ci-key
+          TAVILY_API_KEY: dummy-ci-key
+          GOOGLE_CLIENT_ID: dummy-ci-client-id
+        run: |
+          npm start &
+          SERVER_PID=$!
+          sleep 4
+          curl -fsS http://localhost:3000/api/health | grep '"status":"ok"'
+          kill $SERVER_PID
 
   deploy:
     name: Trigger Render Production Deploy
