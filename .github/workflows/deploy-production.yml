@@ -1,0 +1,54 @@
+name: LORVYA CI & Production Deploy
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Typecheck & Server Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Run Core Server & Route Tests
+        env:
+          GEMINI_API_KEY: dummy-ci-key
+          TAVILY_API_KEY: dummy-ci-key
+          GOOGLE_CLIENT_ID: dummy-ci-client-id
+        run: npx vitest run tests/authRoutes.test.ts tests/conversationRoutes.test.ts tests/uploadHandler.test.ts
+
+  deploy:
+    name: Trigger Render Production Deploy
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Deploy Hook (if configured)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Render production deploy hook triggered."
+          else
+            echo "RENDER_DEPLOY_HOOK_URL not set; Render native Git autoDeploy handles deployment."
+          fi
