@@ -1,0 +1,1541 @@
+﻿LORVYA AUTONOMOUS EXECUTION SAFETY REVIEW
+Generated: 2026-11-22T15:51:14.7250150+05:30
+READ ONLY - NO SOURCE FILES WILL BE MODIFIED
+
+==================================================
+FILE: src\agent\decisionEngine.ts
+==================================================
+SHA256: 9105584D8D9D7E592DE010A1CDBD676BC391BC5A95B56E1E2FCE6C986A4F7E27
+
+import { AgentContext } from "./agentContext";
+import { analyzeFailure } from "./errorRecovery";
+
+export interface AIDecision {
+  decision: string;
+  reasoning: string;
+  nextAction: string;
+
+  tool:
+    | "projectScanner"
+    | "codeAnalyzer"
+    | "fileReader"
+    | "fileEditor"
+    | "commandRunner"
+    | "testRunner"
+    | "report"
+    | "none";
+
+  targetFile?: string;
+}
+
+export function makeDecision(
+  context: AgentContext
+): AIDecision {
+
+  const completedTools =
+    new Set(context.toolHistory);
+
+  const memorySignal =
+    getMemorySignal(context);
+
+  // =====================================================
+  // PLAN-AWARE EXECUTION
+  // =====================================================
+
+  const planStep =
+    getCurrentPlanStep(context);
+
+  // =====================================================
+
+  // READ-ONLY REQUEST SAFEGUARD
+  // Once inspection and analysis have run, do not enter editing or recovery-edit paths.
+  if (
+    isExplicitReadOnlyRequest(context.userRequest) &&
+    completedTools.has("projectScanner") &&
+    completedTools.has("codeAnalyzer") &&
+    !completedTools.has("fileEditor")
+  ) {
+    return {
+      decision: "Report read-only analysis findings.",
+      reasoning:
+        "The request explicitly prohibits modifications. Inspection and analysis are complete, so no editing tool will be selected.",
+      nextAction: "Generate the final report without modifying files.",
+      tool: "report",
+    };
+  }
+  // RECOVERY HAS PRIORITY
+  // =====================================================
+
+  const failureFile =
+    extractFailureFile(context);
+
+  if (
+    context.testResults.length > 0
+  ) {
+
+    const recovery =
+      analyzeFailure(context);
+
+    if (
+      recovery.hasError
+    ) {
+
+      // =================================================
+      // RECOVERY VERIFICATION
+      // =================================================
+
+      if (
+        context.toolHistory.at(-1) === "fileEditor" &&
+        Boolean(context.currentFileContent)
+      ) {
+
+        return {
+          decision:
+            "Verify the recovery code change.",
+
+          reasoning:
+            combineReasoning(
+              "A recovery code change was just applied. Run the tests again to verify the fix.",
+              memorySignal
+            ),
+
+          nextAction:
+            "Run the test suite again.",
+
+          tool: "testRunner",
+
+          targetFile:
+            context.currentFilePath,
+        };
+      }
+
+      // =================================================
+      // STEP 23: RECOVERY CODE FIX
+      // =================================================
+
+      if (
+        recovery.recommendedTool === "fileReader" &&
+        completedTools.has("fileReader") &&
+        completedTools.has("codeAnalyzer") &&
+        !completedTools.has("fileEditor")
+      ) {
+
+        const recoveryFailureFile =
+          extractFailureFile(context) ||
+          context.currentFilePath;
+
+        if (
+          recoveryFailureFile
+        ) {
+
+          return {
+            decision:
+              "Apply the recovery fix identified during failure investigation.",
+
+            reasoning:
+              combineReasoning(
+                recovery.errorMessage,
+                memorySignal
+              ),
+
+            nextAction:
+              `Edit ${recoveryFailureFile} to apply the recovery fix.`,
+
+            tool: "fileEditor",
+
+            targetFile:
+              recoveryFailureFile,
+          };
+        }
+      }
+
+      if (
+        recovery.recommendedTool === "fileReader"
+      ) {
+
+        const recoveryFailureFile =
+          failureFile ||
+          context.currentFilePath;
+
+        if (
+          recoveryFailureFile
+        ) {
+
+          return {
+            decision:
+              "Recover from the test failure.",
+
+            reasoning:
+              combineReasoning(
+                recovery.errorMessage,
+                memorySignal
+              ),
+
+            nextAction:
+              recovery.nextAction,
+
+            tool: "fileReader",
+
+            targetFile:
+              recoveryFailureFile,
+          };
+        }
+      }
+
+      if (
+        recovery.recommendedTool === "codeAnalyzer"
+      ) {
+
+        return {
+          decision:
+            "Analyze the failure before continuing.",
+
+          reasoning:
+            combineReasoning(
+              recovery.errorMessage,
+              memorySignal
+            ),
+
+          nextAction:
+            recovery.nextAction,
+
+          tool: "codeAnalyzer",
+
+          targetFile:
+            context.currentFilePath,
+        };
+      }
+
+      if (
+        recovery.recommendedTool === "report"
+      ) {
+
+        return {
+          decision:
+            "Stop recovery and generate the final report.",
+
+          reasoning:
+            combineReasoning(
+              recovery.errorMessage,
+              memorySignal
+            ),
+
+          nextAction:
+            recovery.nextAction,
+
+          tool: "report",
+        };
+      }
+    }
+  }
+
+  // =====================================================
+  // PLAN STEP 1: INSPECT PROJECT
+  // =====================================================
+
+  if (
+    planStep === 1 &&
+    context.discoveredFiles.length === 0 &&
+    !completedTools.has("projectScanner")
+  ) {
+
+    return {
+      decision:
+        "Inspect the project structure.",
+
+      reasoning:
+        combineReasoning(
+          "The current plan requires the project structure to be inspected first.",
+          memorySignal
+        ),
+
+      nextAction:
+        "Scan the project and discover its files.",
+
+      tool: "projectScanner",
+    };
+  }
+
+  // =====================================================
+  // STEP 1 FALLBACK
+  // =====================================================
+
+  if (
+    context.discoveredFiles.length === 0 &&
+    !completedTools.has("projectScanner")
+  ) {
+
+    return {
+      decision:
+        "Inspect the project structure.",
+
+      reasoning:
+        combineReasoning(
+          "The project has not been scanned yet.",
+          memorySignal
+        ),
+
+      nextAction:
+        "Scan the project and discover its files.",
+
+      tool: "projectScanner",
+    };
+  }
+
+  // =====================================================
+  // PLAN STEP 2: READ RELEVANT FILE
+  // =====================================================
+
+  if (
+    planStep === 2 &&
+    context.discoveredFiles.length > 0 &&
+    !completedTools.has("fileReader")
+  ) {
+
+    const targetFile =
+      chooseRelevantFile(context);
+
+    return {
+      decision:
+        "Read a relevant project file.",
+
+      reasoning:
+        combineReasoning(
+          "The current plan requires the relevant source files to be inspected.",
+          memorySignal
+        ),
+
+      nextAction:
+        targetFile
+          ? `Read ${targetFile}.`
+          : "Read a relevant source file.",
+
+      tool: "fileReader",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // STEP 2 FALLBACK
+  // =====================================================
+
+  if (
+    context.discoveredFiles.length > 0 &&
+    !completedTools.has("fileReader")
+  ) {
+
+    const targetFile =
+      chooseRelevantFile(context);
+
+    return {
+      decision:
+        "Read a relevant project file.",
+
+      reasoning:
+        combineReasoning(
+          "The project structure is known, so the next step is to inspect source code.",
+          memorySignal
+        ),
+
+      nextAction:
+        targetFile
+          ? `Read ${targetFile}.`
+          : "Read a relevant source file.",
+
+      tool: "fileReader",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // PLAN STEP 3: ANALYZE CODE
+  // =====================================================
+
+  if (
+    planStep === 3 &&
+    !completedTools.has("codeAnalyzer")
+  ) {
+
+    const targetFile =
+      failureFile ||
+      chooseSourceFile(context);
+
+    return {
+      decision:
+        "Analyze the relevant source code.",
+
+      reasoning:
+        combineReasoning(
+          "The current plan requires the relevant code to be analyzed.",
+          memorySignal
+        ),
+
+      nextAction:
+        targetFile
+          ? `Analyze ${targetFile}.`
+          : "Analyze the relevant source code.",
+
+      tool: "codeAnalyzer",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // STEP 3 FALLBACK
+  // =====================================================
+
+  if (
+    context.analysisRequests.length > 0 ||
+    context.userRequest
+      .toLowerCase()
+      .includes("analyze")
+  ) {
+
+    if (
+      !completedTools.has("codeAnalyzer")
+    ) {
+
+      const targetFile =
+        chooseSourceFile(context);
+
+      return {
+        decision:
+          "Analyze the relevant source code.",
+
+        reasoning:
+          combineReasoning(
+            "The user's request requires code analysis.",
+            memorySignal
+          ),
+
+        nextAction:
+          targetFile
+            ? `Analyze ${targetFile}.`
+            : "Analyze the relevant source code.",
+
+        tool: "codeAnalyzer",
+
+        targetFile,
+      };
+    }
+  }
+
+  // =====================================================
+  // PLAN STEP 4: MAKE CODE CHANGES
+  // =====================================================
+
+  if (
+    planStep === 4 &&
+    completedTools.has("codeAnalyzer") &&
+    !completedTools.has("fileEditor")
+  ) {
+
+    const targetFile =
+      failureFile ||
+      chooseSourceFile(context);
+
+    return {
+      decision:
+        "Make the required code changes.",
+
+      reasoning:
+        combineReasoning(
+          "The current plan requires the analyzed code to be modified.",
+          memorySignal
+        ),
+
+      nextAction:
+        targetFile
+          ? `Edit ${targetFile}.`
+          : "Apply the required code changes.",
+
+      tool: "fileEditor",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // STEP 4 FALLBACK
+  // =====================================================
+
+  if (
+    completedTools.has("codeAnalyzer") &&
+    !completedTools.has("fileEditor") &&
+    context.userRequest
+      .toLowerCase()
+      .match(
+        /(fix|change|modify|update|edit|implement|repair|correct|build)/
+      )
+  ) {
+
+    const targetFile =
+      failureFile ||
+      chooseSourceFile(context);
+
+    return {
+      decision:
+        "Make the required code changes.",
+
+      reasoning:
+        combineReasoning(
+          "The relevant code has been analyzed and the user's request requires a code change.",
+          memorySignal
+        ),
+
+      nextAction:
+        targetFile
+          ? `Edit ${targetFile}.`
+          : "Apply the required code changes.",
+
+      tool: "fileEditor",
+
+      targetFile,
+    };
+  }
+
+  // =====================================================
+  // PLAN STEP 5: RUN TESTS
+  // =====================================================
+
+  if (
+    planStep === 5 &&
+    context.testResults.length === 0 &&
+    !completedTools.has("testRunner")
+  ) {
+
+    return {
+      decision:
+        "Run the project's tests.",
+
+      reasoning:
+        combineReasoning(
+          "The current plan requires the project changes to be verified.",
+          memorySignal
+        ),
+
+      nextAction:
+        "Run the test suite.",
+
+      tool: "testRunner",
+    };
+  }
+
+  // =====================================================
+  // TEST RESULTS
+  // =====================================================
+
+  if (
+    context.testResults.length > 0
+  ) {
+
+    const latestResult =
+      context.testResults[
+        context.testResults.length - 1
+      ];
+
+    const testResult =
+      parseTestResult(latestResult);
+
+    if (
+      testResult
+    ) {
+
+      if (
+        testResult.success
+      ) {
+
+        if (
+          !completedTools.has("report")
+        ) {
+
+          return {
+            decision:
+              "Tests passed. Generate the final report.",
+
+            reasoning:
+              combineReasoning(
+                "The latest test run completed successfully.",
+                memorySignal
+              ),
+
+            nextAction:
+              "Generate the final agent report.",
+
+            tool: "report",
+          };
+        }
+
+      } else {
+
+        const testRuns =
+          context.toolHistory.filter(
+            (tool) =>
+              tool === "testRunner"
+          ).length;
+
+        if (
+          testRuns > 0 &&
+          testRuns < 2
+        ) {
+
+          return {
+            decision:
+              "Run the tests again after the recovery attempt.",
+
+            reasoning:
+              combineReasoning(
+                "The previous test run failed and the agent has made a recovery attempt.",
+                memorySignal
+              ),
+
+            nextAction:
+              "Run the test suite again.",
+
+            tool: "testRunner",
+          };
+        }
+
+        if (
+          !completedTools.has("report")
+        ) {
+
+          return {
+            decision:
+              "Stop retrying and generate the final report.",
+
+            reasoning:
+              combineReasoning(
+                "The maximum controlled test retry count has been reached.",
+                memorySignal
+              ),
+
+            nextAction:
+              "Generate the final agent report.",
+
+            tool: "report",
+          };
+        }
+      }
+    }
+  }
+
+  // =====================================================
+  // PLAN STEP 5 FALLBACK
+  // =====================================================
+
+  if (
+    context.discoveredFiles.length > 0 &&
+    context.testResults.length === 0 &&
+    !completedTools.has("testRunner")
+  ) {
+
+    return {
+      decision:
+        "Run the project's tests.",
+
+      reasoning:
+        combineReasoning(
+          "The project has been inspected and should now be verified.",
+          memorySignal
+        ),
+
+      nextAction:
+        "Run the test suite.",
+
+      tool: "testRunner",
+    };
+  }
+
+  // =====================================================
+  // PLAN STEP 6: FINAL REPORT
+  // =====================================================
+
+  if (
+    planStep === 6 &&
+    context.discoveredFiles.length > 0 &&
+    !completedTools.has("report")
+  ) {
+
+    return {
+      decision:
+        "Generate the final project report.",
+
+      reasoning:
+        combineReasoning(
+          "The current plan has reached its final reporting stage.",
+          memorySignal
+        ),
+
+      nextAction:
+        "Generate the final report.",
+
+      tool: "report",
+    };
+  }
+
+  // =====================================================
+  // FINAL REPORT FALLBACK
+  // =====================================================
+
+  if (
+    context.discoveredFiles.length > 0 &&
+    !completedTools.has("report")
+  ) {
+
+    return {
+      decision:
+        "Generate the final project report.",
+
+      reasoning:
+        combineReasoning(
+          "The required agent work has been completed.",
+          memorySignal
+        ),
+
+      nextAction:
+        "Generate the final report.",
+
+      tool: "report",
+    };
+  }
+
+  // =====================================================
+  // FINISH
+  // =====================================================
+
+  return {
+    decision:
+      "Finish the agent task.",
+
+    reasoning:
+      combineReasoning(
+        "No further tool action is required.",
+        memorySignal
+      ),
+
+    nextAction:
+      "Return the final result.",
+
+    tool: "none",
+  };
+}
+
+// =======================================================
+// AGENT MEMORY
+// =======================================================
+
+function getMemorySignal(
+  context: AgentContext
+): string {
+
+  const signals: string[] = [];
+
+  if (
+    context.observations.length > 0
+  ) {
+
+    const latestObservation =
+      context.observations[
+        context.observations.length - 1
+      ];
+
+    signals.push(
+      `Latest observation: ${latestObservation}`
+    );
+  }
+
+  if (
+    context.decisionsMade.length > 0
+  ) {
+
+    const latestDecision =
+      context.decisionsMade[
+        context.decisionsMade.length - 1
+      ];
+
+    signals.push(
+      `Previous decision: ${latestDecision}`
+    );
+  }
+
+  if (
+    context.knownIssues.length > 0
+  ) {
+
+    const latestIssue =
+      context.knownIssues[
+        context.knownIssues.length - 1
+      ];
+
+    signals.push(
+      `Known issue: ${latestIssue}`
+    );
+  }
+
+  if (
+    signals.length === 0
+  ) {
+
+    return "";
+  }
+
+  return signals.join(" | ");
+}
+
+function combineReasoning(
+  baseReasoning: string,
+  memorySignal: string
+): string {
+
+  if (
+    !memorySignal
+  ) {
+
+    return baseReasoning;
+  }
+
+  return `${baseReasoning} Agent memory: ${memorySignal}`;
+}
+
+// =======================================================
+// PLAN STEP DETECTION
+// =======================================================
+
+function isExplicitReadOnlyRequest(
+  request: string
+): boolean {
+  const normalized = request
+    .toLowerCase()
+    .replace(/[â€™â€˜]/g, "'");
+
+  return (
+    /\bdo not\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+    /\bdon't\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+    /\bwithout\s+(?:modifying|changing|editing|writing)\b/.test(normalized) ||
+    /\bread[- ]only\b/.test(normalized) ||
+    /\bno\s+(?:file\s+)?(?:changes|editing|modifications)\b/.test(normalized)
+  );
+}
+function getCurrentPlanStep(
+  context: AgentContext
+): number {
+
+  const history =
+    context.toolHistory;
+
+  if (
+    !history.includes("projectScanner")
+  ) {
+
+    return 1;
+  }
+
+  if (
+    !history.includes("fileReader")
+  ) {
+
+    return 2;
+  }
+
+  if (
+    context.analysisRequests.length > 0 &&
+    !history.includes("codeAnalyzer")
+  ) {
+
+    return 3;
+  }
+
+  if (
+    context.userRequest
+      .toLowerCase()
+      .match(
+        /(fix|change|modify|update|edit|implement|repair|correct|build)/
+      ) &&
+    history.includes("codeAnalyzer") &&
+    !history.includes("fileEditor")
+  ) {
+
+    return 4;
+  }
+
+  if (
+    !history.includes("testRunner")
+  ) {
+
+    return 5;
+  }
+
+  if (
+    !history.includes("report")
+  ) {
+
+    return 6;
+  }
+
+  return 6;
+}
+
+// =======================================================
+// TEST RESULT PARSER
+// =======================================================
+
+function parseTestResult(
+  result: string
+): {
+  success: boolean;
+  command: string;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+} | null {
+
+  try {
+
+    return JSON.parse(result);
+
+  } catch {
+
+    return null;
+  }
+}
+
+// =======================================================
+// RELEVANT FILE SELECTION
+// =======================================================
+
+function chooseRelevantFile(
+  context: AgentContext
+): string | undefined {
+
+  const files =
+    context.discoveredFiles;
+
+  const preferred =
+    files.find((file) =>
+      file.endsWith(
+        "src/agent/agent.ts"
+      )
+    ) ||
+
+    files.find((file) =>
+      file.endsWith(
+        "src/agent/agentLoop.ts"
+      )
+    ) ||
+
+    files.find((file) =>
+      file.endsWith(
+        "src/agent/decisionEngine.ts"
+      )
+    );
+
+  return preferred
+    ? makeRelativePath(
+        context.projectPath,
+        preferred
+      )
+    : undefined;
+}
+
+// =======================================================
+// SOURCE FILE SELECTION
+// =======================================================
+
+function chooseSourceFile(
+  context: AgentContext
+): string | undefined {
+
+  if (
+    context.currentFilePath
+  ) {
+
+    return context.currentFilePath;
+  }
+
+  const files =
+    context.discoveredFiles;
+
+  const preferred =
+    files.find(
+      (file) =>
+        file.endsWith(
+          "src/agent/agent.ts"
+        )
+    ) ||
+
+    files.find(
+      (file) =>
+        file.endsWith(
+          "src/agent/agentLoop.ts"
+        )
+    ) ||
+
+    files.find(
+      (file) =>
+        file.endsWith(
+          "src/agent/decisionEngine.ts"
+        )
+    );
+
+  return preferred
+    ? makeRelativePath(
+        context.projectPath,
+        preferred
+      )
+    : undefined;
+}
+
+// =======================================================
+// FAILURE FILE EXTRACTION
+// =======================================================
+
+function extractFailureFile(
+  context: AgentContext
+): string | undefined {
+
+  if (
+    context.testResults.length === 0
+  ) {
+    return undefined;
+  }
+
+  const latestResult =
+    context.testResults[
+      context.testResults.length - 1
+    ];
+
+  const matches = [
+    latestResult.match(
+      /((?:tests|src)[\\/][A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)*\.ts)(?::\d+(?::\d+)?)?/m
+    ),
+  ];
+
+  for (
+    const match of matches
+  ) {
+    if (
+      match &&
+      match[1]
+    ) {
+      return match[1].replace(
+        /\\/g,
+        "/"
+      );
+    }
+  }
+
+  return undefined;
+}
+
+// =======================================================
+// RELATIVE PATH
+// =======================================================
+
+function makeRelativePath(
+  projectPath: string,
+  filePath: string
+): string {
+
+  const normalizedProject =
+    projectPath.replace(
+      /\\/g,
+      "/"
+    );
+
+  const normalizedFile =
+    filePath.replace(
+      /\\/g,
+      "/"
+    );
+
+  if (
+    normalizedFile.startsWith(
+      normalizedProject + "/"
+    )
+  ) {
+
+    return normalizedFile.substring(
+      normalizedProject.length + 1
+    );
+  }
+
+  return normalizedFile;
+}
+
+==================================================
+FILE: src\agent\toolExecutor.ts
+==================================================
+SHA256: B8EE54160EACBFDDFEBFE514BA6497D0E86FA64BFA9EEA03DA98E4032B8E8334
+
+import path from "path";
+import { scanProject } from "../tools/projectScanner";
+import { readFile } from "../tools/fileReader";
+import { writeFile } from "../tools/fileEditor";
+import { runCommand } from "../tools/commandRunner";
+import { analyzeCodeFile } from "../tools/codeAnalyzer";
+import { runTests } from "../tools/testRunner";
+import { AgentContext } from "./agentContext";
+import { generateLocalFix } from "./aiFixer";
+
+function getSafeProjectPath(
+  projectPath: string,
+  targetFile: string
+): string {
+  const fullPath = path.isAbsolute(targetFile)
+    ? targetFile
+    : path.join(projectPath, targetFile);
+
+  const resolvedProjectPath = path.resolve(projectPath);
+  const resolvedFilePath = path.resolve(fullPath);
+
+  if (
+    resolvedFilePath !== resolvedProjectPath &&
+    !resolvedFilePath.startsWith(
+      resolvedProjectPath + path.sep
+    )
+  ) {
+    throw new Error(
+      "File access outside the project directory is not allowed."
+    );
+  }
+
+  return resolvedFilePath;
+}
+
+export async function executeTool(
+  tool: string,
+  projectPath: string,
+  targetFile?: string,
+  context?: AgentContext
+): Promise<string> {
+  switch (tool) {
+    case "projectScanner": {
+      console.log("\n=== PROJECT SCANNER ===");
+
+      const result = await scanProject(projectPath);
+
+      return JSON.stringify(result, null, 2);
+    }
+
+    case "fileReader": {
+      console.log("\n=== FILE READER ===");
+
+      const fileToRead =
+        targetFile || "package.json";
+
+      const safePath = getSafeProjectPath(
+        projectPath,
+        fileToRead
+      );
+
+      return await readFile(
+        projectPath,
+        safePath
+      );
+    }
+
+    case "codeAnalyzer": {
+      console.log("\n=== CODE ANALYZER ===");
+
+      const fileToAnalyze =
+        targetFile || "src/agent/agent.ts";
+
+      const fullPath =
+        getSafeProjectPath(
+          projectPath,
+          fileToAnalyze
+        );
+
+      const result =
+        await analyzeCodeFile(fullPath);
+
+      return JSON.stringify(
+        result,
+        null,
+        2
+      );
+    }
+
+    case "fileEditor": {
+      console.log("\n=== FILE EDITOR ===");
+
+      if (!context) {
+        throw new Error(
+          "Agent context is required for file editing."
+        );
+      }
+
+      if (!context.currentFilePath) {
+        throw new Error(
+          "No target file is available for editing."
+        );
+      }
+
+      const safeCurrentFilePath =
+        getSafeProjectPath(
+          projectPath,
+          context.currentFilePath
+        );
+
+      context.currentFileContent =
+        await readFile(
+          projectPath,
+          safeCurrentFilePath
+        );
+
+      const fix =
+        generateLocalFix(context);
+
+      const safeFixPath =
+        getSafeProjectPath(
+          projectPath,
+          fix.filePath
+        );
+
+      const result =
+        writeFile(
+          projectPath,
+          safeFixPath,
+          fix.fixedCode
+        );
+
+      context.changesMade.push(
+        `${safeFixPath}: ${fix.explanation}`
+      );
+
+      context.currentFilePath =
+        safeFixPath;
+
+      context.currentFileContent =
+        fix.fixedCode;
+
+      console.log(
+        `File Editor successfully updated: ${safeFixPath}`
+      );
+
+      return result;
+    }
+
+    case "commandRunner": {
+      console.log(
+        "\n=== COMMAND RUNNER ==="
+      );
+
+      const command =
+        "node --version";
+
+      return await runCommand(
+        command,
+        projectPath
+      );
+    }
+
+    case "testRunner": {
+      console.log(
+        "\n=== TEST RUNNER ==="
+      );
+
+      const result =
+        await runTests(projectPath);
+
+      if (context) {
+        context.testResults.push(
+          result
+        );
+      }
+
+      return result;
+    }
+
+    case "report": {
+      console.log(
+        "\n=== REPORT ==="
+      );
+
+      if (!context) {
+        return "No agent context available.";
+      }
+
+      const report = {
+        task: context.userRequest,
+        taskGoal: context.taskGoal,
+        discoveredFiles:
+          context.discoveredFiles,
+        currentFile:
+          context.currentFilePath,
+        selectedTools:
+          context.selectedTools,
+        toolHistory:
+          context.toolHistory,
+        changesMade:
+          context.changesMade,
+        testResults:
+          context.testResults,
+        observations:
+          context.observations,
+        decisionsMade:
+          context.decisionsMade,
+        knownIssues:
+          context.knownIssues,
+        currentPlanStep:
+          context.currentPlanStep,
+        completedPlanSteps:
+          context.completedPlanSteps
+      };
+
+      return JSON.stringify(
+        report,
+        null,
+        2
+      );
+    }
+
+    default:
+      throw new Error(
+        `Unknown tool: ${tool}`
+      );
+  }
+}
+
+==================================================
+FILE: src\agent\localPlanner.ts
+==================================================
+SHA256: 9DECB99F485AB83570AB0BF5E64CD73D51643465C0F7D235574C6EF90E50902B
+
+import { AgentTask } from "./task";
+import { PlanStep } from "./planner";
+
+export function createLocalPlan(
+  task: AgentTask
+): PlanStep[] {
+  console.log("\n=== LOCAL PLANNER ===");
+  console.log("Creating a temporary plan without using Gemini...");
+
+  return [
+    {
+      step: 1,
+      description: "Inspect the project structure.",
+    },
+    {
+      step: 2,
+      description: "Read the relevant source files.",
+    },
+    {
+      step: 3,
+      description: `Analyze the code for the user's goal: ${task.goal}`,
+    },
+    {
+      step: 4,
+      description: "Make the required code changes.",
+    },
+    {
+      step: 5,
+      description: "Run tests and check for errors.",
+    },
+    {
+      step: 6,
+      description: "Report what was completed.",
+    },
+  ];
+}
+
+==================================================
+FILE: src\agent\aiPlanner.ts
+==================================================
+SHA256: CF59B934BA10B1E2CB11BE8EA44D6E197FF30E8454A94AAF4674A260F5E39C7C
+
+import { askGemini } from "../ai/gemini";
+import { AgentTask } from "./task";
+
+export async function createAIPlan(
+  task: AgentTask
+): Promise<string> {
+  console.log("\n=== AI PLANNER ===");
+  console.log("Asking Gemini to create a plan...");
+
+  const prompt = `
+You are an AI Software Engineer.
+
+The user has given you this task:
+
+"${task.goal}"
+
+Create a simple software-engineering plan.
+
+Give exactly 5 numbered steps.
+
+Each step should be short and actionable.
+
+Do not write code.
+Do not use markdown tables.
+Only return the numbered plan.
+`;
+
+  const plan = await askGemini(prompt);
+
+  console.log("Gemini created the plan.");
+
+  return plan;
+}
+
+==================================================
+FILE: src\agent\retryController.ts
+==================================================
+SHA256: FA66F4A2E8DC8AEE95C113F83D41302E1E7D16F9BE0A7924D37EE674B7A1FAB9
+
+import { AgentContext } from "./agentContext";
+import { analyzeFailure } from "./errorRecovery";
+
+export interface RetryState {
+  attempt: number;
+  maxAttempts: number;
+  shouldRetry: boolean;
+  reason: string;
+}
+
+export function createRetryState(
+  maxAttempts: number = 3
+): RetryState {
+  return {
+    attempt: 0,
+    maxAttempts,
+    shouldRetry: true,
+    reason: "No attempts have been made yet.",
+  };
+}
+
+export function evaluateRetry(
+  context: AgentContext,
+  state: RetryState
+): RetryState {
+  console.log("\n=== RETRY CONTROLLER ===");
+
+  const recovery = analyzeFailure(context);
+
+  if (!recovery.hasError) {
+    console.log("No error detected.");
+    console.log("Retry is not required.");
+
+    return {
+      ...state,
+      shouldRetry: false,
+      reason: "No error detected.",
+    };
+  }
+
+  const nextAttempt = state.attempt + 1;
+
+  if (nextAttempt >= state.maxAttempts) {
+    console.log("Maximum retry attempts reached.");
+
+    return {
+      ...state,
+      attempt: nextAttempt,
+      shouldRetry: false,
+      reason:
+        "Maximum retry attempts reached. Stopping to prevent an endless loop.",
+    };
+  }
+
+  console.log(
+    `Retry required. Attempt ${nextAttempt} of ${state.maxAttempts}.`
+  );
+
+  return {
+    ...state,
+    attempt: nextAttempt,
+    shouldRetry: true,
+    reason: recovery.nextAction,
+  };
+}
+
+==================================================
+FILE: src\agent\errorRecovery.ts
+==================================================
+SHA256: 8C2070C3BF99756D461C9990C1B327A64A96B3D9A62DDAB20F21C06BB6780B2B
+
+import { AgentContext } from "./agentContext";
+
+export interface RecoveryDecision {
+  hasError: boolean;
+  errorMessage: string;
+  nextAction: string;
+  recommendedTool: string;
+}
+
+interface TestRunResult {
+  success: boolean;
+  command: string;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+export function analyzeFailure(
+  context: AgentContext
+): RecoveryDecision {
+  console.log("\n=== ERROR RECOVERY ===");
+  console.log("Checking agent results for failures...");
+
+  if (context.testResults.length === 0) {
+    console.log("No test results available.");
+
+    return {
+      hasError: false,
+      errorMessage: "",
+      nextAction: "Continue working on the task.",
+      recommendedTool: "codeAnalyzer",
+    };
+  }
+
+  const latestResult =
+    context.testResults[
+      context.testResults.length - 1
+    ];
+
+  let parsedResult: TestRunResult;
+
+  try {
+    parsedResult = JSON.parse(latestResult);
+  } catch {
+    return {
+      hasError: true,
+      errorMessage: latestResult,
+      nextAction:
+        "Investigate the invalid test result.",
+      recommendedTool: "fileReader",
+    };
+  }
+
+  if (parsedResult.success) {
+    console.log("No test failure detected.");
+
+    return {
+      hasError: false,
+      errorMessage: "",
+      nextAction:
+        "Tests passed. Continue toward completing the task.",
+      recommendedTool: "report",
+    };
+  }
+
+  console.log("Test failure detected.");
+
+  const failureDetails =
+    `${parsedResult.stdout}\n${parsedResult.stderr}`.trim();
+
+  return {
+    hasError: true,
+    errorMessage:
+      failureDetails ||
+      "The test command failed without output.",
+    nextAction:
+      "Investigate the test failure and identify the source of the problem.",
+    recommendedTool: "fileReader",
+  };
+}
+

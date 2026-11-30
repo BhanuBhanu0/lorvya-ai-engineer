@@ -1,0 +1,2954 @@
+PHASE 1D - INTEGRATION DEPENDENCY AUDIT
+
+==================================================
+FILE: src\agent\agentContext.ts
+==================================================
+1: export interface AgentContext {
+2:   userRequest: string;
+3:   projectPath: string;
+4: 
+5:   discoveredFiles: string[];
+6: 
+7:   currentFilePath: string;
+8:   currentFileContent: string;
+9: 
+10:   analysisRequests: string[];
+11:   testResults: string[];
+12: 
+13:   changesMade: string[];
+14:   selectedTools: string[];
+15:   toolHistory: string[];
+16: 
+17:   observations: string[];
+18:   decisionsMade: string[];
+19:   knownIssues: string[];
+20: 
+21:   taskGoal: string;
+22: 
+23:   // Current step being executed
+24:   currentPlanStep: number;
+25: 
+26:   // Successfully completed plan steps
+27:   completedPlanSteps: number[];
+28: }
+29: 
+30: export function createAgentContext(
+31:   userRequest: string,
+32:   projectPath: string
+33: ): AgentContext {
+34:   return {
+35:     userRequest,
+36:     projectPath,
+37: 
+38:     discoveredFiles: [],
+39: 
+40:     currentFilePath: "",
+41:     currentFileContent: "",
+42: 
+43:     analysisRequests: [],
+44:     testResults: [],
+45: 
+46:     changesMade: [],
+47:     selectedTools: [],
+48:     toolHistory: [],
+49: 
+50:     observations: [],
+51:     decisionsMade: [],
+52:     knownIssues: [],
+53: 
+54:     taskGoal: userRequest,
+55: 
+56:     currentPlanStep: 1,
+57: 
+58:     completedPlanSteps: [],
+59:   };
+60: }
+
+==================================================
+FILE: src\agent\localPlanner.ts
+==================================================
+1: import { AgentTask } from "./task";
+2: import { PlanStep } from "./planner";
+3: 
+4: export function createLocalPlan(
+5:   task: AgentTask
+6: ): PlanStep[] {
+7:   console.log("\n=== LOCAL PLANNER ===");
+8:   console.log("Creating a temporary plan without using Gemini...");
+9: 
+10:   return [
+11:     {
+12:       step: 1,
+13:       description: "Inspect the project structure.",
+14:     },
+15:     {
+16:       step: 2,
+17:       description: "Read the relevant source files.",
+18:     },
+19:     {
+20:       step: 3,
+21:       description: `Analyze the code for the user's goal: ${task.goal}`,
+22:     },
+23:     {
+24:       step: 4,
+25:       description: "Make the required code changes.",
+26:     },
+27:     {
+28:       step: 5,
+29:       description: "Run tests and check for errors.",
+30:     },
+31:     {
+32:       step: 6,
+33:       description: "Report what was completed.",
+34:     },
+35:   ];
+36: }
+
+==================================================
+FILE: src\agent\aiPlanner.ts
+==================================================
+1: import { askGemini } from "../ai/gemini";
+2: import { AgentTask } from "./task";
+3: 
+4: export async function createAIPlan(
+5:   task: AgentTask
+6: ): Promise<string> {
+7:   console.log("\n=== AI PLANNER ===");
+8:   console.log("Asking Gemini to create a plan...");
+9: 
+10:   const prompt = `
+11: You are an AI Software Engineer.
+12: 
+13: The user has given you this task:
+14: 
+15: "${task.goal}"
+16: 
+17: Create a simple software-engineering plan.
+18: 
+19: Give exactly 5 numbered steps.
+20: 
+21: Each step should be short and actionable.
+22: 
+23: Do not write code.
+24: Do not use markdown tables.
+25: Only return the numbered plan.
+26: `;
+27: 
+28:   const plan = await askGemini(prompt);
+29: 
+30:   console.log("Gemini created the plan.");
+31: 
+32:   return plan;
+33: }
+
+==================================================
+FILE: src\ai\geminiAnalyzer.ts
+==================================================
+1: import { askGemini } from "./gemini";
+2: 
+3: export async function analyzeWithGemini(
+4:   context: string
+5: ): Promise<string> {
+6: 
+7:   console.log(
+8:     "\n=== GEMINI CODE ANALYZER ==="
+9:   );
+10: 
+11:   console.log(
+12:     "Sending Agent Context to Gemini..."
+13:   );
+14: 
+15:   const prompt = `
+16: You are the intelligence engine of an autonomous AI Software Engineer.
+17: 
+18: Your job is to analyze the current Agent Context and recommend the
+19: MOST APPROPRIATE NEXT ACTION for the software-engineering agent.
+20: 
+21: You must NOT modify files yourself.
+22: 
+23: Analyze the project carefully and determine what the agent should do next.
+24: 
+25: Possible actions are:
+26: 
+27: 1. SCAN_PROJECT
+28:    Use when the project structure has not been discovered.
+29: 
+30: 2. READ_FILE
+31:    Use when an important project file needs to be inspected.
+32: 
+33: 3. ANALYZE_CODE
+34:    Use when source code needs deeper analysis.
+35: 
+36: 4. RUN_TESTS
+37:    Use when the project should be tested.
+38: 
+39: 5. INVESTIGATE_FAILURE
+40:    Use when tests or commands have produced errors or failures.
+41: 
+42: 6. RUN_COMMAND
+43:    Use when a shell command is required.
+44: 
+45: 7. GENERATE_REPORT
+46:    Use when enough information has been collected and the project
+47:    should be summarized.
+48: 
+49: 8. FINISH
+50:    Use only when the requested task is completely finished.
+51: 
+52: =========================================================
+53: IMPORTANT DECISION RULES
+54: =========================================================
+55: 
+56: - Do not recommend SCAN_PROJECT if project files are already discovered.
+57: - Do not recommend READ_FILE repeatedly if the relevant file has already
+58:   been inspected.
+59: - If test results show failure or error, prioritize INVESTIGATE_FAILURE.
+60: - If source code has not been analyzed and analysis is requested,
+61:   recommend ANALYZE_CODE.
+62: - If the project has been inspected and analyzed, recommend RUN_TESTS
+63:   before generating the final report.
+64: - After successful tests and sufficient analysis, recommend
+65:   GENERATE_REPORT.
+66: - Do not recommend an action that has already been completed unless
+67:   there is a clear reason to repeat it.
+68: - Choose ONE next action only.
+69: 
+70: =========================================================
+71: RESPONSE FORMAT
+72: =========================================================
+73: 
+74: Your response MUST begin with exactly one of these action names:
+75: 
+76: SCAN_PROJECT
+77: READ_FILE
+78: ANALYZE_CODE
+79: RUN_TESTS
+80: INVESTIGATE_FAILURE
+81: RUN_COMMAND
+82: GENERATE_REPORT
+83: FINISH
+84: 
+85: Then provide a short explanation.
+86: 
+87: Example:
+88: 
+89: ANALYZE_CODE
+90: 
+91: The project structure and configuration have already been inspected.
+92: The next step is to analyze the main source code.
+93: 
+94: =========================================================
+95: PROJECT ANALYSIS
+96: =========================================================
+97: 
+98: Also explain briefly:
+99: 
+100: - Current project purpose
+101: - Important architecture observations
+102: - Possible bugs or weaknesses
+103: - Testing observations
+104: - Most important improvement
+105: 
+106: Do not modify any files.
+107: 
+108: =========================================================
+109: AGENT CONTEXT
+110: =========================================================
+111: 
+112: ${context}
+113: 
+114: =========================================================
+115: END AGENT CONTEXT
+116: =========================================================
+117: `;
+118: 
+119:   try {
+120: 
+121:     const analysis =
+122:       await askGemini(
+123:         prompt
+124:       );
+125: 
+126:     console.log(
+127:       "\n=== GEMINI ANALYSIS RECEIVED ==="
+128:     );
+129: 
+130:     console.log(
+131:       analysis
+132:     );
+133: 
+134:     return analysis;
+135: 
+136:   } catch (error) {
+137: 
+138:     console.log(
+139:       "\n=== GEMINI ANALYSIS FAILED ==="
+140:     );
+141: 
+142:     if (
+143:       error instanceof Error
+144:     ) {
+145: 
+146:       console.log(
+147:         error.message
+148:       );
+149: 
+150:       return (
+151:         "RUN_TESTS\n\nGemini analysis failed. Verify the current project state by running the tests."
+152:       );
+153:     }
+154: 
+155:     return (
+156:       "RUN_TESTS\n\nGemini analysis failed. Verify the current project state by running the tests."
+157:     );
+158:   }
+159: }
+
+==================================================
+FILE: src\ai\geminiDecision.ts
+==================================================
+1: import { AgentContext } from "../agent/agentContext";
+2: import { AIDecision } from "../agent/decisionEngine";
+3: 
+4: export function createDecisionFromGemini(
+5:   context: AgentContext,
+6:   analysis: string
+7: ): AIDecision {
+8: 
+9:   console.log(
+10:     "\n=== GEMINI DECISION PROCESSOR ==="
+11:   );
+12: 
+13:   console.log(
+14:     "Converting Gemini analysis into an Agent decision..."
+15:   );
+16: 
+17:   const analysisText =
+18:     analysis.toLowerCase().trim();
+19: 
+20:   // Give an exact FINISH action token priority over its explanation.
+21:   const firstLine = analysis.trim().split(/\r?\n/, 1)[0].trim().toLowerCase();
+22: 
+23:   if (firstLine === "finish") {
+24:     return {
+25:       decision: "Finish the task.",
+26:       reasoning: "Gemini determined that the requested task is complete.",
+27:       nextAction: "Return the collected project results.",
+28:       tool: "report"
+29:     };
+30:   }
+31: 
+32: 
+33:   // =====================================================
+34:   // 1. SCAN PROJECT
+35:   // =====================================================
+36: 
+37:   if (
+38:     analysisText.includes("scan_project") ||
+39:     analysisText.includes("scan project") ||
+40:     analysisText.includes("scan the project")
+41:   ) {
+42: 
+43:     return {
+44:       decision:
+45:         "Inspect the project.",
+46: 
+47:       reasoning:
+48:         "Gemini determined that the project structure needs to be discovered.",
+49: 
+50:       nextAction:
+51:         "Scan the project structure.",
+52: 
+53:       tool:
+54:         "projectScanner"
+55:     };
+56:   }
+57: 
+58: 
+59:   // =====================================================
+60:   // 2. INVESTIGATE FAILURE
+61:   // =====================================================
+62: 
+63:   if (
+64:     analysisText.includes(
+65:       "investigate_failure"
+66:     ) ||
+67:     analysisText.includes(
+68:       "investigate failure"
+69:     ) ||
+70:     analysisText.includes(
+71:       "test failure"
+72:     ) ||
+73:     analysisText.includes(
+74:       "test failed"
+75:     )
+76:   ) {
+77: 
+78:     const fileToRead =
+79:       chooseFailureFile(context);
+80: 
+81:     return {
+82:       decision:
+83:         "Investigate the project failure.",
+84: 
+85:       reasoning:
+86:         "Gemini detected a test or project failure that requires investigation.",
+87: 
+88:       nextAction:
+89:         `Read ${fileToRead} and investigate the failure.`,
+90: 
+91:       tool:
+92:         "fileReader",
+93: 
+94:       targetFile:
+95:         fileToRead
+96:     };
+97:   }
+98: 
+99: 
+100:   // =====================================================
+101:   // 3. READ FILE
+102:   // =====================================================
+103: 
+104:   if (
+105:     analysisText.includes("read_file") ||
+106:     analysisText.includes("read file") ||
+107:     analysisText.includes("read the file") ||
+108:     analysisText.includes("read the relevant") ||
+109:     analysisText.includes("inspect the file") ||
+110:     analysisText.includes("open the file")
+111:   ) {
+112: 
+113:     const fileToRead =
+114:       chooseRelevantFile(context);
+115: 
+116:     return {
+117:       decision:
+118:         "Read the relevant project file.",
+119: 
+120:       reasoning:
+121:         `Gemini determined that more information is needed from ${fileToRead}.`,
+122: 
+123:       nextAction:
+124:         `Read ${fileToRead}.`,
+125: 
+126:       tool:
+127:         "fileReader",
+128: 
+129:       targetFile:
+130:         fileToRead
+131:     };
+132:   }
+133: 
+134: 
+135:   // =====================================================
+136:   // 4. ANALYZE CODE
+137:   // =====================================================
+138: 
+139:   if (
+140:     analysisText.includes(
+141:       "analyze_code"
+142:     ) ||
+143:     analysisText.includes(
+144:       "analyze code"
+145:     ) ||
+146:     analysisText.includes(
+147:       "analyze the code"
+148:     ) ||
+149:     analysisText.includes(
+150:       "analyze relevant source code"
+151:     ) ||
+152:     analysisText.includes(
+153:       "analyze the source"
+154:     ) ||
+155:     analysisText.includes(
+156:       "code analysis"
+157:     ) ||
+158:     analysisText.includes(
+159:       "source code analysis"
+160:     ) ||
+161:     analysisText.includes(
+162:       "inspect the source code"
+163:     )
+164:   ) {
+165: 
+166:     const fileToAnalyze =
+167:       chooseSourceFile(context);
+168: 
+169:     return {
+170:       decision:
+171:         "Analyze the project code.",
+172: 
+173:       reasoning:
+174:         "Gemini determined that deeper source-code analysis is required.",
+175: 
+176:       nextAction:
+177:         `Analyze ${fileToAnalyze}.`,
+178: 
+179:       tool:
+180:         "codeAnalyzer",
+181: 
+182:       targetFile:
+183:         fileToAnalyze
+184:     };
+185:   }
+186: 
+187: 
+188:   // =====================================================
+189:   // 5. RUN TESTS
+190:   // =====================================================
+191: 
+192:   if (
+193:     analysisText.includes(
+194:       "run_tests"
+195:     ) ||
+196:     analysisText.includes(
+197:       "run tests"
+198:     ) ||
+199:     analysisText.includes(
+200:       "run test"
+201:     ) ||
+202:     analysisText.includes(
+203:       "execute tests"
+204:     )
+205:   ) {
+206: 
+207:     return {
+208:       decision:
+209:         "Run the project tests.",
+210: 
+211:       reasoning:
+212:         "Gemini determined that the project should be tested before continuing.",
+213: 
+214:       nextAction:
+215:         "Run the project's test suite.",
+216: 
+217:       tool:
+218:         "testRunner"
+219:     };
+220:   }
+221: 
+222: 
+223:   // =====================================================
+224:   // 6. RUN COMMAND
+225:   // =====================================================
+226: 
+227:   if (
+228:     analysisText.includes(
+229:       "run_command"
+230:     ) ||
+231:     analysisText.includes(
+232:       "run command"
+233:     ) ||
+234:     analysisText.includes(
+235:       "execute the command"
+236:     ) ||
+237:     analysisText.includes(
+238:       "execute command"
+239:     )
+240:   ) {
+241: 
+242:     return {
+243:       decision:
+244:         "Run a project command.",
+245: 
+246:       reasoning:
+247:         "Gemini determined that command execution is required.",
+248: 
+249:       nextAction:
+250:         "Execute the required project command.",
+251: 
+252:       tool:
+253:         "commandRunner"
+254:     };
+255:   }
+256: 
+257: 
+258:   // =====================================================
+259:   // 7. GENERATE REPORT
+260:   // =====================================================
+261: 
+262:   if (
+263:     analysisText.includes(
+264:       "generate_report"
+265:     ) ||
+266:     analysisText.includes(
+267:       "generate report"
+268:     ) ||
+269:     analysisText.includes(
+270:       "create a report"
+271:     ) ||
+272:     analysisText.includes(
+273:       "project report"
+274:     ) ||
+275:     analysisText.includes(
+276:       "summarize the project"
+277:     )
+278:   ) {
+279: 
+280:     return {
+281:       decision:
+282:         "Generate the project report.",
+283: 
+284:       reasoning:
+285:         "Gemini determined that enough project information has been collected.",
+286: 
+287:       nextAction:
+288:         "Generate the final project report.",
+289: 
+290:       tool:
+291:         "report"
+292:     };
+293:   }
+294: 
+295: 
+296:   // =====================================================
+297:   // 8. FINISH
+298:   // =====================================================
+299: 
+300:   if (
+301:     analysisText.includes(
+302:       "finish"
+303:     ) ||
+304:     analysisText.includes(
+305:       "task is completely finished"
+306:     )
+307:   ) {
+308: 
+309:     return {
+310:       decision:
+311:         "Finish the task.",
+312: 
+313:       reasoning:
+314:         "Gemini determined that the requested task is complete.",
+315: 
+316:       nextAction:
+317:         "Return the collected project results.",
+318: 
+319:       tool:
+320:         "report"
+321:     };
+322:   }
+323: 
+324: 
+325:   // =====================================================
+326:   // 9. INITIAL FALLBACK
+327:   // =====================================================
+328: 
+329:   if (
+330:     context.discoveredFiles.length === 0
+331:   ) {
+332: 
+333:     return {
+334:       decision:
+335:         "Inspect the project.",
+336: 
+337:       reasoning:
+338:         "No project files have been discovered yet.",
+339: 
+340:       nextAction:
+341:         "Scan the project structure.",
+342: 
+343:       tool:
+344:         "projectScanner"
+345:     };
+346:   }
+347: 
+348: 
+349:   // =====================================================
+350:   // 10. TEST FAILURE FALLBACK
+351:   // =====================================================
+352: 
+353:   if (
+354:     context.testResults.length > 0
+355:   ) {
+356: 
+357:     const latestResult =
+358:       context.testResults[
+359:         context.testResults.length - 1
+360:       ].toLowerCase();
+361: 
+362:     if (
+363:       latestResult.includes("failed") ||
+364:       latestResult.includes("error") ||
+365:       latestResult.includes("failure")
+366:     ) {
+367: 
+368:       const failureFile =
+369:         chooseFailureFile(context);
+370: 
+371:       return {
+372:         decision:
+373:           "Investigate the latest failure.",
+374: 
+375:         reasoning:
+376:           "The latest test or command result contains an error or failure.",
+377: 
+378:         nextAction:
+379:           `Read ${failureFile} and investigate the failure.`,
+380: 
+381:         tool:
+382:           "fileReader",
+383: 
+384:         targetFile:
+385:           failureFile
+386:       };
+387:     }
+388:   }
+389: 
+390: 
+391:   // =====================================================
+392:   // 11. SAFE FINAL FALLBACK
+393:   // =====================================================
+394: 
+395:   const fileToRead =
+396:     chooseRelevantFile(context);
+397: 
+398:   return {
+399:     decision:
+400:       "Read the project files.",
+401: 
+402:     reasoning:
+403:       `Gemini did not provide a recognized action, so the agent will inspect ${fileToRead}.`,
+404: 
+405:     nextAction:
+406:       `Read ${fileToRead}.`,
+407: 
+408:     tool:
+409:       "fileReader",
+410: 
+411:     targetFile:
+412:       fileToRead
+413:   };
+414: }
+415: 
+416: 
+417: // =======================================================
+418: // CHOOSE CONFIGURATION FILE
+419: // =======================================================
+420: 
+421: function chooseRelevantFile(
+422:   context: AgentContext
+423: ): string {
+424: 
+425:   const preferredFiles = [
+426:     "package.json",
+427:     "README.md",
+428:     "tsconfig.json"
+429:   ];
+430: 
+431:   for (
+432:     const preferred of preferredFiles
+433:   ) {
+434: 
+435:     const match =
+436:       context.discoveredFiles.find(
+437:         (file) =>
+438:           file.endsWith(
+439:             `\\${preferred}`
+440:           ) ||
+441:           file.endsWith(
+442:             `/${preferred}`
+443:           ) ||
+444:           file === preferred
+445:       );
+446: 
+447:     if (match) {
+448: 
+449:       /*
+450:        * Return a project-relative path.
+451:        * This prevents accidental duplication
+452:        * of the project path on Windows.
+453:        */
+454:       return preferred;
+455:     }
+456:   }
+457: 
+458:   return "package.json";
+459: }
+460: 
+461: 
+462: // =======================================================
+463: // CHOOSE FAILURE FILE
+464: // =======================================================
+465: 
+466: function chooseFailureFile(
+467:   context: AgentContext
+468: ): string {
+469: 
+470:   /*
+471:    * If a file was already being analyzed,
+472:    * investigate that file first.
+473:    */
+474:   if (
+475:     context.currentFilePath
+476:   ) {
+477: 
+478:     return makeRelativePath(
+479:       context.currentFilePath,
+480:       context.projectPath
+481:     );
+482:   }
+483: 
+484: 
+485:   /*
+486:    * Prefer the agent's main files when
+487:    * investigating failures.
+488:    */
+489:   const preferredFiles = [
+490:     "src/agent/agent.ts",
+491:     "src/agent/agentLoop.ts",
+492:     "src/agent/decisionEngine.ts",
+493:     "src/agent/toolExecutor.ts",
+494:     "src/tools/testRunner.ts"
+495:   ];
+496: 
+497:   for (
+498:     const preferred of preferredFiles
+499:   ) {
+500: 
+501:     const match =
+502:       context.discoveredFiles.find(
+503:         (file) =>
+504:           file.endsWith(
+505:             preferred.replace(
+506:               /\//g,
+507:               "\\"
+508:             )
+509:           ) ||
+510:           file.endsWith(preferred)
+511:       );
+512: 
+513:     if (match) {
+514: 
+515:       return preferred;
+516:     }
+517:   }
+518: 
+519:   return chooseRelevantFile(
+520:     context
+521:   );
+522: }
+523: 
+524: 
+525: // =======================================================
+526: // CHOOSE SOURCE CODE FILE
+527: // =======================================================
+528: 
+529: function chooseSourceFile(
+530:   context: AgentContext
+531: ): string {
+532: 
+533:   const preferredSourceFiles = [
+534:     "src/agent/agent.ts",
+535:     "src/agent/agentLoop.ts",
+536:     "src/agent/decisionEngine.ts",
+537:     "src/agent/toolExecutor.ts",
+538:     "src/tools/codeAnalyzer.ts",
+539:     "src/tools/testRunner.ts",
+540:     "src/ai/gemini.ts",
+541:     "src/ai/geminiAnalyzer.ts",
+542:     "src/ai/geminiDecision.ts"
+543:   ];
+544: 
+545:   for (
+546:     const preferred of preferredSourceFiles
+547:   ) {
+548: 
+549:     const match =
+550:       context.discoveredFiles.find(
+551:         (file) =>
+552:           file.endsWith(
+553:             preferred.replace(
+554:               /\//g,
+555:               "\\"
+556:             )
+557:           ) ||
+558:           file.endsWith(preferred)
+559:       );
+560: 
+561:     if (match) {
+562: 
+563:       return preferred;
+564:     }
+565:   }
+566: 
+567: 
+568:   /*
+569:    * Find any TypeScript source file.
+570:    */
+571:   const sourceFile =
+572:     context.discoveredFiles.find(
+573:       (file) =>
+574:         file.endsWith(".ts") &&
+575:         !file.includes("tests") &&
+576:         !file.includes("node_modules") &&
+577:         !file.includes("dist")
+578:     );
+579: 
+580:   if (sourceFile) {
+581: 
+582:     return makeRelativePath(
+583:       sourceFile,
+584:       context.projectPath
+585:     );
+586:   }
+587: 
+588: 
+589:   return "src/agent/agent.ts";
+590: }
+591: 
+592: 
+593: // =======================================================
+594: // CONVERT ABSOLUTE PATH TO RELATIVE PATH
+595: // =======================================================
+596: 
+597: function makeRelativePath(
+598:   filePath: string,
+599:   projectPath: string
+600: ): string {
+601: 
+602:   const normalizedFile =
+603:     filePath
+604:       .replace(/\//g, "\\")
+605:       .replace(/\\+$/, "");
+606: 
+607:   const normalizedProject =
+608:     projectPath
+609:       .replace(/\//g, "\\")
+610:       .replace(/\\+$/, "");
+611: 
+612: 
+613:   if (
+614:     normalizedFile
+615:       .toLowerCase()
+616:       .startsWith(
+617:         `${normalizedProject.toLowerCase()}\\`
+618:       )
+619:   ) {
+620: 
+621:     return normalizedFile.slice(
+622:       normalizedProject.length + 1
+623:     );
+624:   }
+625: 
+626:   return filePath;
+627: }
+
+==================================================
+FILE: src\agent\decisionEngine.ts
+==================================================
+1: import { AgentContext } from "./agentContext";
+2: import { analyzeFailure } from "./errorRecovery";
+3: 
+4: export interface AIDecision {
+5:   decision: string;
+6:   reasoning: string;
+7:   nextAction: string;
+8: 
+9:   tool:
+10:     | "projectScanner"
+11:     | "codeAnalyzer"
+12:     | "fileReader"
+13:     | "fileEditor"
+14:     | "commandRunner"
+15:     | "testRunner"
+16:     | "report"
+17:     | "none";
+18: 
+19:   targetFile?: string;
+20: }
+21: 
+22: export function makeDecision(
+23:   context: AgentContext
+24: ): AIDecision {
+25: 
+26:   const completedTools =
+27:     new Set(context.toolHistory);
+28: 
+29:   const memorySignal =
+30:     getMemorySignal(context);
+31: 
+32:   // =====================================================
+33:   // PLAN-AWARE EXECUTION
+34:   // =====================================================
+35: 
+36:   const planStep =
+37:     getCurrentPlanStep(context);
+38: 
+39:   // =====================================================
+40: 
+41:   // READ-ONLY REQUEST SAFEGUARD
+42:   // Once inspection and analysis have run, do not enter editing or recovery-edit paths.
+43:   if (
+44:     isExplicitReadOnlyRequest(context.userRequest) &&
+45:     completedTools.has("projectScanner") &&
+46:     completedTools.has("codeAnalyzer") &&
+47:     !completedTools.has("fileEditor")
+48:   ) {
+49:     return {
+50:       decision: "Report read-only analysis findings.",
+51:       reasoning:
+52:         "The request explicitly prohibits modifications. Inspection and analysis are complete, so no editing tool will be selected.",
+53:       nextAction: "Generate the final report without modifying files.",
+54:       tool: "report",
+55:     };
+56:   }
+57:   // RECOVERY HAS PRIORITY
+58:   // =====================================================
+59: 
+60:   const failureFile =
+61:     extractFailureFile(context);
+62: 
+63:   if (
+64:     context.testResults.length > 0
+65:   ) {
+66: 
+67:     const recovery =
+68:       analyzeFailure(context);
+69: 
+70:     if (
+71:       recovery.hasError
+72:     ) {
+73: 
+74:       // =================================================
+75:       // RECOVERY VERIFICATION
+76:       // =================================================
+77: 
+78:       if (
+79:         context.toolHistory.at(-1) === "fileEditor" &&
+80:         Boolean(context.currentFileContent)
+81:       ) {
+82: 
+83:         return {
+84:           decision:
+85:             "Verify the recovery code change.",
+86: 
+87:           reasoning:
+88:             combineReasoning(
+89:               "A recovery code change was just applied. Run the tests again to verify the fix.",
+90:               memorySignal
+91:             ),
+92: 
+93:           nextAction:
+94:             "Run the test suite again.",
+95: 
+96:           tool: "testRunner",
+97: 
+98:           targetFile:
+99:             context.currentFilePath,
+100:         };
+101:       }
+102: 
+103:       // =================================================
+104:       // STEP 23: RECOVERY CODE FIX
+105:       // =================================================
+106: 
+107:       if (
+108:         recovery.recommendedTool === "fileReader" &&
+109:         completedTools.has("fileReader") &&
+110:         completedTools.has("codeAnalyzer") &&
+111:         !completedTools.has("fileEditor")
+112:       ) {
+113: 
+114:         const recoveryFailureFile =
+115:           extractFailureFile(context) ||
+116:           context.currentFilePath;
+117: 
+118:         if (
+119:           recoveryFailureFile
+120:         ) {
+121: 
+122:           return {
+123:             decision:
+124:               "Apply the recovery fix identified during failure investigation.",
+125: 
+126:             reasoning:
+127:               combineReasoning(
+128:                 recovery.errorMessage,
+129:                 memorySignal
+130:               ),
+131: 
+132:             nextAction:
+133:               `Edit ${recoveryFailureFile} to apply the recovery fix.`,
+134: 
+135:             tool: "fileEditor",
+136: 
+137:             targetFile:
+138:               recoveryFailureFile,
+139:           };
+140:         }
+141:       }
+142: 
+143:       if (
+144:         recovery.recommendedTool === "fileReader"
+145:       ) {
+146: 
+147:         const recoveryFailureFile =
+148:           failureFile ||
+149:           context.currentFilePath;
+150: 
+151:         if (
+152:           recoveryFailureFile
+153:         ) {
+154: 
+155:           return {
+156:             decision:
+157:               "Recover from the test failure.",
+158: 
+159:             reasoning:
+160:               combineReasoning(
+161:                 recovery.errorMessage,
+162:                 memorySignal
+163:               ),
+164: 
+165:             nextAction:
+166:               recovery.nextAction,
+167: 
+168:             tool: "fileReader",
+169: 
+170:             targetFile:
+171:               recoveryFailureFile,
+172:           };
+173:         }
+174:       }
+175: 
+176:       if (
+177:         recovery.recommendedTool === "codeAnalyzer"
+178:       ) {
+179: 
+180:         return {
+181:           decision:
+182:             "Analyze the failure before continuing.",
+183: 
+184:           reasoning:
+185:             combineReasoning(
+186:               recovery.errorMessage,
+187:               memorySignal
+188:             ),
+189: 
+190:           nextAction:
+191:             recovery.nextAction,
+192: 
+193:           tool: "codeAnalyzer",
+194: 
+195:           targetFile:
+196:             context.currentFilePath,
+197:         };
+198:       }
+199: 
+200:       if (
+201:         recovery.recommendedTool === "report"
+202:       ) {
+203: 
+204:         return {
+205:           decision:
+206:             "Stop recovery and generate the final report.",
+207: 
+208:           reasoning:
+209:             combineReasoning(
+210:               recovery.errorMessage,
+211:               memorySignal
+212:             ),
+213: 
+214:           nextAction:
+215:             recovery.nextAction,
+216: 
+217:           tool: "report",
+218:         };
+219:       }
+220:     }
+221:   }
+222: 
+223:   // =====================================================
+224:   // PLAN STEP 1: INSPECT PROJECT
+225:   // =====================================================
+226: 
+227:   if (
+228:     planStep === 1 &&
+229:     context.discoveredFiles.length === 0 &&
+230:     !completedTools.has("projectScanner")
+231:   ) {
+232: 
+233:     return {
+234:       decision:
+235:         "Inspect the project structure.",
+236: 
+237:       reasoning:
+238:         combineReasoning(
+239:           "The current plan requires the project structure to be inspected first.",
+240:           memorySignal
+241:         ),
+242: 
+243:       nextAction:
+244:         "Scan the project and discover its files.",
+245: 
+246:       tool: "projectScanner",
+247:     };
+248:   }
+249: 
+250:   // =====================================================
+251:   // STEP 1 FALLBACK
+252:   // =====================================================
+253: 
+254:   if (
+255:     context.discoveredFiles.length === 0 &&
+256:     !completedTools.has("projectScanner")
+257:   ) {
+258: 
+259:     return {
+260:       decision:
+261:         "Inspect the project structure.",
+262: 
+263:       reasoning:
+264:         combineReasoning(
+265:           "The project has not been scanned yet.",
+266:           memorySignal
+267:         ),
+268: 
+269:       nextAction:
+270:         "Scan the project and discover its files.",
+271: 
+272:       tool: "projectScanner",
+273:     };
+274:   }
+275: 
+276:   // =====================================================
+277:   // PLAN STEP 2: READ RELEVANT FILE
+278:   // =====================================================
+279: 
+280:   if (
+281:     planStep === 2 &&
+282:     context.discoveredFiles.length > 0 &&
+283:     !completedTools.has("fileReader")
+284:   ) {
+285: 
+286:     const targetFile =
+287:       chooseRelevantFile(context);
+288: 
+289:     return {
+290:       decision:
+291:         "Read a relevant project file.",
+292: 
+293:       reasoning:
+294:         combineReasoning(
+295:           "The current plan requires the relevant source files to be inspected.",
+296:           memorySignal
+297:         ),
+298: 
+299:       nextAction:
+300:         targetFile
+301:           ? `Read ${targetFile}.`
+302:           : "Read a relevant source file.",
+303: 
+304:       tool: "fileReader",
+305: 
+306:       targetFile,
+307:     };
+308:   }
+309: 
+310:   // =====================================================
+311:   // STEP 2 FALLBACK
+312:   // =====================================================
+313: 
+314:   if (
+315:     context.discoveredFiles.length > 0 &&
+316:     !completedTools.has("fileReader")
+317:   ) {
+318: 
+319:     const targetFile =
+320:       chooseRelevantFile(context);
+321: 
+322:     return {
+323:       decision:
+324:         "Read a relevant project file.",
+325: 
+326:       reasoning:
+327:         combineReasoning(
+328:           "The project structure is known, so the next step is to inspect source code.",
+329:           memorySignal
+330:         ),
+331: 
+332:       nextAction:
+333:         targetFile
+334:           ? `Read ${targetFile}.`
+335:           : "Read a relevant source file.",
+336: 
+337:       tool: "fileReader",
+338: 
+339:       targetFile,
+340:     };
+341:   }
+342: 
+343:   // =====================================================
+344:   // PLAN STEP 3: ANALYZE CODE
+345:   // =====================================================
+346: 
+347:   if (
+348:     planStep === 3 &&
+349:     !completedTools.has("codeAnalyzer")
+350:   ) {
+351: 
+352:     const targetFile =
+353:       failureFile ||
+354:       chooseSourceFile(context);
+355: 
+356:     return {
+357:       decision:
+358:         "Analyze the relevant source code.",
+359: 
+360:       reasoning:
+361:         combineReasoning(
+362:           "The current plan requires the relevant code to be analyzed.",
+363:           memorySignal
+364:         ),
+365: 
+366:       nextAction:
+367:         targetFile
+368:           ? `Analyze ${targetFile}.`
+369:           : "Analyze the relevant source code.",
+370: 
+371:       tool: "codeAnalyzer",
+372: 
+373:       targetFile,
+374:     };
+375:   }
+376: 
+377:   // =====================================================
+378:   // STEP 3 FALLBACK
+379:   // =====================================================
+380: 
+381:   if (
+382:     context.analysisRequests.length > 0 ||
+383:     context.userRequest
+384:       .toLowerCase()
+385:       .includes("analyze")
+386:   ) {
+387: 
+388:     if (
+389:       !completedTools.has("codeAnalyzer")
+390:     ) {
+391: 
+392:       const targetFile =
+393:         chooseSourceFile(context);
+394: 
+395:       return {
+396:         decision:
+397:           "Analyze the relevant source code.",
+398: 
+399:         reasoning:
+400:           combineReasoning(
+401:             "The user's request requires code analysis.",
+402:             memorySignal
+403:           ),
+404: 
+405:         nextAction:
+406:           targetFile
+407:             ? `Analyze ${targetFile}.`
+408:             : "Analyze the relevant source code.",
+409: 
+410:         tool: "codeAnalyzer",
+411: 
+412:         targetFile,
+413:       };
+414:     }
+415:   }
+416: 
+417:   // =====================================================
+418:   // PLAN STEP 4: MAKE CODE CHANGES
+419:   // =====================================================
+420: 
+421:   if (
+422:     planStep === 4 &&
+423:     completedTools.has("codeAnalyzer") &&
+424:     !completedTools.has("fileEditor")
+425:   ) {
+426: 
+427:     const targetFile =
+428:       failureFile ||
+429:       chooseSourceFile(context);
+430: 
+431:     return {
+432:       decision:
+433:         "Make the required code changes.",
+434: 
+435:       reasoning:
+436:         combineReasoning(
+437:           "The current plan requires the analyzed code to be modified.",
+438:           memorySignal
+439:         ),
+440: 
+441:       nextAction:
+442:         targetFile
+443:           ? `Edit ${targetFile}.`
+444:           : "Apply the required code changes.",
+445: 
+446:       tool: "fileEditor",
+447: 
+448:       targetFile,
+449:     };
+450:   }
+451: 
+452:   // =====================================================
+453:   // STEP 4 FALLBACK
+454:   // =====================================================
+455: 
+456:   if (
+457:     completedTools.has("codeAnalyzer") &&
+458:     !completedTools.has("fileEditor") &&
+459:     context.userRequest
+460:       .toLowerCase()
+461:       .match(
+462:         /(fix|change|modify|update|edit|implement|repair|correct|build)/
+463:       )
+464:   ) {
+465: 
+466:     const targetFile =
+467:       failureFile ||
+468:       chooseSourceFile(context);
+469: 
+470:     return {
+471:       decision:
+472:         "Make the required code changes.",
+473: 
+474:       reasoning:
+475:         combineReasoning(
+476:           "The relevant code has been analyzed and the user's request requires a code change.",
+477:           memorySignal
+478:         ),
+479: 
+480:       nextAction:
+481:         targetFile
+482:           ? `Edit ${targetFile}.`
+483:           : "Apply the required code changes.",
+484: 
+485:       tool: "fileEditor",
+486: 
+487:       targetFile,
+488:     };
+489:   }
+490: 
+491:   // =====================================================
+492:   // PLAN STEP 5: RUN TESTS
+493:   // =====================================================
+494: 
+495:   if (
+496:     planStep === 5 &&
+497:     context.testResults.length === 0 &&
+498:     !completedTools.has("testRunner")
+499:   ) {
+500: 
+501:     return {
+502:       decision:
+503:         "Run the project's tests.",
+504: 
+505:       reasoning:
+506:         combineReasoning(
+507:           "The current plan requires the project changes to be verified.",
+508:           memorySignal
+509:         ),
+510: 
+511:       nextAction:
+512:         "Run the test suite.",
+513: 
+514:       tool: "testRunner",
+515:     };
+516:   }
+517: 
+518:   // =====================================================
+519:   // TEST RESULTS
+520:   // =====================================================
+521: 
+522:   if (
+523:     context.testResults.length > 0
+524:   ) {
+525: 
+526:     const latestResult =
+527:       context.testResults[
+528:         context.testResults.length - 1
+529:       ];
+530: 
+531:     const testResult =
+532:       parseTestResult(latestResult);
+533: 
+534:     if (
+535:       testResult
+536:     ) {
+537: 
+538:       if (
+539:         testResult.success
+540:       ) {
+541: 
+542:         if (
+543:           !completedTools.has("report")
+544:         ) {
+545: 
+546:           return {
+547:             decision:
+548:               "Tests passed. Generate the final report.",
+549: 
+550:             reasoning:
+551:               combineReasoning(
+552:                 "The latest test run completed successfully.",
+553:                 memorySignal
+554:               ),
+555: 
+556:             nextAction:
+557:               "Generate the final agent report.",
+558: 
+559:             tool: "report",
+560:           };
+561:         }
+562: 
+563:       } else {
+564: 
+565:         const testRuns =
+566:           context.toolHistory.filter(
+567:             (tool) =>
+568:               tool === "testRunner"
+569:           ).length;
+570: 
+571:         if (
+572:           testRuns > 0 &&
+573:           testRuns < 2
+574:         ) {
+575: 
+576:           return {
+577:             decision:
+578:               "Run the tests again after the recovery attempt.",
+579: 
+580:             reasoning:
+581:               combineReasoning(
+582:                 "The previous test run failed and the agent has made a recovery attempt.",
+583:                 memorySignal
+584:               ),
+585: 
+586:             nextAction:
+587:               "Run the test suite again.",
+588: 
+589:             tool: "testRunner",
+590:           };
+591:         }
+592: 
+593:         if (
+594:           !completedTools.has("report")
+595:         ) {
+596: 
+597:           return {
+598:             decision:
+599:               "Stop retrying and generate the final report.",
+600: 
+601:             reasoning:
+602:               combineReasoning(
+603:                 "The maximum controlled test retry count has been reached.",
+604:                 memorySignal
+605:               ),
+606: 
+607:             nextAction:
+608:               "Generate the final agent report.",
+609: 
+610:             tool: "report",
+611:           };
+612:         }
+613:       }
+614:     }
+615:   }
+616: 
+617:   // =====================================================
+618:   // PLAN STEP 5 FALLBACK
+619:   // =====================================================
+620: 
+621:   if (
+622:     context.discoveredFiles.length > 0 &&
+623:     context.testResults.length === 0 &&
+624:     !completedTools.has("testRunner")
+625:   ) {
+626: 
+627:     return {
+628:       decision:
+629:         "Run the project's tests.",
+630: 
+631:       reasoning:
+632:         combineReasoning(
+633:           "The project has been inspected and should now be verified.",
+634:           memorySignal
+635:         ),
+636: 
+637:       nextAction:
+638:         "Run the test suite.",
+639: 
+640:       tool: "testRunner",
+641:     };
+642:   }
+643: 
+644:   // =====================================================
+645:   // PLAN STEP 6: FINAL REPORT
+646:   // =====================================================
+647: 
+648:   if (
+649:     planStep === 6 &&
+650:     context.discoveredFiles.length > 0 &&
+651:     !completedTools.has("report")
+652:   ) {
+653: 
+654:     return {
+655:       decision:
+656:         "Generate the final project report.",
+657: 
+658:       reasoning:
+659:         combineReasoning(
+660:           "The current plan has reached its final reporting stage.",
+661:           memorySignal
+662:         ),
+663: 
+664:       nextAction:
+665:         "Generate the final report.",
+666: 
+667:       tool: "report",
+668:     };
+669:   }
+670: 
+671:   // =====================================================
+672:   // FINAL REPORT FALLBACK
+673:   // =====================================================
+674: 
+675:   if (
+676:     context.discoveredFiles.length > 0 &&
+677:     !completedTools.has("report")
+678:   ) {
+679: 
+680:     return {
+681:       decision:
+682:         "Generate the final project report.",
+683: 
+684:       reasoning:
+685:         combineReasoning(
+686:           "The required agent work has been completed.",
+687:           memorySignal
+688:         ),
+689: 
+690:       nextAction:
+691:         "Generate the final report.",
+692: 
+693:       tool: "report",
+694:     };
+695:   }
+696: 
+697:   // =====================================================
+698:   // FINISH
+699:   // =====================================================
+700: 
+701:   return {
+702:     decision:
+703:       "Finish the agent task.",
+704: 
+705:     reasoning:
+706:       combineReasoning(
+707:         "No further tool action is required.",
+708:         memorySignal
+709:       ),
+710: 
+711:     nextAction:
+712:       "Return the final result.",
+713: 
+714:     tool: "none",
+715:   };
+716: }
+717: 
+718: // =======================================================
+719: // AGENT MEMORY
+720: // =======================================================
+721: 
+722: function getMemorySignal(
+723:   context: AgentContext
+724: ): string {
+725: 
+726:   const signals: string[] = [];
+727: 
+728:   if (
+729:     context.observations.length > 0
+730:   ) {
+731: 
+732:     const latestObservation =
+733:       context.observations[
+734:         context.observations.length - 1
+735:       ];
+736: 
+737:     signals.push(
+738:       `Latest observation: ${latestObservation}`
+739:     );
+740:   }
+741: 
+742:   if (
+743:     context.decisionsMade.length > 0
+744:   ) {
+745: 
+746:     const latestDecision =
+747:       context.decisionsMade[
+748:         context.decisionsMade.length - 1
+749:       ];
+750: 
+751:     signals.push(
+752:       `Previous decision: ${latestDecision}`
+753:     );
+754:   }
+755: 
+756:   if (
+757:     context.knownIssues.length > 0
+758:   ) {
+759: 
+760:     const latestIssue =
+761:       context.knownIssues[
+762:         context.knownIssues.length - 1
+763:       ];
+764: 
+765:     signals.push(
+766:       `Known issue: ${latestIssue}`
+767:     );
+768:   }
+769: 
+770:   if (
+771:     signals.length === 0
+772:   ) {
+773: 
+774:     return "";
+775:   }
+776: 
+777:   return signals.join(" | ");
+778: }
+779: 
+780: function combineReasoning(
+781:   baseReasoning: string,
+782:   memorySignal: string
+783: ): string {
+784: 
+785:   if (
+786:     !memorySignal
+787:   ) {
+788: 
+789:     return baseReasoning;
+790:   }
+791: 
+792:   return `${baseReasoning} Agent memory: ${memorySignal}`;
+793: }
+794: 
+795: // =======================================================
+796: // PLAN STEP DETECTION
+797: // =======================================================
+798: 
+799: function isExplicitReadOnlyRequest(
+800:   request: string
+801: ): boolean {
+802:   const normalized = request
+803:     .toLowerCase()
+804:     .replace(/[’‘]/g, "'");
+805: 
+806:   return (
+807:     /\bdo not\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+808:     /\bdon't\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+809:     /\bwithout\s+(?:modifying|changing|editing|writing)\b/.test(normalized) ||
+810:     /\bread[- ]only\b/.test(normalized) ||
+811:     /\bno\s+(?:file\s+)?(?:changes|editing|modifications)\b/.test(normalized)
+812:   );
+813: }
+814: function getCurrentPlanStep(
+815:   context: AgentContext
+816: ): number {
+817: 
+818:   const history =
+819:     context.toolHistory;
+820: 
+821:   if (
+822:     !history.includes("projectScanner")
+823:   ) {
+824: 
+825:     return 1;
+826:   }
+827: 
+828:   if (
+829:     !history.includes("fileReader")
+830:   ) {
+831: 
+832:     return 2;
+833:   }
+834: 
+835:   if (
+836:     context.analysisRequests.length > 0 &&
+837:     !history.includes("codeAnalyzer")
+838:   ) {
+839: 
+840:     return 3;
+841:   }
+842: 
+843:   if (
+844:     context.userRequest
+845:       .toLowerCase()
+846:       .match(
+847:         /(fix|change|modify|update|edit|implement|repair|correct|build)/
+848:       ) &&
+849:     history.includes("codeAnalyzer") &&
+850:     !history.includes("fileEditor")
+851:   ) {
+852: 
+853:     return 4;
+854:   }
+855: 
+856:   if (
+857:     !history.includes("testRunner")
+858:   ) {
+859: 
+860:     return 5;
+861:   }
+862: 
+863:   if (
+864:     !history.includes("report")
+865:   ) {
+866: 
+867:     return 6;
+868:   }
+869: 
+870:   return 6;
+871: }
+872: 
+873: // =======================================================
+874: // TEST RESULT PARSER
+875: // =======================================================
+876: 
+877: function parseTestResult(
+878:   result: string
+879: ): {
+880:   success: boolean;
+881:   command: string;
+882:   exitCode: number | null;
+883:   stdout: string;
+884:   stderr: string;
+885: } | null {
+886: 
+887:   try {
+888: 
+889:     return JSON.parse(result);
+890: 
+891:   } catch {
+892: 
+893:     return null;
+894:   }
+895: }
+896: 
+897: // =======================================================
+898: // RELEVANT FILE SELECTION
+899: // =======================================================
+900: 
+901: function chooseRelevantFile(
+902:   context: AgentContext
+903: ): string | undefined {
+904: 
+905:   const files =
+906:     context.discoveredFiles;
+907: 
+908:   const preferred =
+909:     files.find((file) =>
+910:       file.endsWith(
+911:         "src/agent/agent.ts"
+912:       )
+913:     ) ||
+914: 
+915:     files.find((file) =>
+916:       file.endsWith(
+917:         "src/agent/agentLoop.ts"
+918:       )
+919:     ) ||
+920: 
+921:     files.find((file) =>
+922:       file.endsWith(
+923:         "src/agent/decisionEngine.ts"
+924:       )
+925:     );
+926: 
+927:   return preferred
+928:     ? makeRelativePath(
+929:         context.projectPath,
+930:         preferred
+931:       )
+932:     : undefined;
+933: }
+934: 
+935: // =======================================================
+936: // SOURCE FILE SELECTION
+937: // =======================================================
+938: 
+939: function chooseSourceFile(
+940:   context: AgentContext
+941: ): string | undefined {
+942: 
+943:   if (
+944:     context.currentFilePath
+945:   ) {
+946: 
+947:     return context.currentFilePath;
+948:   }
+949: 
+950:   const files =
+951:     context.discoveredFiles;
+952: 
+953:   const preferred =
+954:     files.find(
+955:       (file) =>
+956:         file.endsWith(
+957:           "src/agent/agent.ts"
+958:         )
+959:     ) ||
+960: 
+961:     files.find(
+962:       (file) =>
+963:         file.endsWith(
+964:           "src/agent/agentLoop.ts"
+965:         )
+966:     ) ||
+967: 
+968:     files.find(
+969:       (file) =>
+970:         file.endsWith(
+971:           "src/agent/decisionEngine.ts"
+972:         )
+973:     );
+974: 
+975:   return preferred
+976:     ? makeRelativePath(
+977:         context.projectPath,
+978:         preferred
+979:       )
+980:     : undefined;
+981: }
+982: 
+983: // =======================================================
+984: // FAILURE FILE EXTRACTION
+985: // =======================================================
+986: 
+987: function extractFailureFile(
+988:   context: AgentContext
+989: ): string | undefined {
+990: 
+991:   if (
+992:     context.testResults.length === 0
+993:   ) {
+994:     return undefined;
+995:   }
+996: 
+997:   const latestResult =
+998:     context.testResults[
+999:       context.testResults.length - 1
+1000:     ];
+1001: 
+1002:   const matches = [
+1003:     latestResult.match(
+1004:       /((?:tests|src)[\\/][A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)*\.ts)(?::\d+(?::\d+)?)?/m
+1005:     ),
+1006:   ];
+1007: 
+1008:   for (
+1009:     const match of matches
+1010:   ) {
+1011:     if (
+1012:       match &&
+1013:       match[1]
+1014:     ) {
+1015:       return match[1].replace(
+1016:         /\\/g,
+1017:         "/"
+1018:       );
+1019:     }
+1020:   }
+1021: 
+1022:   return undefined;
+1023: }
+1024: 
+1025: // =======================================================
+1026: // RELATIVE PATH
+1027: // =======================================================
+1028: 
+1029: function makeRelativePath(
+1030:   projectPath: string,
+1031:   filePath: string
+1032: ): string {
+1033: 
+1034:   const normalizedProject =
+1035:     projectPath.replace(
+1036:       /\\/g,
+1037:       "/"
+1038:     );
+1039: 
+1040:   const normalizedFile =
+1041:     filePath.replace(
+1042:       /\\/g,
+1043:       "/"
+1044:     );
+1045: 
+1046:   if (
+1047:     normalizedFile.startsWith(
+1048:       normalizedProject + "/"
+1049:     )
+1050:   ) {
+1051: 
+1052:     return normalizedFile.substring(
+1053:       normalizedProject.length + 1
+1054:     );
+1055:   }
+1056: 
+1057:   return normalizedFile;
+1058: }
+
+==================================================
+FILE: tests\agentLoop.test.ts
+==================================================
+1: import {
+2:   describe,
+3:   it,
+4:   expect,
+5:   vi,
+6:   beforeEach,
+7:   afterEach
+8: } from "vitest";
+9: 
+10: import fs from "fs";
+11: import path from "path";
+12: 
+13: import { createAgentContext } from "../src/agent/agentContext";
+14: 
+15: const makeDecisionMock = vi.fn();
+16: const executeToolMock = vi.fn();
+17: const analyzeFailureMock = vi.fn();
+18: const askAIMock = vi.fn();
+19: 
+20: vi.mock("../src/agent/decisionEngine", () => ({
+21:   makeDecision: makeDecisionMock
+22: }));
+23: 
+24: vi.mock("../src/agent/toolExecutor", () => ({
+25:   executeTool: executeToolMock
+26: }));
+27: 
+28: vi.mock("../src/agent/errorRecovery", () => ({
+29:   analyzeFailure: analyzeFailureMock
+30: }));
+31: 
+32: vi.mock("../src/ai/modelManager", () => ({
+33:   askAI: askAIMock
+34: }));
+35: 
+36: const projectPath =
+37:   "F:\\Chrome\\files\\AI-Software-Engineer";
+38: 
+39: const memoryPath = path.join(
+40:   projectPath,
+41:   ".agent-memory.json"
+42: );
+43: 
+44: beforeEach(() => {
+45:   vi.clearAllMocks();
+46: 
+47:   if (fs.existsSync(memoryPath)) {
+48:     fs.unlinkSync(memoryPath);
+49:   }
+50: 
+51:   askAIMock.mockResolvedValue(
+52:     Array.from(
+53:       { length: 20 },
+54:       (_, index) => ({
+55:         step: index + 1,
+56:         description:
+57:           `Autonomous analysis step ${index + 1}.`
+58:       })
+59:     )
+60:   );
+61: });
+62: 
+63: afterEach(() => {
+64:   if (fs.existsSync(memoryPath)) {
+65:     fs.unlinkSync(memoryPath);
+66:   }
+67: });
+68: 
+69: describe("Agent Loop", () => {
+70: 
+71:   it("executes the selected tool and updates context", async () => {
+72: 
+73:     analyzeFailureMock.mockReturnValue({
+74:       hasError: false,
+75:       nextAction: "none",
+76:       recommendedTool: "none"
+77:     });
+78: 
+79:     makeDecisionMock
+80:       .mockReturnValueOnce({
+81:         decision: "scan",
+82:         reasoning: "Scan the project first.",
+83:         nextAction: "scan project",
+84:         tool: "projectScanner"
+85:       })
+86:       .mockReturnValueOnce({
+87:         decision: "report",
+88:         reasoning: "Project scan completed.",
+89:         nextAction: "generate report",
+90:         tool: "report"
+91:       });
+92: 
+93:     executeToolMock
+94:       .mockResolvedValueOnce(
+95:         JSON.stringify([
+96:           "src/agent/agent.ts",
+97:           "package.json"
+98:         ])
+99:       )
+100:       .mockResolvedValueOnce(
+101:         JSON.stringify({
+102:           task: "Scan project",
+103:           discoveredFiles: [
+104:             "src/agent/agent.ts",
+105:             "package.json"
+106:           ]
+107:         })
+108:       );
+109: 
+110:     const { runAgentLoop } =
+111:       await import("../src/agent/agentLoop.js");
+112: 
+113:     const context = createAgentContext(
+114:       "Scan project",
+115:       projectPath
+116:     );
+117: 
+118:     const result =
+119:       await runAgentLoop(context);
+120: 
+121:     expect(executeToolMock).toHaveBeenCalledTimes(2);
+122: 
+123:     expect(context.toolHistory).toEqual([
+124:       "projectScanner",
+125:       "report"
+126:     ]);
+127: 
+128:     expect(context.selectedTools).toEqual([
+129:       "projectScanner",
+130:       "report"
+131:     ]);
+132: 
+133:     expect(context.discoveredFiles).toEqual([
+134:       "src/agent/agent.ts",
+135:       "package.json"
+136:     ]);
+137: 
+138:     expect(result).toContain(
+139:       "src/agent/agent.ts"
+140:     );
+141:   });
+142: 
+143: 
+144:   it("stops after maximum retry attempts when tests keep failing", async () => {
+145: 
+146:     makeDecisionMock.mockReturnValue({
+147:       decision: "test",
+148:       reasoning:
+149:         "Run tests to verify the changes.",
+150:       nextAction: "run tests",
+151:       tool: "testRunner"
+152:     });
+153: 
+154:     const failedTestResult =
+155:       JSON.stringify({
+156:         success: false,
+157:         command: "npm test",
+158:         exitCode: 1,
+159:         stdout: "Test failed",
+160:         stderr: "AssertionError"
+161:       });
+162: 
+163:     executeToolMock.mockImplementation(
+164:       async (
+165:         tool,
+166:         projectPath,
+167:         targetFile,
+168:         context
+169:       ) => {
+170: 
+171:         if (
+172:           tool === "testRunner" &&
+173:           context
+174:         ) {
+175:           context.testResults.push(
+176:             failedTestResult
+177:           );
+178:         }
+179: 
+180:         return failedTestResult;
+181:       }
+182:     );
+183: 
+184:     analyzeFailureMock.mockReturnValue({
+185:       hasError: true,
+186:       errorMessage: failedTestResult,
+187:       nextAction:
+188:         "Investigate the test failure and identify the source of the problem.",
+189:       recommendedTool: "fileReader"
+190:     });
+191: 
+192:     const { runAgentLoop } =
+193:       await import("../src/agent/agentLoop.js");
+194: 
+195:     const context = createAgentContext(
+196:       "Run tests and fix failures",
+197:       projectPath
+198:     );
+199: 
+200:     const result =
+201:       await runAgentLoop(context);
+202: 
+203:     expect(executeToolMock).toHaveBeenCalledTimes(3);
+204: 
+205:     expect(context.toolHistory).toEqual([
+206:       "testRunner",
+207:       "testRunner",
+208:       "testRunner"
+209:     ]);
+210: 
+211:     expect(context.testResults).toHaveLength(3);
+212: 
+213:     expect(result).toBe(
+214:       "Agent stopped after reaching the maximum retry attempts."
+215:     );
+216:   });
+217: 
+218: 
+219:   it("uses Gemini when Gemini is explicitly selected", async () => {
+220: 
+221:     makeDecisionMock.mockReturnValue({
+222:       decision: "report",
+223:       reasoning: "Generate the final report.",
+224:       nextAction: "generate report",
+225:       tool: "report"
+226:     });
+227: 
+228:     executeToolMock.mockResolvedValue(
+229:       JSON.stringify({
+230:         task: "Analyze the project",
+231:         status: "completed"
+232:       })
+233:     );
+234: 
+235:     const { runAgentLoop } =
+236:       await import("../src/agent/agentLoop.js");
+237: 
+238:     const context = createAgentContext(
+239:       "Analyze the project",
+240:       projectPath
+241:     );
+242: 
+243:     await runAgentLoop(
+244:       context,
+245:       "gemini"
+246:     );
+247: 
+248:     expect(askAIMock)
+249:       .toHaveBeenCalledTimes(1);
+250: 
+251:     expect(askAIMock)
+252:       .toHaveBeenCalledWith(
+253:         "gemini",
+254:         expect.objectContaining({
+255:           goal: "Analyze the project"
+256:         })
+257:       );
+258:   });
+259: 
+260: 
+261:   it("applies a fix and verifies it with a successful test run", async () => {
+262: 
+263:     makeDecisionMock
+264:       .mockReturnValueOnce({
+265:         decision: "fix",
+266:         reasoning: "Apply the recovery fix.",
+267:         nextAction: "edit the failing test",
+268:         tool: "fileEditor",
+269:         targetFile: "tests/project.test.ts"
+270:       })
+271:       .mockReturnValueOnce({
+272:         decision: "verify",
+273:         reasoning: "Run tests to verify the fix.",
+274:         nextAction: "run tests",
+275:         tool: "testRunner"
+276:       })
+277:       .mockReturnValueOnce({
+278:         decision: "report",
+279:         reasoning: "Fix verified successfully.",
+280:         nextAction: "generate report",
+281:         tool: "report"
+282:       });
+283: 
+284:     analyzeFailureMock.mockReturnValue({
+285:       hasError: false,
+286:       nextAction: "none",
+287:       recommendedTool: "none"
+288:     });
+289: 
+290:     executeToolMock
+291:       .mockResolvedValueOnce(
+292:         "File successfully written: tests/project.test.ts"
+293:       )
+294:       .mockResolvedValueOnce(
+295:         JSON.stringify({
+296:           success: true,
+297:           command: "npm test",
+298:           exitCode: 0,
+299:           stdout: "Tests passed",
+300:           stderr: ""
+301:         })
+302:       )
+303:       .mockResolvedValueOnce(
+304:         JSON.stringify({
+305:           task: "Fix failing test",
+306:           status: "completed"
+307:         })
+308:       );
+309: 
+310:     const { runAgentLoop } =
+311:       await import("../src/agent/agentLoop.js");
+312: 
+313:     const context = createAgentContext(
+314:       "Fix the failing test",
+315:       projectPath
+316:     );
+317: 
+318:     const result =
+319:       await runAgentLoop(context);
+320: 
+321:     expect(executeToolMock)
+322:       .toHaveBeenCalledTimes(3);
+323: 
+324:     expect(context.toolHistory).toEqual([
+325:       "fileEditor",
+326:       "testRunner",
+327:       "report"
+328:     ]);
+329: 
+330:     expect(context.completedPlanSteps.length)
+331:       .toBeGreaterThan(0);
+332: 
+333:     expect(result).toContain(
+334:       "completed"
+335:     );
+336:   });
+337: 
+338: 
+339:   it("stops after the maximum autonomous step limit", async () => {
+340: 
+341:     makeDecisionMock.mockReturnValue({
+342:       decision: "analyze",
+343:       reasoning:
+344:         "Continue analyzing the project.",
+345:       nextAction: "continue analysis",
+346:       tool: "codeAnalyzer"
+347:     });
+348: 
+349:     executeToolMock.mockResolvedValue(
+350:       "Analysis completed."
+351:     );
+352: 
+353:     analyzeFailureMock.mockReturnValue({
+354:       hasError: false,
+355:       nextAction: "continue",
+356:       recommendedTool: "codeAnalyzer"
+357:     });
+358: 
+359:     const { runAgentLoop } =
+360:       await import("../src/agent/agentLoop.js");
+361: 
+362:     const context = createAgentContext(
+363:       "Analyze the project continuously",
+364:       projectPath
+365:     );
+366: 
+367:     const result =
+368:       await runAgentLoop(context);
+369: 
+370:     expect(executeToolMock)
+371:       .toHaveBeenCalledTimes(10);
+372: 
+373:     expect(result).toBe(
+374:       "Agent reached the maximum number of steps (10) without completing the task."
+375:     );
+376: 
+377:     expect(context.knownIssues).toContain(
+378:       "Agent reached the maximum autonomous step limit."
+379:     );
+380:   });
+381: 
+382: 
+383:   it("resumes at the first incomplete plan step when completion order is inconsistent", async () => {
+384:     makeDecisionMock
+385:       .mockReturnValueOnce({
+386:         decision: "analyze",
+387:         reasoning: "Resume the unfinished step.",
+388:         nextAction: "analyze",
+389:         tool: "codeAnalyzer"
+390:       })
+391:       .mockReturnValueOnce({
+392:         decision: "report",
+393:         reasoning: "Generate the report.",
+394:         nextAction: "report",
+395:         tool: "report"
+396:       });
+397: 
+398:     executeToolMock
+399:       .mockResolvedValueOnce("Analysis completed.")
+400:       .mockResolvedValueOnce(
+401:         JSON.stringify({
+402:           task: "Test plan progression",
+403:           status: "completed"
+404:         })
+405:       );
+406: 
+407:     analyzeFailureMock.mockReturnValue({
+408:       hasError: false,
+409:       nextAction: "none",
+410:       recommendedTool: "none"
+411:     });
+412: 
+413:     const { runAgentLoop } =
+414:       await import("../src/agent/agentLoop.js");
+415: 
+416:     const context = createAgentContext(
+417:       "Test plan progression",
+418:       projectPath
+419:     );
+420: 
+421:     context.analysisRequests = [
+422:       "Step one",
+423:       "Step two",
+424:       "Step three",
+425:       "Step four"
+426:     ];
+427:     context.completedPlanSteps = [1, 3];
+428:     context.currentPlanStep = 3;
+429: 
+430:     await runAgentLoop(context);
+431: 
+432:     expect(context.decisionsMade[0]).toContain(
+433:       "Plan step 2:"
+434:     );
+435:     expect(context.decisionsMade[1]).toContain(
+436:       "Plan step 4:"
+437:     );
+438:     expect(context.completedPlanSteps).toEqual(
+439:       expect.arrayContaining([1, 2, 3, 4])
+440:     );
+441:   });
+442: });
+
+==================================================
+FILE: tests\decisionEngine.test.ts
+==================================================
+1: import { describe, it, expect } from "vitest";
+2: import { makeDecision } from "../src/agent/decisionEngine";
+3: import { createAgentContext } from "../src/agent/agentContext";
+4: 
+5: describe("Decision Engine - Error Recovery", () => {
+6: it("chooses fileReader when a test fails before investigation", () => {
+7: const context = createAgentContext(
+8: "Fix the failing test",
+9: "F:\Chrome\files\AI-Software-Engineer"
+10: );
+11: 
+12: context.discoveredFiles.push("tests/project.test.ts");
+13: 
+14: context.toolHistory.push("projectScanner");
+15: 
+16: context.currentFilePath = "tests/project.test.ts";
+17: 
+18: context.testResults.push(
+19:   JSON.stringify({
+20:     success: false,
+21:     command: "npm test",
+22:     exitCode: 1,
+23:     stdout: "tests/project.test.ts: expected 2 to be 1",
+24:     stderr: ""
+25:   })
+26: );
+27: 
+28: const decision = makeDecision(context);
+29: 
+30: expect(decision.tool).toBe("fileReader");
+31: expect(decision.targetFile).toBe(
+32:   "tests/project.test.ts"
+33: );
+34: 
+35: });
+36: });
+37: 
+38: describe("Decision Engine - Agent Memory", () => {
+39: it("uses known issues to guide recovery", () => {
+40: const context = createAgentContext(
+41: "Fix the failing test",
+42: "F:\Chrome\files\AI-Software-Engineer"
+43: );
+44: 
+45: context.discoveredFiles.push("tests/project.test.ts");
+46: 
+47: context.knownIssues.push(
+48:   "tests/project.test.ts: expected 2 to be 1"
+49: );
+50: 
+51: const decision = makeDecision(context);
+52: 
+53: expect(decision.tool).toBe("fileReader");
+54: 
+55: });
+56: 
+57: it("uses current observations during recovery", () => {
+58: const context = createAgentContext(
+59: "Fix the failing test",
+60: "F:\Chrome\files\AI-Software-Engineer"
+61: );
+62: 
+63: context.discoveredFiles.push("tests/project.test.ts");
+64: 
+65: context.observations.push(
+66:   "tests/project.test.ts contains a failing expectation"
+67: );
+68: 
+69: const decision = makeDecision(context);
+70: 
+71: expect(decision.tool).toBe("fileReader");
+72: 
+73: });
+74: 
+75: it("preserves decision history in the context", () => {
+76: const context = createAgentContext(
+77: "Scan the project",
+78: "F:\Chrome\files\AI-Software-Engineer"
+79: );
+80: 
+81: context.decisionsMade.push(
+82:   "Initial project scan -> projectScanner"
+83: );
+84: 
+85: const decision = makeDecision(context);
+86: 
+87: expect(decision.tool).toBe("projectScanner");
+88: 
+89: });
+90: });
+91: 
+92: describe("Decision Engine - Autonomous Verification", () => {
+93: it("chooses testRunner after a code change", () => {
+94: const context = createAgentContext(
+95: "Fix the failing code",
+96: "F:\Chrome\files\AI-Software-Engineer"
+97: );
+98: 
+99: context.discoveredFiles.push("src/agent/example.ts");
+100: 
+101: context.toolHistory.push(
+102:   "projectScanner",
+103:   "fileReader",
+104:   "codeAnalyzer",
+105:   "fileEditor"
+106: );
+107: 
+108: context.currentFilePath = "src/agent/example.ts";
+109: 
+110: context.currentFileContent =
+111:   "const actualValue = 1;\nconst expectedValue = 1;";
+112: 
+113: const decision = makeDecision(context);
+114: 
+115: expect(decision.tool).toBe("testRunner");
+116: 
+117: });
+118: });
+119: 
+120: describe("Decision Engine - Autonomous Code Change", () => {
+121: it("chooses fileEditor when the task requires a code change", () => {
+122: const context = createAgentContext(
+123: "Fix the failing code",
+124: "F:\Chrome\files\AI-Software-Engineer"
+125: );
+126: 
+127: context.discoveredFiles.push("src/agent/example.ts");
+128: 
+129: context.toolHistory.push(
+130:   "projectScanner",
+131:   "fileReader",
+132:   "codeAnalyzer"
+133: );
+134: 
+135: context.currentFilePath = "src/agent/example.ts";
+136: 
+137: context.currentFileContent =
+138:   "const actualValue = 1;\nconst expectedValue = 2;";
+139: 
+140: const decision = makeDecision(context);
+141: 
+142: expect(decision.tool).toBe("fileEditor");
+143: 
+144: });
+145: });
+146: 
+147: describe("Decision Engine - Recovery Code Change", () => {
+148: it("chooses fileEditor after recovery investigation", () => {
+149: const context = createAgentContext(
+150: "Fix the failing test",
+151: "F:\Chrome\files\AI-Software-Engineer"
+152: );
+153: 
+154: context.discoveredFiles.push("tests/project.test.ts");
+155: 
+156: context.toolHistory.push(
+157:   "projectScanner",
+158:   "fileReader",
+159:   "codeAnalyzer"
+160: );
+161: 
+162: context.currentFilePath = "tests/project.test.ts";
+163: 
+164: context.currentFileContent =
+165:   "const actualValue = 1;\nconst expectedValue = 2;";
+166: 
+167: context.testResults.push(
+168:   JSON.stringify({
+169:     success: false,
+170:     command: "npm test",
+171:     exitCode: 1,
+172:     stdout: "tests/project.test.ts: expected 2 to be 1",
+173:     stderr: ""
+174:   })
+175: );
+176: 
+177: const decision = makeDecision(context);
+178: 
+179: expect(decision.tool).toBe("fileEditor");
+180: expect(decision.targetFile).toBe(
+181:   "tests/project.test.ts"
+182: );
+183: 
+184: });
+185: });
+186: 
+187: describe("Decision Engine - Recovery Verification", () => {
+188: it("chooses testRunner after applying a recovery fix", () => {
+189: const context = createAgentContext(
+190: "Fix the failing test",
+191: "F:\Chrome\files\AI-Software-Engineer"
+192: );
+193: 
+194: context.discoveredFiles.push("tests/project.test.ts");
+195: 
+196: context.toolHistory.push(
+197:   "projectScanner",
+198:   "fileReader",
+199:   "codeAnalyzer",
+200:   "fileEditor"
+201: );
+202: 
+203: context.currentFilePath = "tests/project.test.ts";
+204: 
+205: context.currentFileContent =
+206:   "const actualValue = 1;\nconst expectedValue = 1;";
+207: 
+208: context.testResults.push(
+209:   JSON.stringify({
+210:     success: false,
+211:     command: "npm test",
+212:     exitCode: 1,
+213:     stdout: "tests/project.test.ts: expected 2 to be 1",
+214:     stderr: ""
+215:   })
+216: );
+217: 
+218: const decision = makeDecision(context);
+219: 
+220: expect(decision.tool).toBe("testRunner");
+221: 
+222: });
+223: });
+224: 
+225: describe("Decision Engine - Recovery Verification After Failed Test", () => {
+226: it("returns to recovery after the verification test fails", () => {
+227: const context = createAgentContext(
+228: "Fix the failing test",
+229: "F:\Chrome\files\AI-Software-Engineer"
+230: );
+231: 
+232: context.discoveredFiles.push("tests/project.test.ts");
+233: 
+234: context.toolHistory.push(
+235:   "projectScanner",
+236:   "fileReader",
+237:   "codeAnalyzer",
+238:   "fileEditor",
+239:   "testRunner"
+240: );
+241: 
+242: context.currentFilePath = "tests/project.test.ts";
+243: 
+244: context.currentFileContent =
+245:   "const actualValue = 1;\nconst expectedValue = 1;";
+246: 
+247: context.testResults.push(
+248:   JSON.stringify({
+249:     success: false,
+250:     command: "npm test",
+251:     exitCode: 1,
+252:     stdout:
+253:       "tests/project.test.ts: expected 2 to be 1",
+254:     stderr: ""
+255:   })
+256: );
+257: 
+258: const decision = makeDecision(context);
+259: 
+260: expect(decision.tool).toBe("fileReader");
+261: expect(decision.targetFile).toBe(
+262:   "tests/project.test.ts"
+263: );
+264: 
+265: });
+266: });
+267: describe("Decision Engine - Plan Progress", () => {
+268:   it("uses completed plan steps to continue the plan", () => {
+269:     const context = createAgentContext(
+270:       "Analyze the project",
+271:       "F:\\Chrome\\files\\AI-Software-Engineer"
+272:     );
+273: 
+274:     context.discoveredFiles.push(
+275:       "src/agent/example.ts"
+276:     );
+277: 
+278:     context.completedPlanSteps.push(1);
+279: 
+280:     context.toolHistory.push(
+281:       "projectScanner"
+282:     );
+283: 
+284:     const decision =
+285:       makeDecision(context);
+286: 
+287:     expect(decision.tool).toBe(
+288:       "fileReader"
+289:     );
+290:   });
+291: });
+292: 
+293: describe("Decision Engine - Read-Only Safeguard", () => {
+294:   it("reports after analysis when the user explicitly forbids modifications", () => {
+295:     const context = createAgentContext(
+296:       "Inspect the conversation history implementation, report findings, and do not modify any files yet.",
+297:       "F:\\Chrome\\files\\AI-Software-Engineer"
+298:     );
+299: 
+300:     context.discoveredFiles.push("src/agent/agent.ts");
+301:     context.toolHistory.push(
+302:       "projectScanner",
+303:       "codeAnalyzer"
+304:     );
+305: 
+306:     context.currentFilePath = "src/agent/agent.ts";
+307:     context.currentFileContent = "export const example = true;";
+308: 
+309:     const decision = makeDecision(context);
+310: 
+311:     expect(decision.tool).toBe("report");
+312:     expect(decision.nextAction).toContain("without modifying files");
+313:   });
+314: 
+315:   it("still allows editing for an explicitly authorized fix", () => {
+316:     const context = createAgentContext(
+317:       "Fix the failing code",
+318:       "F:\\Chrome\\files\\AI-Software-Engineer"
+319:     );
+320: 
+321:     context.discoveredFiles.push("src/agent/example.ts");
+322:     context.toolHistory.push(
+323:       "projectScanner",
+324:       "fileReader",
+325:       "codeAnalyzer"
+326:     );
+327: 
+328:     context.currentFilePath = "src/agent/example.ts";
+329:     context.currentFileContent = "const actualValue = 1;";
+330: 
+331:     const decision = makeDecision(context);
+332: 
+333:     expect(decision.tool).toBe("fileEditor");
+334:   });
+335: });
+
+==================================================
+FILE: tests\agent-routing.test.ts
+==================================================
+1: import { describe, it, expect } from "vitest";
+2: import { isEngineeringTask } from "../src/agent/agent";
+3: import { isAppCreationTask } from "../src/agent/appCreator";
+4: 
+5: describe("LORVYA task routing", () => {
+6:   it("routes project inspection requests to engineering", () => {
+7:     expect(
+8:       isEngineeringTask(
+9:         "Inspect the recent conversation history implementation, identify why LORVYA may forget earlier messages, and report findings. Do not modify files yet.",
+10:       ),
+11:     ).toBe(true);
+12:   });
+13: 
+14:   it("routes codebase reviews to engineering", () => {
+15:     expect(
+16:       isEngineeringTask(
+17:         "Review the repository and report your findings without changing files.",
+18:       ),
+19:     ).toBe(true);
+20:   });
+21: 
+22:   it("routes standalone function examples to general chat", () => {
+23:     expect(
+24:       isEngineeringTask(
+25:         'Write a JavaScript function named greet that returns "Hello from LORVYA AI". Show the code in a fenced JavaScript code block.',
+26:       ),
+27:     ).toBe(false);
+28:   });
+29: 
+30:   it("routes calculator app requests to engineering", () => {
+31:     const task = "Create a simple calculator app using HTML, CSS and JavaScript.";
+32:     expect(isEngineeringTask(task)).toBe(true);
+33:     expect(isAppCreationTask(task)).toBe(true);
+34:   });
+35: 
+36:   it("does not classify general questions as engineering tasks", () => {
+37:     expect(isEngineeringTask("What is the capital of Japan?")).toBe(false);
+38:     expect(isAppCreationTask("What is the capital of Japan?")).toBe(false);
+39:   });
+40: });
+
+==================================================
+FILE: tests\server.test.ts
+==================================================
+1: 
+2: import { afterEach, describe, expect, it, vi } from "vitest";
+3: import request from "supertest";
+4: 
+5: vi.mock("../src/agent/agent", () => ({
+6:   runAgent: vi.fn().mockResolvedValue("Agent test result"),
+7: }));
+8: 
+9: vi.mock("../src/server/workspaceManager", () => ({
+10:   getUserWorkspace: vi.fn((userId: string) =>
+11:     `C:/test-workspaces/${userId}`
+12:   ),
+13: }));
+14: 
+15: import app from "../src/server/server";
+16: import { runAgent } from "../src/agent/agent";
+17: import { getUserWorkspace } from "../src/server/workspaceManager";
+18: import { createSession, deleteSession } from "../src/auth/authSession";
+19: 
+20: describe("Real API server", () => {
+21:   const tokens: string[] = [];
+22: 
+23:   afterEach(() => {
+24:     vi.clearAllMocks();
+25: 
+26:     for (const token of tokens.splice(0)) {
+27:       deleteSession(token);
+28:     }
+29:   });
+30: 
+31:   it("returns a healthy status", async () => {
+32:     const response = await request(app).get("/api/health");
+33: 
+34:     expect(response.status).toBe(200);
+35:     expect(response.body.status).toBe("ok");
+36:   });
+37: 
+38:   it("rejects an unauthenticated agent request", async () => {
+39:     const response = await request(app)
+40:       .post("/api/agent")
+41:       .send({ task: "Analyze the project." });
+42: 
+43:     expect(response.status).toBe(401);
+44:     expect(runAgent).not.toHaveBeenCalled();
+45:   });
+46: 
+47:   it("rejects an invalid session token", async () => {
+48:     const response = await request(app)
+49:       .post("/api/agent")
+50:       .set("Authorization", "Bearer invalid-token")
+51:       .send({ task: "Analyze the project." });
+52: 
+53:     expect(response.status).toBe(401);
+54:     expect(runAgent).not.toHaveBeenCalled();
+55:   });
+56: 
+57:   it("rejects an empty task for an authenticated user", async () => {
+58:     const userId = "11111111-1111-4111-8111-111111111111";
+59:     const token = createSession(userId);
+60:     tokens.push(token);
+61: 
+62:     const response = await request(app)
+63:       .post("/api/agent")
+64:       .set("Authorization", `Bearer ${token}`)
+65:       .send({ task: "   " });
+66: 
+67:     expect(response.status).toBe(400);
+68:     expect(runAgent).not.toHaveBeenCalled();
+69:   });
+70: 
+71:   it("uses the authenticated user's workspace, not a client-supplied path", async () => {
+72:     const userId = "22222222-2222-4222-8222-222222222222";
+73:     const token = createSession(userId);
+74:     tokens.push(token);
+75: 
+76:     const response = await request(app)
+77:       .post("/api/agent")
+78:       .set("Authorization", `Bearer ${token}`)
+79:       .send({
+80:         task: "Analyze the project.",
+81:         projectPath: "C:/another-users-private-files",
+82:       });
+83: 
+84:     expect(response.status).toBe(200);
+85:     expect(getUserWorkspace).toHaveBeenCalledWith(userId);
+86:     expect(runAgent).toHaveBeenCalledWith(
+87:       "Analyze the project.",
+88:       `C:/test-workspaces/${userId}`,
+89:       []
+90:     );
+91:   });
+92: 
+93:   it("assigns separate workspaces to different authenticated users", async () => {
+94:     const userA = "33333333-3333-4333-8333-333333333333";
+95:     const userB = "44444444-4444-4444-8444-444444444444";
+96: 
+97:     const tokenA = createSession(userA);
+98:     const tokenB = createSession(userB);
+99:     tokens.push(tokenA, tokenB);
+100: 
+101:     await request(app)
+102:       .post("/api/agent")
+103:       .set("Authorization", `Bearer ${tokenA}`)
+104:       .send({ task: "Analyze project A." });
+105: 
+106:     await request(app)
+107:       .post("/api/agent")
+108:       .set("Authorization", `Bearer ${tokenB}`)
+109:       .send({ task: "Analyze project B." });
+110: 
+111:     expect(getUserWorkspace).toHaveBeenNthCalledWith(1, userA);
+112:     expect(getUserWorkspace).toHaveBeenNthCalledWith(2, userB);
+113:   });
+114: 
+115:   it("rejects an unauthenticated preview request", async () => {
+116:     const response = await request(app)
+117:       .get("/api/preview/app-2026-10-28T13-58-54-975Z/index.html");
+118: 
+119:     expect(response.status).toBe(401);
+120:   });
+121: });
+
+PHASE 1D COMPLETE - READ ONLY; NO SOURCE FILES EDITED

@@ -1,0 +1,32 @@
+{
+    "name": "ai-software-engineer",
+    "version": "1.0.0",
+    "description": "AI Software Engineer Agent",
+    "main": "src/agent/index.ts",
+    "scripts": {
+        "dev": "tsx src/agent/index.ts",
+        "test": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\"",
+        "start": "tsx src/server/server.ts",
+        "test:unit": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\""
+    },
+    "dependencies": {
+        "@google/genai": "^2.30.0",
+        "bcryptjs": "^3.0.3",
+        "dotenv": "^17.4.2",
+        "express": "^5.2.1",
+        "express-rate-limit": "^8.7.1",
+        "google-auth-library": "^11.3.4",
+        "multer": "^2.4.0"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/express": "^5.0.6",
+        "@types/multer": "^2.3.0",
+        "@types/supertest": "^7.2.1",
+        "@vitest/coverage-v8": "^4.1.11",
+        "supertest": "^7.3.0",
+        "tsx": "^4.20.3",
+        "typescript": "^5.0.0",
+        "vitest": "^4.1.11"
+    }
+}

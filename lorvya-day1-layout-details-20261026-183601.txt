@@ -1,0 +1,208 @@
+﻿
+===== HTML: <aside class="sidebar" =====
+</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- SIDEBAR -->
+<!-- LORVYA ICON ENCODING FIX 2026-10-19 -->
+        <aside class="sidebar">
+            <div class="logo lorvya-sidebar-logo">
+    <span class="lorvya-sidebar-emblem" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+            <path d="M20 3 34 11 34 29 20 37 6 29 6 11Z" fill="#151020" stroke="#8b5cff" stroke-width="2"/>
+            <path d="M20 8 28 13 28 21 20 26 12 21 12 13Z" fill="none" stroke="#bba8ff" stroke-width="2"/>
+            <path d="M20 14 25 17 25 23 20 26 15 23 15 17Z" fill="#f5f0ff"/>
+        </svg>
+    </span>
+    <span class="lorvya-sidebar-wordmark">LORVYA AI</span>
+</div>
+
+            <button id="newTaskButton" class="new-task">
+                + New Task
+            </button>
+<!-- STEP 184 - Sidebar Navigation -->
+<nav class="sidebar-navigation" aria-label="Main navigation">
+    <button class="sidebar-nav-ite
+
+===== HTML: <main class="main" =====
+       </div>
+
+</div>
+        </aside>
+
+        <!-- MOBILE SIDEBAR OVERLAY -->
+<div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+
+<!-- MAIN -->
+        <main class="main">
+
+            <header class="topbar lorvya-topbar">
+<button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+<div class="lorvya-brand">
+    <span class="lorvya-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+            <path d="M20 2 36 11 36 29 20 38 4 29 4 11Z" fill="#171126" stroke="#8b5cff" stroke-width="1.4"/>
+            <path d="M20 6 30 12 20 18 10 12Z" fill="#a58aff"/>
+            <path d="M10 15 19 20 19 30 10 25Z" fill="#7545f5"/>
+            <path d="M30 15 21 20 21 30 30 25Z" fill="#55d6e8"/>
+            <path d="M20 22 27 26 20 30 13 26Z" fill="#c4b5fd"/>
+        </svg>
+    </span>
+    <div class="lorvya-brand-copy">
+        <h1>LORVYA AI</h1>
+        <span>
+
+===== HTML: <header class="topbar =====
+side>
+
+        <!-- MOBILE SIDEBAR OVERLAY -->
+<div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+
+<!-- MAIN -->
+        <main class="main">
+
+            <header class="topbar lorvya-topbar">
+<button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+<div class="lorvya-brand">
+    <span class="lorvya-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+            <path d="M20 2 36 11 36 29 20 38 4 29 4 11Z" fill="#171126" stroke="#8b5cff" stroke-width="1.4"/>
+            <path d="M20 6 30 12 20 18 10 12Z" fill="#a58aff"/>
+            <path d="M10 15 19 20 19 30 10 25Z" fill="#7545f5"/>
+            <path d="M30 15 21 20 21 30 30 25Z" fill="#55d6e8"/>
+            <path d="M20 22 27 26 20 30 13 26Z" fill="#c4b5fd"/>
+        </svg>
+    </span>
+    <div class="lorvya-brand-copy">
+        <h1>LORVYA AI</h1>
+        <span>Your AI Software Engineer</span>
+  
+
+===== HTML: <section id="chat" =====
+ator Studio</strong><small>Ideas, scripts, and content workflows</small></span>
+                        </button>
+                    </div>
+                </section>
+            <section id="chat" class="chat">
+                <div class="welcome">
+                    <h2>What can I help you with?</h2>
+
+                    <p>
+                        Ask me anything - get answers, explore ideas, write, learn, or build.
+                    </p>
+
+                    <!-- LORVYA SUGGESTION CARDS 2026-10-19 -->
+                    <div class="suggestion-cards">
+                        <button type="button" class="suggestion-card" data-prompt="Explain an interesting topic in simple words.">
+                            <strong>Ask anything</strong>
+                            <span>Explore a question or idea</span>
+                        </button>
+                        <button type="button" class="suggestion-card" data-prompt="Help me write a clear, engaging piece of content.">
+
+
+===== HTML: <aside id="lorvyaToolsPanel" =====
+           <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+            </div>
+
+        </main>
+
+        <!-- LORVYA TOOLS PANEL: STEP 243M -->
+        <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA quick tools">
+            <div class="lorvya-tools-heading">
+                <div>
+                    <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+                    <h2>Quick Tools</h2>
+                </div>
+                <span class="lorvya-tools-status">PREVIEW</span>
+            </div>
+
+            <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+
+            <div class="lorvya-tools-grid">
+                <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card">
+                    <span class="lorvya-tool-icon">ï¼‹</span>
+                    <strong>Create Project</strong>
+                    <small>Start a new workspace</small>
+                </button>
+           
+
+===== HTML: <section class="recent-projects" =====
+="lorvya-profile-button" type="button" aria-label="Open account">&#128100;</button>
+<span id="status">Offline</span>
+</div>
+</header>
+
+            <!-- CHAT -->
+                <section class="recent-projects" aria-label="Recent projects">
+                    <div class="recent-projects-heading">
+                        <h2>Recent projects</h2>
+                        <span>Pick up where you left off</span>
+                    </div>
+                    <div class="recent-projects-grid">
+                        <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+                            <span class="recent-project-icon">AI</span>
+                            <span><strong>LORVYA AI Projects</strong><small>Plan, build, and improve software</small></span>
+                        </button>
+                        <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.
+
+===== HTML: <div class="input-area" =====
+              </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TASK INPUT: NO CLIENT-SUPPLIED PROJECT PATH -->
+            <div class="input-area">
+                <div class="input-row">
+                    <textarea
+                        id="taskInput"
+                        placeholder="Ask your LORVYA..."
+                        rows="1"
+                    ></textarea>
+
+                    <button id="sendButton">
+                        Send
+                    </button>
+
+                    <div class="composer-plus-wrap">
+                        <button id="uploadButton" type="button" aria-label="Open attachment and tools menu" aria-expanded="false" aria-controls="plusMenu">+</button>
+                        <div id="plusMenu" class="composer-plus-menu" hidden>
+                            <button id="plusAttachFiles" type="button">+ Attach files</button>
+                            <button id="plusSuggestProm
+
+===== HTML: <textarea id="taskInput" =====
+Exact marker not found.
+
+===== CSS marker: \.app\s*\{ =====
+index=232, index=27125, index=88600, index=91755, index=93373, index=94738
+
+===== CSS marker: \.sidebar\s*\{ =====
+index=369, index=19047, index=25163, index=27190, index=35744, index=39100, index=44789, index=51486, index=53148, index=62198, index=62610, index=62997, index=63119, index=63679, index=64278, index=64994, index=76056, index=88645, index=91792, index=93463
+
+===== CSS marker: \.main\s*\{ =====
+index=5422, index=19141, index=29788, index=36063, index=46161, index=71655, index=72293, index=89195, index=91830, index=93515, index=94809
+
+===== CSS marker: \.topbar\s*\{ =====
+index=5556, index=25331, index=29896, index=40894, index=46215, index=49366, index=62011, index=78079
+
+===== CSS marker: \.chat\s*\{ =====
+index=5985, index=30356, index=38303, index=44849, index=46581, index=49415, index=49885, index=71702, index=94031
+
+===== CSS marker: \.input-area\s*\{ =====
+index=6776, index=19231, index=31081, index=36214, index=38392, index=47709, index=49511, index=72341, index=73636, index=76233, index=90778, index=94263
+
+===== CSS marker: \.lorvya-tools-panel\s*\{ =====
+index=81777, index=84742, index=85307, index=85446, index=90524, index=91865, index=94424
+
+===== CSS marker: \.recent-projects\s*\{ =====
+index=69833, index=71390, index=71877, index=71974, index=72201, index=93801, index=94590, index=94873
+
+===== CSS marker: @media\s*\(max-width:\s*1100px\) =====
+index=85274, index=94557
+
+===== CSS marker: @media\s*\(max-width:\s*700px\) =====
+index=25128, index=38270, index=44256, index=49334, index=51126, index=53116, index=61979, index=63087, index=64246, index=66864, index=71358, index=72095, index=73604, index=86964, index=94706, index=96870, index=98476

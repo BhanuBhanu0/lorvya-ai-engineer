@@ -1,0 +1,3591 @@
+﻿LORVYA APPROVAL INTEGRATION MAP
+Generated: 2026-11-22T15:53:01.1715233+05:30
+READ ONLY - NO SOURCE FILES MODIFIED
+
+==================================================
+FILE: src\web\app.js
+==================================================
+
+--- MATCH AT LINE 22: const autonomousToggle = document.getElementById("autonomousToggle"); ---
+   15: /* Settings */
+   16: const settingsButton = document.getElementById("settingsButton");
+   17: const settingsPanel = document.getElementById("settingsPanel");
+   18: const closeSettings = document.getElementById("closeSettings");
+   19: const themeSelect = document.getElementById("themeSelect");
+   20: const modelSelect = document.getElementById("modelSelect");
+   21: const notificationsToggle = document.getElementById("notificationsToggle");
+   22: const autonomousToggle = document.getElementById("autonomousToggle");
+   23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+   24: const clearChatButton = document.getElementById("clearChatButton");
+   25: const clearDataButton = document.getElementById("clearDataButton");
+   26: 
+   27: /* Account */
+   28: const accountButton = document.getElementById("accountButton");
+   29: const accountModal = document.getElementById("accountModal");
+   30: const closeAccountModal = document.getElementById("closeAccountModal");
+   31: const loginButton = document.getElementById("loginButton");
+   32: const signupButton = document.getElementById("signupButton");
+   33: const authTitle = document.getElementById("authTitle");
+   34: const authSubtitle = document.getElementById("authSubtitle");
+   35: const authName = document.getElementById("authName");
+
+--- MATCH AT LINE 23: const autoTestsToggle = document.getElementById("autoTestsToggle"); ---
+   16: const settingsButton = document.getElementById("settingsButton");
+   17: const settingsPanel = document.getElementById("settingsPanel");
+   18: const closeSettings = document.getElementById("closeSettings");
+   19: const themeSelect = document.getElementById("themeSelect");
+   20: const modelSelect = document.getElementById("modelSelect");
+   21: const notificationsToggle = document.getElementById("notificationsToggle");
+   22: const autonomousToggle = document.getElementById("autonomousToggle");
+   23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+   24: const clearChatButton = document.getElementById("clearChatButton");
+   25: const clearDataButton = document.getElementById("clearDataButton");
+   26: 
+   27: /* Account */
+   28: const accountButton = document.getElementById("accountButton");
+   29: const accountModal = document.getElementById("accountModal");
+   30: const closeAccountModal = document.getElementById("closeAccountModal");
+   31: const loginButton = document.getElementById("loginButton");
+   32: const signupButton = document.getElementById("signupButton");
+   33: const authTitle = document.getElementById("authTitle");
+   34: const authSubtitle = document.getElementById("authSubtitle");
+   35: const authName = document.getElementById("authName");
+   36: const authEmail = document.getElementById("authEmail");
+
+--- MATCH AT LINE 29: const accountModal = document.getElementById("accountModal"); ---
+   22: const autonomousToggle = document.getElementById("autonomousToggle");
+   23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+   24: const clearChatButton = document.getElementById("clearChatButton");
+   25: const clearDataButton = document.getElementById("clearDataButton");
+   26: 
+   27: /* Account */
+   28: const accountButton = document.getElementById("accountButton");
+   29: const accountModal = document.getElementById("accountModal");
+   30: const closeAccountModal = document.getElementById("closeAccountModal");
+   31: const loginButton = document.getElementById("loginButton");
+   32: const signupButton = document.getElementById("signupButton");
+   33: const authTitle = document.getElementById("authTitle");
+   34: const authSubtitle = document.getElementById("authSubtitle");
+   35: const authName = document.getElementById("authName");
+   36: const authEmail = document.getElementById("authEmail");
+   37: const authPassword = document.getElementById("authPassword");
+   38: const emailAuthButton = document.getElementById("emailAuthButton");
+   39: const googleAuthButton = document.getElementById("googleAuthButton");
+   40: const githubAuthButton = document.getElementById("githubAuthButton");
+   41: const authSwitchText = document.getElementById("authSwitchText");
+   42: const authSwitchButton = document.getElementById("authSwitchButton");
+
+--- MATCH AT LINE 30: const closeAccountModal = document.getElementById("closeAccountModal"); ---
+   23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+   24: const clearChatButton = document.getElementById("clearChatButton");
+   25: const clearDataButton = document.getElementById("clearDataButton");
+   26: 
+   27: /* Account */
+   28: const accountButton = document.getElementById("accountButton");
+   29: const accountModal = document.getElementById("accountModal");
+   30: const closeAccountModal = document.getElementById("closeAccountModal");
+   31: const loginButton = document.getElementById("loginButton");
+   32: const signupButton = document.getElementById("signupButton");
+   33: const authTitle = document.getElementById("authTitle");
+   34: const authSubtitle = document.getElementById("authSubtitle");
+   35: const authName = document.getElementById("authName");
+   36: const authEmail = document.getElementById("authEmail");
+   37: const authPassword = document.getElementById("authPassword");
+   38: const emailAuthButton = document.getElementById("emailAuthButton");
+   39: const googleAuthButton = document.getElementById("googleAuthButton");
+   40: const githubAuthButton = document.getElementById("githubAuthButton");
+   41: const authSwitchText = document.getElementById("authSwitchText");
+   42: const authSwitchButton = document.getElementById("authSwitchButton");
+   43: const accountName = document.getElementById("accountName");
+
+--- MATCH AT LINE 62: /* Profile modal */ ---
+   55: const profileSettingsButton = document.getElementById("profileSettingsButton");
+   56: const profileLogoutButton = document.getElementById("profileLogoutButton");
+   57: const profileMenuPlan = document.getElementById("profileMenuPlan");
+   58: const upgradePlanButton = document.getElementById("upgradePlanButton");
+   59: const personalizationButton = document.getElementById("personalizationButton");
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+   61: 
+   62: /* Profile modal */
+   63: const profileModal = document.getElementById("profileModal");
+   64: const closeProfileModal = document.getElementById("closeProfileModal");
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+
+--- MATCH AT LINE 63: const profileModal = document.getElementById("profileModal"); ---
+   56: const profileLogoutButton = document.getElementById("profileLogoutButton");
+   57: const profileMenuPlan = document.getElementById("profileMenuPlan");
+   58: const upgradePlanButton = document.getElementById("upgradePlanButton");
+   59: const personalizationButton = document.getElementById("personalizationButton");
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+   61: 
+   62: /* Profile modal */
+   63: const profileModal = document.getElementById("profileModal");
+   64: const closeProfileModal = document.getElementById("closeProfileModal");
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+
+--- MATCH AT LINE 64: const closeProfileModal = document.getElementById("closeProfileModal"); ---
+   57: const profileMenuPlan = document.getElementById("profileMenuPlan");
+   58: const upgradePlanButton = document.getElementById("upgradePlanButton");
+   59: const personalizationButton = document.getElementById("personalizationButton");
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+   61: 
+   62: /* Profile modal */
+   63: const profileModal = document.getElementById("profileModal");
+   64: const closeProfileModal = document.getElementById("closeProfileModal");
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+   77:    SMALL UTILITIES
+
+--- MATCH AT LINE 65: const profileModalAvatar = document.getElementById("profileModalAvatar"); ---
+   58: const upgradePlanButton = document.getElementById("upgradePlanButton");
+   59: const personalizationButton = document.getElementById("personalizationButton");
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+   61: 
+   62: /* Profile modal */
+   63: const profileModal = document.getElementById("profileModal");
+   64: const closeProfileModal = document.getElementById("closeProfileModal");
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+   77:    SMALL UTILITIES
+   78:    ========================================================= */
+
+--- MATCH AT LINE 66: const profileModalName = document.getElementById("profileModalName"); ---
+   59: const personalizationButton = document.getElementById("personalizationButton");
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+   61: 
+   62: /* Profile modal */
+   63: const profileModal = document.getElementById("profileModal");
+   64: const closeProfileModal = document.getElementById("closeProfileModal");
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+   77:    SMALL UTILITIES
+   78:    ========================================================= */
+   79: 
+
+--- MATCH AT LINE 67: const profileModalEmail = document.getElementById("profileModalEmail"); ---
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+   61: 
+   62: /* Profile modal */
+   63: const profileModal = document.getElementById("profileModal");
+   64: const closeProfileModal = document.getElementById("closeProfileModal");
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+   77:    SMALL UTILITIES
+   78:    ========================================================= */
+   79: 
+   80: function closeProfileMenu() {
+
+--- MATCH AT LINE 72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton"); ---
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+   77:    SMALL UTILITIES
+   78:    ========================================================= */
+   79: 
+   80: function closeProfileMenu() {
+   81:     profileMenu?.classList.remove("open");
+   82: }
+   83: 
+   84: function openSettings() {
+   85:     settingsPanel?.classList.add("open");
+
+--- MATCH AT LINE 92: function openAccountModal() { ---
+   85:     settingsPanel?.classList.add("open");
+   86: }
+   87: 
+   88: function closeSettingsPanel() {
+   89:     settingsPanel?.classList.remove("open");
+   90: }
+   91: 
+   92: function openAccountModal() {
+   93:     accountModal?.classList.add("open");
+   94: }
+   95: 
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+
+--- MATCH AT LINE 93: accountModal?.classList.add("open"); ---
+   86: }
+   87: 
+   88: function closeSettingsPanel() {
+   89:     settingsPanel?.classList.remove("open");
+   90: }
+   91: 
+   92: function openAccountModal() {
+   93:     accountModal?.classList.add("open");
+   94: }
+   95: 
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+
+--- MATCH AT LINE 96: function closeAccountModalPanel() { ---
+   89:     settingsPanel?.classList.remove("open");
+   90: }
+   91: 
+   92: function openAccountModal() {
+   93:     accountModal?.classList.add("open");
+   94: }
+   95: 
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+
+--- MATCH AT LINE 97: accountModal?.classList.remove("open"); ---
+   90: }
+   91: 
+   92: function openAccountModal() {
+   93:     accountModal?.classList.add("open");
+   94: }
+   95: 
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+  110:     const token = localStorage.getItem("authToken");
+
+--- MATCH AT LINE 100: function openProfileModal() { ---
+   93:     accountModal?.classList.add("open");
+   94: }
+   95: 
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+  110:     const token = localStorage.getItem("authToken");
+  111:     const user = localStorage.getItem("authUser");
+  112: 
+  113:     if (!token || !user) return null;
+
+--- MATCH AT LINE 101: updateProfileModal(); ---
+   94: }
+   95: 
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+  110:     const token = localStorage.getItem("authToken");
+  111:     const user = localStorage.getItem("authUser");
+  112: 
+  113:     if (!token || !user) return null;
+  114: 
+
+--- MATCH AT LINE 102: profileModal?.classList.add("open"); ---
+   95: 
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+  110:     const token = localStorage.getItem("authToken");
+  111:     const user = localStorage.getItem("authUser");
+  112: 
+  113:     if (!token || !user) return null;
+  114: 
+  115:     try {
+
+--- MATCH AT LINE 105: function closeProfileModalPanel() { ---
+   98: }
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+  110:     const token = localStorage.getItem("authToken");
+  111:     const user = localStorage.getItem("authUser");
+  112: 
+  113:     if (!token || !user) return null;
+  114: 
+  115:     try {
+  116:         return { token, user: JSON.parse(user) };
+  117:     } catch {
+  118:         localStorage.removeItem("authToken");
+
+--- MATCH AT LINE 106: profileModal?.classList.remove("open"); ---
+   99: 
+  100: function openProfileModal() {
+  101:     updateProfileModal();
+  102:     profileModal?.classList.add("open");
+  103: }
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+  110:     const token = localStorage.getItem("authToken");
+  111:     const user = localStorage.getItem("authUser");
+  112: 
+  113:     if (!token || !user) return null;
+  114: 
+  115:     try {
+  116:         return { token, user: JSON.parse(user) };
+  117:     } catch {
+  118:         localStorage.removeItem("authToken");
+  119:         localStorage.removeItem("authUser");
+
+--- MATCH AT LINE 158: const response = await fetch("/api/health"); ---
+  151: 
+  152: /* =========================================================
+  153:    SERVER STATUS
+  154:    ========================================================= */
+  155: 
+  156: async function checkServer() {
+  157:     try {
+  158:         const response = await fetch("/api/health");
+  159: 
+  160:         if (!response.ok) {
+  161:             throw new Error("Server unavailable");
+  162:         }
+  163: 
+  164:         if (status) {
+  165:             status.textContent = "Online";
+  166:             status.classList.remove("offline");
+  167:             status.classList.add("online");
+  168:         }
+  169:     } catch {
+  170:         if (status) {
+  171:             status.textContent = "Offline";
+
+--- MATCH AT LINE 182: function addMessage(text, type) { ---
+  175:     }
+  176: }
+  177: 
+  178: /* =========================================================
+  179:    CHAT
+  180:    ========================================================= */
+  181: 
+  182: function addMessage(text, type) {
+  183:     if (!chat) return;
+  184: 
+  185:     // LORVYA-CHAT-TRANSITION-STEP11G
+  186:     // Switch from welcome mode to conversation mode on first user message.
+  187:     if (type === "user") {
+  188:         const main = chat.closest(".main");
+  189: 
+  190:         if (main && !main.classList.contains("lv-chat-active")) {
+  191:             main.classList.add("lv-chat-active");
+  192: 
+  193:             const homeElements = chat.querySelectorAll(
+  194:                 ".lorvya-home-welcome, .lorvya-home-actions"
+  195:             );
+
+--- MATCH AT LINE 534: if (typeof sendTask !== "function" || !taskInput) { ---
+  527:             }
+  528:         } else if (action === "regenerate") {
+  529:             const question = toolbar.dataset.originalTask;
+  530:             if (!question) {
+  531:                 feedback("Original question unavailable");
+  532:                 return;
+  533:             }
+  534:             if (typeof sendTask !== "function" || !taskInput) {
+  535:                 feedback("Regenerate is unavailable");
+  536:                 return;
+  537:             }
+  538:             taskInput.value = question;
+  539:             await sendTask();
+  540:         } else if (action === "more") {
+  541:             let menu = toolbar.querySelector(".response-more-menu");
+  542:             if (menu) {
+  543:                 menu.remove();
+  544:             } else {
+  545:                 menu = document.createElement("div");
+  546:                 menu.className = "response-more-menu";
+  547:                 const copyButton = document.createElement("button");
+
+--- MATCH AT LINE 539: await sendTask(); ---
+  532:                 return;
+  533:             }
+  534:             if (typeof sendTask !== "function" || !taskInput) {
+  535:                 feedback("Regenerate is unavailable");
+  536:                 return;
+  537:             }
+  538:             taskInput.value = question;
+  539:             await sendTask();
+  540:         } else if (action === "more") {
+  541:             let menu = toolbar.querySelector(".response-more-menu");
+  542:             if (menu) {
+  543:                 menu.remove();
+  544:             } else {
+  545:                 menu = document.createElement("div");
+  546:                 menu.className = "response-more-menu";
+  547:                 const copyButton = document.createElement("button");
+  548:                 copyButton.type = "button";
+  549:                 copyButton.className = "response-more-item";
+  550:                 copyButton.textContent = "Copy response";
+  551:                 copyButton.addEventListener("click", async () => {
+  552:                     try {
+
+--- MATCH AT LINE 627: const response = await fetch("/api/conversations", { ---
+  620:         return;
+  621:     }
+  622: 
+  623:     empty.textContent = "Loading conversations...";
+  624:     empty.hidden = false;
+  625: 
+  626:     try {
+  627:         const response = await fetch("/api/conversations", {
+  628:             headers: { Authorization: `Bearer ${auth.token}` }
+  629:         });
+  630: 
+  631:         if (!response.ok) {
+  632:             if (response.status === 401) {
+  633:                 localStorage.removeItem("authToken");
+  634:                 localStorage.removeItem("authUser");
+  635:                 window.lorvyaCurrentConversationId = null;
+  636:                 window.lorvyaConversationHistory = [];
+  637:                 window.lorvyaFullConversationMessages = [];
+  638:                 empty.textContent = "Your session has expired. Please log in again.";
+  639:                 empty.hidden = false;
+  640:                 document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+
+--- MATCH AT LINE 646: updateProfileModal(); ---
+  639:                 empty.hidden = false;
+  640:                 document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  641:                     item.classList.remove("active");
+  642:                     item.removeAttribute("aria-current");
+  643:                 });
+  644:                 updateAccountUI();
+  645:                 updateProfileMenu();
+  646:                 updateProfileModal();
+  647:                 return;
+  648:             }
+  649:             throw new Error("Could not load saved conversations.");
+  650:         }
+  651: 
+  652:         const data = await response.json();
+  653:         const conversations = Array.isArray(data.conversations)
+  654:             ? data.conversations
+  655:             : Array.isArray(data)
+  656:                 ? data
+  657:                 : [];
+  658: 
+  659:         list.replaceChildren();
+
+--- MATCH AT LINE 720: const response = await fetch( ---
+  713:         return;
+  714:     }
+  715: 
+  716:     const chatPanel = document.getElementById("chat");
+  717:     if (!chatPanel) return;
+  718: 
+  719:     try {
+  720:         const response = await fetch(
+  721:             `/api/conversations/${encodeURIComponent(conversationId)}`,
+  722:             { headers: { Authorization: `Bearer ${auth.token}` } }
+  723:         );
+  724: 
+  725:         if (!response.ok) {
+  726:             throw new Error(
+  727:                 response.status === 404
+  728:                     ? "This conversation was not found."
+  729:                     : "Could not open this conversation."
+  730:             );
+  731:         }
+  732: 
+  733:         const data = await response.json();
+
+--- MATCH AT LINE 749: addMessage( ---
+  742:             (message.role === "user" || message.role === "assistant") &&
+  743:             typeof message.content === "string"
+  744:         );
+  745: 
+  746:         chatPanel.replaceChildren();
+  747: 
+  748:         messages.forEach((message) => {
+  749:             addMessage(
+  750:                 message.content,
+  751:                 message.role === "user" ? "user" : "agent"
+  752:             );
+  753:         });
+  754: 
+  755:         window.lorvyaCurrentConversationId = conversation.id || conversationId;
+  756:         document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  757:             const active = item.dataset.conversationId === window.lorvyaCurrentConversationId;
+  758:             item.classList.toggle("active", active);
+  759:             if (active) item.setAttribute("aria-current", "page");
+  760:             else item.removeAttribute("aria-current");
+  761:         });
+  762:         window.lorvyaFullConversationMessages = messages.map((message) => ({
+
+--- MATCH AT LINE 824: const response = await fetch("/api/conversations", { ---
+  817:     };
+  818: 
+  819:     if (window.lorvyaCurrentConversationId) {
+  820:         payload.id = window.lorvyaCurrentConversationId;
+  821:     }
+  822: 
+  823:     try {
+  824:         const response = await fetch("/api/conversations", {
+  825:             method: "POST",
+  826:             headers: {
+  827:                 "Content-Type": "application/json",
+  828:                 Authorization: `Bearer ${auth.token}`
+  829:             },
+  830:             body: JSON.stringify(payload)
+  831:         });
+  832: 
+  833:         const data = await response.json();
+  834: 
+  835:         if (!response.ok || !data.success || !data.conversation?.id) {
+  836:             throw new Error(data.error || "Conversation could not be saved.");
+  837:         }
+
+--- MATCH AT LINE 960: async function sendTask() { ---
+  953: 
+  954:     if (sections.length) return sections.join("\n\n");
+  955: 
+  956:     return "The agent returned task metadata, but no final answer was provided. Please retry the task or check the agent response.";
+  957: }
+  958: /* END LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+  959: 
+  960: async function sendTask() {
+  961:     const task = taskInput?.value.trim();
+  962: 
+  963:     if (!task) {
+  964:         if (fileInput?.files?.length) {
+  965:             await uploadSelectedFiles();
+  966:         } else {
+  967:             taskInput?.focus();
+  968:         }
+  969:         return;
+  970:     }
+  971:     const auth = getStoredAuth();
+  972: 
+  973:     if (!auth?.token) {
+
+--- MATCH AT LINE 974: addMessage( ---
+  967:             taskInput?.focus();
+  968:         }
+  969:         return;
+  970:     }
+  971:     const auth = getStoredAuth();
+  972: 
+  973:     if (!auth?.token) {
+  974:         addMessage(
+  975:             "Please log in before using the LORVYA.",
+  976:             "agent"
+  977:         );
+  978: 
+  979:         setAuthMode("login");
+  980:         openAccountModal();
+  981:         return;
+  982:     }
+  983: 
+  984:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+  985: 
+  986:     window.lorvyaCurrentTask = task;
+  987:     addMessage(task, "user");
+
+--- MATCH AT LINE 980: openAccountModal(); ---
+  973:     if (!auth?.token) {
+  974:         addMessage(
+  975:             "Please log in before using the LORVYA.",
+  976:             "agent"
+  977:         );
+  978: 
+  979:         setAuthMode("login");
+  980:         openAccountModal();
+  981:         return;
+  982:     }
+  983: 
+  984:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+  985: 
+  986:     window.lorvyaCurrentTask = task;
+  987:     addMessage(task, "user");
+  988: 
+  989:     if (taskInput) taskInput.value = "";
+  990: 
+  991:     if (sendButton) {
+  992:         sendButton.disabled = true;
+  993:         sendButton.setAttribute("aria-label", "Sending message");
+
+--- MATCH AT LINE 987: addMessage(task, "user"); ---
+  980:         openAccountModal();
+  981:         return;
+  982:     }
+  983: 
+  984:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+  985: 
+  986:     window.lorvyaCurrentTask = task;
+  987:     addMessage(task, "user");
+  988: 
+  989:     if (taskInput) taskInput.value = "";
+  990: 
+  991:     if (sendButton) {
+  992:         sendButton.disabled = true;
+  993:         sendButton.setAttribute("aria-label", "Sending message");
+  994:         sendButton.classList.add("is-loading");
+  995:     }
+  996: 
+  997:     const startedAt = Date.now();
+  998:     let requestSucceeded = false;
+  999:     const activity = document.createElement("div");
+ 1000:     activity.className = "task-activity";
+
+--- MATCH AT LINE 1010: const response = await fetch("/api/agent", { ---
+ 1003: 
+ 1004:     const activityTimer = window.setInterval(() => {
+ 1005:         const seconds = Math.floor((Date.now() - startedAt) / 1000);
+ 1006:         activity.textContent = `WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ ${seconds}s`;
+ 1007:     }, 1000);
+ 1008: 
+ 1009:     try {
+ 1010:         const response = await fetch("/api/agent", {
+ 1011:             method: "POST",
+ 1012:             headers: {
+ 1013:                 "Content-Type": "application/json",
+ 1014:                 Authorization: `Bearer ${auth.token}`
+ 1015:             },
+ 1016:             body: JSON.stringify({ task, history: conversationHistory })
+ 1017:         });
+ 1018: 
+ 1019:         let data;
+ 1020: 
+ 1021:         try {
+ 1022:             data = await response.json();
+ 1023:         } catch {
+
+--- MATCH AT LINE 1033: updateProfileModal(); ---
+ 1026: 
+ 1027:         if (response.status === 401) {
+ 1028:             localStorage.removeItem("authToken");
+ 1029:             localStorage.removeItem("authUser");
+ 1030: 
+ 1031:             updateAccountUI();
+ 1032:             updateProfileMenu();
+ 1033:             updateProfileModal();
+ 1034: 
+ 1035:             addMessage(
+ 1036:                 "Your session has expired. Please log in again.",
+ 1037:                 "agent"
+ 1038:             );
+ 1039: 
+ 1040:             setAuthMode("login");
+ 1041:             openAccountModal();
+ 1042:             return;
+ 1043:         }
+ 1044: 
+ 1045:         if (!response.ok) {
+ 1046:             throw new Error(data.error || "Request failed.");
+
+--- MATCH AT LINE 1035: addMessage( ---
+ 1028:             localStorage.removeItem("authToken");
+ 1029:             localStorage.removeItem("authUser");
+ 1030: 
+ 1031:             updateAccountUI();
+ 1032:             updateProfileMenu();
+ 1033:             updateProfileModal();
+ 1034: 
+ 1035:             addMessage(
+ 1036:                 "Your session has expired. Please log in again.",
+ 1037:                 "agent"
+ 1038:             );
+ 1039: 
+ 1040:             setAuthMode("login");
+ 1041:             openAccountModal();
+ 1042:             return;
+ 1043:         }
+ 1044: 
+ 1045:         if (!response.ok) {
+ 1046:             throw new Error(data.error || "Request failed.");
+ 1047:         }
+ 1048: 
+
+--- MATCH AT LINE 1041: openAccountModal(); ---
+ 1034: 
+ 1035:             addMessage(
+ 1036:                 "Your session has expired. Please log in again.",
+ 1037:                 "agent"
+ 1038:             );
+ 1039: 
+ 1040:             setAuthMode("login");
+ 1041:             openAccountModal();
+ 1042:             return;
+ 1043:         }
+ 1044: 
+ 1045:         if (!response.ok) {
+ 1046:             throw new Error(data.error || "Request failed.");
+ 1047:         }
+ 1048: 
+ 1049:         const result = formatAgentResult(data.result);
+ 1050:         addMessage(result, "agent");
+ 1051:         const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+ 1052:         if (previewMatch) {
+ 1053:             window.lorvyaLatestGeneratedAppId = previewMatch[1];
+ 1054:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+
+--- MATCH AT LINE 1050: addMessage(result, "agent"); ---
+ 1043:         }
+ 1044: 
+ 1045:         if (!response.ok) {
+ 1046:             throw new Error(data.error || "Request failed.");
+ 1047:         }
+ 1048: 
+ 1049:         const result = formatAgentResult(data.result);
+ 1050:         addMessage(result, "agent");
+ 1051:         const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+ 1052:         if (previewMatch) {
+ 1053:             window.lorvyaLatestGeneratedAppId = previewMatch[1];
+ 1054:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+ 1055:                 detail: { appId: previewMatch[1] }
+ 1056:             }));
+ 1057:         }
+ 1058:         window.lorvyaFullConversationMessages.push(
+ 1059:             { role: "user", content: task },
+ 1060:             { role: "assistant", content: result }
+ 1061:         );
+ 1062: 
+ 1063:         const conversationText = window.lorvyaFullConversationMessages
+
+--- MATCH AT LINE 1096: addMessage( ---
+ 1089:         await saveCurrentConversation();
+ 1090:         requestSucceeded = true;
+ 1091: 
+ 1092:         if (notificationsToggle?.checked) {
+ 1093:             showNotification("Task completed");
+ 1094:         }
+ 1095:     } catch (error) {
+ 1096:         addMessage(
+ 1097:             `Error: ${
+ 1098:                 error instanceof Error
+ 1099:                     ? error.message
+ 1100:                     : "An unexpected error occurred."
+ 1101:             }`,
+ 1102:             "agent"
+ 1103:         );
+ 1104:     } finally {
+ 1105:         window.clearInterval(activityTimer);
+ 1106:         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+ 1107:         activity.textContent = requestSucceeded
+ 1108:             ? `Completed in ${elapsed}s`
+ 1109:             : `Request ended in ${elapsed}s`;
+
+--- MATCH AT LINE 1160: if (savedAutonomous !== null && autonomousToggle) { ---
+ 1153: 
+ 1154:     applyTheme(savedTheme);
+ 1155: 
+ 1156:     if (savedNotifications !== null && notificationsToggle) {
+ 1157:         notificationsToggle.checked = savedNotifications === "true";
+ 1158:     }
+ 1159: 
+ 1160:     if (savedAutonomous !== null && autonomousToggle) {
+ 1161:         autonomousToggle.checked = savedAutonomous === "true";
+ 1162:     }
+ 1163: 
+ 1164:     if (savedAutoTests !== null && autoTestsToggle) {
+ 1165:         autoTestsToggle.checked = savedAutoTests === "true";
+ 1166:     }
+ 1167: }
+ 1168: 
+ 1169: /* Settings events */
+ 1170: settingsButton?.addEventListener("click", openSettings);
+ 1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+ 1172: 
+ 1173: themeSelect?.addEventListener("change", () => {
+
+--- MATCH AT LINE 1161: autonomousToggle.checked = savedAutonomous === "true"; ---
+ 1154:     applyTheme(savedTheme);
+ 1155: 
+ 1156:     if (savedNotifications !== null && notificationsToggle) {
+ 1157:         notificationsToggle.checked = savedNotifications === "true";
+ 1158:     }
+ 1159: 
+ 1160:     if (savedAutonomous !== null && autonomousToggle) {
+ 1161:         autonomousToggle.checked = savedAutonomous === "true";
+ 1162:     }
+ 1163: 
+ 1164:     if (savedAutoTests !== null && autoTestsToggle) {
+ 1165:         autoTestsToggle.checked = savedAutoTests === "true";
+ 1166:     }
+ 1167: }
+ 1168: 
+ 1169: /* Settings events */
+ 1170: settingsButton?.addEventListener("click", openSettings);
+ 1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+ 1172: 
+ 1173: themeSelect?.addEventListener("change", () => {
+ 1174:     applyTheme(themeSelect.value);
+
+--- MATCH AT LINE 1164: if (savedAutoTests !== null && autoTestsToggle) { ---
+ 1157:         notificationsToggle.checked = savedNotifications === "true";
+ 1158:     }
+ 1159: 
+ 1160:     if (savedAutonomous !== null && autonomousToggle) {
+ 1161:         autonomousToggle.checked = savedAutonomous === "true";
+ 1162:     }
+ 1163: 
+ 1164:     if (savedAutoTests !== null && autoTestsToggle) {
+ 1165:         autoTestsToggle.checked = savedAutoTests === "true";
+ 1166:     }
+ 1167: }
+ 1168: 
+ 1169: /* Settings events */
+ 1170: settingsButton?.addEventListener("click", openSettings);
+ 1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+ 1172: 
+ 1173: themeSelect?.addEventListener("change", () => {
+ 1174:     applyTheme(themeSelect.value);
+ 1175: });
+ 1176: 
+ 1177: modelSelect?.addEventListener("change", () => {
+
+--- MATCH AT LINE 1165: autoTestsToggle.checked = savedAutoTests === "true"; ---
+ 1158:     }
+ 1159: 
+ 1160:     if (savedAutonomous !== null && autonomousToggle) {
+ 1161:         autonomousToggle.checked = savedAutonomous === "true";
+ 1162:     }
+ 1163: 
+ 1164:     if (savedAutoTests !== null && autoTestsToggle) {
+ 1165:         autoTestsToggle.checked = savedAutoTests === "true";
+ 1166:     }
+ 1167: }
+ 1168: 
+ 1169: /* Settings events */
+ 1170: settingsButton?.addEventListener("click", openSettings);
+ 1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+ 1172: 
+ 1173: themeSelect?.addEventListener("change", () => {
+ 1174:     applyTheme(themeSelect.value);
+ 1175: });
+ 1176: 
+ 1177: modelSelect?.addEventListener("change", () => {
+ 1178:     localStorage.setItem("model", modelSelect.value);
+
+--- MATCH AT LINE 1193: autonomousToggle?.addEventListener("change", () => { ---
+ 1186:         "Notification" in window &&
+ 1187:         Notification.permission === "default"
+ 1188:     ) {
+ 1189:         Notification.requestPermission();
+ 1190:     }
+ 1191: });
+ 1192: 
+ 1193: autonomousToggle?.addEventListener("change", () => {
+ 1194:     localStorage.setItem("autonomous", autonomousToggle.checked);
+ 1195: });
+ 1196: 
+ 1197: autoTestsToggle?.addEventListener("change", () => {
+ 1198:     localStorage.setItem("autoTests", autoTestsToggle.checked);
+ 1199: });
+ 1200: 
+ 1201: clearChatButton?.addEventListener("click", clearChat);
+ 1202: 
+ 1203: clearDataButton?.addEventListener("click", () => {
+ 1204:     const confirmed = window.confirm(
+ 1205:         "Reset LORVYA preferences? Your account and conversations will be preserved."
+ 1206:     );
+
+--- MATCH AT LINE 1194: localStorage.setItem("autonomous", autonomousToggle.checked); ---
+ 1187:         Notification.permission === "default"
+ 1188:     ) {
+ 1189:         Notification.requestPermission();
+ 1190:     }
+ 1191: });
+ 1192: 
+ 1193: autonomousToggle?.addEventListener("change", () => {
+ 1194:     localStorage.setItem("autonomous", autonomousToggle.checked);
+ 1195: });
+ 1196: 
+ 1197: autoTestsToggle?.addEventListener("change", () => {
+ 1198:     localStorage.setItem("autoTests", autoTestsToggle.checked);
+ 1199: });
+ 1200: 
+ 1201: clearChatButton?.addEventListener("click", clearChat);
+ 1202: 
+ 1203: clearDataButton?.addEventListener("click", () => {
+ 1204:     const confirmed = window.confirm(
+ 1205:         "Reset LORVYA preferences? Your account and conversations will be preserved."
+ 1206:     );
+ 1207: 
+
+--- MATCH AT LINE 1197: autoTestsToggle?.addEventListener("change", () => { ---
+ 1190:     }
+ 1191: });
+ 1192: 
+ 1193: autonomousToggle?.addEventListener("change", () => {
+ 1194:     localStorage.setItem("autonomous", autonomousToggle.checked);
+ 1195: });
+ 1196: 
+ 1197: autoTestsToggle?.addEventListener("change", () => {
+ 1198:     localStorage.setItem("autoTests", autoTestsToggle.checked);
+ 1199: });
+ 1200: 
+ 1201: clearChatButton?.addEventListener("click", clearChat);
+ 1202: 
+ 1203: clearDataButton?.addEventListener("click", () => {
+ 1204:     const confirmed = window.confirm(
+ 1205:         "Reset LORVYA preferences? Your account and conversations will be preserved."
+ 1206:     );
+ 1207: 
+ 1208:     if (!confirmed) return;
+ 1209: 
+ 1210:     const preferenceKeys = [
+
+--- MATCH AT LINE 1198: localStorage.setItem("autoTests", autoTestsToggle.checked); ---
+ 1191: });
+ 1192: 
+ 1193: autonomousToggle?.addEventListener("change", () => {
+ 1194:     localStorage.setItem("autonomous", autonomousToggle.checked);
+ 1195: });
+ 1196: 
+ 1197: autoTestsToggle?.addEventListener("change", () => {
+ 1198:     localStorage.setItem("autoTests", autoTestsToggle.checked);
+ 1199: });
+ 1200: 
+ 1201: clearChatButton?.addEventListener("click", clearChat);
+ 1202: 
+ 1203: clearDataButton?.addEventListener("click", () => {
+ 1204:     const confirmed = window.confirm(
+ 1205:         "Reset LORVYA preferences? Your account and conversations will be preserved."
+ 1206:     );
+ 1207: 
+ 1208:     if (!confirmed) return;
+ 1209: 
+ 1210:     const preferenceKeys = [
+ 1211:         "theme",
+
+--- MATCH AT LINE 1345: function updateProfileModal() { ---
+ 1338: 
+ 1339:     if (profileMenuEmail) {
+ 1340:         profileMenuEmail.textContent =
+ 1341:             auth.user?.email || "Signed in";
+ 1342:     }
+ 1343: }
+ 1344: 
+ 1345: function updateProfileModal() {
+ 1346:     if (!profileModal) return;
+ 1347: 
+ 1348:     const auth = getStoredAuth();
+ 1349: 
+ 1350:     if (!auth) {
+ 1351:         if (profileModalAvatar) profileModalAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1352:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+
+--- MATCH AT LINE 1346: if (!profileModal) return; ---
+ 1339:     if (profileMenuEmail) {
+ 1340:         profileMenuEmail.textContent =
+ 1341:             auth.user?.email || "Signed in";
+ 1342:     }
+ 1343: }
+ 1344: 
+ 1345: function updateProfileModal() {
+ 1346:     if (!profileModal) return;
+ 1347: 
+ 1348:     const auth = getStoredAuth();
+ 1349: 
+ 1350:     if (!auth) {
+ 1351:         if (profileModalAvatar) profileModalAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1352:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+ 1359:         if (profileModalLogoutButton) {
+
+--- MATCH AT LINE 1351: if (profileModalAvatar) profileModalAvatar.textContent = "Ã°Å¸â€˜Â¤"; ---
+ 1344: 
+ 1345: function updateProfileModal() {
+ 1346:     if (!profileModal) return;
+ 1347: 
+ 1348:     const auth = getStoredAuth();
+ 1349: 
+ 1350:     if (!auth) {
+ 1351:         if (profileModalAvatar) profileModalAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1352:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+ 1359:         if (profileModalLogoutButton) {
+ 1360:             profileModalLogoutButton.style.display = "none";
+ 1361:         }
+ 1362: 
+ 1363:         return;
+ 1364:     }
+
+--- MATCH AT LINE 1352: if (profileModalName) profileModalName.textContent = "Guest User"; ---
+ 1345: function updateProfileModal() {
+ 1346:     if (!profileModal) return;
+ 1347: 
+ 1348:     const auth = getStoredAuth();
+ 1349: 
+ 1350:     if (!auth) {
+ 1351:         if (profileModalAvatar) profileModalAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1352:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+ 1359:         if (profileModalLogoutButton) {
+ 1360:             profileModalLogoutButton.style.display = "none";
+ 1361:         }
+ 1362: 
+ 1363:         return;
+ 1364:     }
+ 1365: 
+
+--- MATCH AT LINE 1353: if (profileModalEmail) profileModalEmail.textContent = "Not signed in"; ---
+ 1346:     if (!profileModal) return;
+ 1347: 
+ 1348:     const auth = getStoredAuth();
+ 1349: 
+ 1350:     if (!auth) {
+ 1351:         if (profileModalAvatar) profileModalAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1352:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+ 1359:         if (profileModalLogoutButton) {
+ 1360:             profileModalLogoutButton.style.display = "none";
+ 1361:         }
+ 1362: 
+ 1363:         return;
+ 1364:     }
+ 1365: 
+ 1366:     const userName = auth.user?.name || "User";
+
+--- MATCH AT LINE 1359: if (profileModalLogoutButton) { ---
+ 1352:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+ 1359:         if (profileModalLogoutButton) {
+ 1360:             profileModalLogoutButton.style.display = "none";
+ 1361:         }
+ 1362: 
+ 1363:         return;
+ 1364:     }
+ 1365: 
+ 1366:     const userName = auth.user?.name || "User";
+ 1367:     const userEmail = auth.user?.email || "Signed in";
+ 1368: 
+ 1369:     if (profileModalAvatar) {
+ 1370:         profileModalAvatar.textContent = getUserInitials(userName);
+ 1371:     }
+ 1372: 
+
+--- MATCH AT LINE 1360: profileModalLogoutButton.style.display = "none"; ---
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+ 1359:         if (profileModalLogoutButton) {
+ 1360:             profileModalLogoutButton.style.display = "none";
+ 1361:         }
+ 1362: 
+ 1363:         return;
+ 1364:     }
+ 1365: 
+ 1366:     const userName = auth.user?.name || "User";
+ 1367:     const userEmail = auth.user?.email || "Signed in";
+ 1368: 
+ 1369:     if (profileModalAvatar) {
+ 1370:         profileModalAvatar.textContent = getUserInitials(userName);
+ 1371:     }
+ 1372: 
+ 1373:     if (profileModalName) profileModalName.textContent = userName;
+
+--- MATCH AT LINE 1369: if (profileModalAvatar) { ---
+ 1362: 
+ 1363:         return;
+ 1364:     }
+ 1365: 
+ 1366:     const userName = auth.user?.name || "User";
+ 1367:     const userEmail = auth.user?.email || "Signed in";
+ 1368: 
+ 1369:     if (profileModalAvatar) {
+ 1370:         profileModalAvatar.textContent = getUserInitials(userName);
+ 1371:     }
+ 1372: 
+ 1373:     if (profileModalName) profileModalName.textContent = userName;
+ 1374:     if (profileModalEmail) profileModalEmail.textContent = userEmail;
+ 1375:     if (profileDetailName) profileDetailName.textContent = userName;
+ 1376:     if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+ 1377:     if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+ 1378: 
+ 1379:     if (profileDetailCreated) {
+ 1380:         profileDetailCreated.textContent =
+ 1381:             formatMemberSince(auth.user?.createdAt);
+ 1382:     }
+
+--- MATCH AT LINE 1370: profileModalAvatar.textContent = getUserInitials(userName); ---
+ 1363:         return;
+ 1364:     }
+ 1365: 
+ 1366:     const userName = auth.user?.name || "User";
+ 1367:     const userEmail = auth.user?.email || "Signed in";
+ 1368: 
+ 1369:     if (profileModalAvatar) {
+ 1370:         profileModalAvatar.textContent = getUserInitials(userName);
+ 1371:     }
+ 1372: 
+ 1373:     if (profileModalName) profileModalName.textContent = userName;
+ 1374:     if (profileModalEmail) profileModalEmail.textContent = userEmail;
+ 1375:     if (profileDetailName) profileDetailName.textContent = userName;
+ 1376:     if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+ 1377:     if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+ 1378: 
+ 1379:     if (profileDetailCreated) {
+ 1380:         profileDetailCreated.textContent =
+ 1381:             formatMemberSince(auth.user?.createdAt);
+ 1382:     }
+ 1383: 
+
+--- MATCH AT LINE 1373: if (profileModalName) profileModalName.textContent = userName; ---
+ 1366:     const userName = auth.user?.name || "User";
+ 1367:     const userEmail = auth.user?.email || "Signed in";
+ 1368: 
+ 1369:     if (profileModalAvatar) {
+ 1370:         profileModalAvatar.textContent = getUserInitials(userName);
+ 1371:     }
+ 1372: 
+ 1373:     if (profileModalName) profileModalName.textContent = userName;
+ 1374:     if (profileModalEmail) profileModalEmail.textContent = userEmail;
+ 1375:     if (profileDetailName) profileDetailName.textContent = userName;
+ 1376:     if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+ 1377:     if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+ 1378: 
+ 1379:     if (profileDetailCreated) {
+ 1380:         profileDetailCreated.textContent =
+ 1381:             formatMemberSince(auth.user?.createdAt);
+ 1382:     }
+ 1383: 
+ 1384:     if (profileModalLogoutButton) {
+ 1385:         profileModalLogoutButton.style.display = "block";
+ 1386:     }
+
+--- MATCH AT LINE 1374: if (profileModalEmail) profileModalEmail.textContent = userEmail; ---
+ 1367:     const userEmail = auth.user?.email || "Signed in";
+ 1368: 
+ 1369:     if (profileModalAvatar) {
+ 1370:         profileModalAvatar.textContent = getUserInitials(userName);
+ 1371:     }
+ 1372: 
+ 1373:     if (profileModalName) profileModalName.textContent = userName;
+ 1374:     if (profileModalEmail) profileModalEmail.textContent = userEmail;
+ 1375:     if (profileDetailName) profileDetailName.textContent = userName;
+ 1376:     if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+ 1377:     if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+ 1378: 
+ 1379:     if (profileDetailCreated) {
+ 1380:         profileDetailCreated.textContent =
+ 1381:             formatMemberSince(auth.user?.createdAt);
+ 1382:     }
+ 1383: 
+ 1384:     if (profileModalLogoutButton) {
+ 1385:         profileModalLogoutButton.style.display = "block";
+ 1386:     }
+ 1387: }
+
+--- MATCH AT LINE 1384: if (profileModalLogoutButton) { ---
+ 1377:     if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+ 1378: 
+ 1379:     if (profileDetailCreated) {
+ 1380:         profileDetailCreated.textContent =
+ 1381:             formatMemberSince(auth.user?.createdAt);
+ 1382:     }
+ 1383: 
+ 1384:     if (profileModalLogoutButton) {
+ 1385:         profileModalLogoutButton.style.display = "block";
+ 1386:     }
+ 1387: }
+ 1388: 
+ 1389: /* =========================================================
+ 1390:    BACKEND SESSION VALIDATION
+ 1391:    ========================================================= */
+ 1392: 
+ 1393: async function validateSession() {
+ 1394:     const auth = getStoredAuth();
+ 1395: 
+ 1396:     if (!auth?.token) {
+ 1397:         updateAccountUI();
+
+--- MATCH AT LINE 1385: profileModalLogoutButton.style.display = "block"; ---
+ 1378: 
+ 1379:     if (profileDetailCreated) {
+ 1380:         profileDetailCreated.textContent =
+ 1381:             formatMemberSince(auth.user?.createdAt);
+ 1382:     }
+ 1383: 
+ 1384:     if (profileModalLogoutButton) {
+ 1385:         profileModalLogoutButton.style.display = "block";
+ 1386:     }
+ 1387: }
+ 1388: 
+ 1389: /* =========================================================
+ 1390:    BACKEND SESSION VALIDATION
+ 1391:    ========================================================= */
+ 1392: 
+ 1393: async function validateSession() {
+ 1394:     const auth = getStoredAuth();
+ 1395: 
+ 1396:     if (!auth?.token) {
+ 1397:         updateAccountUI();
+ 1398:         updateProfileMenu();
+
+--- MATCH AT LINE 1399: updateProfileModal(); ---
+ 1392: 
+ 1393: async function validateSession() {
+ 1394:     const auth = getStoredAuth();
+ 1395: 
+ 1396:     if (!auth?.token) {
+ 1397:         updateAccountUI();
+ 1398:         updateProfileMenu();
+ 1399:         updateProfileModal();
+ 1400:         return;
+ 1401:     }
+ 1402: 
+ 1403:     try {
+ 1404:         const response = await fetch("/api/auth/me", {
+ 1405:             headers: {
+ 1406:                 Authorization: `Bearer ${auth.token}`
+ 1407:             }
+ 1408:         });
+ 1409: 
+ 1410:         if (!response.ok) {
+ 1411:             localStorage.removeItem("authToken");
+ 1412:             localStorage.removeItem("authUser");
+
+--- MATCH AT LINE 1404: const response = await fetch("/api/auth/me", { ---
+ 1397:         updateAccountUI();
+ 1398:         updateProfileMenu();
+ 1399:         updateProfileModal();
+ 1400:         return;
+ 1401:     }
+ 1402: 
+ 1403:     try {
+ 1404:         const response = await fetch("/api/auth/me", {
+ 1405:             headers: {
+ 1406:                 Authorization: `Bearer ${auth.token}`
+ 1407:             }
+ 1408:         });
+ 1409: 
+ 1410:         if (!response.ok) {
+ 1411:             localStorage.removeItem("authToken");
+ 1412:             localStorage.removeItem("authUser");
+ 1413:         } else {
+ 1414:             const data = await response.json();
+ 1415: 
+ 1416:             if (data.success && data.user) {
+ 1417:                 localStorage.setItem(
+
+--- MATCH AT LINE 1435: updateProfileModal(); ---
+ 1428:             "Unable to validate authentication session:",
+ 1429:             error
+ 1430:         );
+ 1431:     }
+ 1432: 
+ 1433:     updateAccountUI();
+ 1434:     updateProfileMenu();
+ 1435:     updateProfileModal();
+ 1436: }
+ 1437: 
+ 1438: /* =========================================================
+ 1439:    EMAIL AUTHENTICATION
+ 1440:    ========================================================= */
+ 1441: 
+ 1442: async function handleEmailAuth() {
+ 1443:     const email = authEmail?.value.trim();
+ 1444:     const password = authPassword?.value;
+ 1445:     const name = authName?.value.trim();
+ 1446: 
+ 1447:     if (!email || !password) {
+ 1448:         alert("Please enter your email and password.");
+
+--- MATCH AT LINE 1474: const response = await fetch(endpoint, { ---
+ 1467:                 : "/api/auth/login";
+ 1468: 
+ 1469:         const body =
+ 1470:             authMode === "signup"
+ 1471:                 ? { name, email, password }
+ 1472:                 : { email, password };
+ 1473: 
+ 1474:         const response = await fetch(endpoint, {
+ 1475:             method: "POST",
+ 1476:             headers: {
+ 1477:                 "Content-Type": "application/json"
+ 1478:             },
+ 1479:             body: JSON.stringify(body)
+ 1480:         });
+ 1481: 
+ 1482:         const data = await response.json();
+ 1483: 
+ 1484:         if (!response.ok) {
+ 1485:             throw new Error(data.error || "Authentication failed.");
+ 1486:         }
+ 1487: 
+
+--- MATCH AT LINE 1502: closeAccountModalPanel(); ---
+ 1495:             alert("Account created successfully. Please log in.");
+ 1496:             return;
+ 1497:         }
+ 1498: 
+ 1499:         localStorage.setItem("authToken", data.token);
+ 1500:         localStorage.setItem("authUser", JSON.stringify(data.user));
+ 1501: 
+ 1502:         closeAccountModalPanel();
+ 1503:         updateAccountUI();
+ 1504:         updateProfileMenu();
+ 1505:         updateProfileModal();
+ 1506:         loadRecentConversations();
+ 1507: 
+ 1508:         if (authEmail) authEmail.value = "";
+ 1509:         if (authPassword) authPassword.value = "";
+ 1510:         if (authName) authName.value = "";
+ 1511:     } catch (error) {
+ 1512:         alert(
+ 1513:             error instanceof Error
+ 1514:                 ? error.message
+ 1515:                 : "Authentication failed."
+
+--- MATCH AT LINE 1505: updateProfileModal(); ---
+ 1498: 
+ 1499:         localStorage.setItem("authToken", data.token);
+ 1500:         localStorage.setItem("authUser", JSON.stringify(data.user));
+ 1501: 
+ 1502:         closeAccountModalPanel();
+ 1503:         updateAccountUI();
+ 1504:         updateProfileMenu();
+ 1505:         updateProfileModal();
+ 1506:         loadRecentConversations();
+ 1507: 
+ 1508:         if (authEmail) authEmail.value = "";
+ 1509:         if (authPassword) authPassword.value = "";
+ 1510:         if (authName) authName.value = "";
+ 1511:     } catch (error) {
+ 1512:         alert(
+ 1513:             error instanceof Error
+ 1514:                 ? error.message
+ 1515:                 : "Authentication failed."
+ 1516:         );
+ 1517:     } finally {
+ 1518:         if (emailAuthButton) {
+
+--- MATCH AT LINE 1535: await fetch("/api/auth/logout", { ---
+ 1528:    ========================================================= */
+ 1529: 
+ 1530: async function logout() {
+ 1531:     const auth = getStoredAuth();
+ 1532: 
+ 1533:     if (auth?.token) {
+ 1534:         try {
+ 1535:             await fetch("/api/auth/logout", {
+ 1536:                 method: "POST",
+ 1537:                 headers: {
+ 1538:                     Authorization: `Bearer ${auth.token}`
+ 1539:                 }
+ 1540:             });
+ 1541:         } catch (error) {
+ 1542:             console.error("Logout request failed:", error);
+ 1543:         }
+ 1544:     }
+ 1545: 
+ 1546:     localStorage.removeItem("authToken");
+ 1547:     localStorage.removeItem("authUser");
+ 1548:     window.lorvyaCurrentConversationId = null;
+
+--- MATCH AT LINE 1558: closeProfileModalPanel(); ---
+ 1551:     document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+ 1552:         item.classList.remove("active");
+ 1553:         item.removeAttribute("aria-current");
+ 1554:     });
+ 1555:     loadRecentConversations();
+ 1556: 
+ 1557:     closeProfileMenu();
+ 1558:     closeProfileModalPanel();
+ 1559: 
+ 1560:     updateAccountUI();
+ 1561:     updateProfileMenu();
+ 1562:     updateProfileModal();
+ 1563: }
+ 1564: 
+ 1565: let googleSignInInitialized = false;
+ 1566: 
+ 1567: function loadGoogleIdentityServices() {
+ 1568:     if (window.google?.accounts?.id) {
+ 1569:         return Promise.resolve();
+ 1570:     }
+ 1571: 
+
+--- MATCH AT LINE 1562: updateProfileModal(); ---
+ 1555:     loadRecentConversations();
+ 1556: 
+ 1557:     closeProfileMenu();
+ 1558:     closeProfileModalPanel();
+ 1559: 
+ 1560:     updateAccountUI();
+ 1561:     updateProfileMenu();
+ 1562:     updateProfileModal();
+ 1563: }
+ 1564: 
+ 1565: let googleSignInInitialized = false;
+ 1566: 
+ 1567: function loadGoogleIdentityServices() {
+ 1568:     if (window.google?.accounts?.id) {
+ 1569:         return Promise.resolve();
+ 1570:     }
+ 1571: 
+ 1572:     return new Promise((resolve, reject) => {
+ 1573:         let script = document.querySelector(
+ 1574:             'script[data-google-identity-services]'
+ 1575:         );
+
+--- MATCH AT LINE 1621: const result = await fetch("/api/auth/google", { ---
+ 1614: }
+ 1615: 
+ 1616: async function completeGoogleAuthentication(response) {
+ 1617:     if (!response?.credential) {
+ 1618:         throw new Error("Google did not return a valid sign-in credential.");
+ 1619:     }
+ 1620: 
+ 1621:     const result = await fetch("/api/auth/google", {
+ 1622:         method: "POST",
+ 1623:         headers: {
+ 1624:             "Content-Type": "application/json"
+ 1625:         },
+ 1626:         body: JSON.stringify({
+ 1627:             credential: response.credential
+ 1628:         })
+ 1629:     });
+ 1630: 
+ 1631:     const data = await result.json();
+ 1632: 
+ 1633:     if (!result.ok || !data.success || !data.token || !data.user) {
+ 1634:         throw new Error(data.error || "Google sign-in failed.");
+
+--- MATCH AT LINE 1640: closeAccountModalPanel(); ---
+ 1633:     if (!result.ok || !data.success || !data.token || !data.user) {
+ 1634:         throw new Error(data.error || "Google sign-in failed.");
+ 1635:     }
+ 1636: 
+ 1637:     localStorage.setItem("authToken", data.token);
+ 1638:     localStorage.setItem("authUser", JSON.stringify(data.user));
+ 1639: 
+ 1640:     closeAccountModalPanel();
+ 1641:     updateAccountUI();
+ 1642:     updateProfileMenu();
+ 1643:     updateProfileModal();
+ 1644:     loadRecentConversations();
+ 1645: }
+ 1646: 
+ 1647: async function initializeGoogleSignIn() {
+ 1648:     if (!googleAuthButton || googleSignInInitialized) {
+ 1649:         return;
+ 1650:     }
+ 1651: 
+ 1652:     try {
+ 1653:         const configResponse = await fetch("/api/auth/google/config", {
+
+--- MATCH AT LINE 1643: updateProfileModal(); ---
+ 1636: 
+ 1637:     localStorage.setItem("authToken", data.token);
+ 1638:     localStorage.setItem("authUser", JSON.stringify(data.user));
+ 1639: 
+ 1640:     closeAccountModalPanel();
+ 1641:     updateAccountUI();
+ 1642:     updateProfileMenu();
+ 1643:     updateProfileModal();
+ 1644:     loadRecentConversations();
+ 1645: }
+ 1646: 
+ 1647: async function initializeGoogleSignIn() {
+ 1648:     if (!googleAuthButton || googleSignInInitialized) {
+ 1649:         return;
+ 1650:     }
+ 1651: 
+ 1652:     try {
+ 1653:         const configResponse = await fetch("/api/auth/google/config", {
+ 1654:             cache: "no-store"
+ 1655:         });
+ 1656: 
+
+--- MATCH AT LINE 1653: const configResponse = await fetch("/api/auth/google/config", { ---
+ 1646: 
+ 1647: async function initializeGoogleSignIn() {
+ 1648:     if (!googleAuthButton || googleSignInInitialized) {
+ 1649:         return;
+ 1650:     }
+ 1651: 
+ 1652:     try {
+ 1653:         const configResponse = await fetch("/api/auth/google/config", {
+ 1654:             cache: "no-store"
+ 1655:         });
+ 1656: 
+ 1657:         const config = await configResponse.json();
+ 1658: 
+ 1659:         if (!configResponse.ok || !config.success || !config.clientId) {
+ 1660:             throw new Error(
+ 1661:                 config.error || "Google sign-in is not configured."
+ 1662:             );
+ 1663:         }
+ 1664: 
+ 1665:         await loadGoogleIdentityServices();
+ 1666: 
+
+--- MATCH AT LINE 1775: openProfileModal(); ---
+ 1768: 
+ 1769: helpMenuButton?.addEventListener("click", () => {
+ 1770:     closeProfileMenu();
+ 1771:     window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+ 1772: });
+ 1773: profileButton?.addEventListener("click", () => {
+ 1774:     closeProfileMenu();
+ 1775:     openProfileModal();
+ 1776: });
+ 1777: 
+ 1778: profileSettingsButton?.addEventListener("click", () => {
+ 1779:     closeProfileMenu();
+ 1780:     openSettings();
+ 1781: });
+ 1782: 
+ 1783: profileLogoutButton?.addEventListener("click", async () => {
+ 1784:     closeProfileMenu();
+ 1785:     await logout();
+ 1786: });
+ 1787: 
+ 1788: /* Profile modal */
+
+--- MATCH AT LINE 1788: /* Profile modal */ ---
+ 1781: });
+ 1782: 
+ 1783: profileLogoutButton?.addEventListener("click", async () => {
+ 1784:     closeProfileMenu();
+ 1785:     await logout();
+ 1786: });
+ 1787: 
+ 1788: /* Profile modal */
+ 1789: closeProfileModal?.addEventListener(
+ 1790:     "click",
+ 1791:     closeProfileModalPanel
+ 1792: );
+ 1793: 
+ 1794: profileModal?.addEventListener("click", (event) => {
+ 1795:     if (event.target === profileModal) {
+ 1796:         closeProfileModalPanel();
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+
+--- MATCH AT LINE 1789: closeProfileModal?.addEventListener( ---
+ 1782: 
+ 1783: profileLogoutButton?.addEventListener("click", async () => {
+ 1784:     closeProfileMenu();
+ 1785:     await logout();
+ 1786: });
+ 1787: 
+ 1788: /* Profile modal */
+ 1789: closeProfileModal?.addEventListener(
+ 1790:     "click",
+ 1791:     closeProfileModalPanel
+ 1792: );
+ 1793: 
+ 1794: profileModal?.addEventListener("click", (event) => {
+ 1795:     if (event.target === profileModal) {
+ 1796:         closeProfileModalPanel();
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+
+--- MATCH AT LINE 1791: closeProfileModalPanel ---
+ 1784:     closeProfileMenu();
+ 1785:     await logout();
+ 1786: });
+ 1787: 
+ 1788: /* Profile modal */
+ 1789: closeProfileModal?.addEventListener(
+ 1790:     "click",
+ 1791:     closeProfileModalPanel
+ 1792: );
+ 1793: 
+ 1794: profileModal?.addEventListener("click", (event) => {
+ 1795:     if (event.target === profileModal) {
+ 1796:         closeProfileModalPanel();
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+
+--- MATCH AT LINE 1794: profileModal?.addEventListener("click", (event) => { ---
+ 1787: 
+ 1788: /* Profile modal */
+ 1789: closeProfileModal?.addEventListener(
+ 1790:     "click",
+ 1791:     closeProfileModalPanel
+ 1792: );
+ 1793: 
+ 1794: profileModal?.addEventListener("click", (event) => {
+ 1795:     if (event.target === profileModal) {
+ 1796:         closeProfileModalPanel();
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+ 1805: closeAccountModal?.addEventListener(
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+
+--- MATCH AT LINE 1795: if (event.target === profileModal) { ---
+ 1788: /* Profile modal */
+ 1789: closeProfileModal?.addEventListener(
+ 1790:     "click",
+ 1791:     closeProfileModalPanel
+ 1792: );
+ 1793: 
+ 1794: profileModal?.addEventListener("click", (event) => {
+ 1795:     if (event.target === profileModal) {
+ 1796:         closeProfileModalPanel();
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+ 1805: closeAccountModal?.addEventListener(
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+ 1808: );
+
+--- MATCH AT LINE 1796: closeProfileModalPanel(); ---
+ 1789: closeProfileModal?.addEventListener(
+ 1790:     "click",
+ 1791:     closeProfileModalPanel
+ 1792: );
+ 1793: 
+ 1794: profileModal?.addEventListener("click", (event) => {
+ 1795:     if (event.target === profileModal) {
+ 1796:         closeProfileModalPanel();
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+ 1805: closeAccountModal?.addEventListener(
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+ 1808: );
+ 1809: 
+
+--- MATCH AT LINE 1800: profileModalLogoutButton?.addEventListener("click", async () => { ---
+ 1793: 
+ 1794: profileModal?.addEventListener("click", (event) => {
+ 1795:     if (event.target === profileModal) {
+ 1796:         closeProfileModalPanel();
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+ 1805: closeAccountModal?.addEventListener(
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+ 1808: );
+ 1809: 
+ 1810: loginButton?.addEventListener("click", async () => {
+ 1811:     if (getStoredAuth()) {
+ 1812:         await logout();
+ 1813:         return;
+
+--- MATCH AT LINE 1804: /* Account modal */ ---
+ 1797:     }
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+ 1805: closeAccountModal?.addEventListener(
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+ 1808: );
+ 1809: 
+ 1810: loginButton?.addEventListener("click", async () => {
+ 1811:     if (getStoredAuth()) {
+ 1812:         await logout();
+ 1813:         return;
+ 1814:     }
+ 1815: 
+ 1816:     setAuthMode("login");
+ 1817:     openAccountModal();
+
+--- MATCH AT LINE 1805: closeAccountModal?.addEventListener( ---
+ 1798: });
+ 1799: 
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+ 1805: closeAccountModal?.addEventListener(
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+ 1808: );
+ 1809: 
+ 1810: loginButton?.addEventListener("click", async () => {
+ 1811:     if (getStoredAuth()) {
+ 1812:         await logout();
+ 1813:         return;
+ 1814:     }
+ 1815: 
+ 1816:     setAuthMode("login");
+ 1817:     openAccountModal();
+ 1818: });
+
+--- MATCH AT LINE 1807: closeAccountModalPanel ---
+ 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1801:     await logout();
+ 1802: });
+ 1803: 
+ 1804: /* Account modal */
+ 1805: closeAccountModal?.addEventListener(
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+ 1808: );
+ 1809: 
+ 1810: loginButton?.addEventListener("click", async () => {
+ 1811:     if (getStoredAuth()) {
+ 1812:         await logout();
+ 1813:         return;
+ 1814:     }
+ 1815: 
+ 1816:     setAuthMode("login");
+ 1817:     openAccountModal();
+ 1818: });
+ 1819: 
+ 1820: signupButton?.addEventListener("click", () => {
+
+--- MATCH AT LINE 1817: openAccountModal(); ---
+ 1810: loginButton?.addEventListener("click", async () => {
+ 1811:     if (getStoredAuth()) {
+ 1812:         await logout();
+ 1813:         return;
+ 1814:     }
+ 1815: 
+ 1816:     setAuthMode("login");
+ 1817:     openAccountModal();
+ 1818: });
+ 1819: 
+ 1820: signupButton?.addEventListener("click", () => {
+ 1821:     setAuthMode("signup");
+ 1822:     openAccountModal();
+ 1823: });
+ 1824: 
+ 1825: emailAuthButton?.addEventListener("click", handleEmailAuth);
+ 1826: 
+ 1827: 
+ 1828: 
+ 1829: githubAuthButton?.addEventListener("click", () => {
+ 1830:     handleSocialAuth("GitHub");
+
+--- MATCH AT LINE 1822: openAccountModal(); ---
+ 1815: 
+ 1816:     setAuthMode("login");
+ 1817:     openAccountModal();
+ 1818: });
+ 1819: 
+ 1820: signupButton?.addEventListener("click", () => {
+ 1821:     setAuthMode("signup");
+ 1822:     openAccountModal();
+ 1823: });
+ 1824: 
+ 1825: emailAuthButton?.addEventListener("click", handleEmailAuth);
+ 1826: 
+ 1827: 
+ 1828: 
+ 1829: githubAuthButton?.addEventListener("click", () => {
+ 1830:     handleSocialAuth("GitHub");
+ 1831: });
+ 1832: 
+ 1833: authSwitchButton?.addEventListener("click", () => {
+ 1834:     setAuthMode(authMode === "login" ? "signup" : "login");
+ 1835: });
+
+--- MATCH AT LINE 1837: accountModal?.addEventListener("click", (event) => { ---
+ 1830:     handleSocialAuth("GitHub");
+ 1831: });
+ 1832: 
+ 1833: authSwitchButton?.addEventListener("click", () => {
+ 1834:     setAuthMode(authMode === "login" ? "signup" : "login");
+ 1835: });
+ 1836: 
+ 1837: accountModal?.addEventListener("click", (event) => {
+ 1838:     if (event.target === accountModal) {
+ 1839:         closeAccountModalPanel();
+ 1840:     }
+ 1841: });
+ 1842: 
+ 1843: const uploadButton = document.getElementById("uploadButton");
+ 1844: const fileInput = document.getElementById("fileInput");
+ 1845: const selectedFilesDisplay = document.getElementById("selectedFiles");
+ 1846: 
+ 1847: function displaySelectedFiles() {
+ 1848:     if (!fileInput || !selectedFilesDisplay) return;
+ 1849: 
+ 1850:     const files = Array.from(fileInput.files || []);
+
+--- MATCH AT LINE 1838: if (event.target === accountModal) { ---
+ 1831: });
+ 1832: 
+ 1833: authSwitchButton?.addEventListener("click", () => {
+ 1834:     setAuthMode(authMode === "login" ? "signup" : "login");
+ 1835: });
+ 1836: 
+ 1837: accountModal?.addEventListener("click", (event) => {
+ 1838:     if (event.target === accountModal) {
+ 1839:         closeAccountModalPanel();
+ 1840:     }
+ 1841: });
+ 1842: 
+ 1843: const uploadButton = document.getElementById("uploadButton");
+ 1844: const fileInput = document.getElementById("fileInput");
+ 1845: const selectedFilesDisplay = document.getElementById("selectedFiles");
+ 1846: 
+ 1847: function displaySelectedFiles() {
+ 1848:     if (!fileInput || !selectedFilesDisplay) return;
+ 1849: 
+ 1850:     const files = Array.from(fileInput.files || []);
+ 1851:     selectedFilesDisplay.textContent = files.map(file => file.name).join(", ");
+
+--- MATCH AT LINE 1839: closeAccountModalPanel(); ---
+ 1832: 
+ 1833: authSwitchButton?.addEventListener("click", () => {
+ 1834:     setAuthMode(authMode === "login" ? "signup" : "login");
+ 1835: });
+ 1836: 
+ 1837: accountModal?.addEventListener("click", (event) => {
+ 1838:     if (event.target === accountModal) {
+ 1839:         closeAccountModalPanel();
+ 1840:     }
+ 1841: });
+ 1842: 
+ 1843: const uploadButton = document.getElementById("uploadButton");
+ 1844: const fileInput = document.getElementById("fileInput");
+ 1845: const selectedFilesDisplay = document.getElementById("selectedFiles");
+ 1846: 
+ 1847: function displaySelectedFiles() {
+ 1848:     if (!fileInput || !selectedFilesDisplay) return;
+ 1849: 
+ 1850:     const files = Array.from(fileInput.files || []);
+ 1851:     selectedFilesDisplay.textContent = files.map(file => file.name).join(", ");
+ 1852:     if (uploadButton) {
+
+--- MATCH AT LINE 1868: addMessage("Select up to 10 files, each no larger than 5 MB.", "agent"); ---
+ 1861:     const files = Array.from(fileInput?.files || []);
+ 1862:     if (!files.length) {
+ 1863:         fileInput?.click();
+ 1864:         return;
+ 1865:     }
+ 1866: 
+ 1867:     if (files.length > 10 || files.some(file => file.size > 5 * 1024 * 1024)) {
+ 1868:         addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+ 1869:         return;
+ 1870:     }
+ 1871: 
+ 1872:     const auth = getStoredAuth();
+ 1873:     if (!auth?.token) {
+ 1874:         addMessage("Please log in before uploading files.", "agent");
+ 1875:         setAuthMode("login");
+ 1876:         openAccountModal();
+ 1877:         return;
+ 1878:     }
+ 1879: 
+ 1880:     const formData = new FormData();
+ 1881:     files.forEach(file => formData.append("files", file));
+
+--- MATCH AT LINE 1874: addMessage("Please log in before uploading files.", "agent"); ---
+ 1867:     if (files.length > 10 || files.some(file => file.size > 5 * 1024 * 1024)) {
+ 1868:         addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+ 1869:         return;
+ 1870:     }
+ 1871: 
+ 1872:     const auth = getStoredAuth();
+ 1873:     if (!auth?.token) {
+ 1874:         addMessage("Please log in before uploading files.", "agent");
+ 1875:         setAuthMode("login");
+ 1876:         openAccountModal();
+ 1877:         return;
+ 1878:     }
+ 1879: 
+ 1880:     const formData = new FormData();
+ 1881:     files.forEach(file => formData.append("files", file));
+ 1882: 
+ 1883:     if (uploadButton) {
+ 1884:         uploadButton.disabled = true;
+ 1885:         uploadButton.textContent = "+";
+ 1886:     }
+ 1887: 
+
+--- MATCH AT LINE 1876: openAccountModal(); ---
+ 1869:         return;
+ 1870:     }
+ 1871: 
+ 1872:     const auth = getStoredAuth();
+ 1873:     if (!auth?.token) {
+ 1874:         addMessage("Please log in before uploading files.", "agent");
+ 1875:         setAuthMode("login");
+ 1876:         openAccountModal();
+ 1877:         return;
+ 1878:     }
+ 1879: 
+ 1880:     const formData = new FormData();
+ 1881:     files.forEach(file => formData.append("files", file));
+ 1882: 
+ 1883:     if (uploadButton) {
+ 1884:         uploadButton.disabled = true;
+ 1885:         uploadButton.textContent = "+";
+ 1886:     }
+ 1887: 
+ 1888:     try {
+ 1889:         const response = await fetch("/api/upload", {
+
+--- MATCH AT LINE 1889: const response = await fetch("/api/upload", { ---
+ 1882: 
+ 1883:     if (uploadButton) {
+ 1884:         uploadButton.disabled = true;
+ 1885:         uploadButton.textContent = "+";
+ 1886:     }
+ 1887: 
+ 1888:     try {
+ 1889:         const response = await fetch("/api/upload", {
+ 1890:             method: "POST",
+ 1891:             headers: { Authorization: "Bearer " + auth.token },
+ 1892:             body: formData
+ 1893:         });
+ 1894:         const data = await response.json();
+ 1895: 
+ 1896:         if (response.status === 401) {
+ 1897:             localStorage.removeItem("authToken");
+ 1898:             localStorage.removeItem("authUser");
+ 1899:             updateAccountUI();
+ 1900:             updateProfileMenu();
+ 1901:             updateProfileModal();
+ 1902:             addMessage("Your session has expired. Please log in again.", "agent");
+
+--- MATCH AT LINE 1901: updateProfileModal(); ---
+ 1894:         const data = await response.json();
+ 1895: 
+ 1896:         if (response.status === 401) {
+ 1897:             localStorage.removeItem("authToken");
+ 1898:             localStorage.removeItem("authUser");
+ 1899:             updateAccountUI();
+ 1900:             updateProfileMenu();
+ 1901:             updateProfileModal();
+ 1902:             addMessage("Your session has expired. Please log in again.", "agent");
+ 1903:             setAuthMode("login");
+ 1904:             openAccountModal();
+ 1905:             return;
+ 1906:         }
+ 1907: 
+ 1908:         if (!response.ok || data.success !== true) {
+ 1909:             throw new Error(data.error || "Upload failed.");
+ 1910:         }
+ 1911: 
+ 1912:         addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+ 1913:         fileInput.value = "";
+ 1914:         displaySelectedFiles();
+
+--- MATCH AT LINE 1902: addMessage("Your session has expired. Please log in again.", "agent"); ---
+ 1895: 
+ 1896:         if (response.status === 401) {
+ 1897:             localStorage.removeItem("authToken");
+ 1898:             localStorage.removeItem("authUser");
+ 1899:             updateAccountUI();
+ 1900:             updateProfileMenu();
+ 1901:             updateProfileModal();
+ 1902:             addMessage("Your session has expired. Please log in again.", "agent");
+ 1903:             setAuthMode("login");
+ 1904:             openAccountModal();
+ 1905:             return;
+ 1906:         }
+ 1907: 
+ 1908:         if (!response.ok || data.success !== true) {
+ 1909:             throw new Error(data.error || "Upload failed.");
+ 1910:         }
+ 1911: 
+ 1912:         addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+ 1913:         fileInput.value = "";
+ 1914:         displaySelectedFiles();
+ 1915:     } catch (error) {
+
+--- MATCH AT LINE 1904: openAccountModal(); ---
+ 1897:             localStorage.removeItem("authToken");
+ 1898:             localStorage.removeItem("authUser");
+ 1899:             updateAccountUI();
+ 1900:             updateProfileMenu();
+ 1901:             updateProfileModal();
+ 1902:             addMessage("Your session has expired. Please log in again.", "agent");
+ 1903:             setAuthMode("login");
+ 1904:             openAccountModal();
+ 1905:             return;
+ 1906:         }
+ 1907: 
+ 1908:         if (!response.ok || data.success !== true) {
+ 1909:             throw new Error(data.error || "Upload failed.");
+ 1910:         }
+ 1911: 
+ 1912:         addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+ 1913:         fileInput.value = "";
+ 1914:         displaySelectedFiles();
+ 1915:     } catch (error) {
+ 1916:         addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+ 1917:     } finally {
+
+--- MATCH AT LINE 1912: addMessage("Uploaded successfully: " + data.files.join(", "), "agent"); ---
+ 1905:             return;
+ 1906:         }
+ 1907: 
+ 1908:         if (!response.ok || data.success !== true) {
+ 1909:             throw new Error(data.error || "Upload failed.");
+ 1910:         }
+ 1911: 
+ 1912:         addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+ 1913:         fileInput.value = "";
+ 1914:         displaySelectedFiles();
+ 1915:     } catch (error) {
+ 1916:         addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+ 1917:     } finally {
+ 1918:         if (uploadButton) {
+ 1919:             uploadButton.disabled = false;
+ 1920:             uploadButton.textContent = "+";
+ 1921:         }
+ 1922:     }
+ 1923: }
+ 1924: 
+ 1925: /* STEP 176: Plus click is handled by the menu. */
+
+--- MATCH AT LINE 1916: addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent"); ---
+ 1909:             throw new Error(data.error || "Upload failed.");
+ 1910:         }
+ 1911: 
+ 1912:         addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+ 1913:         fileInput.value = "";
+ 1914:         displaySelectedFiles();
+ 1915:     } catch (error) {
+ 1916:         addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+ 1917:     } finally {
+ 1918:         if (uploadButton) {
+ 1919:             uploadButton.disabled = false;
+ 1920:             uploadButton.textContent = "+";
+ 1921:         }
+ 1922:     }
+ 1923: }
+ 1924: 
+ 1925: /* STEP 176: Plus click is handled by the menu. */
+ 1926: 
+ 1927: fileInput?.addEventListener("change", displaySelectedFiles);
+ 1928: 
+ 1929: /* Main controls */
+
+--- MATCH AT LINE 1930: sendButton?.addEventListener("click", sendTask); ---
+ 1923: }
+ 1924: 
+ 1925: /* STEP 176: Plus click is handled by the menu. */
+ 1926: 
+ 1927: fileInput?.addEventListener("change", displaySelectedFiles);
+ 1928: 
+ 1929: /* Main controls */
+ 1930: sendButton?.addEventListener("click", sendTask);
+ 1931: 
+ 1932: taskInput?.addEventListener("keydown", (event) => {
+ 1933:     if (event.key === "Enter" && !event.shiftKey) {
+ 1934:         event.preventDefault();
+ 1935:         sendTask();
+ 1936:     }
+ 1937: });
+ 1938: 
+ 1939: newTaskButton?.addEventListener("click", clearChat);
+ 1940: 
+ 1941: // STEP 187 - Sidebar Navigation Actions
+ 1942: (() => {
+ 1943:     const navButtons = document.querySelectorAll(".sidebar-nav-item");
+
+--- MATCH AT LINE 1935: sendTask(); ---
+ 1928: 
+ 1929: /* Main controls */
+ 1930: sendButton?.addEventListener("click", sendTask);
+ 1931: 
+ 1932: taskInput?.addEventListener("keydown", (event) => {
+ 1933:     if (event.key === "Enter" && !event.shiftKey) {
+ 1934:         event.preventDefault();
+ 1935:         sendTask();
+ 1936:     }
+ 1937: });
+ 1938: 
+ 1939: newTaskButton?.addEventListener("click", clearChat);
+ 1940: 
+ 1941: // STEP 187 - Sidebar Navigation Actions
+ 1942: (() => {
+ 1943:     const navButtons = document.querySelectorAll(".sidebar-nav-item");
+ 1944:     const chatPanel = document.getElementById("chat");
+ 1945:     const recentProjects = document.querySelector(".recent-projects");
+ 1946: 
+ 1947:     if (!navButtons.length || !chatPanel) return;
+ 1948: 
+
+--- MATCH AT LINE 2008: closeAccountModalPanel(); ---
+ 2001: // END STEP 187
+ 2002: 
+ 2003: /* Close open panels with Escape */
+ 2004: document.addEventListener("keydown", (event) => {
+ 2005:     if (event.key !== "Escape") return;
+ 2006: 
+ 2007:     closeSettingsPanel();
+ 2008:     closeAccountModalPanel();
+ 2009:     closeProfileModalPanel();
+ 2010:     closeProfileMenu();
+ 2011: });
+ 2012: 
+ 2013: /* =========================================================
+ 2014:    STARTUP
+ 2015:    ========================================================= */
+ 2016: 
+ 2017: loadSettings();
+ 2018: updateAccountUI();
+ 2019: updateProfileMenu();
+ 2020: updateProfileModal();
+ 2021: setAuthMode("login");
+
+--- MATCH AT LINE 2009: closeProfileModalPanel(); ---
+ 2002: 
+ 2003: /* Close open panels with Escape */
+ 2004: document.addEventListener("keydown", (event) => {
+ 2005:     if (event.key !== "Escape") return;
+ 2006: 
+ 2007:     closeSettingsPanel();
+ 2008:     closeAccountModalPanel();
+ 2009:     closeProfileModalPanel();
+ 2010:     closeProfileMenu();
+ 2011: });
+ 2012: 
+ 2013: /* =========================================================
+ 2014:    STARTUP
+ 2015:    ========================================================= */
+ 2016: 
+ 2017: loadSettings();
+ 2018: updateAccountUI();
+ 2019: updateProfileMenu();
+ 2020: updateProfileModal();
+ 2021: setAuthMode("login");
+ 2022: checkServer();
+
+--- MATCH AT LINE 2020: updateProfileModal(); ---
+ 2013: /* =========================================================
+ 2014:    STARTUP
+ 2015:    ========================================================= */
+ 2016: 
+ 2017: loadSettings();
+ 2018: updateAccountUI();
+ 2019: updateProfileMenu();
+ 2020: updateProfileModal();
+ 2021: setAuthMode("login");
+ 2022: checkServer();
+ 2023: validateSession();
+ 2024: 
+ 2025: // STEP 129 - Mobile drawer visibility and account menu fix
+ 2026: (() => {
+ 2027:     const toggle = document.getElementById("mobileMenuToggle");
+ 2028:     const overlay = document.getElementById("mobileSidebarOverlay");
+ 2029:     const sidebar = document.querySelector(".sidebar");
+ 2030:     const profileMenu = document.getElementById("profileMenu");
+ 2031: 
+ 2032:     if (!toggle || !overlay || !sidebar) return;
+ 2033: 
+
+--- MATCH AT LINE 2177: document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); }); ---
+ 2170:     selector.value = selector.value === "dark" ? "light" : "dark";
+ 2171:     selector.dispatchEvent(new Event("change", { bubbles: true }));
+ 2172: });
+ 2173: document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+ 2174:     openSettings();
+ 2175:     document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+ 2176: });
+ 2177: document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+ 2178: 
+ 2179: 
+ 2180: // STEP 243V - Create Project shortcut
+ 2181: document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+ 2182:     const input = document.getElementById("taskInput");
+ 2183:     if (!input) return;
+ 2184:     input.value = "Help me create a new software project. First ask me for the project name, purpose, preferred technology, and required features. Then propose a safe implementation plan before making changes.";
+ 2185:     input.focus();
+ 2186:     input.dispatchEvent(new Event("input", { bubbles: true }));
+ 2187: });
+ 2188: 
+ 2189: // STEP 243W - Analyze Code shortcut
+ 2190: document.getElementById("lorvyaAnalyzeCodeButton")?.addEventListener("click", () => {
+
+--- MATCH AT LINE 2206: addMessage("Please log in before running project tests.", "agent"); ---
+ 2199: document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+ 2200:     const button = event.currentTarget;
+ 2201:     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+ 2202: 
+ 2203:     const auth = getStoredAuth();
+ 2204: 
+ 2205:     if (!auth?.token) {
+ 2206:         addMessage("Please log in before running project tests.", "agent");
+ 2207:         setAuthMode("login");
+ 2208:         openAccountModal();
+ 2209:         return;
+ 2210:     }
+ 2211: 
+ 2212:     if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+ 2213:         return;
+ 2214:     }
+ 2215: 
+ 2216:     button.disabled = true;
+ 2217:     button.setAttribute("aria-busy", "true");
+ 2218:     addMessage("Running project tests in the sandbox. Please wait...", "agent");
+ 2219: 
+
+--- MATCH AT LINE 2208: openAccountModal(); ---
+ 2201:     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+ 2202: 
+ 2203:     const auth = getStoredAuth();
+ 2204: 
+ 2205:     if (!auth?.token) {
+ 2206:         addMessage("Please log in before running project tests.", "agent");
+ 2207:         setAuthMode("login");
+ 2208:         openAccountModal();
+ 2209:         return;
+ 2210:     }
+ 2211: 
+ 2212:     if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+ 2213:         return;
+ 2214:     }
+ 2215: 
+ 2216:     button.disabled = true;
+ 2217:     button.setAttribute("aria-busy", "true");
+ 2218:     addMessage("Running project tests in the sandbox. Please wait...", "agent");
+ 2219: 
+ 2220:     try {
+ 2221:         const response = await fetch("/api/tools/run-tests", {
+
+--- MATCH AT LINE 2218: addMessage("Running project tests in the sandbox. Please wait...", "agent"); ---
+ 2211: 
+ 2212:     if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+ 2213:         return;
+ 2214:     }
+ 2215: 
+ 2216:     button.disabled = true;
+ 2217:     button.setAttribute("aria-busy", "true");
+ 2218:     addMessage("Running project tests in the sandbox. Please wait...", "agent");
+ 2219: 
+ 2220:     try {
+ 2221:         const response = await fetch("/api/tools/run-tests", {
+ 2222:             method: "POST",
+ 2223:             headers: {
+ 2224:                 Authorization: `Bearer ${auth.token}`,
+ 2225:                 "Content-Type": "application/json"
+ 2226:             },
+ 2227:             body: JSON.stringify({})
+ 2228:         });
+ 2229: 
+ 2230:         let data;
+ 2231:         try {
+
+--- MATCH AT LINE 2221: const response = await fetch("/api/tools/run-tests", { ---
+ 2214:     }
+ 2215: 
+ 2216:     button.disabled = true;
+ 2217:     button.setAttribute("aria-busy", "true");
+ 2218:     addMessage("Running project tests in the sandbox. Please wait...", "agent");
+ 2219: 
+ 2220:     try {
+ 2221:         const response = await fetch("/api/tools/run-tests", {
+ 2222:             method: "POST",
+ 2223:             headers: {
+ 2224:                 Authorization: `Bearer ${auth.token}`,
+ 2225:                 "Content-Type": "application/json"
+ 2226:             },
+ 2227:             body: JSON.stringify({})
+ 2228:         });
+ 2229: 
+ 2230:         let data;
+ 2231:         try {
+ 2232:             data = await response.json();
+ 2233:         } catch {
+ 2234:             data = {};
+
+--- MATCH AT LINE 2238: addMessage("Your session has expired. Please log in again before running tests.", "agent"); ---
+ 2231:         try {
+ 2232:             data = await response.json();
+ 2233:         } catch {
+ 2234:             data = {};
+ 2235:         }
+ 2236: 
+ 2237:         if (response.status === 401) {
+ 2238:             addMessage("Your session has expired. Please log in again before running tests.", "agent");
+ 2239:             setAuthMode("login");
+ 2240:             openAccountModal();
+ 2241:             return;
+ 2242:         }
+ 2243: 
+ 2244:         if (!response.ok || !data?.success) {
+ 2245:             addMessage(
+ 2246:                 `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+ 2247:                 "agent"
+ 2248:             );
+ 2249:             return;
+ 2250:         }
+ 2251: 
+
+--- MATCH AT LINE 2240: openAccountModal(); ---
+ 2233:         } catch {
+ 2234:             data = {};
+ 2235:         }
+ 2236: 
+ 2237:         if (response.status === 401) {
+ 2238:             addMessage("Your session has expired. Please log in again before running tests.", "agent");
+ 2239:             setAuthMode("login");
+ 2240:             openAccountModal();
+ 2241:             return;
+ 2242:         }
+ 2243: 
+ 2244:         if (!response.ok || !data?.success) {
+ 2245:             addMessage(
+ 2246:                 `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+ 2247:                 "agent"
+ 2248:             );
+ 2249:             return;
+ 2250:         }
+ 2251: 
+ 2252:         const result = data.result;
+ 2253:         if (!result || typeof result !== "object") {
+
+--- MATCH AT LINE 2245: addMessage( ---
+ 2238:             addMessage("Your session has expired. Please log in again before running tests.", "agent");
+ 2239:             setAuthMode("login");
+ 2240:             openAccountModal();
+ 2241:             return;
+ 2242:         }
+ 2243: 
+ 2244:         if (!response.ok || !data?.success) {
+ 2245:             addMessage(
+ 2246:                 `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+ 2247:                 "agent"
+ 2248:             );
+ 2249:             return;
+ 2250:         }
+ 2251: 
+ 2252:         const result = data.result;
+ 2253:         if (!result || typeof result !== "object") {
+ 2254:             addMessage("The server returned an invalid test result.", "agent");
+ 2255:             return;
+ 2256:         }
+ 2257: 
+ 2258:         const passed = result.success === true;
+
+--- MATCH AT LINE 2254: addMessage("The server returned an invalid test result.", "agent"); ---
+ 2247:                 "agent"
+ 2248:             );
+ 2249:             return;
+ 2250:         }
+ 2251: 
+ 2252:         const result = data.result;
+ 2253:         if (!result || typeof result !== "object") {
+ 2254:             addMessage("The server returned an invalid test result.", "agent");
+ 2255:             return;
+ 2256:         }
+ 2257: 
+ 2258:         const passed = result.success === true;
+ 2259:         const output = [
+ 2260:             `Project tests ${passed ? "completed successfully" : "finished with failures"}.`,
+ 2261:             `Command: ${result.command || "Not reported"}`,
+ 2262:             `Exit code: ${result.exitCode ?? "Not reported"}`,
+ 2263:             "",
+ 2264:             "Standard output:",
+ 2265:             String(result.stdout || "(no output)"),
+ 2266:             "",
+ 2267:             "Errors:",
+
+--- MATCH AT LINE 2271: addMessage(output, "agent"); ---
+ 2264:             "Standard output:",
+ 2265:             String(result.stdout || "(no output)"),
+ 2266:             "",
+ 2267:             "Errors:",
+ 2268:             String(result.stderr || "(none reported)")
+ 2269:         ].join("\n");
+ 2270: 
+ 2271:         addMessage(output, "agent");
+ 2272:     } catch (error) {
+ 2273:         addMessage(
+ 2274:             `Unable to contact the test service: ${
+ 2275:                 error instanceof Error ? error.message : "Unknown network error."
+ 2276:             }`,
+ 2277:             "agent"
+ 2278:         );
+ 2279:     } finally {
+ 2280:         button.disabled = false;
+ 2281:         button.removeAttribute("aria-busy");
+ 2282:     }
+ 2283: });
+ 2284: // STEP 243Y - Explain Code shortcut
+
+--- MATCH AT LINE 2273: addMessage( ---
+ 2266:             "",
+ 2267:             "Errors:",
+ 2268:             String(result.stderr || "(none reported)")
+ 2269:         ].join("\n");
+ 2270: 
+ 2271:         addMessage(output, "agent");
+ 2272:     } catch (error) {
+ 2273:         addMessage(
+ 2274:             `Unable to contact the test service: ${
+ 2275:                 error instanceof Error ? error.message : "Unknown network error."
+ 2276:             }`,
+ 2277:             "agent"
+ 2278:         );
+ 2279:     } finally {
+ 2280:         button.disabled = false;
+ 2281:         button.removeAttribute("aria-busy");
+ 2282:     }
+ 2283: });
+ 2284: // STEP 243Y - Explain Code shortcut
+ 2285: document.getElementById("lorvyaExplainCodeButton")?.addEventListener("click", () => {
+ 2286:     const input = document.getElementById("taskInput");
+
+--- MATCH AT LINE 2398: const response = await fetch("/api/local-project", { ---
+ 2391:             resultBox.hidden = false;
+ 2392:             resultBox.textContent = message;
+ 2393:             resultBox.dataset.state = type;
+ 2394:         };
+ 2395: 
+ 2396:         const loadProject = async () => {
+ 2397:             try {
+ 2398:                 const response = await fetch("/api/local-project", {
+ 2399:                     method: "GET",
+ 2400:                     cache: "no-store",
+ 2401:                     credentials: "same-origin"
+ 2402:                 });
+ 2403: 
+ 2404:                 if (!response.ok) throw new Error("Local project information is unavailable.");
+ 2405: 
+ 2406:                 const data = await response.json();
+ 2407:                 if (!data.success) throw new Error(data.error || "Project information unavailable.");
+ 2408: 
+ 2409:                 currentPath = data.path || "";
+ 2410:                 name.textContent = data.name || "Local Project";
+ 2411:                 projectPath.textContent = currentPath;
+
+--- MATCH AT LINE 2452: const response = await fetch("/api/local-project/run-tests", { ---
+ 2445: 
+ 2446:         runButton.addEventListener("click", async () => {
+ 2447:             runButton.disabled = true;
+ 2448:             runButton.textContent = "Running...";
+ 2449:             showResult("Running local project unit tests. Please wait...", "running");
+ 2450: 
+ 2451:             try {
+ 2452:                 const response = await fetch("/api/local-project/run-tests", {
+ 2453:                     method: "POST",
+ 2454:                     cache: "no-store",
+ 2455:                     credentials: "same-origin"
+ 2456:                 });
+ 2457: 
+ 2458:                 const data = await response.json();
+ 2459: 
+ 2460:                 if (!response.ok || !data.success) {
+ 2461:                     throw new Error(data.error || "The test request failed.");
+ 2462:                 }
+ 2463: 
+ 2464:                 const testResult = data.result;
+ 2465:                 if (testResult.success) {
+
+==================================================
+FILE: src\web\index.html
+==================================================
+
+--- MATCH AT LINE 438: id="autonomousToggle" ---
+  431:                                 Allow the agent to continue
+  432:                                 working through multiple
+  433:                                 steps automatically.
+  434:                             </p>
+  435:                         </div>
+  436: 
+  437:                         <input
+  438:                             id="autonomousToggle"
+  439:                             type="checkbox"
+  440:                             checked
+  441:                         >
+  442:                     </div>
+  443:                 </div>
+  444: 
+  445:                 <!-- PROJECT -->
+  446:                 <div class="settings-section">
+  447:                     <h2>Project</h2>
+  448: 
+  449:                     <div class="setting-item">
+  450:                         <div>
+  451:                             <h3>Auto Run Tests</h3>
+
+--- MATCH AT LINE 459: id="autoTestsToggle" ---
+  452:                             <p>
+  453:                                 Automatically run tests
+  454:                                 after changes.
+  455:                             </p>
+  456:                         </div>
+  457: 
+  458:                         <input
+  459:                             id="autoTestsToggle"
+  460:                             type="checkbox"
+  461:                             checked
+  462:                         >
+  463:                     </div>
+  464:                 </div>
+  465: 
+  466:                 <!-- NOTIFICATIONS -->
+  467:                 <div class="settings-section">
+  468:                     <h2>Notifications</h2>
+  469: 
+  470:                     <div class="setting-item">
+  471:                         <div>
+  472:                             <h3>Task Notifications</h3>
+
+--- MATCH AT LINE 516: <!-- PROFILE MODAL --> ---
+  509:                     <p>LORVYA</p>
+  510:                     <span>Local Agent &#8226; v1.0.0</span>
+  511:                 </div>
+  512: 
+  513:             </div>
+  514:         </div>
+  515: 
+  516:         <!-- PROFILE MODAL -->
+  517:         <div id="profileModal" class="profile-modal">
+  518: 
+  519:             <div class="profile-modal-card">
+  520: 
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+
+--- MATCH AT LINE 517: <div id="profileModal" class="profile-modal"> ---
+  510:                     <span>Local Agent &#8226; v1.0.0</span>
+  511:                 </div>
+  512: 
+  513:             </div>
+  514:         </div>
+  515: 
+  516:         <!-- PROFILE MODAL -->
+  517:         <div id="profileModal" class="profile-modal">
+  518: 
+  519:             <div class="profile-modal-card">
+  520: 
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+
+--- MATCH AT LINE 519: <div class="profile-modal-card"> ---
+  512: 
+  513:             </div>
+  514:         </div>
+  515: 
+  516:         <!-- PROFILE MODAL -->
+  517:         <div id="profileModal" class="profile-modal">
+  518: 
+  519:             <div class="profile-modal-card">
+  520: 
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+
+--- MATCH AT LINE 522: id="closeProfileModal" ---
+  515: 
+  516:         <!-- PROFILE MODAL -->
+  517:         <div id="profileModal" class="profile-modal">
+  518: 
+  519:             <div class="profile-modal-card">
+  520: 
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+
+--- MATCH AT LINE 523: class="profile-modal-close" ---
+  516:         <!-- PROFILE MODAL -->
+  517:         <div id="profileModal" class="profile-modal">
+  518: 
+  519:             <div class="profile-modal-card">
+  520: 
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+
+--- MATCH AT LINE 526: <div class="profile-modal-header"> ---
+  519:             <div class="profile-modal-card">
+  520: 
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+  537: 
+  538:                 <div class="profile-detail">
+  539:                     <span class="profile-detail-label">Name</span>
+
+--- MATCH AT LINE 528: id="profileModalAvatar" ---
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+  537: 
+  538:                 <div class="profile-detail">
+  539:                     <span class="profile-detail-label">Name</span>
+  540:                     <strong id="profileDetailName">Guest User</strong>
+  541:                 </div>
+
+--- MATCH AT LINE 529: class="profile-modal-avatar" ---
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+  537: 
+  538:                 <div class="profile-detail">
+  539:                     <span class="profile-detail-label">Name</span>
+  540:                     <strong id="profileDetailName">Guest User</strong>
+  541:                 </div>
+  542: 
+
+--- MATCH AT LINE 532: <h2 id="profileModalName">Guest User</h2> ---
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+  537: 
+  538:                 <div class="profile-detail">
+  539:                     <span class="profile-detail-label">Name</span>
+  540:                     <strong id="profileDetailName">Guest User</strong>
+  541:                 </div>
+  542: 
+  543:                 <div class="profile-detail">
+  544:                     <span class="profile-detail-label">Email</span>
+  545:                     <strong id="profileDetailEmail">Not signed in</strong>
+
+--- MATCH AT LINE 533: <p id="profileModalEmail">Not signed in</p> ---
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+  537: 
+  538:                 <div class="profile-detail">
+  539:                     <span class="profile-detail-label">Name</span>
+  540:                     <strong id="profileDetailName">Guest User</strong>
+  541:                 </div>
+  542: 
+  543:                 <div class="profile-detail">
+  544:                     <span class="profile-detail-label">Email</span>
+  545:                     <strong id="profileDetailEmail">Not signed in</strong>
+  546:                 </div>
+
+--- MATCH AT LINE 536: <div class="profile-modal-divider"></div> ---
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+  537: 
+  538:                 <div class="profile-detail">
+  539:                     <span class="profile-detail-label">Name</span>
+  540:                     <strong id="profileDetailName">Guest User</strong>
+  541:                 </div>
+  542: 
+  543:                 <div class="profile-detail">
+  544:                     <span class="profile-detail-label">Email</span>
+  545:                     <strong id="profileDetailEmail">Not signed in</strong>
+  546:                 </div>
+  547: 
+  548:                 <div class="profile-detail">
+  549:                     <span class="profile-detail-label">
+
+--- MATCH AT LINE 564: <div class="profile-modal-divider"></div> ---
+  557:                 <div class="profile-detail">
+  558:                     <span class="profile-detail-label">
+  559:                         Member Since
+  560:                     </span>
+  561:                     <strong id="profileDetailCreated">&#8212;</strong>
+  562:                 </div>
+  563: 
+  564:                 <div class="profile-modal-divider"></div>
+  565: 
+  566:                 <button
+  567:                     id="profileModalLogoutButton"
+  568:                     class="profile-modal-logout"
+  569:                 >
+  570:                     Log Out
+  571:                 </button>
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+
+--- MATCH AT LINE 567: id="profileModalLogoutButton" ---
+  560:                     </span>
+  561:                     <strong id="profileDetailCreated">&#8212;</strong>
+  562:                 </div>
+  563: 
+  564:                 <div class="profile-modal-divider"></div>
+  565: 
+  566:                 <button
+  567:                     id="profileModalLogoutButton"
+  568:                     class="profile-modal-logout"
+  569:                 >
+  570:                     Log Out
+  571:                 </button>
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+
+--- MATCH AT LINE 568: class="profile-modal-logout" ---
+  561:                     <strong id="profileDetailCreated">&#8212;</strong>
+  562:                 </div>
+  563: 
+  564:                 <div class="profile-modal-divider"></div>
+  565: 
+  566:                 <button
+  567:                     id="profileModalLogoutButton"
+  568:                     class="profile-modal-logout"
+  569:                 >
+  570:                     Log Out
+  571:                 </button>
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+
+--- MATCH AT LINE 576: <!-- ACCOUNT / AUTH MODAL --> ---
+  569:                 >
+  570:                     Log Out
+  571:                 </button>
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+  582:                     id="closeAccountModal"
+  583:                     class="modal-close"
+  584:                 >
+  585:                     ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+  586:                 </button>
+  587: 
+  588:                 <div class="login-view">
+  589: 
+
+--- MATCH AT LINE 577: <div id="accountModal" class="account-modal"> ---
+  570:                     Log Out
+  571:                 </button>
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+  582:                     id="closeAccountModal"
+  583:                     class="modal-close"
+  584:                 >
+  585:                     ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+  586:                 </button>
+  587: 
+  588:                 <div class="login-view">
+  589: 
+  590:                     <div class="login-logo">AI</div>
+
+--- MATCH AT LINE 579: <div class="account-modal-card"> ---
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+  582:                     id="closeAccountModal"
+  583:                     class="modal-close"
+  584:                 >
+  585:                     ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+  586:                 </button>
+  587: 
+  588:                 <div class="login-view">
+  589: 
+  590:                     <div class="login-logo">AI</div>
+  591: 
+  592:                     <h2 id="authTitle">Welcome back</h2>
+
+--- MATCH AT LINE 582: id="closeAccountModal" ---
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+  582:                     id="closeAccountModal"
+  583:                     class="modal-close"
+  584:                 >
+  585:                     ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+  586:                 </button>
+  587: 
+  588:                 <div class="login-view">
+  589: 
+  590:                     <div class="login-logo">AI</div>
+  591: 
+  592:                     <h2 id="authTitle">Welcome back</h2>
+  593: 
+  594:                     <p id="authSubtitle">
+  595:                         Sign in to your LORVYA account.
+
+--- MATCH AT LINE 583: class="modal-close" ---
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+  582:                     id="closeAccountModal"
+  583:                     class="modal-close"
+  584:                 >
+  585:                     ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+  586:                 </button>
+  587: 
+  588:                 <div class="login-view">
+  589: 
+  590:                     <div class="login-logo">AI</div>
+  591: 
+  592:                     <h2 id="authTitle">Welcome back</h2>
+  593: 
+  594:                     <p id="authSubtitle">
+  595:                         Sign in to your LORVYA account.
+  596:                     </p>
+
+==================================================
+FILE: src\web\panel-tabs.js
+==================================================
+
+--- MATCH AT LINE 346: fetch(base + "index.html", { headers }), ---
+  339:             status.textContent = "Loading generated app...";
+  340: 
+  341:             try {
+  342:                 const base = `/api/preview/${encodeURIComponent(appId)}/`;
+  343:                 const headers = { Authorization: `Bearer ${token}` };
+  344: 
+  345:                 const responses = await Promise.all([
+  346:                     fetch(base + "index.html", { headers }),
+  347:                     fetch(base + "style.css", { headers }),
+  348:                     fetch(base + "script.js", { headers })
+  349:                 ]);
+  350: 
+  351:                 const failed = responses.find(response => !response.ok);
+  352:                 if (failed) {
+  353:                     throw new Error(`Preview file request failed (${failed.status}).`);
+  354:                 }
+  355: 
+  356:                 const [html, css, js] = await Promise.all(
+  357:                     responses.map(response => response.text())
+  358:                 );
+  359: 
+
+--- MATCH AT LINE 347: fetch(base + "style.css", { headers }), ---
+  340: 
+  341:             try {
+  342:                 const base = `/api/preview/${encodeURIComponent(appId)}/`;
+  343:                 const headers = { Authorization: `Bearer ${token}` };
+  344: 
+  345:                 const responses = await Promise.all([
+  346:                     fetch(base + "index.html", { headers }),
+  347:                     fetch(base + "style.css", { headers }),
+  348:                     fetch(base + "script.js", { headers })
+  349:                 ]);
+  350: 
+  351:                 const failed = responses.find(response => !response.ok);
+  352:                 if (failed) {
+  353:                     throw new Error(`Preview file request failed (${failed.status}).`);
+  354:                 }
+  355: 
+  356:                 const [html, css, js] = await Promise.all(
+  357:                     responses.map(response => response.text())
+  358:                 );
+  359: 
+  360:                 const parsed = new DOMParser().parseFromString(html, "text/html");
+
+--- MATCH AT LINE 348: fetch(base + "script.js", { headers }) ---
+  341:             try {
+  342:                 const base = `/api/preview/${encodeURIComponent(appId)}/`;
+  343:                 const headers = { Authorization: `Bearer ${token}` };
+  344: 
+  345:                 const responses = await Promise.all([
+  346:                     fetch(base + "index.html", { headers }),
+  347:                     fetch(base + "style.css", { headers }),
+  348:                     fetch(base + "script.js", { headers })
+  349:                 ]);
+  350: 
+  351:                 const failed = responses.find(response => !response.ok);
+  352:                 if (failed) {
+  353:                     throw new Error(`Preview file request failed (${failed.status}).`);
+  354:                 }
+  355: 
+  356:                 const [html, css, js] = await Promise.all(
+  357:                     responses.map(response => response.text())
+  358:                 );
+  359: 
+  360:                 const parsed = new DOMParser().parseFromString(html, "text/html");
+  361: 
+
+--- MATCH AT LINE 526: const response = await fetch( ---
+  519:         code.className = "lorvya-file-preview-code";
+  520:         code.textContent = "Loading file preview...";
+  521: 
+  522:         header.append(back, title, pathLabel, actions);
+  523:         content.append(header, code);
+  524: 
+  525:         try {
+  526:             const response = await fetch(
+  527:                 "/api/local-project/read?path=" + encodeURIComponent(filePath),
+  528:                 {
+  529:                     method: "GET",
+  530:                     cache: "no-store",
+  531:                     headers: { "Accept": "application/json" }
+  532:                 }
+  533:             );
+  534: 
+  535:             const data = await response.json();
+  536: 
+  537:             if (!response.ok || !data.success) {
+  538:                 throw new Error(data.error || "Could not load file preview.");
+  539:             }
+
+--- MATCH AT LINE 578: const response = await fetch("/api/local-project/files", { ---
+  571:         const status = document.createElement("p");
+  572:         status.className = "lorvya-workspace-status";
+  573:         status.textContent = "Loading project files...";
+  574: 
+  575:         content.append(heading, description, status);
+  576: 
+  577:         try {
+  578:             const response = await fetch("/api/local-project/files", {
+  579:                 method: "GET",
+  580:                 cache: "no-store",
+  581:                 headers: { "Accept": "application/json" }
+  582:             });
+  583: 
+  584:             const data = await response.json();
+  585: 
+  586:             if (!response.ok || !data.success || !Array.isArray(data.files)) {
+  587:                 throw new Error(data.error || "Could not load project files.");
+  588:             }
+  589: 
+  590:             if (!content.isConnected) return;
+  591: 
+
+==================================================
+FILE: src\server\server.ts
+==================================================
+
+--- MATCH AT LINE 6: import { runAgent } from "../agent/agent"; ---
+    1: 
+    2: import express from "express";
+    3: import path from "node:path";
+    4: import { rateLimit } from "express-rate-limit";
+    5: 
+    6: import { runAgent } from "../agent/agent";
+    7: import fs from "node:fs";
+    8: import { runTests } from "../tools/testRunner";
+    9: import authRoutes from "../auth/authRoutes";
+   10: import googleAuthRoutes from "../auth/googleAuthRoutes";
+   11: import {
+   12:   requireAuth,
+   13:   type AuthenticatedRequest,
+   14: } from "../auth/authMiddleware";
+   15: import { getUserWorkspace } from "./workspaceManager";
+   16: import { scanProject } from "../tools/projectScanner";
+   17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+   18: import { uploadHandler } from "./uploadHandler";
+   19: import {
+
+--- MATCH AT LINE 12: requireAuth, ---
+    5: 
+    6: import { runAgent } from "../agent/agent";
+    7: import fs from "node:fs";
+    8: import { runTests } from "../tools/testRunner";
+    9: import authRoutes from "../auth/authRoutes";
+   10: import googleAuthRoutes from "../auth/googleAuthRoutes";
+   11: import {
+   12:   requireAuth,
+   13:   type AuthenticatedRequest,
+   14: } from "../auth/authMiddleware";
+   15: import { getUserWorkspace } from "./workspaceManager";
+   16: import { scanProject } from "../tools/projectScanner";
+   17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+   18: import { uploadHandler } from "./uploadHandler";
+   19: import {
+   20:   listConversations,
+   21:   getConversation,
+   22:   saveConversation,
+   23:   deleteConversation,
+   24:   type ConversationMessage,
+   25: } from "./conversationStore";
+
+--- MATCH AT LINE 33: app.use(express.json({ limit: "1mb" })); ---
+   26: 
+   27: const app = express();
+   28: 
+   29: const MAX_TASK_LENGTH = 10_000;
+   30: 
+   31: app.disable("x-powered-by");
+   32: 
+   33: app.use(express.json({ limit: "1mb" }));
+   34: 
+   35: const webPath = path.join(process.cwd(), "src/web");
+   36: 
+   37: app.use(express.static(webPath));
+   38: 
+   39: app.get("/", (_req, res) => {
+   40:   res.sendFile(path.join(webPath, "index.html"));
+   41: });
+   42: 
+   43: /* Authentication */
+   44: app.use("/api/auth", authRoutes);
+   45: app.use("/api/auth", googleAuthRoutes);
+   46: 
+
+--- MATCH AT LINE 347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => { ---
+  340:   message: {
+  341:     success: false,
+  342:     error: "Too many upload requests. Please try again later.",
+  343:   },
+  344: });
+  345: 
+  346: /* Authenticated conversation history */
+  347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  348:   try {
+  349:     if (!req.userId) {
+  350:       return res.status(401).json({ success: false, error: "Authentication required." });
+  351:     }
+  352: 
+  353:     const conversations = listConversations(req.userId).map(
+  354:       ({ id, title, createdAt, updatedAt, messages }) => ({
+  355:         id, title, createdAt, updatedAt, messageCount: messages.length,
+  356:       })
+  357:     );
+  358:     return res.json({ success: true, conversations });
+  359:   } catch (error) {
+  360:     console.error("Conversation list failed:", error instanceof Error ? error.message : "Unknown error.");
+
+--- MATCH AT LINE 365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => { ---
+  358:     return res.json({ success: true, conversations });
+  359:   } catch (error) {
+  360:     console.error("Conversation list failed:", error instanceof Error ? error.message : "Unknown error.");
+  361:     return res.status(500).json({ success: false, error: "Could not load conversations." });
+  362:   }
+  363: });
+  364: 
+  365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  366:   try {
+  367:     if (!req.userId) {
+  368:       return res.status(401).json({ success: false, error: "Authentication required." });
+  369:     }
+  370:     const conversationId = req.params.id;
+  371:     if (typeof conversationId !== "string") {
+  372:       return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+  373:     }
+  374: 
+  375:     const conversation = getConversation(req.userId, conversationId);
+  376:     if (!conversation) {
+  377:       return res.status(404).json({ success: false, error: "Conversation not found." });
+  378:     }
+
+--- MATCH AT LINE 388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => { ---
+  381:     return res.json({ success: true, conversation: { id, title, messages, createdAt, updatedAt } });
+  382:   } catch (error) {
+  383:     console.error("Conversation load failed:", error instanceof Error ? error.message : "Unknown error.");
+  384:     return res.status(500).json({ success: false, error: "Could not load conversation." });
+  385:   }
+  386: });
+  387: 
+  388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  389:   try {
+  390:     if (!req.userId) {
+  391:       return res.status(401).json({ success: false, error: "Authentication required." });
+  392:     }
+  393: 
+  394:     const body = req.body ?? {};
+  395:     if (
+  396:       !Array.isArray(body.messages) ||
+  397:       body.messages.length > 200 ||
+  398:       body.messages.some((item: unknown) => {
+  399:         if (!item || typeof item !== "object") return true;
+  400:         const message = item as { role?: unknown; content?: unknown; createdAt?: unknown };
+  401:         return (
+
+--- MATCH AT LINE 449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => { ---
+  442:       return res.status(409).json({ success: false, error: error.message });
+  443:     }
+  444:     console.error("Conversation save failed:", error instanceof Error ? error.message : "Unknown error.");
+  445:     return res.status(500).json({ success: false, error: "Could not save conversation." });
+  446:   }
+  447: });
+  448: 
+  449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  450:   try {
+  451:     if (!req.userId) {
+  452:       return res.status(401).json({ success: false, error: "Authentication required." });
+  453:     }
+  454:     const conversationId = req.params.id;
+  455:     if (typeof conversationId !== "string") {
+  456:       return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+  457:     }
+  458: 
+  459:     const deleted = deleteConversation(req.userId, conversationId);
+  460:     if (!deleted) {
+  461:       return res.status(404).json({ success: false, error: "Conversation not found." });
+  462:     }
+
+--- MATCH AT LINE 474: requireAuth, ---
+  467:   }
+  468: });
+  469: /* Authenticated project file uploads */
+  470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+  471: /* Authenticated project test runner */
+  472: app.post(
+  473:   "/api/tools/run-tests",
+  474:   requireAuth,
+  475:   agentRateLimit,
+  476:   async (req: AuthenticatedRequest, res) => {
+  477:     try {
+  478:       if (!req.userId) {
+  479:         return res.status(401).json({
+  480:           success: false,
+  481:           error: "Authentication required.",
+  482:         });
+  483:       }
+  484: 
+  485:       const projectPath = getUserWorkspace(req.userId);
+  486:       const packageFile = path.join(projectPath, "package.json");
+  487: 
+
+--- MATCH AT LINE 527: "/api/agent", ---
+  520:         error: "Could not run project tests.",
+  521:       });
+  522:     }
+  523:   },
+  524: );
+  525: /* AI Agent */
+  526: app.post(
+  527:   "/api/agent",
+  528:   requireAuth,
+  529:   agentRateLimit,
+  530:   async (req: AuthenticatedRequest, res) => {
+  531:     try {
+  532:       const { task } = req.body ?? {};
+  533: 
+  534:       if (
+  535:         typeof task !== "string" ||
+  536:         task.trim().length === 0
+  537:       ) {
+  538:         return res.status(400).json({
+  539:           success: false,
+  540:           error: "A non-empty task is required.",
+
+--- MATCH AT LINE 528: requireAuth, ---
+  521:       });
+  522:     }
+  523:   },
+  524: );
+  525: /* AI Agent */
+  526: app.post(
+  527:   "/api/agent",
+  528:   requireAuth,
+  529:   agentRateLimit,
+  530:   async (req: AuthenticatedRequest, res) => {
+  531:     try {
+  532:       const { task } = req.body ?? {};
+  533: 
+  534:       if (
+  535:         typeof task !== "string" ||
+  536:         task.trim().length === 0
+  537:       ) {
+  538:         return res.status(400).json({
+  539:           success: false,
+  540:           error: "A non-empty task is required.",
+  541:         });
+
+--- MATCH AT LINE 588: const result = await runAgent( ---
+  581: 
+  582:             })
+  583: 
+  584:             .slice(-12)
+  585: 
+  586:         : [];
+  587: 
+  588:       const result = await runAgent(
+  589: 
+  590:         task.trim(),
+  591: 
+  592:         projectPath,
+  593: 
+  594:         conversationHistory
+  595: 
+  596:       );
+  597: 
+  598:       return res.json({
+  599:         success: true,
+  600:         result,
+  601:       });
+
+--- MATCH AT LINE 622: requireAuth, ---
+  615:   },
+  616: );
+  617: 
+  618: 
+  619: /* Authenticated, workspace-isolated generated-app preview files */
+  620: app.get(
+  621:   "/api/preview/:appId/:filename",
+  622:   requireAuth,
+  623:   (req: AuthenticatedRequest, res) => {
+  624:     try {
+  625:       const userId = req.userId;
+  626:       const appId = String(req.params.appId ?? "");
+  627:       const filename = String(req.params.filename ?? "");
+  628: 
+  629:       if (!userId) {
+  630:         res.status(401).json({ error: "Authentication required." });
+  631:         return;
+  632:       }
+  633: 
+  634:       if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+  635:         res.status(400).json({ error: "Invalid app ID." });
+
+==================================================
+FILE: src\agent\agent.ts
+==================================================
+
+--- MATCH AT LINE 154: export async function runAgent( ---
+  147:     /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+  148:     /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution|file)\b/,
+  149:     /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+  150:   ];
+  151: 
+  152:   return engineeringPatterns.some((pattern) => pattern.test(text));
+  153: }
+  154: export async function runAgent(
+  155:   task: string,
+  156:   projectPath: string,
+  157:   history: Array<{ role: "user" | "assistant"; content: string }> = []
+  158: ): Promise<string> {
+  159:   if (!task || task.trim().length === 0) {
+  160:     throw new Error(
+  161:       "Agent task cannot be empty."
+  162:     );
+  163:   }
+  164: 
+  165:   const basicReply = getBasicReply(task);
+  166: 
+  167:   if (basicReply !== undefined) {
+
+==================================================
+FILE: src\agent\agentContext.ts
+==================================================
+

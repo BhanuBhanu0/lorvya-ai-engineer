@@ -1,0 +1,905 @@
+﻿
+========== src\server\server.ts ==========
+   1: 
+   2: import express from "express";
+   3: import path from "node:path";
+   4: import { rateLimit } from "express-rate-limit";
+   5: 
+   6: import { runAgent } from "../agent/agent";
+   7: import fs from "node:fs";
+   8: import { runTests } from "../tools/testRunner";
+   9: import authRoutes from "../auth/authRoutes";
+  10: import {
+  11:   requireAuth,
+  12:   type AuthenticatedRequest,
+  13: } from "../auth/authMiddleware";
+  14: import { getUserWorkspace } from "./workspaceManager";
+----
+  15: import { uploadHandler } from "./uploadHandler";
+  16: import {
+  17:   listConversations,
+  18:   getConversation,
+  19:   saveConversation,
+  20:   deleteConversation,
+  21:   type ConversationMessage,
+  22: } from "./conversationStore";
+----
+ 210:           success: false,
+ 211:           error: "Authentication required.",
+ 212:         });
+ 213:       }
+ 214: 
+ 215:       const projectPath = getUserWorkspace(req.userId);
+ 216:       const packageFile = path.join(projectPath, "package.json");
+ 217: 
+ 218:       if (
+ 219:         !fs.existsSync(projectPath) ||
+ 220:         !fs.statSync(projectPath).isDirectory() ||
+ 221:         !fs.existsSync(packageFile) ||
+ 222:         !fs.statSync(packageFile).isFile()
+ 223:       ) {
+----
+ 224:         return res.status(400).json({
+----
+ 225:           success: false,
+ 226:           error: "No project package.json found in your workspace. Upload or create a project first.",
+ 227:         });
+----
+ 228:       }
+----
+ 229: 
+ 230:       const rawResult = await runTests(projectPath);
+ 231:       let result: unknown;
+ 232: 
+ 233:       try {
+ 234:         result = JSON.parse(rawResult);
+----
+ 235:       } catch {
+ 236:         return res.status(500).json({
+ 237:           success: false,
+ 238:           error: "The test runner returned an invalid response.",
+----
+ 252:     }
+ 253:   },
+ 254: );
+ 255: /* AI Agent */
+ 256: app.post(
+ 257:   "/api/agent",
+ 258:   requireAuth,
+ 259:   agentRateLimit,
+ 260:   async (req: AuthenticatedRequest, res) => {
+ 261:     try {
+ 262:       const { task } = req.body ?? {};
+ 263: 
+ 264:       if (
+ 265:         typeof task !== "string" ||
+----
+ 283:           success: false,
+ 284:           error: "Authentication required.",
+ 285:         });
+ 286:       }
+ 287: 
+ 288:       // Always select the workspace using the authenticated user.
+ 289:       // Never trust a project path supplied by the browser.
+ 290:       const projectPath = getUserWorkspace(req.userId);
+ 291: 
+ 292:       const conversationHistory = Array.isArray(req.body?.history)
+ 293: 
+ 294:         ? req.body.history
+ 295: 
+ 296:             .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+----
+ 297: 
+ 298:               if (!item || typeof item !== "object") return false;
+----
+ 313: 
+ 314:             .slice(-12)
+ 315: 
+ 316:         : [];
+ 317: 
+ 318:       const result = await runAgent(
+ 319: 
+ 320:         task.trim(),
+ 321: 
+ 322:         projectPath,
+ 323: 
+ 324:         conversationHistory
+ 325: 
+ 326:       );
+----
+ 327: 
+ 328:       return res.json({
+ 329:         success: true,
+ 330:         result,
+----
+
+========== src\agent\agent.ts ==========
+  10: import { createDecisionFromGemini } from "../ai/geminiDecision";
+  11: import { executeTool } from "./toolExecutor";
+  12: import { getBasicReply } from "./conversation";
+  13: import { askGemini } from "../ai/gemini";
+  14: 
+  15: function chooseTargetFile(
+  16:   context: AgentContext,
+  17:   task: string
+  18: ): string | undefined {
+  19:   const sourceFiles =
+  20:     context.discoveredFiles.filter(
+  21:       (file) =>
+  22:         /\.(ts|tsx|js|jsx)$/.test(file) &&
+  23:         !file.includes("node_modules") &&
+----
+ 133: export function isEngineeringTask(task: string): boolean {
+ 134:   const text = task.toLowerCase();
+ 135: 
+ 136:   const asksForStandaloneExample =
+ 137:     /\b(write|show|give|provide|generate|explain)\b.{0,100}\b(function|snippet|code example|code sample)\b/.test(text) &&
+ 138:     !/\b(project|workspace|repository|save|build|implement|modify|edit|file|application|app)\b/.test(text);
+ 139: 
+ 140:   if (asksForStandaloneExample) return false;
+ 141:   const engineeringPatterns = [
+ 142:     /\b(fix|debug|refactor|compile|build|deploy|implement)\b/,
+ 143:     /\b(edit|modify|change|create|delete|rename)\b.{0,45}\b(file|folder|function|class|module|code|project|script)\b/,
+ 144:     /\b(code|coding|programming|typescript|javascript|python|npm|git|terminal|repository|workspace)\b/,
+ 145:     /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+ 146:     /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+----
+ 147:     /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution|file)\b/,
+ 148:     /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+ 149:   ];
+ 150: 
+ 151:   return engineeringPatterns.some((pattern) => pattern.test(text));
+----
+ 152: }
+----
+ 153: export async function runAgent(
+ 154:   task: string,
+ 155:   projectPath: string,
+----
+ 156:   history: Array<{ role: "user" | "assistant"; content: string }> = []
+----
+ 157: ): Promise<string> {
+ 158:   if (!task || task.trim().length === 0) {
+ 159:     throw new Error(
+ 160:       "Agent task cannot be empty."
+ 161:     );
+----
+ 162:   }
+ 163: 
+----
+ 198:       );
+ 199:       return "I couldn't generate a response right now. Please try again shortly.";
+ 200:     }
+ 201:   }
+ 202: 
+ 203:   if (!projectPath || projectPath.trim().length === 0) {
+ 204:     throw new Error(
+ 205:       "Project path cannot be empty."
+ 206:     );
+ 207:   }
+ 208: 
+ 209:   if (!fs.existsSync(projectPath)) {
+ 210:     throw new Error(
+ 211:       `Project path does not exist: ${projectPath}`
+----
+ 212:     );
+ 213:   }
+ 214: 
+ 215:   if (!fs.statSync(projectPath).isDirectory()) {
+ 216:     throw new Error(
+ 217:       "Project path must be a directory."
+----
+ 218:     );
+ 219:   }
+----
+ 220: 
+ 221:   console.log("\n================================");
+ 222:   console.log("       AI SOFTWARE ENGINEER");
+ 223:   console.log("================================");
+----
+ 228:   console.log("\nCreating Agent Context...");
+ 229: 
+ 230:   const context: AgentContext =
+ 231:     createAgentContext(
+ 232:       task,
+ 233:       projectPath
+ 234:     );
+ 235: 
+ 236:   console.log("Agent Context created.");
+ 237: 
+ 238:   console.log("\n=== LOCAL AGENT DECISION ===");
+ 239: 
+ 240:   const localDecision =
+ 241:     makeDecision(context);
+----
+ 270:   /*
+ 271:    * Initial project scan.
+ 272:    */
+ 273:   if (
+ 274:     localDecision.tool ===
+ 275:     "projectScanner"
+ 276:   ) {
+ 277:     console.log(
+ 278:       "\n=== INITIAL PROJECT SCAN ==="
+ 279:     );
+ 280: 
+ 281:     try {
+ 282:       const scanResult =
+ 283:         await executeTool(
+----
+ 284:           "projectScanner",
+ 285:           projectPath,
+ 286:           undefined,
+ 287:           context
+ 288:         );
+ 289: 
+ 290:       console.log(
+ 291:         "\n=== PROJECT SCAN RESULT ==="
+ 292:       );
+----
+ 293: 
+----
+ 325:           "Project scanner result could not be parsed."
+ 326:         );
+ 327:       }
+ 328: 
+ 329:       context.toolHistory.push(
+ 330:         "projectScanner"
+ 331:       );
+ 332: 
+ 333:       context.selectedTools.push(
+ 334:         "projectScanner"
+ 335:       );
+ 336: 
+ 337:       console.log(
+ 338:         `Discovered files stored: ${context.discoveredFiles.length}`
+----
+ 339:       );
+ 340: 
+ 341:       console.log(
+ 342:         `Tool history entries: ${context.toolHistory.length}`
+----
+ 494:   try {
+ 495:     /*
+ 496:      * Select the target source file
+ 497:      * according to the user's task.
+ 498:      */
+ 499:     const targetFile =
+ 500:       chooseTargetFile(
+ 501:         context,
+ 502:         task
+ 503:       );
+ 504: 
+ 505:     if (targetFile) {
+ 506:       console.log(
+ 507:         `Selected target file: ${targetFile}`
+----
+ 508:       );
+----
+ 509: 
+ 510:       context.currentFilePath =
+ 511:         targetFile;
+ 512: 
+ 513:       context.observations.push(
+----
+ 514:         `Selected ${targetFile} as the target file for tool execution.`
+ 515:       );
+----
+ 516:     } else {
+ 517:       console.log(
+ 518:         "No suitable source file was found."
+ 519:       );
+----
+ 520: 
+ 521:       context.knownIssues.push(
+ 522:         "No suitable source file was found for the requested task."
+----
+ 524:     }
+ 525: 
+ 526:     toolResult =
+ 527:       await executeTool(
+ 528:         finalDecision.tool,
+ 529:         projectPath,
+ 530:         targetFile,
+ 531:         context
+ 532:       );
+ 533: 
+ 534:     console.log(
+ 535:       "\n=== TOOL RESULT ==="
+ 536:     );
+ 537: 
+----
+ 538:     console.log(toolResult);
+----
+
+========== src\agent\agentLoop.ts ==========
+  15:   recordTaskHistory
+  16: } from "./taskHistory";
+  17: 
+  18: const MAX_AUTONOMOUS_STEPS = 10;
+  19: 
+  20: export async function runAgentLoop(
+  21:   context: AgentContext,
+  22:   model: "gemini" | "local" = "local"
+  23: ): Promise<string> {
+  24: 
+  25:   const recordHistory = (
+  26:     success: boolean,
+  27:     result: string
+  28:   ): void => {
+----
+  29:     recordTaskHistory(
+  30:       context.projectPath,
+  31:       context.userRequest,
+  32:       success,
+  33:       context.changesMade,
+  34:       result
+  35:     );
+  36:   };
+  37: 
+  38:   console.log("\n================================");
+----
+  42:   // ============================================
+  43:   // LOAD PREVIOUS AGENT MEMORY
+  44:   // ============================================
+  45: 
+  46:   const previousMemory =
+  47:     loadAgentMemory(context.projectPath);
+  48: 
+  49:   if (
+  50:     previousMemory.observations ||
+  51:     previousMemory.decisionsMade ||
+  52:     previousMemory.knownIssues ||
+  53:     previousMemory.changesMade
+  54:   ) {
+  55: 
+----
+ 111:   ) {
+ 112: 
+ 113:     const plan = await askAI(
+ 114:       model,
+ 115:       {
+ 116:         goal: context.taskGoal,
+ 117:         createdAt: new Date()
+ 118:       }
+ 119:     );
+ 120: 
+ 121:     context.analysisRequests =
+ 122:       plan.map(
+ 123:         (planStep) =>
+ 124:           planStep.description
+----
+ 271:       );
+ 272: 
+ 273:       result =
+ 274:         await executeTool(
+ 275:           selectedTool,
+ 276:           context.projectPath,
+ 277:           decision.targetFile,
+ 278:           context
+ 279:         );
+ 280: 
+ 281:       // Record tool history only after
+ 282:       // successful execution.
+ 283:       context.toolHistory.push(
+ 284:         selectedTool
+----
+ 285:       );
+----
+ 301:       // ========================================
+ 302:       // PROJECT SCANNER
+ 303:       // ========================================
+ 304: 
+ 305:       if (
+ 306:         selectedTool === "projectScanner"
+ 307:       ) {
+ 308: 
+ 309:         try {
+ 310: 
+ 311:           const files =
+ 312:             JSON.parse(result);
+ 313: 
+ 314:           if (
+----
+
+========== src\agent\planner.ts ==========
+
+========== src\agent\localPlanner.ts ==========
+
+========== src\agent\planParser.ts ==========
+
+========== src\ai\geminiDecision.ts ==========
+  49: 
+  50:       nextAction:
+  51:         "Scan the project structure.",
+  52: 
+  53:       tool:
+  54:         "projectScanner"
+  55:     };
+  56:   }
+  57: 
+  58: 
+  59:   // =====================================================
+  60:   // 2. INVESTIGATE FAILURE
+  61:   // =====================================================
+  62: 
+----
+  87: 
+  88:       nextAction:
+  89:         `Read ${fileToRead} and investigate the failure.`,
+  90: 
+  91:       tool:
+  92:         "fileReader",
+  93: 
+  94:       targetFile:
+  95:         fileToRead
+  96:     };
+  97:   }
+  98: 
+  99: 
+ 100:   // =====================================================
+----
+ 101:   // 3. READ FILE
+ 102:   // =====================================================
+----
+ 122: 
+ 123:       nextAction:
+ 124:         `Read ${fileToRead}.`,
+ 125: 
+ 126:       tool:
+ 127:         "fileReader",
+ 128: 
+ 129:       targetFile:
+ 130:         fileToRead
+ 131:     };
+ 132:   }
+ 133: 
+ 134: 
+ 135:   // =====================================================
+----
+ 136:   // 4. ANALYZE CODE
+ 137:   // =====================================================
+----
+ 177:         `Analyze ${fileToAnalyze}.`,
+ 178: 
+ 179:       tool:
+ 180:         "codeAnalyzer",
+ 181: 
+ 182:       targetFile:
+ 183:         fileToAnalyze
+ 184:     };
+ 185:   }
+ 186: 
+ 187: 
+ 188:   // =====================================================
+ 189:   // 5. RUN TESTS
+ 190:   // =====================================================
+----
+ 339: 
+ 340:       nextAction:
+ 341:         "Scan the project structure.",
+ 342: 
+ 343:       tool:
+ 344:         "projectScanner"
+ 345:     };
+ 346:   }
+ 347: 
+ 348: 
+ 349:   // =====================================================
+ 350:   // 10. TEST FAILURE FALLBACK
+ 351:   // =====================================================
+ 352: 
+----
+ 377: 
+ 378:         nextAction:
+ 379:           `Read ${failureFile} and investigate the failure.`,
+ 380: 
+ 381:         tool:
+ 382:           "fileReader",
+ 383: 
+ 384:         targetFile:
+ 385:           failureFile
+ 386:       };
+ 387:     }
+ 388:   }
+ 389: 
+ 390: 
+----
+ 391:   // =====================================================
+ 392:   // 11. SAFE FINAL FALLBACK
+----
+ 404: 
+ 405:     nextAction:
+ 406:       `Read ${fileToRead}.`,
+ 407: 
+ 408:     tool:
+ 409:       "fileReader",
+ 410: 
+ 411:     targetFile:
+ 412:       fileToRead
+ 413:   };
+ 414: }
+ 415: 
+ 416: 
+ 417: // =======================================================
+----
+ 418: // CHOOSE CONFIGURATION FILE
+ 419: // =======================================================
+----
+ 475:     context.currentFilePath
+ 476:   ) {
+ 477: 
+ 478:     return makeRelativePath(
+ 479:       context.currentFilePath,
+ 480:       context.projectPath
+ 481:     );
+ 482:   }
+ 483: 
+ 484: 
+ 485:   /*
+ 486:    * Prefer the agent's main files when
+ 487:    * investigating failures.
+ 488:    */
+----
+ 579: 
+ 580:   if (sourceFile) {
+ 581: 
+ 582:     return makeRelativePath(
+ 583:       sourceFile,
+ 584:       context.projectPath
+ 585:     );
+ 586:   }
+ 587: 
+ 588: 
+ 589:   return "src/agent/agent.ts";
+ 590: }
+ 591: 
+ 592: 
+----
+ 594: // CONVERT ABSOLUTE PATH TO RELATIVE PATH
+ 595: // =======================================================
+ 596: 
+ 597: function makeRelativePath(
+ 598:   filePath: string,
+ 599:   projectPath: string
+ 600: ): string {
+ 601: 
+ 602:   const normalizedFile =
+ 603:     filePath
+ 604:       .replace(/\//g, "\\")
+ 605:       .replace(/\\+$/, "");
+ 606: 
+ 607:   const normalizedProject =
+----
+ 608:     projectPath
+ 609:       .replace(/\//g, "\\")
+ 610:       .replace(/\\+$/, "");
+ 611: 
+ 612: 
+ 613:   if (
+ 614:     normalizedFile
+ 615:       .toLowerCase()
+ 616:       .startsWith(
+----
+
+========== src\agent\toolExecutor.ts ==========
+   1: import path from "path";
+   2: import { scanProject } from "../tools/projectScanner";
+   3: import { readFile } from "../tools/fileReader";
+   4: import { writeFile } from "../tools/fileEditor";
+   5: import { runCommand } from "../tools/commandRunner";
+   6: import { analyzeCodeFile } from "../tools/codeAnalyzer";
+   7: import { runTests } from "../tools/testRunner";
+   8: import { AgentContext } from "./agentContext";
+   9: import { generateLocalFix } from "./aiFixer";
+  10: 
+----
+  11: function getSafeProjectPath(
+----
+  12:   projectPath: string,
+----
+  13:   targetFile: string
+  14: ): string {
+  15:   const fullPath = path.isAbsolute(targetFile)
+  16:     ? targetFile
+  17:     : path.join(projectPath, targetFile);
+  18: 
+  19:   const resolvedProjectPath = path.resolve(projectPath);
+----
+  20:   const resolvedFilePath = path.resolve(fullPath);
+----
+  21: 
+----
+  22:   if (
+  23:     resolvedFilePath !== resolvedProjectPath &&
+----
+  24:     !resolvedFilePath.startsWith(
+----
+  25:       resolvedProjectPath + path.sep
+----
+  26:     )
+  27:   ) {
+----
+  28:     throw new Error(
+  29:       "File access outside the project directory is not allowed."
+  30:     );
+  31:   }
+----
+  32: 
+  33:   return resolvedFilePath;
+----
+  34: }
+  35: 
+  36: export async function executeTool(
+  37:   tool: string,
+  38:   projectPath: string,
+  39:   targetFile?: string,
+  40:   context?: AgentContext
+  41: ): Promise<string> {
+  42:   switch (tool) {
+  43:     case "projectScanner": {
+  44:       console.log("\n=== PROJECT SCANNER ===");
+  45: 
+  46:       const result = await scanProject(projectPath);
+----
+  47: 
+----
+  48:       return JSON.stringify(result, null, 2);
+  49:     }
+  50: 
+  51:     case "fileReader": {
+----
+  52:       console.log("\n=== FILE READER ===");
+  53: 
+  54:       const fileToRead =
+----
+  55:         targetFile || "package.json";
+  56: 
+  57:       const safePath = getSafeProjectPath(
+  58:         projectPath,
+  59:         fileToRead
+----
+  60:       );
+  61: 
+  62:       return await readFile(
+  63:         projectPath,
+----
+  64:         safePath
+  65:       );
+----
+  66:     }
+----
+  67: 
+  68:     case "codeAnalyzer": {
+  69:       console.log("\n=== CODE ANALYZER ===");
+  70: 
+  71:       const fileToAnalyze =
+----
+  72:         targetFile || "src/agent/agent.ts";
+  73: 
+  74:       const fullPath =
+  75:         getSafeProjectPath(
+  76:           projectPath,
+  77:           fileToAnalyze
+  78:         );
+  79: 
+  80:       const result =
+----
+  81:         await analyzeCodeFile(fullPath);
+  82: 
+  83:       return JSON.stringify(
+----
+  84:         result,
+----
+  85:         null,
+  86:         2
+  87:       );
+  88:     }
+  89: 
+  90:     case "fileEditor": {
+  91:       console.log("\n=== FILE EDITOR ===");
+  92: 
+  93:       if (!context) {
+  94:         throw new Error(
+  95:           "Agent context is required for file editing."
+  96:         );
+  97:       }
+  98: 
+----
+ 101:           "No target file is available for editing."
+ 102:         );
+ 103:       }
+ 104: 
+ 105:       const safeCurrentFilePath =
+ 106:         getSafeProjectPath(
+ 107:           projectPath,
+ 108:           context.currentFilePath
+ 109:         );
+ 110: 
+ 111:       context.currentFileContent =
+ 112:         await readFile(
+ 113:           projectPath,
+ 114:           safeCurrentFilePath
+----
+ 115:         );
+----
+ 116: 
+ 117:       const fix =
+ 118:         generateLocalFix(context);
+ 119: 
+ 120:       const safeFixPath =
+ 121:         getSafeProjectPath(
+----
+ 122:           projectPath,
+ 123:           fix.filePath
+ 124:         );
+ 125: 
+ 126:       const result =
+ 127:         writeFile(
+ 128:           projectPath,
+ 129:           safeFixPath,
+----
+ 130:           fix.fixedCode
+----
+ 131:         );
+ 132: 
+ 133:       context.changesMade.push(
+ 134:         `${safeFixPath}: ${fix.explanation}`
+ 135:       );
+----
+ 136: 
+----
+ 155:       const command =
+ 156:         "node --version";
+ 157: 
+ 158:       return await runCommand(
+ 159:         command,
+ 160:         projectPath
+ 161:       );
+ 162:     }
+ 163: 
+ 164:     case "testRunner": {
+ 165:       console.log(
+ 166:         "\n=== TEST RUNNER ==="
+ 167:       );
+ 168: 
+----
+ 169:       const result =
+ 170:         await runTests(projectPath);
+ 171: 
+ 172:       if (context) {
+ 173:         context.testResults.push(
+ 174:           result
+ 175:         );
+ 176:       }
+ 177: 
+ 178:       return result;
+----
+ 187:         return "No agent context available.";
+ 188:       }
+ 189: 
+ 190:       const report = {
+ 191:         task: context.userRequest,
+ 192:         taskGoal: context.taskGoal,
+ 193:         discoveredFiles:
+ 194:           context.discoveredFiles,
+ 195:         currentFile:
+ 196:           context.currentFilePath,
+ 197:         selectedTools:
+ 198:           context.selectedTools,
+ 199:         toolHistory:
+ 200:           context.toolHistory,
+----
+
+========== src\tools\fileEditor.ts ==========
+  10:     !relative.startsWith(".." + path.sep) &&
+  11:     !path.isAbsolute(relative)
+  12:   );
+  13: }
+  14: 
+  15: function getWorkspaceRoot(): string {
+  16:   const configuredRoot =
+  17:     process.env.WORKSPACE_ROOT ??
+  18:     path.join(process.cwd(), "workspaces");
+  19: 
+  20:   fs.mkdirSync(configuredRoot, { recursive: true });
+  21: 
+  22:   return fs.realpathSync(configuredRoot);
+  23: }
+----
+  24: 
+  25: export function writeFile(
+----
+  26:   projectPath: string,
+----
+  27:   targetFile: string,
+  28:   content: string,
+  29: ): string {
+  30:   if (
+  31:     typeof projectPath !== "string" ||
+  32:     projectPath.trim() === "" ||
+  33:     typeof targetFile !== "string" ||
+----
+  34:     targetFile.trim() === "" ||
+----
+  35:     typeof content !== "string"
+----
+  36:   ) {
+  37:     throw new Error("Invalid file editing arguments.");
+  38:   }
+  39: 
+----
+  40:   const workspaceRoot = getWorkspaceRoot();
+----
+  41:   const project = path.resolve(projectPath);
+----
+  42: 
+----
+  43:   // The project must be inside the approved workspace.
+  44:   if (!isPathInside(workspaceRoot, project)) {
+  45:     throw new Error(
+  46:       "Project path must be inside an approved user workspace.",
+  47:     );
+  48:   }
+----
+  49: 
+----
+  50:   if (!fs.existsSync(project)) {
+  51:     throw new Error("Project directory does not exist.");
+----
+  52:   }
+----
+  53: 
+  54:   // Reject symbolic links in the project path.
+----
+  55:   const relativeProject = path.relative(workspaceRoot, project);
+  56:   let current = workspaceRoot;
+  57: 
+  58:   for (const part of relativeProject.split(path.sep)) {
+  59:     if (!part) continue;
+  60: 
+  61:     current = path.join(current, part);
+  62:     const stats = fs.lstatSync(current);
+  63: 
+----
+  64:     if (stats.isSymbolicLink()) {
+----
+  66:     }
+  67:   }
+  68: 
+  69:   const realProject = fs.realpathSync(project);
+  70: 
+  71:   if (!isPathInside(workspaceRoot, realProject)) {
+  72:     throw new Error("Project path resolves outside the workspace.");
+  73:   }
+  74: 
+  75:   if (!fs.statSync(realProject).isDirectory()) {
+  76:     throw new Error("Project path must be a directory.");
+  77:   }
+  78: 
+  79:   // Resolve and validate the destination file.
+----
+  80:   const destination = path.resolve(realProject, targetFile);
+----
+  81: 
+  82:   if (!isPathInside(realProject, destination)) {
+  83:     throw new Error(
+  84:       "File editing outside the project directory is not allowed.",
+  85:     );
+  86:   }
+  87: 
+  88:   const relativeFile = path.relative(realProject, destination);
+----
+ 125:     throw new Error(
+ 126:       "File editing outside the project directory is not allowed.",
+ 127:     );
+ 128:   }
+ 129: 
+ 130:   fs.writeFileSync(finalPath, content, {
+ 131:     encoding: "utf8",
+ 132:     flag: "w",
+ 133:   });
+ 134: 
+ 135:   return `File successfully written: ${finalPath}`;
+ 136: }
+----

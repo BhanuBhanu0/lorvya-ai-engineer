@@ -1,0 +1,635 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+    <title>LORVYA</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- SIDEBAR -->
+<!-- LORVYA ICON ENCODING FIX 2026-10-19 -->
+        <aside class="sidebar">
+            <div class="logo">
+                LORVYA
+            </div>
+
+            <button id="newTaskButton" class="new-task">
+                + New Task
+            </button>
+<!-- STEP 184 - Sidebar Navigation -->
+<nav class="sidebar-navigation" aria-label="Main navigation">
+    <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><span aria-hidden="true">&#8962;</span>Home</button>
+    <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><span aria-hidden="true">&#9673;</span>Chats</button>
+    <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><span aria-hidden="true">&#9635;</span>Projects</button>
+    <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><span aria-hidden="true">&#9634;</span>Templates</button>
+    <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><span aria-hidden="true">&#9881;</span>Tools</button>
+    <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><span aria-hidden="true">&#8984;</span>Explore</button>
+    <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><span aria-hidden="true">&#9881;</span>Settings</button>
+</nav>
+<section class="sidebar-recent-chats" aria-label="Recent chats">
+    <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+    <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+    <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+</section>
+<!-- END STEP 184 -->
+
+            <div class="sidebar-bottom">
+
+                <button
+                    id="accountButton"
+                    class="account-button"
+                >
+                    <span class="account-button-icon">&#128100;</span>
+
+                    <span class="account-button-info">
+                        <span
+                            id="sidebarAccountName"
+                            class="account-button-name"
+                        >
+                            Account
+                        </span>
+
+                        <span
+                            id="sidebarAccountEmail"
+                            class="account-button-email"
+                        >
+                            Not signed in
+                        </span>
+                    </span>
+                </button>
+
+                <!-- PROFILE MENU -->
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-menu-user">
+                        <div id="profileMenuAvatar" class="profile-menu-avatar">&#128100;</div>
+                        <div class="profile-menu-user-info">
+                            <strong id="profileMenuName">Guest User</strong>
+                            <span id="profileMenuEmail">Not signed in</span>
+                            <span id="profileMenuPlan" class="profile-menu-plan">Free plan</span>
+                        </div>
+                    </div>
+                    <div class="profile-menu-divider"></div>
+                    <button id="upgradePlanButton" class="profile-menu-item">&#9733; Upgrade plan</button>
+                    <button id="personalizationButton" class="profile-menu-item">&#9881; Personalization</button>
+                    <div class="profile-menu-divider"></div>
+                    <button id="profileButton" class="profile-menu-item">&#128100; Profile</button>
+                    <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+                    <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+                    <div class="profile-menu-divider"></div>
+                    <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+                </div>
+
+</div>
+        </aside>
+
+        <!-- MOBILE SIDEBAR OVERLAY -->
+<div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+
+<!-- MAIN -->
+        <main class="main">
+
+            <header class="topbar lorvya-topbar">
+<button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+<div class="lorvya-brand"><span class="lorvya-brand-mark" aria-hidden="true">L</span><div class="lorvya-brand-copy"><h1>LORVYA AI</h1><span>Your AI Software Engineer</span></div></div>
+<div class="lorvya-header-actions">
+<button id="lorvyaSearchButton" class="lorvya-header-button" type="button" aria-label="Focus chat input">&#9906;</button>
+<button id="lorvyaWorkspaceButton" class="lorvya-workspace-button" type="button">Workspace &#9662;</button>
+<button id="lorvyaThemeButton" class="lorvya-header-button" type="button" aria-label="Switch theme">&#9788;</button>
+<button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings">&#128276;</button>
+<button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account">&#128100;</button>
+<span id="status">Offline</span>
+</div>
+</header>
+
+            <!-- CHAT -->
+                <section class="recent-projects" aria-label="Recent projects">
+                    <div class="recent-projects-heading">
+                        <h2>Recent projects</h2>
+                        <span>Pick up where you left off</span>
+                    </div>
+                    <div class="recent-projects-grid">
+                        <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+                            <span class="recent-project-icon">AI</span>
+                            <span><strong>LORVYA AI Projects</strong><small>Plan, build, and improve software</small></span>
+                        </button>
+                        <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+                            <span class="recent-project-icon">YT</span>
+                            <span><strong>AI Creator Studio</strong><small>Ideas, scripts, and content workflows</small></span>
+                        </button>
+                    </div>
+                </section>
+            <section id="chat" class="chat">
+                <div class="welcome">
+                    <h2>What can I help you with?</h2>
+
+                    <p>
+                        Ask me anything - get answers, explore ideas, write, learn, or build.
+                    </p>
+
+                    <!-- LORVYA SUGGESTION CARDS 2026-10-19 -->
+                    <div class="suggestion-cards">
+                        <button type="button" class="suggestion-card" data-prompt="Explain an interesting topic in simple words.">
+                            <strong>Ask anything</strong>
+                            <span>Explore a question or idea</span>
+                        </button>
+                        <button type="button" class="suggestion-card" data-prompt="Help me write a clear, engaging piece of content.">
+                            <strong>Write something</strong>
+                            <span>Create or improve your writing</span>
+                        </button>
+                        <button type="button" class="suggestion-card" data-prompt="Teach me a new topic step by step with examples.">
+                            <strong>Learn a topic</strong>
+                            <span>Understand it step by step</span>
+                        </button>
+                        <button type="button" class="suggestion-card" data-prompt="Help me plan and build a software project.">
+                            <strong>Build with code</strong>
+                            <span>Plan a project or solve a coding problem</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TASK INPUT: NO CLIENT-SUPPLIED PROJECT PATH -->
+            <div class="input-area">
+                <div class="input-row">
+                    <textarea
+                        id="taskInput"
+                        placeholder="Ask your LORVYA..."
+                        rows="1"
+                    ></textarea>
+
+                    <button id="sendButton">
+                        Send
+                    </button>
+
+                    <div class="composer-plus-wrap">
+                        <button id="uploadButton" type="button" aria-label="Open attachment and tools menu" aria-expanded="false" aria-controls="plusMenu">+</button>
+                        <div id="plusMenu" class="composer-plus-menu" hidden>
+                            <button id="plusAttachFiles" type="button">ï¼‹ Attach files</button>
+                            <button id="plusSuggestPrompt" type="button">âœ¦ Suggest a prompt</button>
+                        </div>
+                    </div>
+
+                    <input
+                        id="fileInput"
+                        type="file"
+                        multiple
+                        hidden
+                        aria-label="Choose files to upload"
+                    />
+                </div>
+
+                <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+            </div>
+
+        </main>
+
+        <!-- LORVYA TOOLS PANEL: STEP 243M -->
+        <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA quick tools">
+            <div class="lorvya-tools-heading">
+                <div>
+                    <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+                    <h2>Quick Tools</h2>
+                </div>
+                <span class="lorvya-tools-status">PREVIEW</span>
+            </div>
+
+            <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+
+            <div class="lorvya-tools-grid">
+                <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card">
+                    <span class="lorvya-tool-icon">＋</span>
+                    <strong>Create Project</strong>
+                    <small>Start a new workspace</small>
+                </button>
+                <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card">
+                    <span class="lorvya-tool-icon">⌕</span>
+                    <strong>Analyze Code</strong>
+                    <small>Review code quality</small>
+                </button>
+                <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card">
+                    <span class="lorvya-tool-icon">▶</span>
+                    <strong>Run Tests</strong>
+                    <small>Check project health</small>
+                </button>
+                <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card">
+                    <span class="lorvya-tool-icon">⌘</span>
+                    <strong>Explain Code</strong>
+                    <small>Understand a codebase</small>
+                </button>
+                <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card">
+                    <span class="lorvya-tool-icon">✦</span>
+                    <strong>Generate Image</strong>
+                    <small>Create visual concepts</small>
+                </button>
+                <button type="button" class="lorvya-tool-card" disabled>
+                    <span class="lorvya-tool-icon">◎</span>
+                    <strong>Web Search</strong>
+                    <small>Research information</small>
+                </button>
+            </div>
+
+            <section class="lorvya-current-project">
+                <div class="lorvya-project-heading">
+                    <span class="lorvya-project-dot"></span>
+                    <h3>Current Project</h3>
+                </div>
+                <p class="lorvya-project-name">LORVYA AI</p>
+                <p class="lorvya-project-path">AI-Software-Engineer</p>
+                <div class="lorvya-project-meta">
+                    <span>Local workspace</span>
+                    <span>Not connected</span>
+                </div>
+                <p class="lorvya-project-note">Project information and actions will be connected in a later step.</p>
+            </section>
+        </aside>
+        <!-- SETTINGS PANEL -->
+        <div id="settingsPanel" class="settings-panel">
+
+            <div class="settings-header">
+                <h2>Settings</h2>
+                <button id="closeSettings">Ã—</button>
+            </div>
+
+            <div class="settings-content">
+
+                <!-- ACCOUNT -->
+                <div class="settings-section">
+                    <h2>Account</h2>
+
+                    <div class="account-card">
+                        <div class="account-avatar">Ã°Å¸â€˜Â¤</div>
+
+                        <div>
+                            <h3 id="accountName">Guest User</h3>
+                            <p id="accountEmail">Not signed in</p>
+                        </div>
+                    </div>
+
+                    <button
+                        id="loginButton"
+                        class="primary-settings-button"
+                    >
+                        Log In
+                    </button>
+
+                    <button
+                        id="signupButton"
+                        class="secondary-settings-button"
+                    >
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- APPEARANCE -->
+                <div class="settings-section">
+                    <h2>Appearance</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Theme</h3>
+                            <p>
+                                Choose the appearance
+                                of the application.
+                            </p>
+                        </div>
+
+                        <select id="themeSelect">
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- AI -->
+                <div class="settings-section">
+                    <h2>AI</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>AI Model</h3>
+                            <p>
+                                Select the AI model
+                                used by the agent.
+                            </p>
+                        </div>
+
+                        <select id="modelSelect">
+                            <option value="gemini">Gemini</option>
+                            <option value="local">Local</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Autonomous Agent</h3>
+                            <p>
+                                Allow the agent to continue
+                                working through multiple
+                                steps automatically.
+                            </p>
+                        </div>
+
+                        <input
+                            id="autonomousToggle"
+                            type="checkbox"
+                            checked
+                        >
+                    </div>
+                </div>
+
+                <!-- PROJECT -->
+                <div class="settings-section">
+                    <h2>Project</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Auto Run Tests</h3>
+                            <p>
+                                Automatically run tests
+                                after changes.
+                            </p>
+                        </div>
+
+                        <input
+                            id="autoTestsToggle"
+                            type="checkbox"
+                            checked
+                        >
+                    </div>
+                </div>
+
+                <!-- NOTIFICATIONS -->
+                <div class="settings-section">
+                    <h2>Notifications</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Task Notifications</h3>
+                            <p>
+                                Show notifications when
+                                tasks finish.
+                            </p>
+                        </div>
+
+                        <input
+                            id="notificationsToggle"
+                            type="checkbox"
+                            checked
+                        >
+                    </div>
+                </div>
+
+                <!-- PRIVACY & SECURITY -->
+                <div class="settings-section">
+                    <h2>Privacy &amp; Security</h2>
+
+                    <button
+                        id="clearChatButton"
+                        class="danger-button"
+                    >
+                        Clear Chat
+                    </button>
+
+                    <button
+                        id="clearDataButton"
+                        class="danger-button"
+                    >
+                        Clear Local Settings
+                    </button>
+                </div>
+
+                <!-- ABOUT -->
+                <div class="about-section">
+                    <h2>About</h2>
+                    <p>LORVYA</p>
+                    <span>Local Agent Ã¢â‚¬Â¢ v1.0.0</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PROFILE MODAL -->
+        <div id="profileModal" class="profile-modal">
+
+            <div class="profile-modal-card">
+
+                <button
+                    id="closeProfileModal"
+                    class="profile-modal-close"
+                >
+                    Ã—
+                </button>
+
+                <div class="profile-modal-header">
+                    <div
+                        id="profileModalAvatar"
+                        class="profile-modal-avatar"
+                    >
+                        Ã°Å¸â€˜Â¤
+                    </div>
+
+                    <h2 id="profileModalName">Guest User</h2>
+                    <p id="profileModalEmail">Not signed in</p>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Name</span>
+                    <strong id="profileDetailName">Guest User</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Email</span>
+                    <strong id="profileDetailEmail">Not signed in</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Account Status
+                    </span>
+                    <strong id="profileDetailStatus">
+                        Signed out
+                    </strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Member Since
+                    </span>
+                    <strong id="profileDetailCreated">Ã¢â‚¬â€</strong>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <button
+                    id="profileModalLogoutButton"
+                    class="profile-modal-logout"
+                >
+                    Ã°Å¸Å¡Âª Log Out
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ACCOUNT / AUTH MODAL -->
+        <div id="accountModal" class="account-modal">
+
+            <div class="account-modal-card">
+
+                <button
+                    id="closeAccountModal"
+                    class="modal-close"
+                >
+                    Ã—
+                </button>
+
+                <div class="login-view">
+
+                    <div class="login-logo">AI</div>
+
+                    <h2 id="authTitle">Welcome back</h2>
+
+                    <p id="authSubtitle">
+                        Sign in to your LORVYA account.
+                    </p>
+
+                    <input
+                        id="authName"
+                        class="auth-input"
+                        type="text"
+                        placeholder="Your name"
+                        style="display: none;"
+                    >
+
+                    <input
+                        id="authEmail"
+                        class="auth-input"
+                        type="email"
+                        placeholder="Email"
+                    >
+
+                    <input
+                        id="authPassword"
+                        class="auth-input"
+                        type="password"
+                        placeholder="Password"
+                    >
+
+                    <button
+                        id="emailAuthButton"
+                        class="auth-primary-button"
+                    >
+                        Log In
+                    </button>
+
+                    <div class="auth-divider">
+                        <span>OR</span>
+                    </div>
+
+                    <button
+                        id="googleAuthButton"
+                        class="social-auth-button"
+                    >
+                        <span>G</span>
+                        Continue with Google
+                    </button>
+
+                    <button
+                        id="githubAuthButton"
+                        class="social-auth-button"
+                    >
+                        <span>Ã¢â€”â€°</span>
+                        Continue with GitHub
+                    </button>
+
+                    <p class="auth-switch">
+                        <span id="authSwitchText">
+                            Don't have an account?
+                        </span>
+
+                        <button id="authSwitchButton">
+                            Sign Up
+                        </button>
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- UPGRADE PLAN PANEL -->
+    <section id="upgradePlanPanel" class="settings-panel upgrade-plan-panel" aria-label="Upgrade plan" aria-hidden="true">
+        <div class="settings-header upgrade-pricing-header">
+            <div>
+                <p class="upgrade-plan-label">LORVYA AI</p>
+                <h2>Choose your plan</h2>
+            </div>
+            <button id="closeUpgradePlan" type="button" aria-label="Close upgrade plan">X</button>
+        </div>
+        <div class="upgrade-pricing-content">
+            <p class="upgrade-plan-intro">Start free. Explore the plans designed for your workflow.</p>
+            <div class="upgrade-pricing-grid">
+                <article class="upgrade-plan-card">
+                    <p class="upgrade-plan-label">GET STARTED</p>
+                    <h3>Free</h3>
+                    <p class="upgrade-plan-price">â‚¹0 <span>/ month</span></p>
+                    <p>Explore the core LORVYA AI experience.</p>
+                    <ul>
+                        <li>Access to currently available features</li>
+                        <li>Try AI-assisted workflows</li>
+                        <li>No subscription payment</li>
+                    </ul>
+                    <span class="upgrade-plan-status">Current plan</span>
+                </article>
+                <article class="upgrade-plan-card">
+                    <p class="upgrade-plan-label">FOR CREATORS</p>
+                    <h3>Plus</h3>
+                    <p class="upgrade-plan-price">TBA <span>/ month</span></p>
+                    <p>For regular creators and productivity tasks.</p>
+                    <ul>
+                        <li>Planned expanded usage</li>
+                        <li>Planned additional AI tools</li>
+                        <li>Future workflow improvements</li>
+                    </ul>
+                    <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+                </article>
+                <article class="upgrade-plan-card upgrade-plan-pro">
+                    <p class="upgrade-plan-label">FOR POWER USERS</p>
+                    <h3>Pro</h3>
+                    <p class="upgrade-plan-price">TBA <span>/ month</span></p>
+                    <p>For users with more demanding workflows.</p>
+                    <ul>
+                        <li>Planned advanced agent features</li>
+                        <li>Planned higher usage limits</li>
+                        <li>Future premium workflows</li>
+                    </ul>
+                    <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+                </article>
+            </div>
+            <p class="upgrade-plan-note">Plus and Pro are planned tiers. Prices, features, subscriptions, and checkout are not available yet. No payment can be made from this page.</p>
+        </div>
+    </section>
+    <script src="app.js"></script>
+<script src="/suggestions.js" defer></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+

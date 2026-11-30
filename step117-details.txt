@@ -1,0 +1,335 @@
+﻿=== PROFILE MENU FUNCTION ===
+    if (accountEmail) accountEmail.textContent = userEmail;
+    if (sidebarAccountName) sidebarAccountName.textContent = userName;
+    if (sidebarAccountEmail) sidebarAccountEmail.textContent = userEmail;
+
+    if (sidebarAccountIcon) {
+        sidebarAccountIcon.textContent = getUserInitials(userName);
+    }
+
+    if (loginButton) loginButton.textContent = "Log Out";
+    if (signupButton) signupButton.style.display = "none";
+}
+
+function updateProfileMenu() {
+    if (!profileMenu) return;
+    if (profileMenuPlan) profileMenuPlan.textContent = "Free plan";
+
+    const auth = getStoredAuth();
+
+    if (!auth) {
+        if (profileMenuAvatar) profileMenuAvatar.textContent = "ðŸ‘¤";
+        if (profileMenuName) profileMenuName.textContent = "Guest User";
+        if (profileMenuEmail) profileMenuEmail.textContent = "Not signed in";
+        return;
+    }
+
+    const userName = auth.user?.name || "User";
+
+    if (profileMenuAvatar) {
+        profileMenuAvatar.textContent = getUserInitials(userName);
+    }
+
+    if (profileMenuName) {
+        profileMenuName.textContent = userName;
+    }
+
+    if (profileMenuEmail) {
+        profileMenuEmail.textContent =
+            auth.user?.email || "Signed in";
+    }
+}
+
+=== MENU HANDLERS ===
+
+profileMenu?.addEventListener("click", (event) => {
+    event.stopPropagation();
+});
+
+upgradePlanButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    window.alert("Plan upgrades are not configured yet.");
+});
+
+personalizationButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openSettings();
+    themeSelect?.focus();
+});
+
+helpMenuButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    window.alert("LORVYA Help is not configured yet.");
+});
+profileButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openProfileModal();
+});
+
+profileSettingsButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openSettings();
+});
+
+profileLogoutButton?.addEventListener("click", async () => {
+    closeProfileMenu();
+    await logout();
+});
+
+/* Profile modal */
+closeProfileModal?.addEventListener(
+    "click",
+    closeProfileModalPanel
+);
+
+profileModal?.addEventListener("click", (event) => {
+    if (event.target === profileModal) {
+        closeProfileModalPanel();
+    }
+});
+=== SETTINGS HTML ===
+
+                <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+            </div>
+
+        </main>
+
+        <!-- SETTINGS PANEL -->
+        <div id="settingsPanel" class="settings-panel">
+
+            <div class="settings-header">
+                <h2>Settings</h2>
+                <button id="closeSettings">Ã—</button>
+            </div>
+
+            <div class="settings-content">
+
+                <!-- ACCOUNT -->
+                <div class="settings-section">
+                    <h2>Account</h2>
+
+                    <div class="account-card">
+                        <div class="account-avatar">Ã°Å¸â€˜Â¤</div>
+
+                        <div>
+                            <h3 id="accountName">Guest User</h3>
+                            <p id="accountEmail">Not signed in</p>
+                        </div>
+                    </div>
+
+                    <button
+                        id="loginButton"
+                        class="primary-settings-button"
+                    >
+                        Log In
+                    </button>
+
+                    <button
+                        id="signupButton"
+                        class="secondary-settings-button"
+                    >
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- APPEARANCE -->
+                <div class="settings-section">
+                    <h2>Appearance</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Theme</h3>
+                            <p>
+                                Choose the appearance
+                                of the application.
+                            </p>
+                        </div>
+
+                        <select id="themeSelect">
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- AI -->
+                <div class="settings-section">
+                    <h2>AI</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>AI Model</h3>
+                            <p>
+                                Select the AI model
+                                used by the agent.
+                            </p>
+                        </div>
+
+                        <select id="modelSelect">
+                            <option value="gemini">Gemini</option>
+                            <option value="local">Local</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Autonomous Agent</h3>
+                            <p>
+                                Allow the agent to continue
+                                working through multiple
+                                steps automatically.
+                            </p>
+                        </div>
+
+                        <input
+                            id="autonomousToggle"
+                            type="checkbox"
+                            checked
+                        >
+                    </div>
+                </div>
+
+                <!-- PROJECT -->
+                <div class="settings-section">
+                    <h2>Project</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Auto Run Tests</h3>
+                            <p>
+                                Automatically run tests
+                                after changes.
+                            </p>
+                        </div>
+
+                        <input
+                            id="autoTestsToggle"
+                            type="checkbox"
+                            checked
+                        >
+                    </div>
+                </div>
+
+                <!-- NOTIFICATIONS -->
+                <div class="settings-section">
+                    <h2>Notifications</h2>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Task Notifications</h3>
+                            <p>
+                                Show notifications when
+                                tasks finish.
+                            </p>
+                        </div>
+
+                        <input
+                            id="notificationsToggle"
+                            type="checkbox"
+                            checked
+                        >
+                    </div>
+                </div>
+
+                <!-- PRIVACY & SECURITY -->
+                <div class="settings-section">
+                    <h2>Privacy &amp; Security</h2>
+
+                    <button
+                        id="clearChatButton"
+                        class="danger-button"
+                    >
+                        Clear Chat
+                    </button>
+
+                    <button
+                        id="clearDataButton"
+                        class="danger-button"
+                    >
+                        Clear Local Settings
+                    </button>
+                </div>
+
+                <!-- ABOUT -->
+                <div class="about-section">
+                    <h2>About</h2>
+                    <p>LORVYA</p>
+                    <span>Local Agent Ã¢â‚¬Â¢ v1.0.0</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PROFILE MODAL -->
+        <div id="profileModal" class="profile-modal">
+
+            <div class="profile-modal-card">
+=== PROFILE MODAL HTML ===
+        <div id="profileModal" class="profile-modal">
+
+            <div class="profile-modal-card">
+
+                <button
+                    id="closeProfileModal"
+                    class="profile-modal-close"
+                >
+                    Ã—
+                </button>
+
+                <div class="profile-modal-header">
+                    <div
+                        id="profileModalAvatar"
+                        class="profile-modal-avatar"
+                    >
+                        Ã°Å¸â€˜Â¤
+                    </div>
+
+                    <h2 id="profileModalName">Guest User</h2>
+                    <p id="profileModalEmail">Not signed in</p>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Name</span>
+                    <strong id="profileDetailName">Guest User</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Email</span>
+                    <strong id="profileDetailEmail">Not signed in</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Account Status
+                    </span>
+                    <strong id="profileDetailStatus">
+                        Signed out
+                    </strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Member Since
+                    </span>
+                    <strong id="profileDetailCreated">Ã¢â‚¬â€</strong>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <button
+                    id="profileModalLogoutButton"
+                    class="profile-modal-logout"
+                >
+                    Ã°Å¸Å¡Âª Log Out
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ACCOUNT / AUTH MODAL -->
+        <div id="accountModal" class="account-modal">
+
+            <div class="account-modal-card">
+

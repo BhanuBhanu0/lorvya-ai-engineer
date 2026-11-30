@@ -289,3 +289,47 @@ describe("Decision Engine - Plan Progress", () => {
     );
   });
 });
+
+describe("Decision Engine - Read-Only Safeguard", () => {
+  it("reports after analysis when the user explicitly forbids modifications", () => {
+    const context = createAgentContext(
+      "Inspect the conversation history implementation, report findings, and do not modify any files yet.",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push("src/agent/agent.ts");
+    context.toolHistory.push(
+      "projectScanner",
+      "codeAnalyzer"
+    );
+
+    context.currentFilePath = "src/agent/agent.ts";
+    context.currentFileContent = "export const example = true;";
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("report");
+    expect(decision.nextAction).toContain("without modifying files");
+  });
+
+  it("still allows editing for an explicitly authorized fix", () => {
+    const context = createAgentContext(
+      "Fix the failing code",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    context.discoveredFiles.push("src/agent/example.ts");
+    context.toolHistory.push(
+      "projectScanner",
+      "fileReader",
+      "codeAnalyzer"
+    );
+
+    context.currentFilePath = "src/agent/example.ts";
+    context.currentFileContent = "const actualValue = 1;";
+
+    const decision = makeDecision(context);
+
+    expect(decision.tool).toBe("fileEditor");
+  });
+});

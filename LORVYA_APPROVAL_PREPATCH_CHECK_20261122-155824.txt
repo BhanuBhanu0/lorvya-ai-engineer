@@ -1,0 +1,152 @@
+﻿LORVYA APPROVAL PRE-PATCH CHECK
+Generated: 2026-11-22T15:58:25.2079515+05:30
+READ-ONLY — NO SOURCE EDITS
+
+===== GIT STATUS =====
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/gemini.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? AI-Software-Engineer'
+?? LORVYA-CHAT-SAVE-DIAGNOSTIC.txt
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-RECOVERY-INSPECTION-20261027-195451.txt
+?? LORVYA-STEP20G-ROUTING-20261027-195530.txt
+?? LORVYA-STEP20K-CREATION-PATH-20261027-200309.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? LORVYA_APPROVAL_INTEGRATION_MAP.txt
+?? LORVYA_APPROVAL_SOURCE_DETAILS.txt
+?? LORVYA_AUTH_BACKEND_DEEP_AUDIT.txt
+?? LORVYA_AUTONOMOUS_SAFETY_REVIEW.txt
+?? LORVYA_CONFIG_SOURCE_REVIEW_20261122-153541.txt
+?? LORVYA_EXTREME_FULL_AUDIT_20261122-140848.txt
+?? LORVYA_EXTREME_SITE_OPTIONS_AUDIT_20261122-145035.txt
+?? LORVYA_FILE02_APPLIER_REVIEW.txt
+?? LORVYA_FILE_EDIT_APPROVAL_AUDIT.txt
+?? LORVYA_FILE_EDIT_APPROVAL_AUDIT_20261122-155723.txt
+?? LORVYA_MODEL_INTEGRATION_REVIEW.txt
+?? LORVYA_PHASE1A_AI_EXECUTION_TRACE_20261122-145325.txt
+?? LORVYA_PHASE1B_BACKEND_INSPECTION_20261122-145502.txt
+?? LORVYA_PHASE1C_AGENT_FLOW_20261122-145713.txt
+?? LORVYA_PHASE1D_INTEGRATION_AUDIT_20261122-145800.txt
+?? LORVYA_PHASE1E_AUTONOMOUS_INTEGRATION_AUDIT_20261122-145946.txt
+?? LORVYA_PHASE1F_SAFETY_INSPECTION_20261122-150534.txt
+?? LORVYA_PHASE1G_INTEGRATION_PREFLIGHT_20261122-151617.txt
+?? LORVYA_PHASE1_SETTINGS_PREFLIGHT_20261122-145202.txt
+?? LORVYA_PHASE2_LIVE_SOURCE_CHECK.txt
+?? LORVYA_PHASE2_SETTINGS_DEEP_AUDIT_20261122-141236.txt
+?? LORVYA_PHASE3B_INSPECTION_20261122-115807.txt
+?? LORVYA_PHASE3_AUDIT_20261122-115336.txt
+?? LORVYA_PHASE4A_WORKSPACE_AUDIT_20261122-120343.txt
+?? LORVYA_SETTINGS_REQUEST_REVIEW.txt
+?? LORVYA_SITE_AUDIT_20261122-152353.txt
+?? LORVYA_SITE_AUDIT_20261122-153229.txt
+?? LORVYA_STEP11B_CHAT_TRANSITION_INSPECTION.txt
+?? LORVYA_STEP11C_SOURCE_INSPECTION.txt
+?? LORVYA_STEP11F_LAYOUT.txt
+?? LORVYA_STEP2A_PREFLIGHT.ps1
+?? LORVYA_STEP2_DEEP_SOURCE_20261115-195439.txt
+?? LORVYA_STEP68F_PREVIEW_MODULE_AUDIT_20261122-120557.txt
+?? LORVYA_STEP68G_PREVIEW_PREFLIGHT_20261122-120857.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121007.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121013.txt
+?? LORVYA_STEP68I_PREVIEW_FILES_20261122-121123.txt
+?? LORVYA_UI_ERROR_AUDIT_20261117-210110.txt
+?? LORVYA_ULTRAFLASH_INSPECTION_20261115-195324.txt
+?? LORVYA_VALIDATION_20261122-141316.txt
+?? STEP23-CREATION-WORKFLOW-AUDIT-20261028-201313.txt
+?? backups/
+?? logs/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? reports/
+?? scripts/
+?? src/agent/appCreator.ts
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/auth/googleAuthRoutes.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/tools/localProjectTestRunner.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/lorvya-ui-refresh.css
+?? src/web/panel-tabs.js
+?? src/web/style.css.bak-before-right-panel-fix-20261113-062031
+?? src/web/suggestions.js
+?? step117-details.txt
+?? step68-preview-integration.ps1
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+?? vitest-full-report-249V.txt
+?? vitest.config.ts
+
+
+===== FILE HASHES =====
+src\tools\fileEditor.ts | 975D3D9F8F223F0BCD8D547BAB5259F14F8737F05B8C2F8A0766603BE1ABFF86
+src\agent\toolExecutor.ts | B8EE54160EACBFDDFEBFE514BA6497D0E86FA64BFA9EEA03DA98E4032B8E8334
+src\agent\agentContext.ts | 6B51221ACBE860E09187D3C559C710B80E04655B58F7CBC83388B4201697A456
+src\agent\agentLoop.ts | 9998202A011993A94C6113AC05B6CE75C820FCBDF5220CD72FCB2549AB375517
+src\agent\agent.ts | FE4906F250630993BAFBCB55110B9F9B0443F0817AC2F9E03EF155D616C459CC
+src\server\server.ts | 682C0ECF291ED1A8FF96121A485243D6C10E106BCD198619E4A7A5C66FC57314
+src\web\app.js | 486EBCA530FB36E15C2EB9AD2B1D67FEEA509CDED38BDD3CB7D3E05C456FF9B1
+src\web\index.html | 5672825BC1CC6530F6979021479D8D908D267728A9C340301E89900B8732ED40
+tests\fileEditor.test.ts | 955E338A8BA170504C61384B577E863155C97ECA532803952D77C4A94CE3E273
+tests\toolExecutor.test.ts | CEE6C126D9825BDC0CEB3BBF00C756298CC9964BE82BDED471E95B72C4FFAEBA
+tests\agentLoop.test.ts | 2CEA9203CEC64B3D2E523FA9292AC2C21D678E32964DA187C6CB0E101831B2B3
+tests\server.test.ts | 84E0961772F102A8AC6C91854A2610738F776A5B7DEC591CE2EFBEF7E3886C20
+
+===== PACKAGE SCRIPTS =====
+{
+    "dev":  "tsx src/agent/index.ts",
+    "test":  "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\"",
+    "start":  "tsx src/server/server.ts",
+    "test:unit":  "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\""
+}
+
+No source files modified.
+No Git commits or cleanup performed.
+No .env or credential files accessed.

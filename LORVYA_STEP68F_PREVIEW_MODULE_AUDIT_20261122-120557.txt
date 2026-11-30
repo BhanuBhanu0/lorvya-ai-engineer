@@ -1,0 +1,1432 @@
+﻿PHASE 4B - STEP 68F PREVIEW MODULE AUDIT (READ ONLY)
+
+==========================================================================================
+A. COMPLETE PANEL-TABS.JS SOURCE
+==========================================================================================
+"use strict";
+
+(() => {
+    const panel = document.getElementById("lorvyaToolsPanel");
+    const tabList = document.getElementById("lorvyaPanelTabs");
+    if (!panel || !tabList) return;
+
+    const tabs = Array.from(tabList.querySelectorAll("[data-lorvya-panel-tab]"));
+    if (!tabs.length) return;
+
+    let content = document.getElementById("lorvyaPanelTabContent");
+    if (!content) {
+        content = document.createElement("section");
+        content.id = "lorvyaPanelTabContent";
+        content.className = "lorvya-panel-tab-content";
+        content.setAttribute("aria-live", "polite");
+        content.hidden = true;
+        tabList.insertAdjacentElement("afterend", content);
+    }
+
+    const toolsHeading = panel.querySelector(".lorvya-tools-heading");
+    const toolsDescription = panel.querySelector(".lorvya-tools-description");
+    const toolsGrid = panel.querySelector(".lorvya-tools-grid");
+    const projectCard = panel.querySelector(".lorvya-current-project");
+
+    // Keep the current project card visible in every workspace view.
+    // Quick Tools content is hidden when a workspace tab is selected.
+    const originalSections = [
+        toolsHeading,
+        toolsDescription,
+        toolsGrid
+    ].filter(Boolean);
+
+    /* STEP 45 - LIVE CODE TAB */
+    function renderCodeView() {
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Code";
+        content.appendChild(heading);
+
+        const chatArea = document.getElementById("chat");
+        const blocks = chatArea
+            ? Array.from(chatArea.querySelectorAll(".agent-message .lorvya-code-block"))
+            : [];
+
+        if (!blocks.length) {
+            const card = document.createElement("section");
+            card.className = "lorvya-panel-code-card lorvya-home-code-preview";
+
+            const toolbar = document.createElement("div");
+            toolbar.className = "lorvya-panel-code-toolbar";
+
+            const filename = document.createElement("span");
+            filename.textContent = "index.html";
+
+            const hint = document.createElement("span");
+            hint.textContent = "HTML";
+
+            toolbar.append(filename, hint);
+
+            const pre = document.createElement("pre");
+            const code = document.createElement("code");
+
+            const sample = [
+                "<!DOCTYPE html>",
+                '<html lang="en">',
+                "<head>",
+                '  <meta charset="UTF-8" />',
+                '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+                "  <title>My Portfolio</title>",
+                '  <link rel="stylesheet" href="style.css" />',
+                "</head>",
+                "<body>",
+                '  <header class="nav">',
+                "    <h1>My Portfolio</h1>",
+                "  </header>",
+                "</body>",
+                "</html>"
+            ].join("\n");
+
+            code.textContent = sample;
+            pre.appendChild(code);
+            card.append(toolbar, pre);
+
+            const note = document.createElement("p");
+            note.className = "lorvya-code-preview-note";
+            note.textContent = "Your generated code will appear here.";
+
+            content.append(card, note);
+            return;
+        }
+
+        blocks.forEach((sourceBlock, index) => {
+            const codeElement = sourceBlock.querySelector("pre code");
+            if (!codeElement) return;
+
+            const card = document.createElement("section");
+            card.className = "lorvya-panel-code-card";
+
+            const toolbar = document.createElement("div");
+            toolbar.className = "lorvya-panel-code-toolbar";
+
+            const language = document.createElement("span");
+            language.textContent =
+                sourceBlock.querySelector(".lorvya-code-language")?.textContent?.trim()
+                || "code";
+
+            const copyButton = document.createElement("button");
+            copyButton.type = "button";
+            copyButton.className = "lorvya-panel-code-copy";
+            copyButton.textContent = "Copy";
+            copyButton.setAttribute("aria-label", "Copy code snippet " + (index + 1));
+
+            copyButton.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(codeElement.textContent || "");
+                    copyButton.textContent = "Copied";
+                } catch (error) {
+                    console.error("Code copy failed:", error);
+                    copyButton.textContent = "Copy failed";
+                }
+            });
+
+            const pre = document.createElement("pre");
+            const code = document.createElement("code");
+            code.textContent = codeElement.textContent || "";
+            code.className = codeElement.className;
+            pre.appendChild(code);
+
+            toolbar.append(language, copyButton);
+            card.append(toolbar, pre);
+            content.appendChild(card);
+        });
+    }
+    /* END STEP 45 */
+    /* STEP 40 - LIVE FILES TAB */
+    function renderFilesView() {
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Files";
+        content.appendChild(heading);
+
+        const chatArea = document.getElementById("chat");
+        const names = new Set();
+
+        if (chatArea) {
+            chatArea.querySelectorAll(".agent-message").forEach((message) => {
+                const lines = (message.innerText || "").split(/\r?\n/);
+                let inFileSection = false;
+
+                lines.forEach((line) => {
+                    const clean = line.trim().replace(/^#+\s*/, "").replace(/\*\*/g, "");
+
+                    /* STEP 42 - FILE FORMAT SUPPORT */
+                    const inlineFiles = clean.match(/^Files\s*:\s*(.+)$/i);
+                    if (inlineFiles) {
+                        inlineFiles[1].split(",").forEach((entry) => {
+                            const name = entry.trim().replace(/^["'']|["'']$/g, "");
+                            if (name && name.length <= 240) names.add(name);
+                        });
+                        inFileSection = false;
+                        return;
+                    }
+
+                    if (/^(Generated files|Related files)\s*:?\s*$/i.test(clean)) {
+                        inFileSection = true;
+                        return;
+                    }
+
+                    if (inFileSection && !clean) return;
+
+                    if (inFileSection && /^[-*â€¢]\s+/.test(clean)) {
+                        const name = clean.replace(/^[-*â€¢â€¢]\s+/, "").trim();
+                        if (name && name.length <= 240) names.add(name);
+                        return;
+                    }
+
+                    if (inFileSection) inFileSection = false;
+                });
+            });
+        }
+
+        if (!names.size) {
+            const message = document.createElement("p");
+            message.textContent = "No generated files are available in this conversation yet.";
+            content.appendChild(message);
+            return;
+        }
+
+        const list = document.createElement("ul");
+        list.className = "lorvya-generated-files-list";
+
+        names.forEach((name) => {
+            const item = document.createElement("li");
+            item.textContent = name;
+            list.appendChild(item);
+        });
+
+        content.appendChild(list);
+    }
+    /* END STEP 40 */
+    /* STEP 68H - AUTHENTICATED GENERATED APP PREVIEW */
+    let latestPreviewAppId = window.lorvyaLatestGeneratedAppId || null;
+
+    window.addEventListener("lorvya:app-created", (event) => {
+        const id = event.detail?.appId;
+        latestPreviewAppId =
+            /^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(id || "")
+                ? id
+                : null;
+
+        const activeTab = tabs.find((tab) =>
+            tab.dataset.lorvyaPanelTab === "preview" &&
+            tab.classList.contains("is-active")
+        );
+
+        if (activeTab && latestPreviewAppId) {
+            renderPreviewView();
+        }
+    });
+
+    async function renderPreviewView() {
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Preview";
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "lorvya-preview-toolbar";
+
+        const status = document.createElement("p");
+        status.className = "lorvya-preview-status";
+        status.setAttribute("role", "status");
+
+        const reload = document.createElement("button");
+        reload.type = "button";
+        reload.className = "lorvya-preview-reload";
+        reload.textContent = "Reload preview";
+
+        const frame = document.createElement("iframe");
+        frame.className = "lorvya-preview-frame";
+        frame.title = "Generated application preview";
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.loading = "lazy";
+
+        const previewViewport = document.createElement("div");
+        previewViewport.className = "lorvya-preview-viewport";
+
+        const emptyState = document.createElement("div");
+        emptyState.className = "lorvya-preview-empty";
+        emptyState.innerHTML = "<div class='lorvya-preview-empty-icon'>â—‡</div><strong>No preview available</strong><span>Create a web app with LORVYA AI to see it here.</span>";
+
+        const devices = document.createElement("div");
+        devices.className = "lorvya-preview-devices";
+        const deviceOptions = [
+            { name: "desktop", label: "Desktop", width: "100%" },
+            { name: "tablet", label: "Tablet", width: "768px" },
+            { name: "mobile", label: "Mobile", width: "375px" }
+        ];
+
+        deviceOptions.forEach((device) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "lorvya-preview-device";
+            button.dataset.device = device.name;
+            button.textContent = device.label;
+            button.addEventListener("click", () => {
+                selectedDevice = device;
+                applyDeviceViewport();
+                devices.querySelectorAll("button").forEach((item) => {
+                    const active = item === button;
+                    item.classList.toggle("is-active", active);
+                    item.setAttribute("aria-pressed", String(active));
+                });
+            });
+            devices.appendChild(button);
+        });
+
+        let selectedDevice = deviceOptions[0];
+
+        function applyDeviceViewport() {
+            const desktop = selectedDevice.name === "desktop";
+            const targetWidth = desktop ? previewViewport.clientWidth : Number.parseInt(selectedDevice.width, 10);
+            const availableWidth = previewViewport.clientWidth;
+
+            frame.style.width = desktop ? "100%" : `${targetWidth}px`;
+            frame.style.maxWidth = desktop ? "100%" : "none";
+            frame.style.flex = "0 0 auto";
+            frame.style.marginInline = "0";
+            frame.style.transformOrigin = "top left";
+
+            const scale = desktop || !availableWidth
+                ? 1
+                : Math.min(1, availableWidth / targetWidth);
+
+            frame.style.transform = scale < 1 ? `scale(${scale})` : "none";
+            previewViewport.style.height = desktop
+                ? ""
+                : `${frame.offsetHeight * scale}px`;
+            previewViewport.style.overflowX = "hidden";
+        }
+
+        const previewResizeObserver = new ResizeObserver(() => {
+            applyDeviceViewport();
+        });
+        previewResizeObserver.observe(previewViewport);
+        devices.querySelector('[data-device="desktop"]').classList.add("is-active");
+        devices.querySelector('[data-device="desktop"]').setAttribute("aria-pressed", "true");
+        applyDeviceViewport();
+
+        toolbar.appendChild(reload);
+        previewViewport.append(emptyState, frame);
+        content.append(heading, devices, toolbar, status, previewViewport);
+
+        async function loadPreview() {
+            const appId = latestPreviewAppId;
+            if (!appId) {
+                status.textContent = "Waiting for a generated app.";
+                frame.removeAttribute("srcdoc");
+                frame.hidden = true;
+                emptyState.hidden = false;
+                return;
+            }
+
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                status.textContent = "Please sign in again to load your preview.";
+                frame.removeAttribute("srcdoc");
+                frame.hidden = true;
+                emptyState.hidden = false;
+                return;
+            }
+
+            emptyState.hidden = true;
+            frame.hidden = false;
+            reload.disabled = true;
+            status.textContent = "Loading generated app...";
+
+            try {
+                const base = `/api/preview/${encodeURIComponent(appId)}/`;
+                const headers = { Authorization: `Bearer ${token}` };
+
+                const responses = await Promise.all([
+                    fetch(base + "index.html", { headers }),
+                    fetch(base + "style.css", { headers }),
+                    fetch(base + "script.js", { headers })
+                ]);
+
+                const failed = responses.find(response => !response.ok);
+                if (failed) {
+                    throw new Error(`Preview file request failed (${failed.status}).`);
+                }
+
+                const [html, css, js] = await Promise.all(
+                    responses.map(response => response.text())
+                );
+
+                const parsed = new DOMParser().parseFromString(html, "text/html");
+
+                parsed.querySelectorAll("script, link[rel~='stylesheet'], base").forEach(node => node.remove());
+                parsed.querySelectorAll("meta[http-equiv='Content-Security-Policy']").forEach(node => node.remove());
+
+                const policy = document.createElement("meta");
+                policy.httpEquiv = "Content-Security-Policy";
+                policy.content = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'";
+                parsed.head.prepend(policy);
+
+                const styles = document.createElement("style");
+                styles.textContent = css.replace(/<\/style/gi, "<\\/style");
+                parsed.head.appendChild(styles);
+
+                const script = document.createElement("script");
+                script.textContent = js.replace(/<\/script/gi, "<\\/script");
+                parsed.body.appendChild(script);
+
+                frame.srcdoc = "<!DOCTYPE html>\n" + parsed.documentElement.outerHTML;
+                status.textContent = "Preview loaded. Reload whenever you update the generated app.";
+            } catch (error) {
+                frame.removeAttribute("srcdoc");
+                status.textContent = error instanceof Error ? error.message : "Unable to load preview.";
+            } finally {
+                reload.disabled = false;
+            }
+        }
+
+        reload.addEventListener("click", loadPreview);
+        await loadPreview();
+    }
+    /* END STEP 68H */
+    /* STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+    let localWorkspaceMode = false;
+
+    function renderHighlightedPreview(code, source, extension) {
+        const fragment = document.createDocumentFragment();
+        const keywords = new Set((
+            "const let var function return if else for while do switch case break " +
+            "class extends new this import export from default async await try catch " +
+            "throw typeof instanceof interface type enum public private static " +
+            "def self lambda pass raise with as elif in not and or True False None " +
+            "print int str list dict for while import"
+        ).split(/\s+/));
+
+        const lines = source.split("\n");
+        const tokenPattern = /(\/\/.*|#.*|\/\*.*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b/g;
+
+        lines.forEach((line, index) => {
+            const row = document.createElement("div");
+            row.className = "lorvya-code-line";
+
+            const number = document.createElement("span");
+            number.className = "lorvya-code-line-number";
+            number.textContent = String(index + 1);
+
+            const body = document.createElement("span");
+            body.className = "lorvya-code-line-content";
+
+            let cursor = 0;
+            for (const match of line.matchAll(tokenPattern)) {
+                const value = match[0];
+                const start = match.index;
+
+                if (start > cursor) {
+                    body.appendChild(document.createTextNode(line.slice(cursor, start)));
+                }
+
+                const token = document.createElement("span");
+                token.textContent = value;
+
+                if (/^(\/\/|#|\/\*)/.test(value)) {
+                    token.className = "lorvya-token-comment";
+                } else if (/^["'`]/.test(value)) {
+                    token.className = "lorvya-token-string";
+                } else if (/^\d/.test(value)) {
+                    token.className = "lorvya-token-number";
+                } else if (keywords.has(value)) {
+                    token.className = "lorvya-token-keyword";
+                } else if (/^[A-Za-z_$]/.test(value)) {
+                    token.className = "lorvya-token-name";
+                }
+
+                body.appendChild(token);
+                cursor = start + value.length;
+            }
+
+            if (cursor < line.length) {
+                body.appendChild(document.createTextNode(line.slice(cursor)));
+            }
+
+            if (!line.length) {
+                body.appendChild(document.createTextNode(" "));
+            }
+
+            row.append(number, body);
+            fragment.appendChild(row);
+        });
+
+        code.replaceChildren(fragment);
+    }
+    async function openLocalFilePreview(filePath) {
+        content.replaceChildren();
+
+        const header = document.createElement("div");
+        header.className = "lorvya-file-preview-header";
+
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "lorvya-file-preview-back";
+        back.textContent = "â† Back to files";
+        back.addEventListener("click", renderLocalWorkspace);
+
+        const title = document.createElement("h3");
+        title.textContent = filePath.split("/").pop() || "File preview";
+
+        const pathLabel = document.createElement("p");
+        pathLabel.className = "lorvya-file-preview-path";
+        pathLabel.textContent = filePath;
+
+        const actions = document.createElement("div");
+        actions.className = "lorvya-file-preview-actions";
+
+        const language = document.createElement("span");
+        const extension = filePath.includes(".")
+            ? filePath.split(".").pop().toLowerCase()
+            : "text";
+
+        const languageNames = {
+            ts: "TypeScript", tsx: "TSX", js: "JavaScript",
+            jsx: "JSX", json: "JSON", html: "HTML",
+            css: "CSS", scss: "SCSS", py: "Python",
+            ps1: "PowerShell", md: "Markdown", yml: "YAML",
+            yaml: "YAML", sql: "SQL", txt: "Text"
+        };
+
+        language.textContent = languageNames[extension] || extension.toUpperCase();
+
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "lorvya-file-preview-copy";
+        copy.textContent = "Copy";
+        copy.disabled = true;
+
+        const wrap = document.createElement("button");
+        wrap.type = "button";
+        wrap.className = "lorvya-file-preview-wrap";
+        wrap.textContent = "Wrap: Off";
+        wrap.setAttribute("aria-pressed", "false");
+
+        wrap.addEventListener("click", () => {
+            const enabled = code.classList.toggle("is-wrapped");
+            wrap.textContent = enabled ? "Wrap: On" : "Wrap: Off";
+            wrap.setAttribute("aria-pressed", String(enabled));
+        });
+
+        actions.append(language, wrap, copy);
+
+        const code = document.createElement("pre");
+        code.className = "lorvya-file-preview-code";
+        code.textContent = "Loading file preview...";
+
+        header.append(back, title, pathLabel, actions);
+        content.append(header, code);
+
+        try {
+            const response = await fetch(
+                "/api/local-project/read?path=" + encodeURIComponent(filePath),
+                {
+                    method: "GET",
+                    cache: "no-store",
+                    headers: { "Accept": "application/json" }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Could not load file preview.");
+            }
+
+            if (!content.isConnected) return;
+
+            renderHighlightedPreview(code, data.content, extension);
+            copy.disabled = false;
+
+            copy.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(data.content);
+                    copy.textContent = "Copied";
+                } catch {
+                    copy.textContent = "Copy failed";
+                }
+            });
+        } catch (error) {
+            if (!content.isConnected) return;
+            code.textContent = error instanceof Error
+                ? error.message
+                : "Could not load file preview.";
+        }
+    }
+    async function renderLocalWorkspace() {
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "LORVYA AI Workspace";
+
+        const description = document.createElement("p");
+        description.className = "lorvya-workspace-description";
+        description.textContent = "Local development project Â· Read-only";
+
+        const status = document.createElement("p");
+        status.className = "lorvya-workspace-status";
+        status.textContent = "Loading project files...";
+
+        content.append(heading, description, status);
+
+        try {
+            const response = await fetch("/api/local-project/files", {
+                method: "GET",
+                cache: "no-store",
+                headers: { "Accept": "application/json" }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success || !Array.isArray(data.files)) {
+                throw new Error(data.error || "Could not load project files.");
+            }
+
+            if (!content.isConnected) return;
+
+            content.replaceChildren();
+
+            const title = document.createElement("h3");
+            title.textContent = data.project || "Local Project";
+
+            const toolbar = document.createElement("div");
+            toolbar.className = "lorvya-workspace-toolbar";
+
+            const search = document.createElement("input");
+            search.type = "search";
+            search.className = "lorvya-workspace-search";
+            search.placeholder = "Search files and folders...";
+            search.setAttribute("aria-label", "Search project files");
+
+            const backupLabel = document.createElement("label");
+            backupLabel.className = "lorvya-workspace-backup-toggle";
+
+            const backupToggle = document.createElement("input");
+            backupToggle.type = "checkbox";
+
+            const backupText = document.createElement("span");
+            backupText.textContent = "Show backups";
+
+            backupLabel.append(backupToggle, backupText);
+            toolbar.append(search, backupLabel);
+
+            const count = document.createElement("p");
+            count.className = "lorvya-workspace-count";
+
+            const tree = document.createElement("div");
+            tree.className = "lorvya-workspace-tree";
+            tree.setAttribute("role", "region");
+            tree.setAttribute("aria-label", "Local project files");
+
+            content.append(title, toolbar, count, tree);
+
+            function isBackup(entry) {
+                const segments = entry.path.split("/");
+                return segments.some((part) =>
+                    /^(backups?|backup|\.backup)$/i.test(part)
+                ) || /\.(bak|backup|tmp)$/i.test(entry.name)
+                  || /\.step\d+.*\.bak$/i.test(entry.name)
+                  || /\.before-workspace-ignore-/i.test(entry.name);
+            }
+
+            function fileIcon(name) {
+                const extension = name.includes(".")
+                    ? name.split(".").pop().toLowerCase()
+                    : "";
+
+                const icons = {
+                    ts: "TS", tsx: "TSX", js: "JS", jsx: "JSX",
+                    mjs: "JS", cjs: "JS", html: "HTML", css: "CSS",
+                    scss: "SCSS", json: "JSON", md: "MD",
+                    py: "PY", yml: "YML", yaml: "YML",
+                    svg: "SVG", png: "IMG", jpg: "IMG",
+                    jpeg: "IMG", webp: "IMG", sql: "SQL",
+                    sh: "SH", ps1: "PS", txt: "TXT"
+                };
+
+                return icons[extension] || "FILE";
+            }
+
+            function buildTree(entries) {
+                const rootNode = {
+                    name: data.project || "Project",
+                    path: "",
+                    type: "directory",
+                    children: new Map()
+                };
+
+                entries.forEach((entry) => {
+                    const segments = entry.path.split("/").filter(Boolean);
+                    let parent = rootNode;
+                    let currentPath = "";
+
+                    segments.forEach((segment, index) => {
+                        currentPath = currentPath
+                            ? currentPath + "/" + segment
+                            : segment;
+
+                        let node = parent.children.get(segment);
+
+                        if (!node) {
+                            node = {
+                                name: segment,
+                                path: currentPath,
+                                type: index === segments.length - 1
+                                    ? entry.type
+                                    : "directory",
+                                children: new Map()
+                            };
+                            parent.children.set(segment, node);
+                        } else if (index === segments.length - 1) {
+                            node.type = entry.type;
+                        }
+
+                        parent = node;
+                    });
+                });
+
+                return rootNode;
+            }
+
+            function drawTree() {
+                const showBackups = backupToggle.checked;
+                const query = search.value.trim().toLowerCase();
+
+                const visibleEntries = data.files.filter((entry) => {
+                    if (!showBackups && isBackup(entry)) return false;
+                    return true;
+                });
+
+                const rootNode = buildTree(visibleEntries);
+                let visibleCount = 0;
+
+                function matches(node) {
+                    if (!query || node.path.toLowerCase().includes(query)) {
+                        return true;
+                    }
+
+                    if (node.type === "directory") {
+                        return Array.from(node.children.values()).some(matches);
+                    }
+
+                    return false;
+                }
+
+                function renderChildren(parent, depth) {
+                    const nodes = Array.from(parent.children.values()).sort(
+                        (a, b) => {
+                            if (a.type !== b.type) {
+                                return a.type === "directory" ? -1 : 1;
+                            }
+                            return a.name.localeCompare(b.name);
+                        }
+                    );
+
+                    nodes.forEach((node) => {
+                        if (!matches(node)) return;
+
+                        visibleCount++;
+
+                        if (node.type === "directory") {
+                            const details = document.createElement("details");
+                            details.className = "lorvya-workspace-folder";
+                            
+                            details.open = Boolean(query) || depth === 0;
+
+                            const summary = document.createElement("summary");
+
+                            const icon = document.createElement("span");
+                            icon.className = "lorvya-workspace-folder-icon";
+                            icon.textContent = "\u{1F4C1}";
+
+                            const label = document.createElement("span");
+                            label.className = "lorvya-workspace-entry-name";
+                            label.textContent = node.name;
+
+                            summary.append(icon, label);
+                            details.appendChild(summary);
+
+                            const children = document.createElement("div");
+                            children.className = "lorvya-workspace-children";
+                            
+
+                            details.appendChild(children);
+                            parent.element.appendChild(details);
+
+                            const childParent = {
+                                children: node.children,
+                                element: children
+                            };
+
+                            renderChildren(childParent, depth + 1);
+                        } else {
+                            const row = document.createElement("button");
+                            row.type = "button";
+                            row.className = "lorvya-workspace-file";
+                            
+                            row.title = "Preview " + node.path;
+                            row.dataset.filePath = node.path;
+
+                            const icon = document.createElement("span");
+                            icon.className = "lorvya-workspace-file-icon";
+                            icon.textContent = fileIcon(node.name);
+
+                            const label = document.createElement("span");
+                            label.className = "lorvya-workspace-entry-name";
+                            label.textContent = node.name;
+
+                            row.append(icon, label);
+                            row.addEventListener("click", () => {
+                                openLocalFilePreview(node.path);
+                            });
+                            parent.element.appendChild(row);
+                        }
+                    });
+                }
+
+                tree.replaceChildren();
+
+                const treeRoot = {
+                    children: rootNode.children,
+                    element: tree
+                };
+
+                renderChildren(treeRoot, 0);
+
+                count.textContent = visibleCount + " visible entries \u00B7 " + data.files.length + " total entries";
+
+                if (!visibleCount) {
+                    const empty = document.createElement("p");
+                    empty.className = "lorvya-workspace-empty";
+                    empty.textContent = query
+                        ? "No files or folders match your search."
+                        : "No visible project files.";
+                    tree.appendChild(empty);
+                }
+            }
+
+            search.addEventListener("input", drawTree);
+            backupToggle.addEventListener("change", drawTree);
+
+            drawTree();
+        } catch (error) {
+            if (!content.isConnected) return;
+
+            content.replaceChildren();
+
+            const errorHeading = document.createElement("h3");
+            errorHeading.textContent = "Workspace unavailable";
+
+            const message = document.createElement("p");
+            message.textContent = error instanceof Error
+                ? error.message
+                : "Could not load local project files.";
+
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.textContent = "Retry";
+            retry.addEventListener("click", renderLocalWorkspace);
+
+            content.append(errorHeading, message, retry);
+        }
+    }
+    /* END STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+    const placeholders = {
+        code: {
+            title: "Code",
+            message: "Code snippets from your conversation can be reviewed here. Send a coding request to LORVYA AI to get started."
+        },
+        preview: {
+            title: "Preview",
+            message: "A live preview is not connected yet. Preview content will appear here when a preview renderer is available."
+        },
+        files: {
+            title: "Files",
+            message: "No generated files are available in this panel yet. File listing will be connected to real task results in a later step."
+        }
+    };
+
+    function selectTab(name) {
+        const isChat = name === "chat";
+
+        tabs.forEach((tab) => {
+            const active = tab.dataset.lorvyaPanelTab === name;
+            tab.classList.toggle("is-active", active);
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+        });
+
+        originalSections.forEach((section) => {
+            section.hidden = !isChat;
+        });
+
+        content.hidden = isChat;
+
+        if (!isChat) {
+            if (name === "preview") {
+                renderPreviewView();
+                return;
+            }
+
+            if (name === "files") {
+                if (localWorkspaceMode) {
+                    renderLocalWorkspace();
+                    return;
+                }
+                renderFilesView();
+                return;
+            }
+
+            if (name === "code") {
+                renderCodeView();
+                return;
+            }
+
+            const info = placeholders[name];
+            if (!info) return;
+
+            content.replaceChildren();
+
+            const heading = document.createElement("h3");
+            heading.textContent = info.title;
+
+            const message = document.createElement("p");
+            message.textContent = info.message;
+
+            content.append(heading, message);
+        }
+    }
+
+    /* STEP 246H - OPEN LOCAL PROJECT WORKSPACE */
+    document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => {
+        localWorkspaceMode = true;
+        selectTab("files");
+    });
+    /* END STEP 246H - OPEN LOCAL PROJECT WORKSPACE */
+    tabList.addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-lorvya-panel-tab]");
+        if (!tab || !tabList.contains(tab)) return;
+        if (tab.dataset.lorvyaPanelTab === "files") localWorkspaceMode = false;
+        selectTab(tab.dataset.lorvyaPanelTab);
+    });
+
+    tabList.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const currentIndex = tabs.findIndex((tab) => tab === document.activeElement);
+        if (currentIndex < 0) return;
+
+        event.preventDefault();
+
+        let nextIndex = currentIndex;
+        if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+        if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = tabs.length - 1;
+
+        tabs[nextIndex].focus();
+        selectTab(tabs[nextIndex].dataset.lorvyaPanelTab);
+    });
+
+    selectTab("code");
+})();
+
+
+==========================================================================================
+B. HTML SCRIPT TAGS
+==========================================================================================
+<script src="app.js"></script>
+<script src="panel-tabs.js" defer></script>
+<script src="/suggestions.js" defer></script>
+
+==========================================================================================
+C. COMPLETE WORKSPACE HTML
+==========================================================================================
+id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+            <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+    <button type="button" class="lorvya-panel-tab is-active" role="tab"
+        aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">Code</button>
+    <button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+    <button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+    <button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+</div>
+            <div class="lorvya-tools-heading">
+                <div>
+                    <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+                    <h2>Workspace</h2>
+                </div>
+                <span class="lorvya-tools-status">PREVIEW</span>
+            </div>
+
+            <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+
+            <div class="lorvya-tools-grid">
+                <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 7.7v8.6L12 21.2 3 16.3V7.7Z"/><path d="m3.4 7.9 8.6 5 8.6-5M12 13v8"/></svg>
+</span>
+                    <strong>Create Project</strong>
+                    <small>Start a new workspace</small>
+                </button>
+                <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+</span>
+                    <strong>Analyze Code</strong>
+                    <small>Review code quality</small>
+                </button>
+                <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l15-8.5Z" fill="currentColor" stroke="none"/></svg>
+</span>
+                    <strong>Run Tests</strong>
+                    <small>Check project health</small>
+                </button>
+                <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5Z"/><path d="M14.5 3.8v4h4M8 12h8M8 16h6"/></svg>
+</span>
+                    <strong>Explain Code</strong>
+                    <small>Understand a codebase</small>
+                </button>
+                <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg>
+</span>
+                    <strong>Generate Image</strong>
+                    <small>Create visual concepts</small>
+                </button>
+                <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3M3.8 10.8h14M10.8 3.6c2 2 2.8 4.4 2.8 7.2s-.8 5.2-2.8 7.2M10.8 3.6C8.8 5.6 8 8 8 10.8s.8 5.2 2.8 7.2"/></svg>
+</span>
+                    <strong>Web Search</strong>
+                    <small>Research information</small>
+                </button>
+            </div>
+
+            <section class="lorvya-current-project" id="lorvyaCurrentProject">
+                <div class="lorvya-project-heading">
+                    <div class="lorvya-project-title">
+                        <span class="lorvya-project-dot"></span>
+                        <h3>Current Project</h3>
+                    </div>
+                    <span class="lorvya-project-live" id="lorvyaProjectLive">Connecting...</span>
+                </div>
+                <div class="lorvya-project-identity">
+                    <div class="lorvya-project-folder-icon" aria-hidden="true">DIR</div>
+                    <div class="lorvya-project-identity-text">
+                        <p class="lorvya-project-name" id="lorvyaProjectName">Loading project...</p>
+                        <p class="lorvya-project-path" id="lorvyaProjectPath">Reading local workspace</p>
+                    </div>
+                </div>
+                <div class="lorvya-project-stats">
+                    <div class="lorvya-project-stat"><strong id="lorvyaProjectFiles">&#8212;</strong><span>Files</span></div>
+                    <div class="lorvya-project-stat"><strong id="lorvyaProjectTests">&#8212;</strong><span>Test files</span></div>
+                    <div class="lorvya-project-stat"><strong id="lorvyaProjectStatus">&#8212;</strong><span>Status</span></div>
+                </div>
+                <div class="lorvya-project-actions">
+                    <button type="button" class="lorvya-project-open" id="lorvyaProjectOpen">Copy Folder Path</button>
+                    <button type="button" class="lorvya-project-run" id="lorvyaProjectRun">Run Tests</button>
+                </div>
+                <div class="lorvya-project-result" id="lorvyaProjectResult" role="status" aria-live="polite" hidden></div>
+            </section>
+        </aside>
+
+==========================================================================================
+D. ALL FRONTEND TAB AND PREVIEW MATCHES
+==========================================================================================
+
+  src\web\app.js:763:            role: message.role,
+  src\web\app.js:764:            content: message.content
+  src\web\app.js:765:        }));
+  src\web\app.js:766:        const restoredText = messages.map(message => message.content).join("\n");
+  src\web\app.js:767:        const restoredMatch = restoredText.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+> src\web\app.js:768:        window.lorvyaLatestGeneratedAppId = restoredMatch ? restoredMatch[1] : null;
+> src\web\app.js:769:        window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+> src\web\app.js:770:            detail: { appId: window.lorvyaLatestGeneratedAppId }
+  src\web\app.js:771:        }));
+  src\web\app.js:772:
+  src\web\app.js:773:        window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  src\web\app.js:774:            role: message.role,
+  src\web\app.js:775:            content: message.content
+  src\web\app.js:776:        }));
+  src\web\app.js:777:
+  src\web\app.js:778:        document.getElementById("navigationNotice")?.remove();
+  src\web\app.js:779:
+  src\web\app.js:780:        document.querySelectorAll(".sidebar-nav-item").forEach((button) => {
+  src\web\app.js:1048:
+  src\web\app.js:1049:        const result = formatAgentResult(data.result);
+  src\web\app.js:1050:        addMessage(result, "agent");
+  src\web\app.js:1051:        const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+  src\web\app.js:1052:        if (previewMatch) {
+> src\web\app.js:1053:            window.lorvyaLatestGeneratedAppId = previewMatch[1];
+> src\web\app.js:1054:            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+  src\web\app.js:1055:                detail: { appId: previewMatch[1] }
+  src\web\app.js:1056:            }));
+  src\web\app.js:1057:        }
+  src\web\app.js:1058:        window.lorvyaFullConversationMessages.push(
+  src\web\app.js:1059:            { role: "user", content: task },
+  src\web\app.js:1060:            { role: "assistant", content: result }
+  src\web\app.js:1061:        );
+  src\web\app.js:1062:
+  src\web\app.js:1063:        const conversationText = window.lorvyaFullConversationMessages
+  src\web\app.js:1064:            .map((message) => message.content)
+  src\web\app.js:1070:
+  src\web\app.js:1071:        const latestAppId = previewMatch
+  src\web\app.js:1072:            ? previewMatch[1]
+  src\web\app.js:1073:            : (restoredMatch ? restoredMatch[1] : null);
+  src\web\app.js:1074:
+> src\web\app.js:1075:        window.lorvyaLatestGeneratedAppId = latestAppId;
+  src\web\app.js:1076:
+  src\web\app.js:1077:        if (!previewMatch) {
+> src\web\app.js:1078:            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+  src\web\app.js:1079:                detail: { appId: latestAppId }
+  src\web\app.js:1080:            }));
+  src\web\app.js:1081:        }
+  src\web\app.js:1082:
+  src\web\app.js:1083:        window.lorvyaConversationHistory =
+  src\web\app.js:1084:            window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  src\web\app.js:1085:                role: message.role,
+  src\web\app.js:1086:                content: message.content
+  src\web\app.js:1087:            }));
+  src\web\app.js:1088:
+  src\web\panel-tabs.js:1:"use strict";
+  src\web\panel-tabs.js:2:
+  src\web\panel-tabs.js:3:(() => {
+  src\web\panel-tabs.js:4:    const panel = document.getElementById("lorvyaToolsPanel");
+> src\web\panel-tabs.js:5:    const tabList = document.getElementById("lorvyaPanelTabs");
+  src\web\panel-tabs.js:6:    if (!panel || !tabList) return;
+  src\web\panel-tabs.js:7:
+> src\web\panel-tabs.js:8:    const tabs = Array.from(tabList.querySelectorAll("[data-lorvya-panel-tab]"));
+  src\web\panel-tabs.js:9:    if (!tabs.length) return;
+  src\web\panel-tabs.js:10:
+  src\web\panel-tabs.js:11:    let content = document.getElementById("lorvyaPanelTabContent");
+  src\web\panel-tabs.js:12:    if (!content) {
+  src\web\panel-tabs.js:13:        content = document.createElement("section");
+  src\web\panel-tabs.js:14:        content.id = "lorvyaPanelTabContent";
+> src\web\panel-tabs.js:15:        content.className = "lorvya-panel-tab-content";
+  src\web\panel-tabs.js:16:        content.setAttribute("aria-live", "polite");
+  src\web\panel-tabs.js:17:        content.hidden = true;
+  src\web\panel-tabs.js:18:        tabList.insertAdjacentElement("afterend", content);
+  src\web\panel-tabs.js:19:    }
+  src\web\panel-tabs.js:20:
+  src\web\panel-tabs.js:21:    const toolsHeading = panel.querySelector(".lorvya-tools-heading");
+  src\web\panel-tabs.js:22:    const toolsDescription = panel.querySelector(".lorvya-tools-description");
+  src\web\panel-tabs.js:23:    const toolsGrid = panel.querySelector(".lorvya-tools-grid");
+  src\web\panel-tabs.js:24:    const projectCard = panel.querySelector(".lorvya-current-project");
+  src\web\panel-tabs.js:25:
+  src\web\panel-tabs.js:200:
+  src\web\panel-tabs.js:201:        content.appendChild(list);
+  src\web\panel-tabs.js:202:    }
+  src\web\panel-tabs.js:203:    /* END STEP 40 */
+  src\web\panel-tabs.js:204:    /* STEP 68H - AUTHENTICATED GENERATED APP PREVIEW */
+> src\web\panel-tabs.js:205:    let latestPreviewAppId = window.lorvyaLatestGeneratedAppId || null;
+  src\web\panel-tabs.js:206:
+> src\web\panel-tabs.js:207:    window.addEventListener("lorvya:app-created", (event) => {
+  src\web\panel-tabs.js:208:        const id = event.detail?.appId;
+  src\web\panel-tabs.js:209:        latestPreviewAppId =
+  src\web\panel-tabs.js:210:            /^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(id || "")
+  src\web\panel-tabs.js:211:                ? id
+  src\web\panel-tabs.js:212:                : null;
+  src\web\panel-tabs.js:213:
+  src\web\panel-tabs.js:214:        const activeTab = tabs.find((tab) =>
+  src\web\panel-tabs.js:215:            tab.dataset.lorvyaPanelTab === "preview" &&
+  src\web\panel-tabs.js:216:            tab.classList.contains("is-active")
+  src\web\panel-tabs.js:217:        );
+  src\web\panel-tabs.js:237:        const reload = document.createElement("button");
+  src\web\panel-tabs.js:238:        reload.type = "button";
+  src\web\panel-tabs.js:239:        reload.className = "lorvya-preview-reload";
+  src\web\panel-tabs.js:240:        reload.textContent = "Reload preview";
+  src\web\panel-tabs.js:241:
+> src\web\panel-tabs.js:242:        const frame = document.createElement("iframe");
+> src\web\panel-tabs.js:243:        frame.className = "lorvya-preview-frame";
+  src\web\panel-tabs.js:244:        frame.title = "Generated application preview";
+  src\web\panel-tabs.js:245:        frame.setAttribute("sandbox", "allow-scripts");
+  src\web\panel-tabs.js:246:        frame.loading = "lazy";
+  src\web\panel-tabs.js:247:
+  src\web\panel-tabs.js:248:        const previewViewport = document.createElement("div");
+  src\web\panel-tabs.js:249:        previewViewport.className = "lorvya-preview-viewport";
+  src\web\panel-tabs.js:250:
+  src\web\panel-tabs.js:251:        const emptyState = document.createElement("div");
+  src\web\panel-tabs.js:252:        emptyState.className = "lorvya-preview-empty";
+  src\web\panel-tabs.js:253:        emptyState.innerHTML = "<div class='lorvya-preview-empty-icon'>◇</div><strong>No preview available</strong><span>Create a web app with LORVYA AI to see it here.</span>";
+  src\web\panel-tabs.js:337:            frame.hidden = false;
+  src\web\panel-tabs.js:338:            reload.disabled = true;
+  src\web\panel-tabs.js:339:            status.textContent = "Loading generated app...";
+  src\web\panel-tabs.js:340:
+  src\web\panel-tabs.js:341:            try {
+> src\web\panel-tabs.js:342:                const base = `/api/preview/${encodeURIComponent(appId)}/`;
+  src\web\panel-tabs.js:343:                const headers = { Authorization: `Bearer ${token}` };
+  src\web\panel-tabs.js:344:
+  src\web\panel-tabs.js:345:                const responses = await Promise.all([
+  src\web\panel-tabs.js:346:                    fetch(base + "index.html", { headers }),
+  src\web\panel-tabs.js:347:                    fetch(base + "style.css", { headers }),
+  src\web\panel-tabs.js:348:                    fetch(base + "script.js", { headers })
+  src\web\panel-tabs.js:349:                ]);
+  src\web\panel-tabs.js:350:
+  src\web\panel-tabs.js:351:                const failed = responses.find(response => !response.ok);
+  src\web\panel-tabs.js:352:                if (failed) {
+  src\web\panel-tabs.js:855:        const isChat = name === "chat";
+  src\web\panel-tabs.js:856:
+  src\web\panel-tabs.js:857:        tabs.forEach((tab) => {
+  src\web\panel-tabs.js:858:            const active = tab.dataset.lorvyaPanelTab === name;
+  src\web\panel-tabs.js:859:            tab.classList.toggle("is-active", active);
+> src\web\panel-tabs.js:860:            tab.setAttribute("aria-selected", String(active));
+  src\web\panel-tabs.js:861:            tab.tabIndex = active ? 0 : -1;
+  src\web\panel-tabs.js:862:        });
+  src\web\panel-tabs.js:863:
+  src\web\panel-tabs.js:864:        originalSections.forEach((section) => {
+  src\web\panel-tabs.js:865:            section.hidden = !isChat;
+  src\web\panel-tabs.js:866:        });
+  src\web\panel-tabs.js:867:
+  src\web\panel-tabs.js:868:        content.hidden = isChat;
+  src\web\panel-tabs.js:869:
+  src\web\panel-tabs.js:870:        if (!isChat) {
+  src\web\panel-tabs.js:907:        localWorkspaceMode = true;
+  src\web\panel-tabs.js:908:        selectTab("files");
+  src\web\panel-tabs.js:909:    });
+  src\web\panel-tabs.js:910:    /* END STEP 246H - OPEN LOCAL PROJECT WORKSPACE */
+  src\web\panel-tabs.js:911:    tabList.addEventListener("click", (event) => {
+> src\web\panel-tabs.js:912:        const tab = event.target.closest("[data-lorvya-panel-tab]");
+  src\web\panel-tabs.js:913:        if (!tab || !tabList.contains(tab)) return;
+  src\web\panel-tabs.js:914:        if (tab.dataset.lorvyaPanelTab === "files") localWorkspaceMode = false;
+  src\web\panel-tabs.js:915:        selectTab(tab.dataset.lorvyaPanelTab);
+  src\web\panel-tabs.js:916:    });
+  src\web\panel-tabs.js:917:
+  src\web\panel-tabs.js:918:    tabList.addEventListener("keydown", (event) => {
+  src\web\panel-tabs.js:919:        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  src\web\panel-tabs.js:920:        const currentIndex = tabs.findIndex((tab) => tab === document.activeElement);
+  src\web\panel-tabs.js:921:        if (currentIndex < 0) return;
+  src\web\panel-tabs.js:922:
+
+
+
+
+==========================================================================================
+E. HTML TAB AND PREVIEW REFERENCES
+==========================================================================================
+
+  src\web\index.html:261:
+  src\web\index.html:262:        <!-- LORVYA TOOLS PANEL: STEP 243M -->
+  src\web\index.html:263:        <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+> src\web\index.html:264:            <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+  src\web\index.html:265:    <button type="button" class="lorvya-panel-tab is-active" role="tab"
+> src\web\index.html:266:        aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">Code</button>
+  src\web\index.html:267:    <button type="button" class="lorvya-panel-tab" role="tab"
+> src\web\index.html:268:        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+  src\web\index.html:269:    <button type="button" class="lorvya-panel-tab" role="tab"
+> src\web\index.html:270:        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+  src\web\index.html:271:    <button type="button" class="lorvya-panel-tab" role="tab"
+> src\web\index.html:272:        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+  src\web\index.html:273:</div>
+  src\web\index.html:274:            <div class="lorvya-tools-heading">
+  src\web\index.html:275:                <div>
+  src\web\index.html:276:                    <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+  src\web\index.html:277:                    <h2>Workspace</h2>
+  src\web\index.html:278:                </div>
+  src\web\index.html:279:                <span class="lorvya-tools-status">PREVIEW</span>
+  src\web\index.html:280:            </div>
+
+
+
+
+==========================================================================================
+F. GENERATED APP ID FLOW
+==========================================================================================
+
+  src\web\app.js:759:            if (active) item.setAttribute("aria-current", "page");
+  src\web\app.js:760:            else item.removeAttribute("aria-current");
+  src\web\app.js:761:        });
+  src\web\app.js:762:        window.lorvyaFullConversationMessages = messages.map((message) => ({
+  src\web\app.js:763:            role: message.role,
+  src\web\app.js:764:            content: message.content
+  src\web\app.js:765:        }));
+  src\web\app.js:766:        const restoredText = messages.map(message => message.content).join("\n");
+> src\web\app.js:767:        const restoredMatch = restoredText.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+> src\web\app.js:768:        window.lorvyaLatestGeneratedAppId = restoredMatch ? restoredMatch[1] : null;
+> src\web\app.js:769:        window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+> src\web\app.js:770:            detail: { appId: window.lorvyaLatestGeneratedAppId }
+  src\web\app.js:771:        }));
+  src\web\app.js:772:
+  src\web\app.js:773:        window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  src\web\app.js:774:            role: message.role,
+  src\web\app.js:775:            content: message.content
+  src\web\app.js:776:        }));
+  src\web\app.js:777:
+  src\web\app.js:778:        document.getElementById("navigationNotice")?.remove();
+  src\web\app.js:779:
+  src\web\app.js:780:        document.querySelectorAll(".sidebar-nav-item").forEach((button) => {
+  src\web\app.js:781:            const active = button.dataset.navPage === "Chats";
+  src\web\app.js:782:            button.classList.toggle("active", active);
+  src\web\app.js:783:            if (active) button.setAttribute("aria-current", "page");
+  src\web\app.js:784:            else button.removeAttribute("aria-current");
+  src\web\app.js:1043:        }
+  src\web\app.js:1044:
+  src\web\app.js:1045:        if (!response.ok) {
+  src\web\app.js:1046:            throw new Error(data.error || "Request failed.");
+  src\web\app.js:1047:        }
+  src\web\app.js:1048:
+  src\web\app.js:1049:        const result = formatAgentResult(data.result);
+  src\web\app.js:1050:        addMessage(result, "agent");
+> src\web\app.js:1051:        const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+> src\web\app.js:1052:        if (previewMatch) {
+> src\web\app.js:1053:            window.lorvyaLatestGeneratedAppId = previewMatch[1];
+> src\web\app.js:1054:            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+> src\web\app.js:1055:                detail: { appId: previewMatch[1] }
+  src\web\app.js:1056:            }));
+  src\web\app.js:1057:        }
+  src\web\app.js:1058:        window.lorvyaFullConversationMessages.push(
+  src\web\app.js:1059:            { role: "user", content: task },
+  src\web\app.js:1060:            { role: "assistant", content: result }
+  src\web\app.js:1061:        );
+  src\web\app.js:1062:
+  src\web\app.js:1063:        const conversationText = window.lorvyaFullConversationMessages
+  src\web\app.js:1064:            .map((message) => message.content)
+  src\web\app.js:1065:            .join("\n");
+  src\web\app.js:1066:
+> src\web\app.js:1067:        const restoredMatch = conversationText.match(
+  src\web\app.js:1068:            /Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i
+  src\web\app.js:1069:        );
+  src\web\app.js:1070:
+> src\web\app.js:1071:        const latestAppId = previewMatch
+> src\web\app.js:1072:            ? previewMatch[1]
+> src\web\app.js:1073:            : (restoredMatch ? restoredMatch[1] : null);
+  src\web\app.js:1074:
+> src\web\app.js:1075:        window.lorvyaLatestGeneratedAppId = latestAppId;
+  src\web\app.js:1076:
+> src\web\app.js:1077:        if (!previewMatch) {
+> src\web\app.js:1078:            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+  src\web\app.js:1079:                detail: { appId: latestAppId }
+  src\web\app.js:1080:            }));
+  src\web\app.js:1081:        }
+  src\web\app.js:1082:
+  src\web\app.js:1083:        window.lorvyaConversationHistory =
+  src\web\app.js:1084:            window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  src\web\app.js:1085:                role: message.role,
+  src\web\app.js:1086:                content: message.content
+  src\web\app.js:1087:            }));
+  src\web\app.js:1088:
+  src\web\app.js:1089:        await saveCurrentConversation();
+  src\web\app.js:1090:        requestSucceeded = true;
+  src\web\app.js:1091:
+  src\web\app.js:1092:        if (notificationsToggle?.checked) {
+
+
+
+
+==========================================================================================
+G. FRONTEND JAVASCRIPT FILE INVENTORY
+==========================================================================================
+
+FullName                                                    Length LastWriteTime         
+--------                                                    ------ -------------         
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js          97664 11/22/2026 11:39:13 AM
+F:\Chrome\files\AI-Software-Engineer\src\web\panel-tabs.js   36113 11/5/2026 8:54:11 PM  
+F:\Chrome\files\AI-Software-Engineer\src\web\suggestions.js   1020 10/19/2026 6:26:20 PM 
+
+
+
+
+==========================================================================================
+H. GIT STATUS (READ ONLY)
+==========================================================================================
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/gemini.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? AI-Software-Engineer'
+?? LORVYA-CHAT-SAVE-DIAGNOSTIC.txt
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-RECOVERY-INSPECTION-20261027-195451.txt
+?? LORVYA-STEP20G-ROUTING-20261027-195530.txt
+?? LORVYA-STEP20K-CREATION-PATH-20261027-200309.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? LORVYA_AUTH_BACKEND_DEEP_AUDIT.txt
+?? LORVYA_PHASE3B_INSPECTION_20261122-115807.txt
+?? LORVYA_PHASE3_AUDIT_20261122-115336.txt
+?? LORVYA_PHASE4A_WORKSPACE_AUDIT_20261122-120343.txt
+?? LORVYA_STEP11B_CHAT_TRANSITION_INSPECTION.txt
+?? LORVYA_STEP11C_SOURCE_INSPECTION.txt
+?? LORVYA_STEP11F_LAYOUT.txt
+?? LORVYA_STEP2A_PREFLIGHT.ps1
+?? LORVYA_STEP2_DEEP_SOURCE_20261115-195439.txt
+?? LORVYA_STEP68F_PREVIEW_MODULE_AUDIT_20261122-120557.txt
+?? LORVYA_UI_ERROR_AUDIT_20261117-210110.txt
+?? LORVYA_ULTRAFLASH_INSPECTION_20261115-195324.txt
+?? STEP23-CREATION-WORKFLOW-AUDIT-20261028-201313.txt
+?? backups/
+?? logs/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? reports/
+?? scripts/
+?? src/agent/appCreator.ts
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/auth/googleAuthRoutes.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/tools/localProjectTestRunner.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/lorvya-ui-refresh.css
+?? src/web/panel-tabs.js
+?? src/web/style.css.bak-before-right-panel-fix-20261113-062031
+?? src/web/suggestions.js
+?? step117-details.txt
+?? step68-preview-integration.ps1
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+?? vitest-full-report-249V.txt
+?? vitest.config.ts
+

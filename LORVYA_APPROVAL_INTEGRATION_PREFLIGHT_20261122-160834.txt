@@ -1,0 +1,2848 @@
+﻿LORVYA APPROVAL INTEGRATION PREFLIGHT
+Generated: 2026-11-22T16:08:34.3922401+05:30
+READ ONLY — NO SOURCE MODIFICATIONS
+
+==========================================================================================
+FILE: src\server\server.ts
+TOTAL LINES: 730
+-----
+    1: 
+    2: import express from "express";
+    3: import path from "node:path";
+    4: import { rateLimit } from "express-rate-limit";
+    5: 
+    6: import { runAgent } from "../agent/agent";
+    7: import fs from "node:fs";
+    8: import { runTests } from "../tools/testRunner";
+    9: import authRoutes from "../auth/authRoutes";
+   10: import googleAuthRoutes from "../auth/googleAuthRoutes";
+   11: import {
+   12:   requireAuth,
+   13:   type AuthenticatedRequest,
+   14: } from "../auth/authMiddleware";
+   15: import { getUserWorkspace } from "./workspaceManager";
+   16: import { scanProject } from "../tools/projectScanner";
+   17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+   18: import { uploadHandler } from "./uploadHandler";
+   19: import {
+   20:   listConversations,
+   21:   getConversation,
+   22:   saveConversation,
+   23:   deleteConversation,
+-----
+   28: 
+   29: const MAX_TASK_LENGTH = 10_000;
+   30: 
+   31: app.disable("x-powered-by");
+   32: 
+   33: app.use(express.json({ limit: "1mb" }));
+   34: 
+   35: const webPath = path.join(process.cwd(), "src/web");
+   36: 
+   37: app.use(express.static(webPath));
+   38: 
+   39: app.get("/", (_req, res) => {
+   40:   res.sendFile(path.join(webPath, "index.html"));
+   41: });
+   42: 
+   43: /* Authentication */
+   44: app.use("/api/auth", authRoutes);
+   45: app.use("/api/auth", googleAuthRoutes);
+   46: 
+   47: /* Health */
+   48: app.get("/api/health", (_req, res) => {
+   49:   res.json({
+   50:     status: "ok",
+   51:     service: "LORVYA",
+   52:   });
+   53: });
+   54: 
+   55: 
+   56: /* Local development project information Ã¢â‚¬â€ loopback only */
+   57: app.get("/api/local-project", (req, res) => {
+   58:   const remoteAddress = req.socket.remoteAddress ?? "";
+   59:   const isLoopback = [
+   60:     "127.0.0.1",
+   61:     "::1",
+   62:     "::ffff:127.0.0.1",
+   63:   ].includes(remoteAddress);
+   64: 
+   65:   const host = (req.hostname ?? "").toLowerCase();
+   66: 
+   67:   if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+   68:     return res.status(403).json({
+   69:       success: false,
+   70:       error: "Local project information is available only on this computer.",
+   71:     });
+   72:   }
+   73: 
+   74:   try {
+   75:     const projectPath = path.resolve(process.cwd());
+   76:     const packageFile = path.join(projectPath, "package.json");
+   77:     const testsPath = path.join(projectPath, "tests");
+-----
+   88:         ).length
+   89:       : 0;
+   90: 
+   91:     res.setHeader("Cache-Control", "no-store");
+   92: 
+   93:     return res.json({
+   94:       success: true,
+   95:       name: path.basename(projectPath),
+   96:       path: projectPath,
+   97:       fileCount: files,
+   98:       testFileCount: testFiles,
+   99:       status: fs.existsSync(packageFile) ? "Ready" : "Setup needed",
+  100:     });
+  101:   } catch {
+  102:     return res.status(500).json({
+  103:       success: false,
+  104:       error: "Could not read local project information.",
+  105:     });
+  106:   }
+  107: });
+  108: /* Local development project file listing â€” loopback only */
+  109: app.get("/api/local-project/files", (req, res) => {
+  110:   const remoteAddress = req.socket.remoteAddress ?? "";
+  111:   const isLoopback = [
+  112:     "127.0.0.1",
+  113:     "::1",
+  114:     "::ffff:127.0.0.1",
+  115:   ].includes(remoteAddress);
+  116: 
+  117:   const host = (req.hostname ?? "").toLowerCase();
+  118: 
+  119:   if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+  120:     return res.status(403).json({
+  121:       success: false,
+  122:       error: "Local project files are available only on this computer.",
+  123:     });
+  124:   }
+  125: 
+  126:   try {
+  127:     const projectPath = path.resolve(process.cwd());
+  128:     const files = scanProject(projectPath).map((item) => ({
+  129:       name: item.name,
+-----
+  131:       type: item.type,
+  132:     }));
+  133: 
+  134:     res.setHeader("Cache-Control", "no-store");
+  135: 
+  136:     return res.json({
+  137:       success: true,
+  138:       project: path.basename(projectPath),
+  139:       files,
+  140:     });
+  141:   } catch {
+  142:     return res.status(500).json({
+  143:       success: false,
+  144:       error: "Could not read local project files.",
+  145:     });
+  146:   }
+  147: });
+  148: /* Local development project read-only file preview â€” loopback only */
+  149: app.get("/api/local-project/read", (req, res) => {
+  150:   const remoteAddress = req.socket.remoteAddress ?? "";
+  151:   const isLoopback = [
+  152:     "127.0.0.1",
+  153:     "::1",
+  154:     "::ffff:127.0.0.1",
+  155:   ].includes(remoteAddress);
+  156: 
+  157:   const host = (req.hostname ?? "").toLowerCase();
+  158: 
+  159:   if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+  160:     return res.status(403).json({
+  161:       success: false,
+  162:       error: "Local project preview is available only on this computer.",
+  163:     });
+  164:   }
+  165: 
+  166:   try {
+  167:     const requestedPath = req.query.path;
+  168: 
+  169:     if (typeof requestedPath !== "string" || !requestedPath.trim()) {
+  170:       return res.status(400).json({
+  171:         success: false,
+  172:         error: "A relative file path is required.",
+  173:       });
+  174:     }
+  175: 
+  176:     const parts = requestedPath.split(/[\\/]+/);
+  177: 
+  178:     if (
+  179:       path.isAbsolute(requestedPath) ||
+  180:       parts.some((part) => !part || part === "." || part === "..")
+  181:     ) {
+  182:       return res.status(400).json({
+  183:         success: false,
+  184:         error: "Invalid project file path.",
+  185:       });
+  186:     }
+  187: 
+  188:     const blockedNames = new Set([
+  189:       ".env",
+  190:       ".env.example",
+  191:       "users.json",
+-----
+  200:       /\.(pem|key|p12|pfx)$/i.test(part) ||
+  201:       part === "id_rsa" ||
+  202:       part === "id_ed25519" ||
+  203:       part === ".git"
+  204:     )) {
+  205:       return res.status(403).json({
+  206:         success: false,
+  207:         error: "This file is not available for preview.",
+  208:       });
+  209:     }
+  210: 
+  211:     const projectRoot = fs.realpathSync(path.resolve(process.cwd()));
+  212:     const targetPath = path.resolve(projectRoot, ...parts);
+  213:     const relativePath = path.relative(projectRoot, targetPath);
+  214: 
+-----
+  216:       !relativePath ||
+  217:       relativePath === ".." ||
+  218:       relativePath.startsWith(".." + path.sep) ||
+  219:       path.isAbsolute(relativePath)
+  220:     ) {
+  221:       return res.status(400).json({
+  222:         success: false,
+  223:         error: "File path is outside the local project.",
+  224:       });
+  225:     }
+  226: 
+  227:     let currentPath = projectRoot;
+  228: 
+  229:     for (const part of parts) {
+  230:       currentPath = path.join(currentPath, part);
+  231: 
+  232:       if (!fs.existsSync(currentPath)) {
+  233:         return res.status(404).json({
+  234:           success: false,
+  235:           error: "File not found.",
+  236:         });
+  237:       }
+  238: 
+  239:       const stats = fs.lstatSync(currentPath);
+  240: 
+  241:       if (stats.isSymbolicLink()) {
+  242:         return res.status(403).json({
+  243:           success: false,
+  244:           error: "Symbolic links cannot be previewed.",
+  245:         });
+  246:       }
+  247:     }
+  248: 
+  249:     const stats = fs.statSync(targetPath);
+  250: 
+  251:     if (!stats.isFile()) {
+  252:       return res.status(400).json({
+  253:         success: false,
+  254:         error: "Only regular files can be previewed.",
+  255:       });
+  256:     }
+  257: 
+  258:     const MAX_PREVIEW_BYTES = 256 * 1024;
+  259: 
+  260:     if (stats.size > MAX_PREVIEW_BYTES) {
+  261:       return res.status(413).json({
+  262:         success: false,
+  263:         error: "File is too large for preview (maximum 256 KB).",
+  264:       });
+  265:     }
+  266: 
+  267:     const buffer = fs.readFileSync(targetPath);
+  268: 
+  269:     if (buffer.includes(0)) {
+  270:       return res.status(415).json({
+  271:         success: false,
+  272:         error: "Binary files cannot be previewed as text.",
+  273:       });
+  274:     }
+  275: 
+  276:     res.setHeader("Cache-Control", "no-store");
+  277: 
+  278:     return res.json({
+  279:       success: true,
+  280:       path: relativePath.split(path.sep).join("/"),
+  281:       name: path.basename(targetPath),
+  282:       size: buffer.length,
+  283:       content: buffer.toString("utf8"),
+  284:       readOnly: true,
+  285:     });
+  286:   } catch {
+  287:     return res.status(500).json({
+  288:       success: false,
+  289:       error: "Could not read the requested project file.",
+  290:     });
+  291:   }
+  292: });
+  293: /* Local development project test runner â€” loopback only */
+  294: app.post("/api/local-project/run-tests", async (req, res) => {
+  295:   const remoteAddress = req.socket.remoteAddress ?? "";
+  296:   const isLoopback = [
+  297:     "127.0.0.1",
+  298:     "::1",
+  299:     "::ffff:127.0.0.1",
+  300:   ].includes(remoteAddress);
+  301: 
+  302:   const host = (req.hostname ?? "").toLowerCase();
+  303: 
+  304:   if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+  305:     return res.status(403).json({
+  306:       success: false,
+  307:       error: "Local project actions are available only on this computer.",
+  308:     });
+  309:   }
+  310: 
+  311:   try {
+  312:     const result = await runLocalProjectTests();
+  313:     res.setHeader("Cache-Control", "no-store");
+  314:     return res.json({ success: true, result });
+  315:   } catch {
+  316:     return res.status(500).json({
+  317:       success: false,
+  318:       error: "Could not run local project tests.",
+  319:     });
+  320:   }
+  321: });
+  322: /* Agent request rate limiter */
+  323: const agentRateLimit = rateLimit({
+  324:   windowMs: 15 * 60 * 1000,
+  325:   limit: 30,
+-----
+  341:     success: false,
+  342:     error: "Too many upload requests. Please try again later.",
+  343:   },
+  344: });
+  345: 
+  346: /* Authenticated conversation history */
+  347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  348:   try {
+  349:     if (!req.userId) {
+  350:       return res.status(401).json({ success: false, error: "Authentication required." });
+  351:     }
+  352: 
+  353:     const conversations = listConversations(req.userId).map(
+  354:       ({ id, title, createdAt, updatedAt, messages }) => ({
+  355:         id, title, createdAt, updatedAt, messageCount: messages.length,
+  356:       })
+  357:     );
+  358:     return res.json({ success: true, conversations });
+  359:   } catch (error) {
+  360:     console.error("Conversation list failed:", error instanceof Error ? error.message : "Unknown error.");
+  361:     return res.status(500).json({ success: false, error: "Could not load conversations." });
+  362:   }
+  363: });
+  364: 
+  365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  366:   try {
+  367:     if (!req.userId) {
+  368:       return res.status(401).json({ success: false, error: "Authentication required." });
+  369:     }
+  370:     const conversationId = req.params.id;
+  371:     if (typeof conversationId !== "string") {
+  372:       return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+  373:     }
+  374: 
+  375:     const conversation = getConversation(req.userId, conversationId);
+  376:     if (!conversation) {
+  377:       return res.status(404).json({ success: false, error: "Conversation not found." });
+  378:     }
+  379: 
+  380:     const { id, title, messages, createdAt, updatedAt } = conversation;
+  381:     return res.json({ success: true, conversation: { id, title, messages, createdAt, updatedAt } });
+  382:   } catch (error) {
+  383:     console.error("Conversation load failed:", error instanceof Error ? error.message : "Unknown error.");
+  384:     return res.status(500).json({ success: false, error: "Could not load conversation." });
+  385:   }
+  386: });
+  387: 
+  388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  389:   try {
+  390:     if (!req.userId) {
+  391:       return res.status(401).json({ success: false, error: "Authentication required." });
+  392:     }
+  393: 
+  394:     const body = req.body ?? {};
+  395:     if (
+  396:       !Array.isArray(body.messages) ||
+  397:       body.messages.length > 200 ||
+  398:       body.messages.some((item: unknown) => {
+  399:         if (!item || typeof item !== "object") return true;
+  400:         const message = item as { role?: unknown; content?: unknown; createdAt?: unknown };
+-----
+  408:         );
+  409:       }) ||
+  410:       (body.id !== undefined && typeof body.id !== "string") ||
+  411:       (body.title !== undefined && typeof body.title !== "string")
+  412:     ) {
+  413:       return res.status(400).json({ success: false, error: "Invalid conversation data." });
+  414:     }
+  415: 
+  416:     const messages: ConversationMessage[] = body.messages.map((item: {
+  417:       role: "user" | "assistant";
+  418:       content: string;
+  419:       createdAt?: string;
+  420:     }) => ({
+  421:       role: item.role,
+  422:       content: item.content,
+  423:       createdAt: item.createdAt ?? new Date().toISOString(),
+  424:     }));
+  425: 
+  426:     const conversation = saveConversation(req.userId, {
+  427:       id: body.id,
+  428:       title: body.title,
+  429:       messages,
+  430:     });
+  431: 
+  432:     const { id, title, createdAt, updatedAt } = conversation;
+  433:     return res.status(body.id ? 200 : 201).json({
+  434:       success: true,
+  435:       conversation: { id, title, createdAt, updatedAt, messages: conversation.messages },
+  436:     });
+  437:   } catch (error) {
+  438:     if (error instanceof Error && error.message === "Conversation not found.") {
+  439:       return res.status(404).json({ success: false, error: "Conversation not found." });
+  440:     }
+  441:     if (error instanceof Error && error.message === "Conversation limit reached.") {
+  442:       return res.status(409).json({ success: false, error: error.message });
+  443:     }
+  444:     console.error("Conversation save failed:", error instanceof Error ? error.message : "Unknown error.");
+  445:     return res.status(500).json({ success: false, error: "Could not save conversation." });
+  446:   }
+  447: });
+  448: 
+  449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  450:   try {
+  451:     if (!req.userId) {
+  452:       return res.status(401).json({ success: false, error: "Authentication required." });
+  453:     }
+  454:     const conversationId = req.params.id;
+  455:     if (typeof conversationId !== "string") {
+  456:       return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+  457:     }
+  458: 
+  459:     const deleted = deleteConversation(req.userId, conversationId);
+  460:     if (!deleted) {
+  461:       return res.status(404).json({ success: false, error: "Conversation not found." });
+  462:     }
+  463:     return res.json({ success: true });
+  464:   } catch (error) {
+  465:     console.error("Conversation deletion failed:", error instanceof Error ? error.message : "Unknown error.");
+  466:     return res.status(500).json({ success: false, error: "Could not delete conversation." });
+  467:   }
+  468: });
+  469: /* Authenticated project file uploads */
+  470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+  471: /* Authenticated project test runner */
+  472: app.post(
+  473:   "/api/tools/run-tests",
+  474:   requireAuth,
+  475:   agentRateLimit,
+  476:   async (req: AuthenticatedRequest, res) => {
+  477:     try {
+  478:       if (!req.userId) {
+  479:         return res.status(401).json({
+  480:           success: false,
+  481:           error: "Authentication required.",
+  482:         });
+  483:       }
+  484: 
+  485:       const projectPath = getUserWorkspace(req.userId);
+  486:       const packageFile = path.join(projectPath, "package.json");
+  487: 
+  488:       if (
+  489:         !fs.existsSync(projectPath) ||
+  490:         !fs.statSync(projectPath).isDirectory() ||
+  491:         !fs.existsSync(packageFile) ||
+  492:         !fs.statSync(packageFile).isFile()
+  493:       ) {
+  494:         return res.status(400).json({
+  495:           success: false,
+  496:           error: "No project package.json found in your workspace. Upload or create a project first.",
+  497:         });
+  498:       }
+  499: 
+  500:       const rawResult = await runTests(projectPath);
+  501:       let result: unknown;
+  502: 
+  503:       try {
+  504:         result = JSON.parse(rawResult);
+  505:       } catch {
+  506:         return res.status(500).json({
+  507:           success: false,
+  508:           error: "The test runner returned an invalid response.",
+  509:         });
+  510:       }
+  511: 
+  512:       return res.json({ success: true, result });
+  513:     } catch (error) {
+  514:       console.error(
+  515:         "Project test request failed:",
+  516:         error instanceof Error ? error.message : "Unknown server error.",
+  517:       );
+  518:       return res.status(500).json({
+  519:         success: false,
+  520:         error: "Could not run project tests.",
+  521:       });
+  522:     }
+  523:   },
+  524: );
+  525: /* AI Agent */
+  526: app.post(
+  527:   "/api/agent",
+  528:   requireAuth,
+  529:   agentRateLimit,
+  530:   async (req: AuthenticatedRequest, res) => {
+  531:     try {
+  532:       const { task } = req.body ?? {};
+  533: 
+  534:       if (
+  535:         typeof task !== "string" ||
+  536:         task.trim().length === 0
+  537:       ) {
+  538:         return res.status(400).json({
+  539:           success: false,
+  540:           error: "A non-empty task is required.",
+  541:         });
+  542:       }
+  543: 
+  544:       if (task.length > MAX_TASK_LENGTH) {
+  545:         return res.status(400).json({
+  546:           success: false,
+  547:           error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+  548:         });
+  549:       }
+  550: 
+  551:       if (!req.userId) {
+  552:         return res.status(401).json({
+  553:           success: false,
+  554:           error: "Authentication required.",
+  555:         });
+  556:       }
+  557: 
+  558:       // Always select the workspace using the authenticated user.
+  559:       // Never trust a project path supplied by the browser.
+  560:       const projectPath = getUserWorkspace(req.userId);
+  561: 
+  562:       const conversationHistory = Array.isArray(req.body?.history)
+  563: 
+  564:         ? req.body.history
+  565: 
+  566:             .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+  567: 
+  568:               if (!item || typeof item !== "object") return false;
+  569: 
+-----
+  583: 
+  584:             .slice(-12)
+  585: 
+  586:         : [];
+  587: 
+  588:       const result = await runAgent(
+  589: 
+  590:         task.trim(),
+  591: 
+  592:         projectPath,
+  593: 
+  594:         conversationHistory
+  595: 
+  596:       );
+  597: 
+  598:       return res.json({
+  599:         success: true,
+  600:         result,
+  601:       });
+  602:     } catch (error) {
+  603:       console.error(
+  604:         "Agent request failed:",
+  605:         error instanceof Error
+  606:           ? error.message
+  607:           : "Unknown server error.",
+  608:       );
+  609: 
+  610:       return res.status(500).json({
+  611:         success: false,
+  612:         error: "The agent could not complete the request.",
+  613:       });
+  614:     }
+  615:   },
+  616: );
+  617: 
+  618: 
+  619: /* Authenticated, workspace-isolated generated-app preview files */
+  620: app.get(
+  621:   "/api/preview/:appId/:filename",
+  622:   requireAuth,
+  623:   (req: AuthenticatedRequest, res) => {
+  624:     try {
+  625:       const userId = req.userId;
+  626:       const appId = String(req.params.appId ?? "");
+  627:       const filename = String(req.params.filename ?? "");
+  628: 
+  629:       if (!userId) {
+  630:         res.status(401).json({ error: "Authentication required." });
+  631:         return;
+  632:       }
+  633: 
+  634:       if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+  635:         res.status(400).json({ error: "Invalid app ID." });
+  636:         return;
+  637:       }
+  638: 
+  639:       const contentTypes: Record<string, string> = {
+  640:         "index.html": "text/html; charset=utf-8",
+  641:         "style.css": "text/css; charset=utf-8",
+  642:         "script.js": "text/javascript; charset=utf-8",
+  643:       };
+  644: 
+  645:       if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+  646:         res.status(400).json({ error: "Unsupported preview filename." });
+  647:         return;
+  648:       }
+  649: 
+  650:       const workspace = getUserWorkspace(userId);
+  651:       const workspaceReal = fs.realpathSync(workspace);
+  652:       const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+  653: 
+  654:       if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+  655:         res.status(404).json({ error: "Generated app not found." });
+  656:         return;
+  657:       }
+  658: 
+  659:       const generatedReal = fs.realpathSync(generatedRoot);
+  660:       if (path.dirname(generatedReal) !== workspaceReal) {
+  661:         res.status(403).json({ error: "Preview path rejected." });
+  662:         return;
+  663:       }
+  664: 
+  665:       const appDirectory = path.resolve(generatedReal, appId);
+  666:       if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+  667:         res.status(404).json({ error: "Generated app not found." });
+  668:         return;
+  669:       }
+  670: 
+  671:       const appStats = fs.lstatSync(appDirectory);
+  672:       if (appStats.isSymbolicLink() || !appStats.isDirectory()) {
+  673:         res.status(403).json({ error: "Preview path rejected." });
+  674:         return;
+  675:       }
+  676: 
+  677:       const appReal = fs.realpathSync(appDirectory);
+  678:       if (path.dirname(appReal) !== generatedReal) {
+  679:         res.status(403).json({ error: "Preview path rejected." });
+  680:         return;
+  681:       }
+  682: 
+  683:       const filePath = path.resolve(appReal, filename);
+  684:       if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+  685:         res.status(404).json({ error: "Preview file not found." });
+  686:         return;
+  687:       }
+  688: 
+  689:       const fileStats = fs.lstatSync(filePath);
+  690:       if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+  691:         res.status(403).json({ error: "Preview file rejected." });
+  692:         return;
+  693:       }
+  694: 
+  695:       const fileReal = fs.realpathSync(filePath);
+  696:       if (path.dirname(fileReal) !== appReal) {
+  697:         res.status(403).json({ error: "Preview file rejected." });
+  698:         return;
+  699:       }
+  700: 
+  701:       res.setHeader("X-Content-Type-Options", "nosniff");
+  702:       res.setHeader("Cache-Control", "no-store");
+  703:       res.setHeader("Referrer-Policy", "no-referrer");
+  704:       res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+  705:     } catch {
+  706:       res.status(404).json({ error: "Preview file unavailable." });
+  707:     }
+  708:   }
+  709: );
+  710: export default app;
+  711: 
+  712: // Start the server only when this file is run directly.
+  713: const entryFile = process.argv[1]
+  714:   ? path.resolve(process.argv[1])
+  715:   : "";
+
+==========================================================================================
+FILE: src\web\app.js
+TOTAL LINES: 2815
+-----
+   28: const accountButton = document.getElementById("accountButton");
+   29: const accountModal = document.getElementById("accountModal");
+   30: const closeAccountModal = document.getElementById("closeAccountModal");
+   31: const loginButton = document.getElementById("loginButton");
+   32: const signupButton = document.getElementById("signupButton");
+   33: const authTitle = document.getElementById("authTitle");
+   34: const authSubtitle = document.getElementById("authSubtitle");
+   35: const authName = document.getElementById("authName");
+   36: const authEmail = document.getElementById("authEmail");
+   37: const authPassword = document.getElementById("authPassword");
+   38: const emailAuthButton = document.getElementById("emailAuthButton");
+   39: const googleAuthButton = document.getElementById("googleAuthButton");
+   40: const githubAuthButton = document.getElementById("githubAuthButton");
+   41: const authSwitchText = document.getElementById("authSwitchText");
+   42: const authSwitchButton = document.getElementById("authSwitchButton");
+   43: const accountName = document.getElementById("accountName");
+   44: const accountEmail = document.getElementById("accountEmail");
+   45: const sidebarAccountName = document.getElementById("sidebarAccountName");
+   46: const sidebarAccountEmail = document.getElementById("sidebarAccountEmail");
+   47: const sidebarAccountIcon = document.querySelector(".account-button-icon");
+   48: 
+   49: /* Profile menu */
+   50: const profileMenu = document.getElementById("profileMenu");
+   51: const profileMenuAvatar = document.getElementById("profileMenuAvatar");
+-----
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+   77:    SMALL UTILITIES
+   78:    ========================================================= */
+   79: 
+   80: function closeProfileMenu() {
+   81:     profileMenu?.classList.remove("open");
+   82: }
+   83: 
+-----
+  104: 
+  105: function closeProfileModalPanel() {
+  106:     profileModal?.classList.remove("open");
+  107: }
+  108: 
+  109: function getStoredAuth() {
+  110:     const token = localStorage.getItem("authToken");
+  111:     const user = localStorage.getItem("authUser");
+  112: 
+  113:     if (!token || !user) return null;
+  114: 
+  115:     try {
+  116:         return { token, user: JSON.parse(user) };
+  117:     } catch {
+  118:         localStorage.removeItem("authToken");
+  119:         localStorage.removeItem("authUser");
+  120:         return null;
+  121:     }
+  122: }
+  123: 
+  124: function getUserInitials(name) {
+  125:     const cleanName = typeof name === "string" ? name.trim() : "";
+  126: 
+  127:     if (!cleanName) return "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+  128: 
+-----
+  153:    SERVER STATUS
+  154:    ========================================================= */
+  155: 
+  156: async function checkServer() {
+  157:     try {
+  158:         const response = await fetch("/api/health");
+  159: 
+  160:         if (!response.ok) {
+  161:             throw new Error("Server unavailable");
+  162:         }
+  163: 
+  164:         if (status) {
+  165:             status.textContent = "Online";
+  166:             status.classList.remove("offline");
+  167:             status.classList.add("online");
+-----
+  196: 
+  197:             homeElements.forEach((element) => {
+  198:                 element.classList.add("lv-home-exit");
+  199:             });
+  200: 
+  201:             window.setTimeout(() => {
+  202:                 homeElements.forEach((element) => element.remove());
+  203:             }, 280);
+  204:         }
+  205:     }
+  206: 
+  207:     const message = document.createElement("div");
+  208:     message.className = type === "user"
+  209:         ? "message user-message"
+  210:         : "message agent-message";
+-----
+  529:             const question = toolbar.dataset.originalTask;
+  530:             if (!question) {
+  531:                 feedback("Original question unavailable");
+  532:                 return;
+  533:             }
+  534:             if (typeof sendTask !== "function" || !taskInput) {
+  535:                 feedback("Regenerate is unavailable");
+  536:                 return;
+  537:             }
+  538:             taskInput.value = question;
+  539:             await sendTask();
+  540:         } else if (action === "more") {
+  541:             let menu = toolbar.querySelector(".response-more-menu");
+  542:             if (menu) {
+  543:                 menu.remove();
+  544:             } else {
+  545:                 menu = document.createElement("div");
+  546:                 menu.className = "response-more-menu";
+  547:                 const copyButton = document.createElement("button");
+  548:                 copyButton.type = "button";
+-----
+  606: window.lorvyaCurrentConversationId = window.lorvyaCurrentConversationId || null;
+  607: 
+  608: async function loadRecentConversations() {
+  609:     const list = document.getElementById("recentChatsList");
+  610:     const empty = document.getElementById("recentChatsEmpty");
+  611:     const auth = getStoredAuth();
+  612: 
+  613:     if (!list || !empty) return;
+  614: 
+  615:     list.replaceChildren();
+  616: 
+  617:     if (!auth?.token) {
+  618:         empty.textContent = "Log in to see your saved conversations.";
+  619:         empty.hidden = false;
+  620:         return;
+  621:     }
+  622: 
+  623:     empty.textContent = "Loading conversations...";
+  624:     empty.hidden = false;
+  625: 
+  626:     try {
+  627:         const response = await fetch("/api/conversations", {
+  628:             headers: { Authorization: `Bearer ${auth.token}` }
+  629:         });
+  630: 
+  631:         if (!response.ok) {
+  632:             if (response.status === 401) {
+  633:                 localStorage.removeItem("authToken");
+  634:                 localStorage.removeItem("authUser");
+  635:                 window.lorvyaCurrentConversationId = null;
+  636:                 window.lorvyaConversationHistory = [];
+  637:                 window.lorvyaFullConversationMessages = [];
+  638:                 empty.textContent = "Your session has expired. Please log in again.";
+  639:                 empty.hidden = false;
+  640:                 document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  641:                     item.classList.remove("active");
+  642:                     item.removeAttribute("aria-current");
+  643:                 });
+-----
+  647:                 return;
+  648:             }
+  649:             throw new Error("Could not load saved conversations.");
+  650:         }
+  651: 
+  652:         const data = await response.json();
+  653:         const conversations = Array.isArray(data.conversations)
+  654:             ? data.conversations
+  655:             : Array.isArray(data)
+  656:                 ? data
+  657:                 : [];
+  658: 
+  659:         list.replaceChildren();
+  660: 
+  661:         if (!conversations.length) {
+-----
+  683:             button.addEventListener("click", () => {
+  684:                 if (typeof window.lorvyaOpenConversation !== "function") {
+  685:                     window.alert("Diagnostic: Conversation-opening function is unavailable.");
+  686:                     return;
+  687:                 }
+  688:                 if (!getStoredAuth()?.token) {
+  689:                     window.alert("Diagnostic: Authentication token is unavailable. Please log in again.");
+  690:                     return;
+  691:                 }
+  692:                 window.lorvyaOpenConversation(conversation.id);
+  693:             });
+  694:             list.appendChild(button);
+  695:         });
+  696: 
+  697:         if (!list.children.length) {
+  698:             empty.textContent = "No saved conversations yet.";
+-----
+  705:     }
+  706: }
+  707: /* END STEP 221 */
+  708: /* STEP 222 - Open a saved conversation */
+  709: window.lorvyaOpenConversation = async function (conversationId) {
+  710:     const auth = getStoredAuth();
+  711: 
+  712:     if (!auth?.token || typeof conversationId !== "string" || !conversationId) {
+  713:         return;
+  714:     }
+  715: 
+  716:     const chatPanel = document.getElementById("chat");
+  717:     if (!chatPanel) return;
+  718: 
+  719:     try {
+  720:         const response = await fetch(
+  721:             `/api/conversations/${encodeURIComponent(conversationId)}`,
+  722:             { headers: { Authorization: `Bearer ${auth.token}` } }
+  723:         );
+  724: 
+  725:         if (!response.ok) {
+  726:             throw new Error(
+  727:                 response.status === 404
+  728:                     ? "This conversation was not found."
+  729:                     : "Could not open this conversation."
+  730:             );
+  731:         }
+  732: 
+  733:         const data = await response.json();
+  734:         const conversation = data.conversation || data;
+  735: 
+  736:         if (!Array.isArray(conversation.messages)) {
+  737:             throw new Error("The conversation data is invalid.");
+  738:         }
+  739: 
+  740:         const messages = conversation.messages.filter((message) =>
+  741:             message &&
+  742:             (message.role === "user" || message.role === "assistant") &&
+-----
+  798:     }
+  799: };
+  800: /* END STEP 222 */
+  801: /* STEP 226 - Persist the current conversation */
+  802: async function saveCurrentConversation() {
+  803:     const auth = getStoredAuth();
+  804:     if (!auth?.token) return;
+  805: 
+  806:     const messages = Array.isArray(window.lorvyaFullConversationMessages)
+  807:         ? window.lorvyaFullConversationMessages
+  808:         : [];
+  809: 
+  810:     if (!messages.length) return;
+  811: 
+  812:     const payload = {
+  813:         messages: messages.map((message) => ({
+-----
+  819:     if (window.lorvyaCurrentConversationId) {
+  820:         payload.id = window.lorvyaCurrentConversationId;
+  821:     }
+  822: 
+  823:     try {
+  824:         const response = await fetch("/api/conversations", {
+  825:             method: "POST",
+  826:             headers: {
+  827:                 "Content-Type": "application/json",
+  828:                 Authorization: `Bearer ${auth.token}`
+  829:             },
+  830:             body: JSON.stringify(payload)
+  831:         });
+  832: 
+  833:         const data = await response.json();
+  834: 
+  835:         if (!response.ok || !data.success || !data.conversation?.id) {
+  836:             throw new Error(data.error || "Conversation could not be saved.");
+  837:         }
+  838: 
+  839:         window.lorvyaCurrentConversationId = data.conversation.id;
+  840:         await loadRecentConversations();
+  841:     } catch (error) {
+  842:         console.error("Conversation save failed:", error);
+-----
+  955: 
+  956:     return "The agent returned task metadata, but no final answer was provided. Please retry the task or check the agent response.";
+  957: }
+  958: /* END LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+  959: 
+  960: async function sendTask() {
+  961:     const task = taskInput?.value.trim();
+  962: 
+  963:     if (!task) {
+  964:         if (fileInput?.files?.length) {
+  965:             await uploadSelectedFiles();
+  966:         } else {
+  967:             taskInput?.focus();
+  968:         }
+  969:         return;
+  970:     }
+  971:     const auth = getStoredAuth();
+  972: 
+  973:     if (!auth?.token) {
+  974:         addMessage(
+  975:             "Please log in before using the LORVYA.",
+  976:             "agent"
+  977:         );
+  978: 
+  979:         setAuthMode("login");
+  980:         openAccountModal();
+  981:         return;
+  982:     }
+  983: 
+  984:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+  985: 
+  986:     window.lorvyaCurrentTask = task;
+  987:     addMessage(task, "user");
+  988: 
+-----
+  999:     const activity = document.createElement("div");
+ 1000:     activity.className = "task-activity";
+ 1001:     activity.textContent = "WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦";
+ 1002:     if (chat) chat.appendChild(activity);
+ 1003: 
+ 1004:     const activityTimer = window.setInterval(() => {
+ 1005:         const seconds = Math.floor((Date.now() - startedAt) / 1000);
+ 1006:         activity.textContent = `WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ ${seconds}s`;
+ 1007:     }, 1000);
+ 1008: 
+ 1009:     try {
+ 1010:         const response = await fetch("/api/agent", {
+ 1011:             method: "POST",
+ 1012:             headers: {
+ 1013:                 "Content-Type": "application/json",
+ 1014:                 Authorization: `Bearer ${auth.token}`
+ 1015:             },
+ 1016:             body: JSON.stringify({ task, history: conversationHistory })
+ 1017:         });
+ 1018: 
+ 1019:         let data;
+ 1020: 
+ 1021:         try {
+ 1022:             data = await response.json();
+ 1023:         } catch {
+ 1024:             throw new Error("The server returned an invalid response.");
+ 1025:         }
+ 1026: 
+ 1027:         if (response.status === 401) {
+ 1028:             localStorage.removeItem("authToken");
+ 1029:             localStorage.removeItem("authUser");
+ 1030: 
+ 1031:             updateAccountUI();
+ 1032:             updateProfileMenu();
+ 1033:             updateProfileModal();
+ 1034: 
+ 1035:             addMessage(
+ 1036:                 "Your session has expired. Please log in again.",
+ 1037:                 "agent"
+ 1038:             );
+ 1039: 
+ 1040:             setAuthMode("login");
+ 1041:             openAccountModal();
+ 1042:             return;
+ 1043:         }
+ 1044: 
+ 1045:         if (!response.ok) {
+ 1046:             throw new Error(data.error || "Request failed.");
+ 1047:         }
+ 1048: 
+ 1049:         const result = formatAgentResult(data.result);
+-----
+ 1224: 
+ 1225: /* =========================================================
+ 1226:    LOGIN AND SIGNUP UI
+ 1227:    ========================================================= */
+ 1228: 
+ 1229: function setAuthMode(mode) {
+ 1230:     authMode = mode;
+ 1231: 
+ 1232:     if (mode === "signup") {
+ 1233:         if (authTitle) authTitle.textContent = "Create your account";
+ 1234: 
+ 1235:         if (authSubtitle) {
+ 1236:             authSubtitle.textContent =
+ 1237:                 "Create an account for your LORVYA.";
+ 1238:         }
+ 1239: 
+ 1240:         if (authName) authName.style.display = "block";
+ 1241: 
+ 1242:         if (emailAuthButton) {
+ 1243:             emailAuthButton.textContent = "Create Account";
+ 1244:         }
+ 1245: 
+ 1246:         if (authSwitchText) {
+ 1247:             authSwitchText.textContent = "Already have an account?";
+ 1248:         }
+ 1249: 
+ 1250:         if (authSwitchButton) {
+ 1251:             authSwitchButton.textContent = "Log In";
+ 1252:         }
+ 1253:     } else {
+ 1254:         if (authTitle) authTitle.textContent = "Welcome back";
+ 1255: 
+ 1256:         if (authSubtitle) {
+ 1257:             authSubtitle.textContent =
+ 1258:                 "Sign in to your LORVYA account.";
+ 1259:         }
+ 1260: 
+ 1261:         if (authName) authName.style.display = "none";
+ 1262: 
+ 1263:         if (emailAuthButton) {
+ 1264:             emailAuthButton.textContent = "Log In";
+ 1265:         }
+ 1266: 
+ 1267:         if (authSwitchText) {
+ 1268:             authSwitchText.textContent = "Don't have an account?";
+ 1269:         }
+ 1270: 
+ 1271:         if (authSwitchButton) {
+ 1272:             authSwitchButton.textContent = "Sign Up";
+ 1273:         }
+ 1274:     }
+ 1275: }
+ 1276: 
+ 1277: /* =========================================================
+ 1278:    ACCOUNT UI
+ 1279:    ========================================================= */
+ 1280: 
+ 1281: function updateAccountUI() {
+ 1282:     const auth = getStoredAuth();
+ 1283: 
+ 1284:     if (!auth) {
+ 1285:         if (accountName) accountName.textContent = "Guest User";
+ 1286:         if (accountEmail) accountEmail.textContent = "Not signed in";
+ 1287:         if (sidebarAccountName) sidebarAccountName.textContent = "Account";
+ 1288: 
+ 1289:         if (sidebarAccountEmail) {
+ 1290:             sidebarAccountEmail.textContent = "Not signed in";
+ 1291:         }
+ 1292: 
+ 1293:         if (sidebarAccountIcon) sidebarAccountIcon.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+-----
+ 1295:         if (signupButton) signupButton.style.display = "block";
+ 1296: 
+ 1297:         return;
+ 1298:     }
+ 1299: 
+ 1300:     const userName = auth.user?.name || "User";
+ 1301:     const userEmail = auth.user?.email || "Signed in";
+ 1302: 
+ 1303:     if (accountName) accountName.textContent = userName;
+ 1304:     if (accountEmail) accountEmail.textContent = userEmail;
+ 1305:     if (sidebarAccountName) sidebarAccountName.textContent = userName;
+ 1306:     if (sidebarAccountEmail) sidebarAccountEmail.textContent = userEmail;
+ 1307: 
+ 1308:     if (sidebarAccountIcon) {
+ 1309:         sidebarAccountIcon.textContent = getUserInitials(userName);
+ 1310:     }
+-----
+ 1315: 
+ 1316: function updateProfileMenu() {
+ 1317:     if (!profileMenu) return;
+ 1318:     if (profileMenuPlan) profileMenuPlan.textContent = "Free plan";
+ 1319: 
+ 1320:     const auth = getStoredAuth();
+ 1321: 
+ 1322:     if (!auth) {
+ 1323:         if (profileMenuAvatar) profileMenuAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1324:         if (profileMenuName) profileMenuName.textContent = "Guest User";
+ 1325:         if (profileMenuEmail) profileMenuEmail.textContent = "Not signed in";
+ 1326:         return;
+ 1327:     }
+ 1328: 
+ 1329:     const userName = auth.user?.name || "User";
+ 1330: 
+ 1331:     if (profileMenuAvatar) {
+ 1332:         profileMenuAvatar.textContent = getUserInitials(userName);
+ 1333:     }
+ 1334: 
+ 1335:     if (profileMenuName) {
+ 1336:         profileMenuName.textContent = userName;
+ 1337:     }
+ 1338: 
+ 1339:     if (profileMenuEmail) {
+ 1340:         profileMenuEmail.textContent =
+ 1341:             auth.user?.email || "Signed in";
+ 1342:     }
+ 1343: }
+ 1344: 
+ 1345: function updateProfileModal() {
+ 1346:     if (!profileModal) return;
+ 1347: 
+ 1348:     const auth = getStoredAuth();
+ 1349: 
+ 1350:     if (!auth) {
+ 1351:         if (profileModalAvatar) profileModalAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1352:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1353:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1354:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1355:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1356:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1357:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1358: 
+ 1359:         if (profileModalLogoutButton) {
+-----
+ 1361:         }
+ 1362: 
+ 1363:         return;
+ 1364:     }
+ 1365: 
+ 1366:     const userName = auth.user?.name || "User";
+ 1367:     const userEmail = auth.user?.email || "Signed in";
+ 1368: 
+ 1369:     if (profileModalAvatar) {
+ 1370:         profileModalAvatar.textContent = getUserInitials(userName);
+ 1371:     }
+ 1372: 
+ 1373:     if (profileModalName) profileModalName.textContent = userName;
+ 1374:     if (profileModalEmail) profileModalEmail.textContent = userEmail;
+ 1375:     if (profileDetailName) profileDetailName.textContent = userName;
+ 1376:     if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+ 1377:     if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+ 1378: 
+ 1379:     if (profileDetailCreated) {
+ 1380:         profileDetailCreated.textContent =
+ 1381:             formatMemberSince(auth.user?.createdAt);
+ 1382:     }
+ 1383: 
+ 1384:     if (profileModalLogoutButton) {
+ 1385:         profileModalLogoutButton.style.display = "block";
+ 1386:     }
+ 1387: }
+ 1388: 
+ 1389: /* =========================================================
+ 1390:    BACKEND SESSION VALIDATION
+ 1391:    ========================================================= */
+ 1392: 
+ 1393: async function validateSession() {
+ 1394:     const auth = getStoredAuth();
+ 1395: 
+ 1396:     if (!auth?.token) {
+ 1397:         updateAccountUI();
+ 1398:         updateProfileMenu();
+ 1399:         updateProfileModal();
+ 1400:         return;
+ 1401:     }
+ 1402: 
+ 1403:     try {
+ 1404:         const response = await fetch("/api/auth/me", {
+ 1405:             headers: {
+ 1406:                 Authorization: `Bearer ${auth.token}`
+ 1407:             }
+ 1408:         });
+ 1409: 
+ 1410:         if (!response.ok) {
+ 1411:             localStorage.removeItem("authToken");
+ 1412:             localStorage.removeItem("authUser");
+ 1413:         } else {
+ 1414:             const data = await response.json();
+ 1415: 
+ 1416:             if (data.success && data.user) {
+ 1417:                 localStorage.setItem(
+ 1418:                     "authUser",
+ 1419:                     JSON.stringify(data.user)
+ 1420:                 );
+ 1421:             } else {
+ 1422:                 localStorage.removeItem("authToken");
+ 1423:                 localStorage.removeItem("authUser");
+ 1424:             }
+ 1425:         }
+ 1426:     } catch (error) {
+ 1427:         console.error(
+ 1428:             "Unable to validate authentication session:",
+ 1429:             error
+ 1430:         );
+ 1431:     }
+ 1432: 
+ 1433:     updateAccountUI();
+ 1434:     updateProfileMenu();
+ 1435:     updateProfileModal();
+ 1436: }
+ 1437: 
+ 1438: /* =========================================================
+ 1439:    EMAIL AUTHENTICATION
+ 1440:    ========================================================= */
+ 1441: 
+ 1442: async function handleEmailAuth() {
+ 1443:     const email = authEmail?.value.trim();
+ 1444:     const password = authPassword?.value;
+ 1445:     const name = authName?.value.trim();
+ 1446: 
+ 1447:     if (!email || !password) {
+ 1448:         alert("Please enter your email and password.");
+ 1449:         return;
+ 1450:     }
+ 1451: 
+ 1452:     if (authMode === "signup" && !name) {
+ 1453:         alert("Please enter your name.");
+ 1454:         return;
+ 1455:     }
+ 1456: 
+ 1457:     if (emailAuthButton) {
+ 1458:         emailAuthButton.disabled = true;
+ 1459:         emailAuthButton.textContent =
+ 1460:             authMode === "signup" ? "Creating..." : "Signing in...";
+ 1461:     }
+ 1462: 
+ 1463:     try {
+ 1464:         const endpoint =
+ 1465:             authMode === "signup"
+ 1466:                 ? "/api/auth/signup"
+ 1467:                 : "/api/auth/login";
+ 1468: 
+ 1469:         const body =
+ 1470:             authMode === "signup"
+ 1471:                 ? { name, email, password }
+ 1472:                 : { email, password };
+ 1473: 
+ 1474:         const response = await fetch(endpoint, {
+ 1475:             method: "POST",
+ 1476:             headers: {
+ 1477:                 "Content-Type": "application/json"
+ 1478:             },
+ 1479:             body: JSON.stringify(body)
+ 1480:         });
+ 1481: 
+ 1482:         const data = await response.json();
+ 1483: 
+ 1484:         if (!response.ok) {
+ 1485:             throw new Error(data.error || "Authentication failed.");
+ 1486:         }
+ 1487: 
+ 1488:         if (authMode === "signup") {
+ 1489:             if (authEmail) authEmail.value = email;
+ 1490:             if (authPassword) authPassword.value = "";
+ 1491:             if (authName) authName.value = "";
+ 1492: 
+ 1493:             setAuthMode("login");
+ 1494: 
+ 1495:             alert("Account created successfully. Please log in.");
+ 1496:             return;
+ 1497:         }
+ 1498: 
+ 1499:         localStorage.setItem("authToken", data.token);
+ 1500:         localStorage.setItem("authUser", JSON.stringify(data.user));
+ 1501: 
+ 1502:         closeAccountModalPanel();
+ 1503:         updateAccountUI();
+ 1504:         updateProfileMenu();
+ 1505:         updateProfileModal();
+ 1506:         loadRecentConversations();
+ 1507: 
+ 1508:         if (authEmail) authEmail.value = "";
+ 1509:         if (authPassword) authPassword.value = "";
+ 1510:         if (authName) authName.value = "";
+ 1511:     } catch (error) {
+ 1512:         alert(
+ 1513:             error instanceof Error
+ 1514:                 ? error.message
+ 1515:                 : "Authentication failed."
+ 1516:         );
+ 1517:     } finally {
+ 1518:         if (emailAuthButton) {
+ 1519:             emailAuthButton.disabled = false;
+ 1520:             emailAuthButton.textContent =
+ 1521:                 authMode === "signup" ? "Create Account" : "Log In";
+ 1522:         }
+ 1523:     }
+ 1524: }
+ 1525: 
+ 1526: /* =========================================================
+ 1527:    LOGOUT AND SOCIAL AUTH
+ 1528:    ========================================================= */
+ 1529: 
+ 1530: async function logout() {
+ 1531:     const auth = getStoredAuth();
+ 1532: 
+ 1533:     if (auth?.token) {
+ 1534:         try {
+ 1535:             await fetch("/api/auth/logout", {
+ 1536:                 method: "POST",
+ 1537:                 headers: {
+ 1538:                     Authorization: `Bearer ${auth.token}`
+ 1539:                 }
+ 1540:             });
+ 1541:         } catch (error) {
+ 1542:             console.error("Logout request failed:", error);
+ 1543:         }
+ 1544:     }
+ 1545: 
+ 1546:     localStorage.removeItem("authToken");
+ 1547:     localStorage.removeItem("authUser");
+ 1548:     window.lorvyaCurrentConversationId = null;
+ 1549:     window.lorvyaConversationHistory = [];
+ 1550:     window.lorvyaFullConversationMessages = [];
+ 1551:     document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+ 1552:         item.classList.remove("active");
+ 1553:         item.removeAttribute("aria-current");
+ 1554:     });
+ 1555:     loadRecentConversations();
+ 1556: 
+-----
+ 1572:     return new Promise((resolve, reject) => {
+ 1573:         let script = document.querySelector(
+ 1574:             'script[data-google-identity-services]'
+ 1575:         );
+ 1576: 
+ 1577:         const timeout = window.setTimeout(() => {
+ 1578:             reject(new Error("Google sign-in took too long to load."));
+ 1579:         }, 15000);
+ 1580: 
+ 1581:         const finish = (error) => {
+ 1582:             window.clearTimeout(timeout);
+ 1583: 
+ 1584:             if (error) {
+ 1585:                 reject(error);
+ 1586:             } else if (window.google?.accounts?.id) {
+-----
+ 1611: 
+ 1612:         document.head.appendChild(script);
+ 1613:     });
+ 1614: }
+ 1615: 
+ 1616: async function completeGoogleAuthentication(response) {
+ 1617:     if (!response?.credential) {
+ 1618:         throw new Error("Google did not return a valid sign-in credential.");
+ 1619:     }
+ 1620: 
+ 1621:     const result = await fetch("/api/auth/google", {
+ 1622:         method: "POST",
+ 1623:         headers: {
+ 1624:             "Content-Type": "application/json"
+ 1625:         },
+ 1626:         body: JSON.stringify({
+ 1627:             credential: response.credential
+ 1628:         })
+ 1629:     });
+ 1630: 
+-----
+ 1632: 
+ 1633:     if (!result.ok || !data.success || !data.token || !data.user) {
+ 1634:         throw new Error(data.error || "Google sign-in failed.");
+ 1635:     }
+ 1636: 
+ 1637:     localStorage.setItem("authToken", data.token);
+ 1638:     localStorage.setItem("authUser", JSON.stringify(data.user));
+ 1639: 
+ 1640:     closeAccountModalPanel();
+ 1641:     updateAccountUI();
+ 1642:     updateProfileMenu();
+ 1643:     updateProfileModal();
+ 1644:     loadRecentConversations();
+ 1645: }
+ 1646: 
+ 1647: async function initializeGoogleSignIn() {
+ 1648:     if (!googleAuthButton || googleSignInInitialized) {
+ 1649:         return;
+ 1650:     }
+ 1651: 
+ 1652:     try {
+ 1653:         const configResponse = await fetch("/api/auth/google/config", {
+ 1654:             cache: "no-store"
+ 1655:         });
+ 1656: 
+ 1657:         const config = await configResponse.json();
+ 1658: 
+ 1659:         if (!configResponse.ok || !config.success || !config.clientId) {
+ 1660:             throw new Error(
+ 1661:                 config.error || "Google sign-in is not configured."
+ 1662:             );
+ 1663:         }
+ 1664: 
+ 1665:         await loadGoogleIdentityServices();
+ 1666: 
+ 1667:         window.google.accounts.id.initialize({
+ 1668:             client_id: config.clientId,
+ 1669:             callback: async (credentialResponse) => {
+ 1670:                 try {
+ 1671:                     await completeGoogleAuthentication(credentialResponse);
+ 1672:                 } catch (error) {
+ 1673:                     console.error("Google sign-in error:", error);
+ 1674:                     alert(
+ 1675:                         error instanceof Error
+ 1676:                             ? error.message
+ 1677:                             : "Google sign-in failed. Please try again."
+ 1678:                     );
+ 1679:                 }
+ 1680:             }
+ 1681:         });
+ 1682: 
+ 1683:         const buttonWidth = Math.min(
+ 1684:             400,
+ 1685:             Math.max(200, googleAuthButton.clientWidth || 320)
+ 1686:         );
+ 1687: 
+ 1688:         window.google.accounts.id.renderButton(googleAuthButton, {
+ 1689:             type: "standard",
+ 1690:             theme: "outline",
+ 1691:             size: "large",
+ 1692:             text: "continue_with",
+ 1693:             shape: "rectangular",
+ 1694:             logo_alignment: "left",
+ 1695:             width: buttonWidth
+ 1696:         });
+ 1697: 
+ 1698:         googleSignInInitialized = true;
+ 1699:     } catch (error) {
+ 1700:         console.error("Google sign-in initialization error:", error);
+ 1701: 
+ 1702:         googleAuthButton.textContent = "Google sign-in unavailable";
+ 1703:         googleAuthButton.setAttribute("aria-disabled", "true");
+ 1704:         googleAuthButton.title =
+ 1705:             error instanceof Error ? error.message : "Google sign-in unavailable.";
+ 1706:     }
+ 1707: }
+ 1708: 
+ 1709: function handleSocialAuth(provider) {
+ 1710:     alert(
+ 1711:         `${provider} authentication will be connected after OAuth is configured.`
+ 1712:     );
+ 1713: }
+ 1714: 
+ 1715: initializeGoogleSignIn();
+ 1716: 
+ 1717: /* =========================================================
+ 1718:    EVENT LISTENERS
+ 1719:    ========================================================= */
+ 1720: 
+-----
+ 1766:     themeSelect?.focus();
+ 1767: });
+ 1768: 
+ 1769: helpMenuButton?.addEventListener("click", () => {
+ 1770:     closeProfileMenu();
+ 1771:     window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+ 1772: });
+ 1773: profileButton?.addEventListener("click", () => {
+ 1774:     closeProfileMenu();
+ 1775:     openProfileModal();
+ 1776: });
+ 1777: 
+ 1778: profileSettingsButton?.addEventListener("click", () => {
+ 1779:     closeProfileMenu();
+ 1780:     openSettings();
+-----
+ 1806:     "click",
+ 1807:     closeAccountModalPanel
+ 1808: );
+ 1809: 
+ 1810: loginButton?.addEventListener("click", async () => {
+ 1811:     if (getStoredAuth()) {
+ 1812:         await logout();
+ 1813:         return;
+ 1814:     }
+ 1815: 
+ 1816:     setAuthMode("login");
+ 1817:     openAccountModal();
+ 1818: });
+ 1819: 
+ 1820: signupButton?.addEventListener("click", () => {
+ 1821:     setAuthMode("signup");
+ 1822:     openAccountModal();
+ 1823: });
+ 1824: 
+ 1825: emailAuthButton?.addEventListener("click", handleEmailAuth);
+ 1826: 
+ 1827: 
+ 1828: 
+ 1829: githubAuthButton?.addEventListener("click", () => {
+ 1830:     handleSocialAuth("GitHub");
+ 1831: });
+ 1832: 
+ 1833: authSwitchButton?.addEventListener("click", () => {
+ 1834:     setAuthMode(authMode === "login" ? "signup" : "login");
+ 1835: });
+ 1836: 
+ 1837: accountModal?.addEventListener("click", (event) => {
+ 1838:     if (event.target === accountModal) {
+ 1839:         closeAccountModalPanel();
+ 1840:     }
+ 1841: });
+ 1842: 
+ 1843: const uploadButton = document.getElementById("uploadButton");
+-----
+ 1867:     if (files.length > 10 || files.some(file => file.size > 5 * 1024 * 1024)) {
+ 1868:         addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+ 1869:         return;
+ 1870:     }
+ 1871: 
+ 1872:     const auth = getStoredAuth();
+ 1873:     if (!auth?.token) {
+ 1874:         addMessage("Please log in before uploading files.", "agent");
+ 1875:         setAuthMode("login");
+ 1876:         openAccountModal();
+ 1877:         return;
+ 1878:     }
+ 1879: 
+ 1880:     const formData = new FormData();
+ 1881:     files.forEach(file => formData.append("files", file));
+ 1882: 
+ 1883:     if (uploadButton) {
+ 1884:         uploadButton.disabled = true;
+ 1885:         uploadButton.textContent = "+";
+ 1886:     }
+ 1887: 
+ 1888:     try {
+ 1889:         const response = await fetch("/api/upload", {
+ 1890:             method: "POST",
+ 1891:             headers: { Authorization: "Bearer " + auth.token },
+ 1892:             body: formData
+ 1893:         });
+ 1894:         const data = await response.json();
+ 1895: 
+ 1896:         if (response.status === 401) {
+ 1897:             localStorage.removeItem("authToken");
+ 1898:             localStorage.removeItem("authUser");
+ 1899:             updateAccountUI();
+ 1900:             updateProfileMenu();
+ 1901:             updateProfileModal();
+ 1902:             addMessage("Your session has expired. Please log in again.", "agent");
+ 1903:             setAuthMode("login");
+ 1904:             openAccountModal();
+ 1905:             return;
+ 1906:         }
+ 1907: 
+ 1908:         if (!response.ok || data.success !== true) {
+ 1909:             throw new Error(data.error || "Upload failed.");
+ 1910:         }
+ 1911: 
+ 1912:         addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+-----
+ 1925: /* STEP 176: Plus click is handled by the menu. */
+ 1926: 
+ 1927: fileInput?.addEventListener("change", displaySelectedFiles);
+ 1928: 
+ 1929: /* Main controls */
+ 1930: sendButton?.addEventListener("click", sendTask);
+ 1931: 
+ 1932: taskInput?.addEventListener("keydown", (event) => {
+ 1933:     if (event.key === "Enter" && !event.shiftKey) {
+ 1934:         event.preventDefault();
+ 1935:         sendTask();
+ 1936:     }
+ 1937: });
+ 1938: 
+ 1939: newTaskButton?.addEventListener("click", clearChat);
+ 1940: 
+ 1941: // STEP 187 - Sidebar Navigation Actions
+ 1942: (() => {
+ 1943:     const navButtons = document.querySelectorAll(".sidebar-nav-item");
+ 1944:     const chatPanel = document.getElementById("chat");
+-----
+ 2016: 
+ 2017: loadSettings();
+ 2018: updateAccountUI();
+ 2019: updateProfileMenu();
+ 2020: updateProfileModal();
+ 2021: setAuthMode("login");
+ 2022: checkServer();
+ 2023: validateSession();
+ 2024: 
+ 2025: // STEP 129 - Mobile drawer visibility and account menu fix
+ 2026: (() => {
+ 2027:     const toggle = document.getElementById("mobileMenuToggle");
+ 2028:     const overlay = document.getElementById("mobileSidebarOverlay");
+ 2029:     const sidebar = document.querySelector(".sidebar");
+ 2030:     const profileMenu = document.getElementById("profileMenu");
+-----
+ 2198: // STEP 243BC - Run Tests API integration
+ 2199: document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+ 2200:     const button = event.currentTarget;
+ 2201:     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+ 2202: 
+ 2203:     const auth = getStoredAuth();
+ 2204: 
+ 2205:     if (!auth?.token) {
+ 2206:         addMessage("Please log in before running project tests.", "agent");
+ 2207:         setAuthMode("login");
+ 2208:         openAccountModal();
+ 2209:         return;
+ 2210:     }
+ 2211: 
+ 2212:     if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+ 2213:         return;
+ 2214:     }
+ 2215: 
+ 2216:     button.disabled = true;
+ 2217:     button.setAttribute("aria-busy", "true");
+ 2218:     addMessage("Running project tests in the sandbox. Please wait...", "agent");
+ 2219: 
+ 2220:     try {
+ 2221:         const response = await fetch("/api/tools/run-tests", {
+ 2222:             method: "POST",
+ 2223:             headers: {
+ 2224:                 Authorization: `Bearer ${auth.token}`,
+ 2225:                 "Content-Type": "application/json"
+ 2226:             },
+ 2227:             body: JSON.stringify({})
+ 2228:         });
+ 2229: 
+ 2230:         let data;
+ 2231:         try {
+ 2232:             data = await response.json();
+ 2233:         } catch {
+ 2234:             data = {};
+ 2235:         }
+ 2236: 
+ 2237:         if (response.status === 401) {
+ 2238:             addMessage("Your session has expired. Please log in again before running tests.", "agent");
+ 2239:             setAuthMode("login");
+ 2240:             openAccountModal();
+ 2241:             return;
+ 2242:         }
+ 2243: 
+ 2244:         if (!response.ok || !data?.success) {
+ 2245:             addMessage(
+ 2246:                 `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+ 2247:                 "agent"
+ 2248:             );
+-----
+ 2393:             resultBox.dataset.state = type;
+ 2394:         };
+ 2395: 
+ 2396:         const loadProject = async () => {
+ 2397:             try {
+ 2398:                 const response = await fetch("/api/local-project", {
+ 2399:                     method: "GET",
+ 2400:                     cache: "no-store",
+ 2401:                     credentials: "same-origin"
+ 2402:                 });
+ 2403: 
+ 2404:                 if (!response.ok) throw new Error("Local project information is unavailable.");
+ 2405: 
+ 2406:                 const data = await response.json();
+ 2407:                 if (!data.success) throw new Error(data.error || "Project information unavailable.");
+ 2408: 
+ 2409:                 currentPath = data.path || "";
+ 2410:                 name.textContent = data.name || "Local Project";
+ 2411:                 projectPath.textContent = currentPath;
+ 2412:                 projectPath.title = currentPath;
+ 2413:                 files.textContent = Number(data.fileCount).toLocaleString();
+ 2414:                 tests.textContent = Number(data.testFileCount).toLocaleString();
+ 2415:                 status.textContent = data.status || "Unknown";
+-----
+ 2433: 
+ 2434:             try {
+ 2435:                 await navigator.clipboard.writeText(currentPath);
+ 2436:                 showResult("Project folder path copied to clipboard.", "success");
+ 2437:                 openButton.textContent = "Path Copied";
+ 2438:                 window.setTimeout(() => {
+ 2439:                     openButton.textContent = "Copy Folder Path";
+ 2440:                 }, 1800);
+ 2441:             } catch (error) {
+ 2442:                 showResult("Clipboard access was denied. Select and copy the path shown above.", "error");
+ 2443:             }
+ 2444:         });
+ 2445: 
+ 2446:         runButton.addEventListener("click", async () => {
+ 2447:             runButton.disabled = true;
+ 2448:             runButton.textContent = "Running...";
+ 2449:             showResult("Running local project unit tests. Please wait...", "running");
+ 2450: 
+ 2451:             try {
+ 2452:                 const response = await fetch("/api/local-project/run-tests", {
+ 2453:                     method: "POST",
+ 2454:                     cache: "no-store",
+ 2455:                     credentials: "same-origin"
+ 2456:                 });
+ 2457: 
+ 2458:                 const data = await response.json();
+ 2459: 
+ 2460:                 if (!response.ok || !data.success) {
+ 2461:                     throw new Error(data.error || "The test request failed.");
+ 2462:                 }
+ 2463: 
+ 2464:                 const testResult = data.result;
+ 2465:                 if (testResult.success) {
+ 2466:                     showResult(
+ 2467:                         "Tests passed.\n" + (testResult.stdout || "Test command completed successfully."),
+-----
+ 2649:     let dragging = false;
+ 2650: 
+ 2651:     const isDesktop = () => window.innerWidth >= 851;
+ 2652: 
+ 2653:     function getMaximumWidth() {
+ 2654:         const appWidth = app.getBoundingClientRect().width;
+ 2655:         const workspaceWidth =
+ 2656:             workspace && getComputedStyle(workspace).display !== "none"
+ 2657:                 ? workspace.getBoundingClientRect().width
+ 2658:                 : 0;
+ 2659: 
+ 2660:         const reserved = workspaceWidth > 0 ? workspaceWidth + 420 : 420;
+ 2661:         return Math.max(
+ 2662:             MIN_WIDTH,
+ 2663:             Math.min(ABSOLUTE_MAX_WIDTH, appWidth - reserved)
+-----
+ 2752:     }
+ 2753: 
+ 2754:     function moveDrag(event) {
+ 2755:         if (!dragging) return;
+ 2756: 
+ 2757:         const appRect = app.getBoundingClientRect();
+ 2758:         applyWidth(event.clientX - appRect.left);
+ 2759:         syncState();
+ 2760:     }
+ 2761: 
+ 2762:     function finishDrag() {
+ 2763:         if (!dragging) return;
+ 2764: 
+ 2765:         dragging = false;
+ 2766:         handle.classList.remove("is-dragging");
+
+==========================================================================================
+FILE: src\web\index.html
+TOTAL LINES: 731
+-----
+  571:                 </button>
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+  582:                     id="closeAccountModal"
+  583:                     class="modal-close"
+  584:                 >
+  585:                     ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+-----
+  587: 
+  588:                 <div class="login-view">
+  589: 
+  590:                     <div class="login-logo">AI</div>
+  591: 
+  592:                     <h2 id="authTitle">Welcome back</h2>
+  593: 
+  594:                     <p id="authSubtitle">
+  595:                         Sign in to your LORVYA account.
+  596:                     </p>
+  597: 
+  598:                     <input
+  599:                         id="authName"
+  600:                         class="auth-input"
+  601:                         type="text"
+  602:                         placeholder="Your name"
+  603:                         style="display: none;"
+  604:                     >
+  605: 
+  606:                     <input
+  607:                         id="authEmail"
+  608:                         class="auth-input"
+  609:                         type="email"
+  610:                         placeholder="Email"
+  611:                     >
+  612: 
+  613:                     <input
+  614:                         id="authPassword"
+  615:                         class="auth-input"
+  616:                         type="password"
+  617:                         placeholder="Password"
+  618:                     >
+  619: 
+  620:                     <button
+  621:                         id="emailAuthButton"
+  622:                         class="auth-primary-button"
+  623:                     >
+  624:                         Log In
+  625:                     </button>
+  626: 
+  627:                     <div class="auth-divider">
+  628:                         <span>OR</span>
+  629:                     </div>
+  630: 
+  631:                     <div
+  632:     id="googleAuthButton"
+  633:     class="google-auth-container"
+  634:     aria-label="Continue with Google"
+  635: ></div>
+  636: 
+  637:                     <button
+  638:                         id="githubAuthButton"
+  639:                         class="social-auth-button"
+  640:                     >
+  641:                         <span>GH</span>
+  642:                         Continue with GitHub
+  643:                     </button>
+  644: 
+  645:                     <p class="auth-switch">
+  646:                         <span id="authSwitchText">
+  647:                             Don't have an account?
+  648:                         </span>
+  649: 
+  650:                         <button id="authSwitchButton">
+  651:                             Sign Up
+  652:                         </button>
+  653:                     </p>
+  654: 
+  655:                 </div>
+  656:             </div>
+  657:         </div>
+  658: 
+  659:     </div>
+
+==========================================================================================
+FILE: src\agent\agent.ts
+TOTAL LINES: 614
+-----
+    6: } from "./agentContext";
+    7: 
+    8: import { makeDecision } from "./decisionEngine";
+    9: import { analyzeWithGemini } from "../ai/geminiAnalyzer";
+   10: import { createDecisionFromGemini } from "../ai/geminiDecision";
+   11: import { executeTool } from "./toolExecutor";
+   12: import { getBasicReply } from "./conversation";
+   13: import { askGemini } from "../ai/gemini";
+   14: import { createWebApp, isAppCreationTask } from "./appCreator";
+   15: 
+   16: function chooseTargetFile(
+   17:   context: AgentContext,
+   18:   task: string
+   19: ): string | undefined {
+   20:   const sourceFiles =
+   21:     context.discoveredFiles.filter(
+   22:       (file) =>
+   23:         /\.(ts|tsx|js|jsx)$/.test(file) &&
+-----
+  149:     /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+  150:   ];
+  151: 
+  152:   return engineeringPatterns.some((pattern) => pattern.test(text));
+  153: }
+  154: export async function runAgent(
+  155:   task: string,
+  156:   projectPath: string,
+  157:   history: Array<{ role: "user" | "assistant"; content: string }> = []
+  158: ): Promise<string> {
+  159:   if (!task || task.trim().length === 0) {
+  160:     throw new Error(
+  161:       "Agent task cannot be empty."
+  162:     );
+  163:   }
+-----
+  176:     }
+  177:     if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+  178:       throw new Error("Project path must be an existing directory.");
+  179:     }
+  180:     console.log("\n=== LORVYA WEB APP CREATION ===");
+  181:     return await createWebApp(task, projectPath);
+  182:   }
+  183:   // General questions use Gemini directly instead of project tools.
+  184:   if (!isEngineeringTask(task)) {
+  185:     console.log("\n=== LORVYA GENERAL CHAT ===");
+  186: 
+  187:     try {
+  188:       return await askGemini(
+  189:         [
+  190:           "You are LORVYA, a helpful general-purpose AI assistant.",
+-----
+  290:       "\n=== INITIAL PROJECT SCAN ==="
+  291:     );
+  292: 
+  293:     try {
+  294:       const scanResult =
+  295:         await executeTool(
+  296:           "projectScanner",
+  297:           projectPath,
+  298:           undefined,
+  299:           context
+  300:         );
+  301: 
+  302:       console.log(
+  303:         "\n=== PROJECT SCAN RESULT ==="
+  304:       );
+-----
+  517:     if (targetFile) {
+  518:       console.log(
+  519:         `Selected target file: ${targetFile}`
+  520:       );
+  521: 
+  522:       context.currentFilePath =
+  523:         targetFile;
+  524: 
+  525:       context.observations.push(
+  526:         `Selected ${targetFile} as the target file for tool execution.`
+  527:       );
+  528:     } else {
+  529:       console.log(
+  530:         "No suitable source file was found."
+  531:       );
+-----
+  534:         "No suitable source file was found for the requested task."
+  535:       );
+  536:     }
+  537: 
+  538:     toolResult =
+  539:       await executeTool(
+  540:         finalDecision.tool,
+  541:         projectPath,
+  542:         targetFile,
+  543:         context
+  544:       );
+  545: 
+  546:     console.log(
+  547:       "\n=== TOOL RESULT ==="
+  548:     );
+
+==========================================================================================
+FILE: src\agent\agentLoop.ts
+TOTAL LINES: 785
+-----
+    1: import { AgentContext } from "./agentContext";
+    2: import { makeDecision } from "./decisionEngine";
+    3: import { executeTool } from "./toolExecutor";
+    4: import { analyzeFailure } from "./errorRecovery";
+    5: import {
+    6:   createRetryState,
+    7:   evaluateRetry
+    8: } from "./retryController";
+    9: import { askAI } from "../ai/modelManager";
+   10: import {
+   11:   loadAgentMemory,
+   12:   saveAgentMemory
+-----
+   15:   recordTaskHistory
+   16: } from "./taskHistory";
+   17: 
+   18: const MAX_AUTONOMOUS_STEPS = 10;
+   19: 
+   20: export async function runAgentLoop(
+   21:   context: AgentContext,
+   22:   model: "gemini" | "local" = "local"
+   23: ): Promise<string> {
+   24: 
+   25:   const recordHistory = (
+   26:     success: boolean,
+   27:     result: string
+   28:   ): void => {
+   29:     recordTaskHistory(
+   30:       context.projectPath,
+   31:       context.userRequest,
+   32:       success,
+   33:       context.changesMade,
+   34:       result
+   35:     );
+   36:   };
+   37: 
+   38:   console.log("\n================================");
+   39:   console.log("          AGENT LOOP");
+   40:   console.log("================================");
+   41: 
+   42:   // ============================================
+-----
+   48: 
+   49:   if (
+   50:     previousMemory.observations ||
+   51:     previousMemory.decisionsMade ||
+   52:     previousMemory.knownIssues ||
+   53:     previousMemory.changesMade
+   54:   ) {
+   55: 
+   56:     context.observations.push(
+   57:       ...(previousMemory.observations ?? [])
+   58:     );
+   59: 
+   60:     context.decisionsMade.push(
+   61:       ...(previousMemory.decisionsMade ?? [])
+   62:     );
+   63: 
+   64:     context.knownIssues.push(
+   65:       ...(previousMemory.knownIssues ?? [])
+   66:     );
+   67: 
+   68:     context.changesMade.push(
+   69:       ...(previousMemory.changesMade ?? [])
+   70:     );
+   71: 
+   72:     context.observations.push(
+   73:       "Previous agent memory loaded successfully."
+   74:     );
+   75: 
+   76:     console.log(
+   77:       "\n=== AGENT MEMORY LOADED ==="
+   78:     );
+-----
+   95:       }`
+   96:     );
+   97: 
+   98:     console.log(
+   99:       `Previous changes: ${
+  100:         previousMemory.changesMade?.length ?? 0
+  101:       }`
+  102:     );
+  103:   }
+  104: 
+  105:   // ============================================
+  106:   // CREATE AGENT PLAN
+  107:   // ============================================
+  108: 
+  109:   if (
+-----
+  269:       console.log(
+  270:         "\n=== TOOL EXECUTION ==="
+  271:       );
+  272: 
+  273:       result =
+  274:         await executeTool(
+  275:           selectedTool,
+  276:           context.projectPath,
+  277:           decision.targetFile,
+  278:           context
+  279:         );
+  280: 
+  281:       // Record tool history only after
+  282:       // successful execution.
+  283:       context.toolHistory.push(
+
+==========================================================================================
+FILE: src\agent\toolExecutor.ts
+TOTAL LINES: 229
+-----
+    1: import path from "path";
+    2: import { scanProject } from "../tools/projectScanner";
+    3: import { readFile } from "../tools/fileReader";
+    4: import { writeFile } from "../tools/fileEditor";
+    5: import { runCommand } from "../tools/commandRunner";
+    6: import { analyzeCodeFile } from "../tools/codeAnalyzer";
+    7: import { runTests } from "../tools/testRunner";
+    8: import { AgentContext } from "./agentContext";
+    9: import { generateLocalFix } from "./aiFixer";
+   10: 
+   11: function getSafeProjectPath(
+   12:   projectPath: string,
+   13:   targetFile: string
+-----
+   31:   }
+   32: 
+   33:   return resolvedFilePath;
+   34: }
+   35: 
+   36: export async function executeTool(
+   37:   tool: string,
+   38:   projectPath: string,
+   39:   targetFile?: string,
+   40:   context?: AgentContext
+   41: ): Promise<string> {
+   42:   switch (tool) {
+   43:     case "projectScanner": {
+   44:       console.log("\n=== PROJECT SCANNER ===");
+   45: 
+-----
+   94:         throw new Error(
+   95:           "Agent context is required for file editing."
+   96:         );
+   97:       }
+   98: 
+   99:       if (!context.currentFilePath) {
+  100:         throw new Error(
+  101:           "No target file is available for editing."
+  102:         );
+  103:       }
+  104: 
+  105:       const safeCurrentFilePath =
+  106:         getSafeProjectPath(
+  107:           projectPath,
+  108:           context.currentFilePath
+  109:         );
+  110: 
+  111:       context.currentFileContent =
+  112:         await readFile(
+  113:           projectPath,
+  114:           safeCurrentFilePath
+  115:         );
+  116: 
+  117:       const fix =
+  118:         generateLocalFix(context);
+  119: 
+  120:       const safeFixPath =
+  121:         getSafeProjectPath(
+  122:           projectPath,
+  123:           fix.filePath
+  124:         );
+  125: 
+  126:       const result =
+  127:         writeFile(
+  128:           projectPath,
+  129:           safeFixPath,
+  130:           fix.fixedCode
+  131:         );
+  132: 
+  133:       context.changesMade.push(
+  134:         `${safeFixPath}: ${fix.explanation}`
+  135:       );
+  136: 
+  137:       context.currentFilePath =
+  138:         safeFixPath;
+  139: 
+  140:       context.currentFileContent =
+  141:         fix.fixedCode;
+  142: 
+  143:       console.log(
+  144:         `File Editor successfully updated: ${safeFixPath}`
+  145:       );
+  146: 
+-----
+  191:         task: context.userRequest,
+  192:         taskGoal: context.taskGoal,
+  193:         discoveredFiles:
+  194:           context.discoveredFiles,
+  195:         currentFile:
+  196:           context.currentFilePath,
+  197:         selectedTools:
+  198:           context.selectedTools,
+  199:         toolHistory:
+  200:           context.toolHistory,
+  201:         changesMade:
+  202:           context.changesMade,
+  203:         testResults:
+  204:           context.testResults,
+  205:         observations:
+  206:           context.observations,
+  207:         decisionsMade:
+  208:           context.decisionsMade,
+  209:         knownIssues:
+  210:           context.knownIssues,
+  211:         currentPlanStep:
+
+==========================================================================================
+FILE: src\tools\fileEditor.ts
+TOTAL LINES: 136
+-----
+   20:   fs.mkdirSync(configuredRoot, { recursive: true });
+   21: 
+   22:   return fs.realpathSync(configuredRoot);
+   23: }
+   24: 
+   25: export function writeFile(
+   26:   projectPath: string,
+   27:   targetFile: string,
+   28:   content: string,
+   29: ): string {
+   30:   if (
+   31:     typeof projectPath !== "string" ||
+   32:     projectPath.trim() === "" ||
+   33:     typeof targetFile !== "string" ||
+   34:     targetFile.trim() === "" ||
+-----
+  125:     throw new Error(
+  126:       "File editing outside the project directory is not allowed.",
+  127:     );
+  128:   }
+  129: 
+  130:   fs.writeFileSync(finalPath, content, {
+  131:     encoding: "utf8",
+  132:     flag: "w",
+  133:   });
+  134: 
+  135:   return `File successfully written: ${finalPath}`;
+  136: }
+
+==========================================================================================
+FILE: src\agent\appCreator.ts
+TOTAL LINES: 198
+-----
+   68:   }
+   69: 
+   70:   return files as GeneratedFile[];
+   71: }
+   72: 
+   73: export async function createWebApp(
+   74:   task: string,
+   75:   projectPath: string,
+   76: ): Promise<string> {
+   77:   const projectRoot = path.resolve(projectPath);
+   78: 
+   79:   if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+   80:     throw new Error("The selected project directory does not exist.");
+   81:   }
+   82: 
+-----
+  180:     const destination = path.resolve(appDirectory, file.path);
+  181:     if (path.dirname(destination) !== appDirectory) {
+  182:       throw new Error("Generated file path failed the safety check.");
+  183:     }
+  184: 
+  185:     fs.writeFileSync(destination, file.content, {
+  186:       encoding: "utf8",
+  187:       flag: "wx",
+  188:     });
+  189:     written.push(file.path);
+  190:   }
+  191: 
+  192:   return [
+  193:     "Web app created successfully.",
+  194:     `Location: ${appDirectory}`,
+
+==========================================================================================
+FILE: tests\server.test.ts
+TOTAL LINES: 121
+-----
+    1: 
+    2: import { afterEach, describe, expect, it, vi } from "vitest";
+    3: import request from "supertest";
+    4: 
+    5: vi.mock("../src/agent/agent", () => ({
+    6:   runAgent: vi.fn().mockResolvedValue("Agent test result"),
+    7: }));
+    8: 
+    9: vi.mock("../src/server/workspaceManager", () => ({
+   10:   getUserWorkspace: vi.fn((userId: string) =>
+   11:     `C:/test-workspaces/${userId}`
+   12:   ),
+   13: }));
+   14: 
+   15: import app from "../src/server/server";
+   16: import { runAgent } from "../src/agent/agent";
+   17: import { getUserWorkspace } from "../src/server/workspaceManager";
+   18: import { createSession, deleteSession } from "../src/auth/authSession";
+   19: 
+   20: describe("Real API server", () => {
+   21:   const tokens: string[] = [];
+   22: 
+   23:   afterEach(() => {
+   24:     vi.clearAllMocks();
+   25: 
+   26:     for (const token of tokens.splice(0)) {
+   27:       deleteSession(token);
+-----
+   33: 
+   34:     expect(response.status).toBe(200);
+   35:     expect(response.body.status).toBe("ok");
+   36:   });
+   37: 
+   38:   it("rejects an unauthenticated agent request", async () => {
+   39:     const response = await request(app)
+   40:       .post("/api/agent")
+   41:       .send({ task: "Analyze the project." });
+   42: 
+   43:     expect(response.status).toBe(401);
+   44:     expect(runAgent).not.toHaveBeenCalled();
+   45:   });
+   46: 
+   47:   it("rejects an invalid session token", async () => {
+   48:     const response = await request(app)
+   49:       .post("/api/agent")
+   50:       .set("Authorization", "Bearer invalid-token")
+   51:       .send({ task: "Analyze the project." });
+   52: 
+   53:     expect(response.status).toBe(401);
+   54:     expect(runAgent).not.toHaveBeenCalled();
+   55:   });
+   56: 
+   57:   it("rejects an empty task for an authenticated user", async () => {
+   58:     const userId = "11111111-1111-4111-8111-111111111111";
+   59:     const token = createSession(userId);
+   60:     tokens.push(token);
+   61: 
+   62:     const response = await request(app)
+   63:       .post("/api/agent")
+   64:       .set("Authorization", `Bearer ${token}`)
+   65:       .send({ task: "   " });
+   66: 
+   67:     expect(response.status).toBe(400);
+   68:     expect(runAgent).not.toHaveBeenCalled();
+   69:   });
+   70: 
+   71:   it("uses the authenticated user's workspace, not a client-supplied path", async () => {
+   72:     const userId = "22222222-2222-4222-8222-222222222222";
+   73:     const token = createSession(userId);
+   74:     tokens.push(token);
+   75: 
+   76:     const response = await request(app)
+   77:       .post("/api/agent")
+   78:       .set("Authorization", `Bearer ${token}`)
+   79:       .send({
+   80:         task: "Analyze the project.",
+   81:         projectPath: "C:/another-users-private-files",
+   82:       });
+   83: 
+   84:     expect(response.status).toBe(200);
+   85:     expect(getUserWorkspace).toHaveBeenCalledWith(userId);
+   86:     expect(runAgent).toHaveBeenCalledWith(
+   87:       "Analyze the project.",
+   88:       `C:/test-workspaces/${userId}`,
+   89:       []
+   90:     );
+   91:   });
+   92: 
+   93:   it("assigns separate workspaces to different authenticated users", async () => {
+   94:     const userA = "33333333-3333-4333-8333-333333333333";
+   95:     const userB = "44444444-4444-4444-8444-444444444444";
+   96: 
+   97:     const tokenA = createSession(userA);
+   98:     const tokenB = createSession(userB);
+   99:     tokens.push(tokenA, tokenB);
+  100: 
+  101:     await request(app)
+  102:       .post("/api/agent")
+  103:       .set("Authorization", `Bearer ${tokenA}`)
+  104:       .send({ task: "Analyze project A." });
+  105: 
+  106:     await request(app)
+  107:       .post("/api/agent")
+  108:       .set("Authorization", `Bearer ${tokenB}`)
+  109:       .send({ task: "Analyze project B." });
+  110: 
+  111:     expect(getUserWorkspace).toHaveBeenNthCalledWith(1, userA);
+  112:     expect(getUserWorkspace).toHaveBeenNthCalledWith(2, userB);
+  113:   });
+  114: 
+  115:   it("rejects an unauthenticated preview request", async () => {
+  116:     const response = await request(app)
+  117:       .get("/api/preview/app-2026-10-28T13-58-54-975Z/index.html");
+  118: 
+  119:     expect(response.status).toBe(401);
+  120:   });
+  121: });
+
+==========================================================================================
+FILE: tests\toolExecutor.test.ts
+TOTAL LINES: 186
+-----
+    1: import { afterEach, describe, expect, it, vi } from "vitest";
+    2: 
+    3: const mocks = vi.hoisted(() => ({
+    4:   scanProject: vi.fn(),
+    5:   readFile: vi.fn(),
+    6:   writeFile: vi.fn(),
+    7:   runCommand: vi.fn(),
+    8:   analyzeCodeFile: vi.fn(),
+    9:   runTests: vi.fn(),
+   10:   generateLocalFix: vi.fn(),
+   11: }));
+   12: 
+   13: vi.mock("../src/tools/projectScanner", () => ({
+   14:   scanProject: mocks.scanProject,
+   15: }));
+-----
+   17: vi.mock("../src/tools/fileReader", () => ({
+   18:   readFile: mocks.readFile,
+   19: }));
+   20: 
+   21: vi.mock("../src/tools/fileEditor", () => ({
+   22:   writeFile: mocks.writeFile,
+   23: }));
+   24: 
+   25: vi.mock("../src/tools/commandRunner", () => ({
+   26:   runCommand: mocks.runCommand,
+   27: }));
+   28: 
+   29: vi.mock("../src/tools/codeAnalyzer", () => ({
+   30:   analyzeCodeFile: mocks.analyzeCodeFile,
+   31: }));
+-----
+   36: 
+   37: vi.mock("../src/agent/aiFixer", () => ({
+   38:   generateLocalFix: mocks.generateLocalFix,
+   39: }));
+   40: 
+   41: import { executeTool } from "../src/agent/toolExecutor";
+   42: 
+   43: const projectPath = "F:\\Chrome\\files\\AI-Software-Engineer";
+   44: 
+   45: afterEach(() => {
+   46:   vi.clearAllMocks();
+   47: });
+   48: 
+   49: describe("Tool Executor - Safety", () => {
+   50:   it("rejects file access outside the project directory", async () => {
+   51:     await expect(
+   52:       executeTool("fileReader", projectPath, "..\\package.json"),
+   53:     ).rejects.toThrow(
+   54:       "File access outside the project directory is not allowed.",
+   55:     );
+   56:   });
+   57: 
+   58:   it("rejects unknown tools", async () => {
+   59:     await expect(
+   60:       executeTool("unknownTool", projectPath),
+   61:     ).rejects.toThrow("Unknown tool: unknownTool");
+   62:   });
+   63: 
+   64:   it("rejects file editing without agent context", async () => {
+   65:     await expect(
+   66:       executeTool("fileEditor", projectPath),
+   67:     ).rejects.toThrow("Agent context is required for file editing.");
+   68:   });
+   69: });
+   70: 
+   71: describe("Tool Executor - Tool Dispatch", () => {
+   72:   it("runs the project scanner and returns JSON", async () => {
+   73:     mocks.scanProject.mockResolvedValue({ files: ["package.json"] });
+   74: 
+   75:     const result = await executeTool("projectScanner", projectPath);
+   76: 
+   77:     expect(JSON.parse(result)).toEqual({ files: ["package.json"] });
+   78:     expect(mocks.scanProject).toHaveBeenCalledWith(projectPath);
+   79:   });
+   80: 
+   81:   it("reads package.json by default", async () => {
+   82:     mocks.readFile.mockResolvedValue('{"name":"lorvya"}');
+   83: 
+   84:     const result = await executeTool("fileReader", projectPath);
+   85: 
+   86:     expect(result).toBe('{"name":"lorvya"}');
+   87:     expect(mocks.readFile).toHaveBeenCalledWith(
+   88:       projectPath,
+   89:       `${projectPath}\\package.json`,
+   90:     );
+   91:   });
+   92: 
+   93:   it("rejects absolute paths outside the project", async () => {
+   94:     await expect(
+   95:       executeTool("fileReader", projectPath, "C:\\Windows\\win.ini"),
+   96:     ).rejects.toThrow(
+   97:       "File access outside the project directory is not allowed.",
+   98:     );
+   99: 
+  100:     expect(mocks.readFile).not.toHaveBeenCalled();
+  101:   });
+  102: 
+  103:   it("analyzes the default agent file", async () => {
+  104:     mocks.analyzeCodeFile.mockResolvedValue({ issues: [] });
+  105: 
+  106:     const result = await executeTool("codeAnalyzer", projectPath);
+  107: 
+  108:     expect(JSON.parse(result)).toEqual({ issues: [] });
+  109:     expect(mocks.analyzeCodeFile).toHaveBeenCalledWith(
+  110:       `${projectPath}\\src\\agent\\agent.ts`,
+  111:     );
+  112:   });
+  113: 
+  114:   it("requires a target file before editing", async () => {
+  115:     const context = {
+  116:       currentFilePath: "",
+  117:       currentFileContent: "",
+  118:       changesMade: [],
+  119:     } as any;
+  120: 
+  121:     await expect(
+  122:       executeTool("fileEditor", projectPath, undefined, context),
+  123:     ).rejects.toThrow("No target file is available for editing.");
+  124: 
+  125:     expect(mocks.writeFile).not.toHaveBeenCalled();
+  126:   });
+  127: 
+  128:   it("runs the command runner with the expected command", async () => {
+  129:     mocks.runCommand.mockResolvedValue("v24.20.0");
+  130: 
+  131:     const result = await executeTool("commandRunner", projectPath);
+  132: 
+  133:     expect(result).toBe("v24.20.0");
+  134:     expect(mocks.runCommand).toHaveBeenCalledWith(
+  135:       "node --version",
+  136:       projectPath,
+  137:     );
+  138:   });
+  139: 
+  140:   it("runs tests and records results in the agent context", async () => {
+  141:     mocks.runTests.mockResolvedValue("All tests passed");
+  142:     const context = { testResults: [] } as any;
+  143: 
+  144:     const result = await executeTool(
+  145:       "testRunner",
+  146:       projectPath,
+  147:       undefined,
+  148:       context,
+  149:     );
+  150: 
+  151:     expect(result).toBe("All tests passed");
+  152:     expect(context.testResults).toEqual(["All tests passed"]);
+  153:   });
+-----
+  155:   it("returns a report when context is available", async () => {
+  156:     const context = {
+  157:       userRequest: "Fix a bug",
+  158:       taskGoal: "Pass tests",
+  159:       discoveredFiles: [],
+  160:       currentFilePath: "src/agent/agent.ts",
+  161:       selectedTools: [],
+  162:       toolHistory: [],
+  163:       changesMade: [],
+  164:       testResults: [],
+  165:       observations: [],
+  166:       decisionsMade: [],
+  167:       knownIssues: [],
+  168:       currentPlanStep: 0,
+  169:       completedPlanSteps: [],
+  170:     };
+  171: 
+  172:     const result = JSON.parse(
+  173:       await executeTool("report", projectPath, undefined, context as any),
+  174:     );
+  175: 
+  176:     expect(result.task).toBe("Fix a bug");
+  177:     expect(result.taskGoal).toBe("Pass tests");
+  178:     expect(result.currentFile).toBe("src/agent/agent.ts");
+  179:   });
+  180: 
+  181:   it("returns a message when a report has no context", async () => {
+  182:     await expect(
+  183:       executeTool("report", projectPath),
+  184:     ).resolves.toBe("No agent context available.");
+  185:   });
+  186: });
+
+==========================================================================================
+FILE: tests\agentLoop.test.ts
+TOTAL LINES: 442
+-----
+   11: import path from "path";
+   12: 
+   13: import { createAgentContext } from "../src/agent/agentContext";
+   14: 
+   15: const makeDecisionMock = vi.fn();
+   16: const executeToolMock = vi.fn();
+   17: const analyzeFailureMock = vi.fn();
+   18: const askAIMock = vi.fn();
+   19: 
+   20: vi.mock("../src/agent/decisionEngine", () => ({
+   21:   makeDecision: makeDecisionMock
+   22: }));
+   23: 
+   24: vi.mock("../src/agent/toolExecutor", () => ({
+   25:   executeTool: executeToolMock
+   26: }));
+   27: 
+   28: vi.mock("../src/agent/errorRecovery", () => ({
+   29:   analyzeFailure: analyzeFailureMock
+   30: }));
+   31: 
+   32: vi.mock("../src/ai/modelManager", () => ({
+   33:   askAI: askAIMock
+   34: }));
+-----
+   88:         reasoning: "Project scan completed.",
+   89:         nextAction: "generate report",
+   90:         tool: "report"
+   91:       });
+   92: 
+   93:     executeToolMock
+   94:       .mockResolvedValueOnce(
+   95:         JSON.stringify([
+   96:           "src/agent/agent.ts",
+   97:           "package.json"
+   98:         ])
+   99:       )
+  100:       .mockResolvedValueOnce(
+  101:         JSON.stringify({
+  102:           task: "Scan project",
+-----
+  105:             "package.json"
+  106:           ]
+  107:         })
+  108:       );
+  109: 
+  110:     const { runAgentLoop } =
+  111:       await import("../src/agent/agentLoop.js");
+  112: 
+  113:     const context = createAgentContext(
+  114:       "Scan project",
+  115:       projectPath
+  116:     );
+  117: 
+  118:     const result =
+  119:       await runAgentLoop(context);
+  120: 
+  121:     expect(executeToolMock).toHaveBeenCalledTimes(2);
+  122: 
+  123:     expect(context.toolHistory).toEqual([
+  124:       "projectScanner",
+  125:       "report"
+  126:     ]);
+  127: 
+  128:     expect(context.selectedTools).toEqual([
+  129:       "projectScanner",
+  130:       "report"
+-----
+  158:         exitCode: 1,
+  159:         stdout: "Test failed",
+  160:         stderr: "AssertionError"
+  161:       });
+  162: 
+  163:     executeToolMock.mockImplementation(
+  164:       async (
+  165:         tool,
+  166:         projectPath,
+  167:         targetFile,
+  168:         context
+  169:       ) => {
+  170: 
+  171:         if (
+  172:           tool === "testRunner" &&
+-----
+  187:       nextAction:
+  188:         "Investigate the test failure and identify the source of the problem.",
+  189:       recommendedTool: "fileReader"
+  190:     });
+  191: 
+  192:     const { runAgentLoop } =
+  193:       await import("../src/agent/agentLoop.js");
+  194: 
+  195:     const context = createAgentContext(
+  196:       "Run tests and fix failures",
+  197:       projectPath
+  198:     );
+  199: 
+  200:     const result =
+  201:       await runAgentLoop(context);
+  202: 
+  203:     expect(executeToolMock).toHaveBeenCalledTimes(3);
+  204: 
+  205:     expect(context.toolHistory).toEqual([
+  206:       "testRunner",
+  207:       "testRunner",
+  208:       "testRunner"
+  209:     ]);
+  210: 
+  211:     expect(context.testResults).toHaveLength(3);
+  212: 
+-----
+  223:       reasoning: "Generate the final report.",
+  224:       nextAction: "generate report",
+  225:       tool: "report"
+  226:     });
+  227: 
+  228:     executeToolMock.mockResolvedValue(
+  229:       JSON.stringify({
+  230:         task: "Analyze the project",
+  231:         status: "completed"
+  232:       })
+  233:     );
+  234: 
+  235:     const { runAgentLoop } =
+  236:       await import("../src/agent/agentLoop.js");
+  237: 
+  238:     const context = createAgentContext(
+  239:       "Analyze the project",
+  240:       projectPath
+  241:     );
+  242: 
+  243:     await runAgentLoop(
+  244:       context,
+  245:       "gemini"
+  246:     );
+  247: 
+  248:     expect(askAIMock)
+  249:       .toHaveBeenCalledTimes(1);
+  250: 
+  251:     expect(askAIMock)
+  252:       .toHaveBeenCalledWith(
+-----
+  285:       hasError: false,
+  286:       nextAction: "none",
+  287:       recommendedTool: "none"
+  288:     });
+  289: 
+  290:     executeToolMock
+  291:       .mockResolvedValueOnce(
+  292:         "File successfully written: tests/project.test.ts"
+  293:       )
+  294:       .mockResolvedValueOnce(
+  295:         JSON.stringify({
+  296:           success: true,
+  297:           command: "npm test",
+  298:           exitCode: 0,
+  299:           stdout: "Tests passed",
+-----
+  305:           task: "Fix failing test",
+  306:           status: "completed"
+  307:         })
+  308:       );
+  309: 
+  310:     const { runAgentLoop } =
+  311:       await import("../src/agent/agentLoop.js");
+  312: 
+  313:     const context = createAgentContext(
+  314:       "Fix the failing test",
+  315:       projectPath
+  316:     );
+  317: 
+  318:     const result =
+  319:       await runAgentLoop(context);
+  320: 
+  321:     expect(executeToolMock)
+  322:       .toHaveBeenCalledTimes(3);
+  323: 
+  324:     expect(context.toolHistory).toEqual([
+  325:       "fileEditor",
+  326:       "testRunner",
+  327:       "report"
+  328:     ]);
+  329: 
+  330:     expect(context.completedPlanSteps.length)
+-----
+  344:         "Continue analyzing the project.",
+  345:       nextAction: "continue analysis",
+  346:       tool: "codeAnalyzer"
+  347:     });
+  348: 
+  349:     executeToolMock.mockResolvedValue(
+  350:       "Analysis completed."
+  351:     );
+  352: 
+  353:     analyzeFailureMock.mockReturnValue({
+  354:       hasError: false,
+  355:       nextAction: "continue",
+  356:       recommendedTool: "codeAnalyzer"
+  357:     });
+  358: 
+  359:     const { runAgentLoop } =
+  360:       await import("../src/agent/agentLoop.js");
+  361: 
+  362:     const context = createAgentContext(
+  363:       "Analyze the project continuously",
+  364:       projectPath
+  365:     );
+  366: 
+  367:     const result =
+  368:       await runAgentLoop(context);
+  369: 
+  370:     expect(executeToolMock)
+  371:       .toHaveBeenCalledTimes(10);
+  372: 
+  373:     expect(result).toBe(
+  374:       "Agent reached the maximum number of steps (10) without completing the task."
+  375:     );
+  376: 
+  377:     expect(context.knownIssues).toContain(
+  378:       "Agent reached the maximum autonomous step limit."
+  379:     );
+-----
+  393:         reasoning: "Generate the report.",
+  394:         nextAction: "report",
+  395:         tool: "report"
+  396:       });
+  397: 
+  398:     executeToolMock
+  399:       .mockResolvedValueOnce("Analysis completed.")
+  400:       .mockResolvedValueOnce(
+  401:         JSON.stringify({
+  402:           task: "Test plan progression",
+  403:           status: "completed"
+  404:         })
+  405:       );
+  406: 
+  407:     analyzeFailureMock.mockReturnValue({
+  408:       hasError: false,
+  409:       nextAction: "none",
+  410:       recommendedTool: "none"
+  411:     });
+  412: 
+  413:     const { runAgentLoop } =
+  414:       await import("../src/agent/agentLoop.js");
+  415: 
+  416:     const context = createAgentContext(
+  417:       "Test plan progression",
+  418:       projectPath
+  419:     );
+  420: 
+  421:     context.analysisRequests = [
+  422:       "Step one",
+-----
+  425:       "Step four"
+  426:     ];
+  427:     context.completedPlanSteps = [1, 3];
+  428:     context.currentPlanStep = 3;
+  429: 
+  430:     await runAgentLoop(context);
+  431: 
+  432:     expect(context.decisionsMade[0]).toContain(
+  433:       "Plan step 2:"
+  434:     );
+  435:     expect(context.decisionsMade[1]).toContain(
+  436:       "Plan step 4:"
+  437:     );
+  438:     expect(context.completedPlanSteps).toEqual(
+  439:       expect.arrayContaining([1, 2, 3, 4])
+
+END — READ ONLY

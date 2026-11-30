@@ -26,6 +26,16 @@ describe("Command Runner - Path Security", () => {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
 
+  it("rejects test commands when package.json is missing", async () => {
+    const { runCommand } = await import("../src/tools/commandRunner.js");
+
+    await expect(
+      runCommand("npm run test:unit", projectPath),
+    ).rejects.toThrow(
+      "No package.json found in the project workspace.",
+    );
+  });
+
   it("rejects an empty project path", async () => {
     const { runCommand } = await import("../src/tools/commandRunner.js");
 

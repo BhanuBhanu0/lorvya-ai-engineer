@@ -1,0 +1,1032 @@
+﻿
+========== src\tools\fileEditor.ts ==========
+import fs from "node:fs";
+import path from "node:path";
+
+function isPathInside(parent: string, candidate: string): boolean {
+  const relative = path.relative(parent, candidate);
+
+  return (
+    relative !== "" &&
+    relative !== ".." &&
+    !relative.startsWith(".." + path.sep) &&
+    !path.isAbsolute(relative)
+  );
+}
+
+function getWorkspaceRoot(): string {
+  const configuredRoot =
+    process.env.WORKSPACE_ROOT ??
+    path.join(process.cwd(), "workspaces");
+
+  fs.mkdirSync(configuredRoot, { recursive: true });
+
+  return fs.realpathSync(configuredRoot);
+}
+
+export function writeFile(
+  projectPath: string,
+  targetFile: string,
+  content: string,
+): string {
+  if (
+    typeof projectPath !== "string" ||
+    projectPath.trim() === "" ||
+    typeof targetFile !== "string" ||
+    targetFile.trim() === "" ||
+    typeof content !== "string"
+  ) {
+    throw new Error("Invalid file editing arguments.");
+  }
+
+  const workspaceRoot = getWorkspaceRoot();
+  const project = path.resolve(projectPath);
+
+  // The project must be inside the approved workspace.
+  if (!isPathInside(workspaceRoot, project)) {
+    throw new Error(
+      "Project path must be inside an approved user workspace.",
+    );
+  }
+
+  if (!fs.existsSync(project)) {
+    throw new Error("Project directory does not exist.");
+  }
+
+  // Reject symbolic links in the project path.
+  const relativeProject = path.relative(workspaceRoot, project);
+  let current = workspaceRoot;
+
+  for (const part of relativeProject.split(path.sep)) {
+    if (!part) continue;
+
+    current = path.join(current, part);
+    const stats = fs.lstatSync(current);
+
+    if (stats.isSymbolicLink()) {
+      throw new Error("Symbolic links are not allowed.");
+    }
+  }
+
+  const realProject = fs.realpathSync(project);
+
+  if (!isPathInside(workspaceRoot, realProject)) {
+    throw new Error("Project path resolves outside the workspace.");
+  }
+
+  if (!fs.statSync(realProject).isDirectory()) {
+    throw new Error("Project path must be a directory.");
+  }
+
+  // Resolve and validate the destination file.
+  const destination = path.resolve(realProject, targetFile);
+
+  if (!isPathInside(realProject, destination)) {
+    throw new Error(
+      "File editing outside the project directory is not allowed.",
+    );
+  }
+
+  const relativeFile = path.relative(realProject, destination);
+  const parts = relativeFile.split(path.sep);
+  current = realProject;
+
+  // Reject symbolic links and invalid parent components.
+  for (let i = 0; i < parts.length; i++) {
+    current = path.join(current, parts[i]);
+
+    if (!fs.existsSync(current)) {
+      if (i < parts.length - 1) {
+        throw new Error("Parent directory does not exist.");
+      }
+
+      break;
+    }
+
+    const stats = fs.lstatSync(current);
+
+    if (stats.isSymbolicLink()) {
+      throw new Error(
+        "Editing through symbolic links is not allowed.",
+      );
+    }
+
+    if (i < parts.length - 1 && !stats.isDirectory()) {
+      throw new Error("A parent path component is not a directory.");
+    }
+
+    if (i === parts.length - 1 && !stats.isFile()) {
+      throw new Error("Target must be a regular file.");
+    }
+  }
+
+  // Recheck the destination boundary before writing.
+  const finalPath = path.resolve(realProject, relativeFile);
+
+  if (!isPathInside(realProject, finalPath)) {
+    throw new Error(
+      "File editing outside the project directory is not allowed.",
+    );
+  }
+
+  fs.writeFileSync(finalPath, content, {
+    encoding: "utf8",
+    flag: "w",
+  });
+
+  return `File successfully written: ${finalPath}`;
+}
+
+========== src\tools\fileReader.ts ==========
+import fs from "node:fs";
+import path from "node:path";
+
+function isPathInside(parent: string, candidate: string): boolean {
+  const relative = path.relative(parent, candidate);
+
+  return (
+    relative !== "" &&
+    relative !== ".." &&
+    !relative.startsWith(".." + path.sep) &&
+    !path.isAbsolute(relative)
+  );
+}
+
+function getApprovedWorkspaceRoot(): string {
+  const configuredRoot =
+    process.env.WORKSPACE_ROOT ??
+    path.join(process.cwd(), "workspaces");
+
+  fs.mkdirSync(configuredRoot, { recursive: true });
+
+  return fs.realpathSync(configuredRoot);
+}
+
+export async function readFile(
+  projectPath: string,
+  targetFile: string,
+): Promise<string> {
+  if (
+    typeof projectPath !== "string" ||
+    projectPath.trim() === "" ||
+    typeof targetFile !== "string" ||
+    targetFile.trim() === ""
+  ) {
+    throw new Error("Invalid file reading arguments.");
+  }
+
+  const workspaceRoot = getApprovedWorkspaceRoot();
+  const project = path.resolve(projectPath);
+
+  if (!isPathInside(workspaceRoot, project)) {
+    throw new Error(
+      "Project path must be inside an approved user workspace.",
+    );
+  }
+
+  if (!fs.existsSync(project)) {
+    throw new Error("Project directory does not exist.");
+  }
+
+  // Reject symbolic links in the project path.
+  const relativeProject = path.relative(workspaceRoot, project);
+  let current = workspaceRoot;
+
+  for (const part of relativeProject.split(path.sep)) {
+    if (!part) continue;
+
+    current = path.join(current, part);
+    const stats = fs.lstatSync(current);
+
+    if (stats.isSymbolicLink()) {
+      throw new Error("Symbolic links are not allowed.");
+    }
+  }
+
+  const realProject = fs.realpathSync(project);
+
+  if (!isPathInside(workspaceRoot, realProject)) {
+    throw new Error("Project path resolves outside the workspace.");
+  }
+
+  if (!fs.statSync(realProject).isDirectory()) {
+    throw new Error("Project path must be a directory.");
+  }
+
+  const filePath = path.resolve(realProject, targetFile);
+
+  if (!isPathInside(realProject, filePath)) {
+    throw new Error(
+      "File reading outside the project directory is not allowed.",
+    );
+  }
+
+  // Check each path component to reject symbolic links.
+  const relativeFile = path.relative(realProject, filePath);
+  const parts = relativeFile.split(path.sep);
+  current = realProject;
+
+  for (let i = 0; i < parts.length; i++) {
+    current = path.join(current, parts[i]);
+
+    if (!fs.existsSync(current)) {
+      throw new Error("File does not exist.");
+    }
+
+    const stats = fs.lstatSync(current);
+
+    if (stats.isSymbolicLink()) {
+      throw new Error("Reading through symbolic links is not allowed.");
+    }
+
+    if (i < parts.length - 1 && !stats.isDirectory()) {
+      throw new Error("A parent path component is not a directory.");
+    }
+
+    if (i === parts.length - 1 && !stats.isFile()) {
+      throw new Error("Target must be a regular file.");
+    }
+  }
+
+  return fs.promises.readFile(filePath, "utf8");
+}
+
+
+========== src\tools\projectScanner.ts ==========
+
+import fs from "fs";
+import path from "path";
+
+export interface ProjectFile {
+  name: string;
+  path: string;
+  type: "file" | "directory";
+}
+
+const IGNORED_DIRECTORIES = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".venv",
+  "venv",
+  "coverage",
+]);
+
+const IGNORED_FILES = new Set([
+  ".agent-history.json",
+  ".agent-memory.json",
+  "agent-output.txt",
+  "users.json",
+  "sessions.json",
+]);
+
+function shouldIgnore(name: string): boolean {
+  // Exclude environment files and common secret files.
+  if (
+    name === ".env" ||
+    name.startsWith(".env.") ||
+    name === ".env.example"
+  ) {
+    return true;
+  }
+
+  if (IGNORED_FILES.has(name)) {
+    return true;
+  }
+
+  // Exclude private keys and certificate files.
+  if (
+    /\.(pem|key|p12|pfx)$/i.test(name) ||
+    name === "id_rsa" ||
+    name === "id_ed25519"
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+export function scanProject(projectPath: string): ProjectFile[] {
+  const resolvedProjectPath = path.resolve(projectPath);
+
+  if (!fs.existsSync(resolvedProjectPath)) {
+    throw new Error(
+      `Project path does not exist: ${resolvedProjectPath}`
+    );
+  }
+
+  if (!fs.statSync(resolvedProjectPath).isDirectory()) {
+    throw new Error("Project path must be a directory.");
+  }
+
+  const results: ProjectFile[] = [];
+
+  function scan(currentPath: string): void {
+    const entries = fs.readdirSync(currentPath, {
+      withFileTypes: true,
+    });
+
+    for (const entry of entries) {
+      if (shouldIgnore(entry.name)) {
+        continue;
+      }
+
+      if (
+        entry.isDirectory() &&
+        IGNORED_DIRECTORIES.has(entry.name)
+      ) {
+        continue;
+      }
+
+      const fullPath = path.join(currentPath, entry.name);
+
+      // Do not follow symbolic links.
+      if (entry.isSymbolicLink()) {
+        continue;
+      }
+
+      if (entry.isDirectory()) {
+        results.push({
+          name: entry.name,
+          path: fullPath,
+          type: "directory",
+        });
+
+        scan(fullPath);
+      } else if (entry.isFile()) {
+        results.push({
+          name: entry.name,
+          path: fullPath,
+          type: "file",
+        });
+      }
+    }
+  }
+
+  scan(resolvedProjectPath);
+
+  return results;
+}
+
+
+========== src\agent\toolExecutor.ts ==========
+import path from "path";
+import { scanProject } from "../tools/projectScanner";
+import { readFile } from "../tools/fileReader";
+import { writeFile } from "../tools/fileEditor";
+import { runCommand } from "../tools/commandRunner";
+import { analyzeCodeFile } from "../tools/codeAnalyzer";
+import { runTests } from "../tools/testRunner";
+import { AgentContext } from "./agentContext";
+import { generateLocalFix } from "./aiFixer";
+
+function getSafeProjectPath(
+  projectPath: string,
+  targetFile: string
+): string {
+  const fullPath = path.isAbsolute(targetFile)
+    ? targetFile
+    : path.join(projectPath, targetFile);
+
+  const resolvedProjectPath = path.resolve(projectPath);
+  const resolvedFilePath = path.resolve(fullPath);
+
+  if (
+    resolvedFilePath !== resolvedProjectPath &&
+    !resolvedFilePath.startsWith(
+      resolvedProjectPath + path.sep
+    )
+  ) {
+    throw new Error(
+      "File access outside the project directory is not allowed."
+    );
+  }
+
+  return resolvedFilePath;
+}
+
+export async function executeTool(
+  tool: string,
+  projectPath: string,
+  targetFile?: string,
+  context?: AgentContext
+): Promise<string> {
+  switch (tool) {
+    case "projectScanner": {
+      console.log("\n=== PROJECT SCANNER ===");
+
+      const result = await scanProject(projectPath);
+
+      return JSON.stringify(result, null, 2);
+    }
+
+    case "fileReader": {
+      console.log("\n=== FILE READER ===");
+
+      const fileToRead =
+        targetFile || "package.json";
+
+      const safePath = getSafeProjectPath(
+        projectPath,
+        fileToRead
+      );
+
+      return await readFile(
+        projectPath,
+        safePath
+      );
+    }
+
+    case "codeAnalyzer": {
+      console.log("\n=== CODE ANALYZER ===");
+
+      const fileToAnalyze =
+        targetFile || "src/agent/agent.ts";
+
+      const fullPath =
+        getSafeProjectPath(
+          projectPath,
+          fileToAnalyze
+        );
+
+      const result =
+        await analyzeCodeFile(fullPath);
+
+      return JSON.stringify(
+        result,
+        null,
+        2
+      );
+    }
+
+    case "fileEditor": {
+      console.log("\n=== FILE EDITOR ===");
+
+      if (!context) {
+        throw new Error(
+          "Agent context is required for file editing."
+        );
+      }
+
+      if (!context.currentFilePath) {
+        throw new Error(
+          "No target file is available for editing."
+        );
+      }
+
+      const safeCurrentFilePath =
+        getSafeProjectPath(
+          projectPath,
+          context.currentFilePath
+        );
+
+      context.currentFileContent =
+        await readFile(
+          projectPath,
+          safeCurrentFilePath
+        );
+
+      const fix =
+        generateLocalFix(context);
+
+      const safeFixPath =
+        getSafeProjectPath(
+          projectPath,
+          fix.filePath
+        );
+
+      const result =
+        writeFile(
+          projectPath,
+          safeFixPath,
+          fix.fixedCode
+        );
+
+      context.changesMade.push(
+        `${safeFixPath}: ${fix.explanation}`
+      );
+
+      context.currentFilePath =
+        safeFixPath;
+
+      context.currentFileContent =
+        fix.fixedCode;
+
+      console.log(
+        `File Editor successfully updated: ${safeFixPath}`
+      );
+
+      return result;
+    }
+
+    case "commandRunner": {
+      console.log(
+        "\n=== COMMAND RUNNER ==="
+      );
+
+      const command =
+        "node --version";
+
+      return await runCommand(
+        command,
+        projectPath
+      );
+    }
+
+    case "testRunner": {
+      console.log(
+        "\n=== TEST RUNNER ==="
+      );
+
+      const result =
+        await runTests(projectPath);
+
+      if (context) {
+        context.testResults.push(
+          result
+        );
+      }
+
+      return result;
+    }
+
+    case "report": {
+      console.log(
+        "\n=== REPORT ==="
+      );
+
+      if (!context) {
+        return "No agent context available.";
+      }
+
+      const report = {
+        task: context.userRequest,
+        taskGoal: context.taskGoal,
+        discoveredFiles:
+          context.discoveredFiles,
+        currentFile:
+          context.currentFilePath,
+        selectedTools:
+          context.selectedTools,
+        toolHistory:
+          context.toolHistory,
+        changesMade:
+          context.changesMade,
+        testResults:
+          context.testResults,
+        observations:
+          context.observations,
+        decisionsMade:
+          context.decisionsMade,
+        knownIssues:
+          context.knownIssues,
+        currentPlanStep:
+          context.currentPlanStep,
+        completedPlanSteps:
+          context.completedPlanSteps
+      };
+
+      return JSON.stringify(
+        report,
+        null,
+        2
+      );
+    }
+
+    default:
+      throw new Error(
+        `Unknown tool: ${tool}`
+      );
+  }
+}
+
+========== tests\toolExecutor.test.ts ==========
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  scanProject: vi.fn(),
+  readFile: vi.fn(),
+  writeFile: vi.fn(),
+  runCommand: vi.fn(),
+  analyzeCodeFile: vi.fn(),
+  runTests: vi.fn(),
+  generateLocalFix: vi.fn(),
+}));
+
+vi.mock("../src/tools/projectScanner", () => ({
+  scanProject: mocks.scanProject,
+}));
+
+vi.mock("../src/tools/fileReader", () => ({
+  readFile: mocks.readFile,
+}));
+
+vi.mock("../src/tools/fileEditor", () => ({
+  writeFile: mocks.writeFile,
+}));
+
+vi.mock("../src/tools/commandRunner", () => ({
+  runCommand: mocks.runCommand,
+}));
+
+vi.mock("../src/tools/codeAnalyzer", () => ({
+  analyzeCodeFile: mocks.analyzeCodeFile,
+}));
+
+vi.mock("../src/tools/testRunner", () => ({
+  runTests: mocks.runTests,
+}));
+
+vi.mock("../src/agent/aiFixer", () => ({
+  generateLocalFix: mocks.generateLocalFix,
+}));
+
+import { executeTool } from "../src/agent/toolExecutor";
+
+const projectPath = "F:\\Chrome\\files\\AI-Software-Engineer";
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("Tool Executor - Safety", () => {
+  it("rejects file access outside the project directory", async () => {
+    await expect(
+      executeTool("fileReader", projectPath, "..\\package.json"),
+    ).rejects.toThrow(
+      "File access outside the project directory is not allowed.",
+    );
+  });
+
+  it("rejects unknown tools", async () => {
+    await expect(
+      executeTool("unknownTool", projectPath),
+    ).rejects.toThrow("Unknown tool: unknownTool");
+  });
+
+  it("rejects file editing without agent context", async () => {
+    await expect(
+      executeTool("fileEditor", projectPath),
+    ).rejects.toThrow("Agent context is required for file editing.");
+  });
+});
+
+describe("Tool Executor - Tool Dispatch", () => {
+  it("runs the project scanner and returns JSON", async () => {
+    mocks.scanProject.mockResolvedValue({ files: ["package.json"] });
+
+    const result = await executeTool("projectScanner", projectPath);
+
+    expect(JSON.parse(result)).toEqual({ files: ["package.json"] });
+    expect(mocks.scanProject).toHaveBeenCalledWith(projectPath);
+  });
+
+  it("reads package.json by default", async () => {
+    mocks.readFile.mockResolvedValue('{"name":"lorvya"}');
+
+    const result = await executeTool("fileReader", projectPath);
+
+    expect(result).toBe('{"name":"lorvya"}');
+    expect(mocks.readFile).toHaveBeenCalledWith(
+      projectPath,
+      `${projectPath}\\package.json`,
+    );
+  });
+
+  it("rejects absolute paths outside the project", async () => {
+    await expect(
+      executeTool("fileReader", projectPath, "C:\\Windows\\win.ini"),
+    ).rejects.toThrow(
+      "File access outside the project directory is not allowed.",
+    );
+
+    expect(mocks.readFile).not.toHaveBeenCalled();
+  });
+
+  it("analyzes the default agent file", async () => {
+    mocks.analyzeCodeFile.mockResolvedValue({ issues: [] });
+
+    const result = await executeTool("codeAnalyzer", projectPath);
+
+    expect(JSON.parse(result)).toEqual({ issues: [] });
+    expect(mocks.analyzeCodeFile).toHaveBeenCalledWith(
+      `${projectPath}\\src\\agent\\agent.ts`,
+    );
+  });
+
+  it("requires a target file before editing", async () => {
+    const context = {
+      currentFilePath: "",
+      currentFileContent: "",
+      changesMade: [],
+    } as any;
+
+    await expect(
+      executeTool("fileEditor", projectPath, undefined, context),
+    ).rejects.toThrow("No target file is available for editing.");
+
+    expect(mocks.writeFile).not.toHaveBeenCalled();
+  });
+
+  it("runs the command runner with the expected command", async () => {
+    mocks.runCommand.mockResolvedValue("v24.20.0");
+
+    const result = await executeTool("commandRunner", projectPath);
+
+    expect(result).toBe("v24.20.0");
+    expect(mocks.runCommand).toHaveBeenCalledWith(
+      "node --version",
+      projectPath,
+    );
+  });
+
+  it("runs tests and records results in the agent context", async () => {
+    mocks.runTests.mockResolvedValue("All tests passed");
+    const context = { testResults: [] } as any;
+
+    const result = await executeTool(
+      "testRunner",
+      projectPath,
+      undefined,
+      context,
+    );
+
+    expect(result).toBe("All tests passed");
+    expect(context.testResults).toEqual(["All tests passed"]);
+  });
+
+  it("returns a report when context is available", async () => {
+    const context = {
+      userRequest: "Fix a bug",
+      taskGoal: "Pass tests",
+      discoveredFiles: [],
+      currentFilePath: "src/agent/agent.ts",
+      selectedTools: [],
+      toolHistory: [],
+      changesMade: [],
+      testResults: [],
+      observations: [],
+      decisionsMade: [],
+      knownIssues: [],
+      currentPlanStep: 0,
+      completedPlanSteps: [],
+    };
+
+    const result = JSON.parse(
+      await executeTool("report", projectPath, undefined, context as any),
+    );
+
+    expect(result.task).toBe("Fix a bug");
+    expect(result.taskGoal).toBe("Pass tests");
+    expect(result.currentFile).toBe("src/agent/agent.ts");
+  });
+
+  it("returns a message when a report has no context", async () => {
+    await expect(
+      executeTool("report", projectPath),
+    ).resolves.toBe("No agent context available.");
+  });
+});
+
+
+========== tests\agentLoop-failure.test.ts ==========
+import { describe, it, expect, vi } from "vitest";
+import { createAgentContext } from "../src/agent/agentContext";
+
+const makeDecisionMock = vi.fn();
+const executeToolMock = vi.fn();
+
+vi.mock("../src/agent/decisionEngine", () => ({
+  makeDecision: makeDecisionMock
+}));
+
+vi.mock("../src/agent/toolExecutor", () => ({
+  executeTool: executeToolMock
+}));
+
+vi.mock("../src/agent/errorRecovery", () => ({
+  analyzeFailure: vi.fn()
+}));
+
+describe("Agent Loop - Failure Handling", () => {
+  it("records a tool execution error and stops the loop", async () => {
+    makeDecisionMock.mockReturnValue({
+      decision: "scan",
+      reasoning: "Scan the project.",
+      nextAction: "scan project",
+      tool: "projectScanner"
+    });
+
+    executeToolMock.mockRejectedValue(
+      new Error("Scanner failed")
+    );
+
+    const { runAgentLoop } =
+      await import("../src/agent/agentLoop.js");
+
+    const context = createAgentContext(
+      "Scan project",
+      "F:\\Chrome\\files\\AI-Software-Engineer"
+    );
+
+    const result =
+      await runAgentLoop(context);
+
+    expect(result).toBe(
+      "Tool execution failed."
+    );
+
+    expect(
+      context.testResults
+    ).toContain(
+      "Tool execution error: Scanner failed"
+    );
+
+    expect(
+      context.toolHistory
+    ).toEqual([]);
+
+    expect(
+      context.selectedTools
+    ).toEqual([]);
+  });
+});
+
+
+========== package.json ==========
+{
+    "name":  "ai-software-engineer",
+    "version":  "1.0.0",
+    "description":  "AI Software Engineer Agent",
+    "main":  "src/agent/index.ts",
+    "scripts":  {
+                    "dev":  "tsx src/agent/index.ts",
+                    "test":  "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\"",
+                    "start":  "tsx src/server/server.ts",
+                    "test:unit":  "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\""
+                },
+    "dependencies":  {
+                         "@google/genai":  "^2.30.0",
+                         "bcryptjs":  "^3.0.3",
+                         "dotenv":  "^17.4.2",
+                         "express":  "^5.2.1",
+                         "express-rate-limit":  "^8.7.1",
+                         "multer":  "^2.4.0"
+                     },
+    "devDependencies":  {
+                            "@types/bcryptjs":  "^2.4.6",
+                            "@types/express":  "^5.0.6",
+                            "@types/multer":  "^2.3.0",
+                            "@types/supertest":  "^7.2.1",
+                            "@vitest/coverage-v8":  "^4.1.11",
+                            "supertest":  "^7.3.0",
+                            "tsx":  "^4.20.3",
+                            "typescript":  "^5.0.0",
+                            "vitest":  "^4.1.11"
+                        }
+}
+
+
+========== AGENT LOOP ERROR HANDLING ==========
+ 680:           "\n=== AGENT MEMORY SAVED ==="
+ 681:         );
+ 682: 
+ 683:         console.log(
+ 684:           "\n=== AGENT LOOP COMPLETE ==="
+ 685:         );
+ 686: 
+ 687:         return result;
+ 688:       }
+ 689: 
+ 690:       console.log(
+ 691:         `\nAgent will continue to step ${
+ 692:           context.currentPlanStep + 1
+ 693:         }.`
+ 694:       );
+ 695: 
+ 696:     } catch (error) {
+ 697: 
+ 698:       console.error(
+ 699:         "\nTool execution failed."
+ 700:       );
+ 701: 
+ 702:       if (
+ 703:         error instanceof Error
+ 704:       ) {
+ 705: 
+ 706:         context.testResults.push(
+ 707:           `Tool execution error: ${error.message}`
+ 708:         );
+ 709: 
+ 710:         context.knownIssues.push(
+ 711:           `Tool execution failed for ${selectedTool}: ${error.message}`
+ 712:         );
+ 713: 
+ 714:         context.observations.push(
+ 715:           `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+ 716:         );
+ 717: 
+ 718:         console.error(
+ 719:           error.message
+ 720:         );
+ 721: 
+ 722:       } else {
+ 723: 
+ 724:         context.testResults.push(
+ 725:           "Tool execution error: Unknown error"
+ 726:         );
+ 727: 
+ 728:         context.knownIssues.push(
+ 729:           `Tool execution failed for ${selectedTool}: unknown error`
+ 730:         );
+ 731: 
+ 732:         context.observations.push(
+ 733:           `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+ 734:         );
+ 735: 
+ 736:         console.error(error);
+ 737:       }
+ 738: 
+ 739:       recordHistory(
+ 740:         false,
+ 741:         "Tool execution failed."
+ 742:       );
+ 743: 
+ 744:       saveAgentMemory(context);
+ 745: 
+ 746:       console.log(
+ 747:         "\n=== AGENT MEMORY SAVED ==="
+ 748:       );
+ 749: 
+ 750:       return "Tool execution failed.";
+ 751:     }
+ 752:   }
+ 753: 
+ 754:   // ============================================
+ 755:   // MAXIMUM STEPS
+
+========== GIT STATUS ==========
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? backups/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? scripts/
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/suggestions.js
+?? step117-details.txt
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+

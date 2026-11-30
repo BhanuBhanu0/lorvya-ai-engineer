@@ -156,22 +156,18 @@ export async function runAgentLoop(
     // CURRENT PLAN STEP
     // ==========================================
 
-    if (
-      context.completedPlanSteps.length > 0
-    ) {
+    if (context.completedPlanSteps.length > 0) {
+      let nextPlanStep = 1;
 
-      const nextPlanStep =
-        context.completedPlanSteps[
-          context.completedPlanSteps.length - 1
-        ] + 1;
-
-      if (
-        nextPlanStep <=
-        context.analysisRequests.length
+      while (
+        nextPlanStep <= context.analysisRequests.length &&
+        context.completedPlanSteps.includes(nextPlanStep)
       ) {
+        nextPlanStep++;
+      }
 
-        context.currentPlanStep =
-          nextPlanStep;
+      if (nextPlanStep <= context.analysisRequests.length) {
+        context.currentPlanStep = nextPlanStep;
       }
     }
 
@@ -666,8 +662,10 @@ export async function runAgentLoop(
       // ========================================
 
       if (
-        context.completedPlanSteps.length >=
-        context.analysisRequests.length &&
+        context.analysisRequests.length > 0 &&
+        context.analysisRequests.every((_, index) =>
+          context.completedPlanSteps.includes(index + 1)
+        ) &&
         selectedTool !== "testRunner"
       ) {
 

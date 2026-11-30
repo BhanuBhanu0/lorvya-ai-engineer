@@ -40,3 +40,19 @@ build/
 # Day-specific test recovery backups
 *.day5-backup
 *.day6-backup
+
+# User workspace data and temporary helpers
+/workspaces/
+/.upload-handler.tmp.js
+
+# Timeout recovery backups
+*.bak-timeout
+
+node_modules/
+.env
+.env.*
+_backups*
+reports/
+workspaces/
+*.bak
+

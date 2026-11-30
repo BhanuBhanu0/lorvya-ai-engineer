@@ -1,0 +1,213 @@
+﻿
+========== JS MATCH: sendMessage ==========
+
+========== JS MATCH: addMessage ==========
+Line 182: function addMessage(text, type) {
+Line 723: addMessage(
+Line 948: addMessage(
+Line 961: addMessage(task, "user");
+Line 1009: addMessage(
+Line 1024: addMessage(result, "agent");
+Line 1070: addMessage(
+Line 1687: addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+Line 1693: addMessage("Please log in before uploading files.", "agent");
+Line 1721: addMessage("Your session has expired. Please log in again.", "agent");
+Line 1731: addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+Line 1735: addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+
+========== JS MATCH: appendChild ==========
+Line 196: group.appendChild(message);
+Line 197: group.appendChild(createUserToolbar());
+Line 198: chat.appendChild(group);
+Line 200: chat.appendChild(message);
+Line 245: toolbar.appendChild(button);
+Line 287: svg.appendChild(group);
+Line 288: button.appendChild(svg);
+Line 289: toolbar.appendChild(button);
+Line 460: toolbar.appendChild(note);
+Line 538: menu.appendChild(copyButton);
+Line 539: toolbar.appendChild(menu);
+Line 668: list.appendChild(button);
+
+========== JS MATCH: createElement ==========
+Line 185: const message = document.createElement("div");
+Line 194: const group = document.createElement("div");
+Line 212: const toolbar = document.createElement("div");
+Line 235: const button = document.createElement("button");
+Line 251: const toolbar = document.createElement("div");
+Line 266: const button = document.createElement("button");
+Line 274: const svg = document.createElementNS(ns, "svg");
+Line 285: const group = document.createElementNS(ns, "g");
+Line 457: note = document.createElement("span");
+Line 523: menu = document.createElement("div");
+Line 525: const copyButton = document.createElement("button");
+Line 646: const button = document.createElement("button");
+
+========== JS MATCH: clearChat ==========
+Line 24: const clearChatButton = document.getElementById("clearChatButton");
+Line 546: function clearChat() {
+Line 1175: clearChatButton?.addEventListener("click", clearChat);
+Line 1758: newTaskButton?.addEventListener("click", clearChat);
+
+========== JS MATCH: newTaskButton ==========
+Line 13: const newTaskButton = document.getElementById("newTaskButton");
+Line 1758: newTaskButton?.addEventListener("click", clearChat);
+
+========== JS MATCH: loadChat ==========
+
+========== JS MATCH: chatHistory ==========
+
+========== JS MATCH: message ==========
+Line 182: function addMessage(text, type) {
+Line 185: const message = document.createElement("div");
+Line 186: message.className = type === "user"
+Line 187: ? "message user-message"
+Line 188: : "message agent-message";
+Line 190: message.innerHTML = renderBasicMarkdown(text);
+Line 191: message.setAttribute("role", "article");
+Line 192: message.classList.add("message-enter");
+Line 195: group.className = "user-message-group";
+Line 196: group.appendChild(message);
+Line 200: chat.appendChild(message);
+Line 201: message.after(createResponseToolbar());
+
+========== JS MATCH: isTyping ==========
+
+========== RELEVANT CSS RULES ==========
+Line 2639: .lorvya-home-actions .suggestion-card {
+Line 2652: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2653: .lorvya-home-actions {
+Line 2659: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2660: .lorvya-home-actions {
+Line 2903: body:not(.light-theme) .main > #chat.chat:has(.lorvya-home-welcome) {
+Line 2916: body:not(.light-theme) #chat .lorvya-home-welcome {
+Line 2937: body:not(.light-theme) #chat .lorvya-home-actions {
+Line 2960: body:not(.light-theme) #chat .lorvya-home-actions .suggestion-card {
+Line 2970: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 2987: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) .composer-shell {
+Line 2997: body:not(.light-theme) .main > #chat.chat:has(.lorvya-home-welcome) {
+Line 3007: body:not(.light-theme) #chat .lorvya-home-welcome {
+Line 3017: body:not(.light-theme) #chat .lorvya-home-actions {
+Line 3026: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 3042: body:not(.light-theme):has(.lorvya-home-welcome) .input-area {
+Line 3059: body:not(.light-theme):not(.lv-sidebar-collapsed):has(.lorvya-home-welcome)
+Line 3060: .input-area {
+Line 3065: body:not(.light-theme).lv-workspace-open.lv-sidebar-collapsed:has(.lorvya-home-welcome)
+Line 3066: .input-area {
+Line 3071: body:not(.light-theme).lv-workspace-open:not(.lv-sidebar-collapsed):has(.lorvya-home-welcome)
+Line 3072: .input-area {
+Line 3077: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 3078: .input-area .composer-shell {
+Line 3097: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) {
+Line 3105: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > #chat.chat {
+Line 3115: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 3139: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 3389: #chat,
+Line 3390: #chat.chat {
+Line 3395: .lorvya-home-welcome,
+Line 3396: .lorvya-home-welcome h1,
+Line 3397: .lorvya-home-welcome h2 {
+Line 3401: .lorvya-home-welcome p,
+Line 3409: .chat-message,
+Line 3428: .input-area {
+Line 3433: .composer-shell,
+Line 3441: .composer-shell:focus-within,
+Line 3448: .composer-shell textarea,
+Line 3449: .composer-shell input,
+Line 3456: .composer-shell textarea::placeholder,
+Line 3457: .composer-shell input::placeholder,
+Line 3814: #chat,
+Line 3815: #chat.chat {
+Line 3821: .lorvya-home-welcome,
+Line 3822: .lorvya-home-welcome h1,
+Line 3823: .lorvya-home-welcome h2 {
+Line 3827: .lorvya-home-welcome p,
+Line 3832: .lorvya-home-welcome strong {
+Line 3840: .lorvya-home-actions button,
+Line 3841: .lorvya-home-actions .quick-action,
+Line 3850: .lorvya-home-actions button:hover,
+Line 3851: .lorvya-home-actions .quick-action:hover,
+Line 3865: .chat-message,
+Line 3888: .input-area {
+Line 3895: .composer-shell,
+Line 3904: .composer-shell:hover,
+Line 3910: .composer-shell:focus-within,
+Line 3917: .composer-shell textarea,
+Line 3918: .composer-shell input,
+Line 3919: .composer-shell [contenteditable="true"],
+Line 3926: .composer-shell textarea::placeholder,
+Line 3927: .composer-shell input::placeholder,
+Line 4393: body:not(.mobile-sidebar-open) .app #chat {
+Line 4402: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome,
+Line 4403: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome h1,
+Line 4404: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome h2 {
+Line 4408: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome p,
+Line 4415: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button,
+Line 4424: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button:hover,
+Line 4435: body:not(.mobile-sidebar-open) .app .main > .input-area,
+Line 4436: body:not(.mobile-sidebar-open) .app .input-area {
+Line 4446: body:not(.mobile-sidebar-open) .app .composer-shell,
+Line 4456: body:not(.mobile-sidebar-open) .app .composer-shell:focus-within,
+Line 4465: body:not(.mobile-sidebar-open) .app .composer-shell textarea,
+Line 4466: body:not(.mobile-sidebar-open) .app .composer-shell input,
+Line 4467: body:not(.mobile-sidebar-open) .app .composer-shell [contenteditable="true"],
+Line 4474: body:not(.mobile-sidebar-open) .app .composer-shell textarea::placeholder,
+Line 4475: body:not(.mobile-sidebar-open) .app .composer-shell input::placeholder,
+Line 4806: body:not(.mobile-sidebar-open) .app #chat {
+Line 4818: Only the home state containing .lorvya-home-welcome is changed.
+Line 4824: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) {
+Line 4830: body:not(.mobile-sidebar-open) .app #chat:has(.lorvya-home-welcome) {
+Line 4841: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome {
+Line 4875: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome h1,
+Line 4876: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome h2 {
+Line 4882: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome p {
+Line 4888: body:not(.mobile-sidebar-open) .app .lorvya-home-actions {
+Line 4922: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button,
+Line 4923: body:not(.mobile-sidebar-open) .app .lorvya-home-actions .quick-action {
+Line 4930: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button:hover,
+Line 4931: body:not(.mobile-sidebar-open) .app .lorvya-home-actions .quick-action:hover {
+Line 4942: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 4972: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 4990: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell:focus-within {
+Line 5000: body:not(.mobile-sidebar-open) .app .composer-shell textarea,
+Line 5001: body:not(.mobile-sidebar-open) .app .composer-shell input,
+Line 5002: body:not(.mobile-sidebar-open) .app .composer-shell [contenteditable="true"],
+Line 5009: body:not(.mobile-sidebar-open) .app .composer-shell textarea::placeholder,
+Line 5010: body:not(.mobile-sidebar-open) .app .composer-shell input::placeholder,
+
+========== MOTION RULES ==========
+Line 427: transition: var(--lv-transition);
+Line 440: transition: var(--lv-transition);
+Line 469: transition: var(--lv-transition);
+Line 501: transition:
+Line 574: transition: var(--lv-transition);
+Line 582: transition: var(--lv-transition);
+Line 846: @media (prefers-reduced-motion: reduce) {
+Line 911: transition:
+Line 957: @media (prefers-reduced-motion: reduce) {
+Line 959: transition: none !important;
+Line 1108: @media (prefers-reduced-motion: reduce) {
+Line 1111: transition: none !important;
+Line 1112: animation: none !important;
+Line 1160: --lv-transition:
+Line 1238: transition: var(--lv-transition);
+Line 1257: transition: var(--lv-transition);
+Line 1268: transition: var(--lv-transition);
+Line 1305: transition:
+Line 1327: transition: var(--lv-transition);
+Line 1343: transition:
+Line 1373: @media (prefers-reduced-motion: reduce) {
+Line 1659: animation: none !important;
+Line 1671: animation: none !important;
+Line 1730: transition: background .18s ease, border-color .18s ease !important;
+Line 1847: transition: border-color .18s ease, box-shadow .18s ease !important;
+Line 1911: transition: color .16s ease, background .16s ease, border-color .16s ease !important;
+Line 1942: transition: background .16s ease, transform .16s ease !important;
+Line 1962: transition: background .16s ease, transform .16s ease !important;
+Line 2109: @media (prefers-reduced-motion: reduce) {
+Line 2112: animation: none !important;
+Line 2119: transition: none !important;
+Line 2678: transition: grid-template-columns .22s ease !important;
+Line 2703: transition: width .22s ease, padding .22s ease !important;
+Line 2856: transition: color .16s ease, background .16s ease, border-color .16s ease;
+Line 3221: transition: background 150ms ease, width 150ms ease !important;

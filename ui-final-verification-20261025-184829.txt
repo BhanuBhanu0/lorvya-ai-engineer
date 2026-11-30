@@ -1,0 +1,13 @@
+
+Check                 Status Details                                                                
+-----                 ------ -------                                                                
+Server health         PASS   {"status":"ok","service":"LORVYA"}                                     
+Frontend page         CHECK  Operation cancelled due to security concerns. Use -UseBasicParsing     
+                             parameter for safe HTML parsing without script execution.              
+Asset /app.js         CHECK  Operation cancelled due to security concerns. Use -UseBasicParsing     
+                             parameter for safe HTML parsing without script execution.              
+Agent auth protection PASS   HTTP status: 401                                                       
+package.json          PASS   Valid JSON                                                             
+
+
+

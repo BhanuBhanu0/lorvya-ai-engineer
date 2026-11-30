@@ -37,6 +37,23 @@ export function makeDecision(
     getCurrentPlanStep(context);
 
   // =====================================================
+
+  // READ-ONLY REQUEST SAFEGUARD
+  // Once inspection and analysis have run, do not enter editing or recovery-edit paths.
+  if (
+    isExplicitReadOnlyRequest(context.userRequest) &&
+    completedTools.has("projectScanner") &&
+    completedTools.has("codeAnalyzer") &&
+    !completedTools.has("fileEditor")
+  ) {
+    return {
+      decision: "Report read-only analysis findings.",
+      reasoning:
+        "The request explicitly prohibits modifications. Inspection and analysis are complete, so no editing tool will be selected.",
+      nextAction: "Generate the final report without modifying files.",
+      tool: "report",
+    };
+  }
   // RECOVERY HAS PRIORITY
   // =====================================================
 
@@ -779,6 +796,21 @@ function combineReasoning(
 // PLAN STEP DETECTION
 // =======================================================
 
+function isExplicitReadOnlyRequest(
+  request: string
+): boolean {
+  const normalized = request
+    .toLowerCase()
+    .replace(/[’‘]/g, "'");
+
+  return (
+    /\bdo not\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+    /\bdon't\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+    /\bwithout\s+(?:modifying|changing|editing|writing)\b/.test(normalized) ||
+    /\bread[- ]only\b/.test(normalized) ||
+    /\bno\s+(?:file\s+)?(?:changes|editing|modifications)\b/.test(normalized)
+  );
+}
 function getCurrentPlanStep(
   context: AgentContext
 ): number {

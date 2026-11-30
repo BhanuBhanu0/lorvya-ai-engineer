@@ -1,0 +1,1218 @@
+﻿LORVYA APPROVAL IMPLEMENTATION REVIEW
+Generated: 2026-11-22T16:01:57.8860971+05:30
+READ ONLY — NO SOURCE MODIFICATIONS
+
+=====================================================================================
+FILE: src\tools\fileEditor.ts
+
+    1: import fs from "node:fs";
+    2: import path from "node:path";
+    3: 
+    4: function isPathInside(parent: string, candidate: string): boolean {
+    5:   const relative = path.relative(parent, candidate);
+    6: 
+    7:   return (
+    8:     relative !== "" &&
+    9:     relative !== ".." &&
+   10:     !relative.startsWith(".." + path.sep) &&
+   11:     !path.isAbsolute(relative)
+   12:   );
+   13: }
+   14: 
+   15: function getWorkspaceRoot(): string {
+   16:   const configuredRoot =
+   17:     process.env.WORKSPACE_ROOT ??
+   18:     path.join(process.cwd(), "workspaces");
+   19: 
+   20:   fs.mkdirSync(configuredRoot, { recursive: true });
+   21: 
+   22:   return fs.realpathSync(configuredRoot);
+   23: }
+   24: 
+   25: export function writeFile(
+   26:   projectPath: string,
+   27:   targetFile: string,
+   28:   content: string,
+   29: ): string {
+   30:   if (
+   31:     typeof projectPath !== "string" ||
+   32:     projectPath.trim() === "" ||
+   33:     typeof targetFile !== "string" ||
+   34:     targetFile.trim() === "" ||
+   35:     typeof content !== "string"
+   36:   ) {
+   37:     throw new Error("Invalid file editing arguments.");
+   38:   }
+   39: 
+   40:   const workspaceRoot = getWorkspaceRoot();
+   41:   const project = path.resolve(projectPath);
+   42: 
+   43:   // The project must be inside the approved workspace.
+   44:   if (!isPathInside(workspaceRoot, project)) {
+   45:     throw new Error(
+   46:       "Project path must be inside an approved user workspace.",
+   47:     );
+   48:   }
+   49: 
+   50:   if (!fs.existsSync(project)) {
+   51:     throw new Error("Project directory does not exist.");
+   52:   }
+   53: 
+   54:   // Reject symbolic links in the project path.
+   55:   const relativeProject = path.relative(workspaceRoot, project);
+   56:   let current = workspaceRoot;
+   57: 
+   58:   for (const part of relativeProject.split(path.sep)) {
+   59:     if (!part) continue;
+   60: 
+   61:     current = path.join(current, part);
+   62:     const stats = fs.lstatSync(current);
+   63: 
+   64:     if (stats.isSymbolicLink()) {
+   65:       throw new Error("Symbolic links are not allowed.");
+   66:     }
+   67:   }
+   68: 
+   69:   const realProject = fs.realpathSync(project);
+   70: 
+   71:   if (!isPathInside(workspaceRoot, realProject)) {
+   72:     throw new Error("Project path resolves outside the workspace.");
+   73:   }
+   74: 
+   75:   if (!fs.statSync(realProject).isDirectory()) {
+   76:     throw new Error("Project path must be a directory.");
+   77:   }
+   78: 
+   79:   // Resolve and validate the destination file.
+   80:   const destination = path.resolve(realProject, targetFile);
+   81: 
+   82:   if (!isPathInside(realProject, destination)) {
+   83:     throw new Error(
+   84:       "File editing outside the project directory is not allowed.",
+   85:     );
+   86:   }
+   87: 
+   88:   const relativeFile = path.relative(realProject, destination);
+   89:   const parts = relativeFile.split(path.sep);
+   90:   current = realProject;
+   91: 
+   92:   // Reject symbolic links and invalid parent components.
+   93:   for (let i = 0; i < parts.length; i++) {
+   94:     current = path.join(current, parts[i]);
+   95: 
+   96:     if (!fs.existsSync(current)) {
+   97:       if (i < parts.length - 1) {
+   98:         throw new Error("Parent directory does not exist.");
+   99:       }
+  100: 
+  101:       break;
+  102:     }
+  103: 
+  104:     const stats = fs.lstatSync(current);
+  105: 
+  106:     if (stats.isSymbolicLink()) {
+  107:       throw new Error(
+  108:         "Editing through symbolic links is not allowed.",
+  109:       );
+  110:     }
+  111: 
+  112:     if (i < parts.length - 1 && !stats.isDirectory()) {
+  113:       throw new Error("A parent path component is not a directory.");
+  114:     }
+  115: 
+  116:     if (i === parts.length - 1 && !stats.isFile()) {
+  117:       throw new Error("Target must be a regular file.");
+  118:     }
+  119:   }
+  120: 
+  121:   // Recheck the destination boundary before writing.
+  122:   const finalPath = path.resolve(realProject, relativeFile);
+  123: 
+  124:   if (!isPathInside(realProject, finalPath)) {
+  125:     throw new Error(
+  126:       "File editing outside the project directory is not allowed.",
+  127:     );
+  128:   }
+  129: 
+  130:   fs.writeFileSync(finalPath, content, {
+  131:     encoding: "utf8",
+  132:     flag: "w",
+  133:   });
+  134: 
+  135:   return `File successfully written: ${finalPath}`;
+  136: }
+
+=====================================================================================
+FILE: src\agent\toolExecutor.ts
+
+    1: import path from "path";
+    2: import { scanProject } from "../tools/projectScanner";
+    3: import { readFile } from "../tools/fileReader";
+    4: import { writeFile } from "../tools/fileEditor";
+    5: import { runCommand } from "../tools/commandRunner";
+    6: import { analyzeCodeFile } from "../tools/codeAnalyzer";
+    7: import { runTests } from "../tools/testRunner";
+    8: import { AgentContext } from "./agentContext";
+    9: import { generateLocalFix } from "./aiFixer";
+   10: 
+   11: function getSafeProjectPath(
+   12:   projectPath: string,
+   13:   targetFile: string
+   14: ): string {
+   15:   const fullPath = path.isAbsolute(targetFile)
+   16:     ? targetFile
+   17:     : path.join(projectPath, targetFile);
+   18: 
+   19:   const resolvedProjectPath = path.resolve(projectPath);
+   20:   const resolvedFilePath = path.resolve(fullPath);
+   21: 
+   22:   if (
+   23:     resolvedFilePath !== resolvedProjectPath &&
+   24:     !resolvedFilePath.startsWith(
+   25:       resolvedProjectPath + path.sep
+   26:     )
+   27:   ) {
+   28:     throw new Error(
+   29:       "File access outside the project directory is not allowed."
+   30:     );
+   31:   }
+   32: 
+   33:   return resolvedFilePath;
+   34: }
+   35: 
+   36: export async function executeTool(
+   37:   tool: string,
+   38:   projectPath: string,
+   39:   targetFile?: string,
+   40:   context?: AgentContext
+   41: ): Promise<string> {
+   42:   switch (tool) {
+   43:     case "projectScanner": {
+   44:       console.log("\n=== PROJECT SCANNER ===");
+   45: 
+   46:       const result = await scanProject(projectPath);
+   47: 
+   48:       return JSON.stringify(result, null, 2);
+   49:     }
+   50: 
+   51:     case "fileReader": {
+   52:       console.log("\n=== FILE READER ===");
+   53: 
+   54:       const fileToRead =
+   55:         targetFile || "package.json";
+   56: 
+   57:       const safePath = getSafeProjectPath(
+   58:         projectPath,
+   59:         fileToRead
+   60:       );
+   61: 
+   62:       return await readFile(
+   63:         projectPath,
+   64:         safePath
+   65:       );
+   66:     }
+   67: 
+   68:     case "codeAnalyzer": {
+   69:       console.log("\n=== CODE ANALYZER ===");
+   70: 
+   71:       const fileToAnalyze =
+   72:         targetFile || "src/agent/agent.ts";
+   73: 
+   74:       const fullPath =
+   75:         getSafeProjectPath(
+   76:           projectPath,
+   77:           fileToAnalyze
+   78:         );
+   79: 
+   80:       const result =
+   81:         await analyzeCodeFile(fullPath);
+   82: 
+   83:       return JSON.stringify(
+   84:         result,
+   85:         null,
+   86:         2
+   87:       );
+   88:     }
+   89: 
+   90:     case "fileEditor": {
+   91:       console.log("\n=== FILE EDITOR ===");
+   92: 
+   93:       if (!context) {
+   94:         throw new Error(
+   95:           "Agent context is required for file editing."
+   96:         );
+   97:       }
+   98: 
+   99:       if (!context.currentFilePath) {
+  100:         throw new Error(
+  101:           "No target file is available for editing."
+  102:         );
+  103:       }
+  104: 
+  105:       const safeCurrentFilePath =
+  106:         getSafeProjectPath(
+  107:           projectPath,
+  108:           context.currentFilePath
+  109:         );
+  110: 
+  111:       context.currentFileContent =
+  112:         await readFile(
+  113:           projectPath,
+  114:           safeCurrentFilePath
+  115:         );
+  116: 
+  117:       const fix =
+  118:         generateLocalFix(context);
+  119: 
+  120:       const safeFixPath =
+  121:         getSafeProjectPath(
+  122:           projectPath,
+  123:           fix.filePath
+  124:         );
+  125: 
+  126:       const result =
+  127:         writeFile(
+  128:           projectPath,
+  129:           safeFixPath,
+  130:           fix.fixedCode
+  131:         );
+  132: 
+  133:       context.changesMade.push(
+  134:         `${safeFixPath}: ${fix.explanation}`
+  135:       );
+  136: 
+  137:       context.currentFilePath =
+  138:         safeFixPath;
+  139: 
+  140:       context.currentFileContent =
+  141:         fix.fixedCode;
+  142: 
+  143:       console.log(
+  144:         `File Editor successfully updated: ${safeFixPath}`
+  145:       );
+  146: 
+  147:       return result;
+  148:     }
+  149: 
+  150:     case "commandRunner": {
+  151:       console.log(
+  152:         "\n=== COMMAND RUNNER ==="
+  153:       );
+  154: 
+  155:       const command =
+  156:         "node --version";
+  157: 
+  158:       return await runCommand(
+  159:         command,
+  160:         projectPath
+  161:       );
+  162:     }
+  163: 
+  164:     case "testRunner": {
+  165:       console.log(
+  166:         "\n=== TEST RUNNER ==="
+  167:       );
+  168: 
+  169:       const result =
+  170:         await runTests(projectPath);
+  171: 
+  172:       if (context) {
+  173:         context.testResults.push(
+  174:           result
+  175:         );
+  176:       }
+  177: 
+  178:       return result;
+  179:     }
+  180: 
+  181:     case "report": {
+  182:       console.log(
+  183:         "\n=== REPORT ==="
+  184:       );
+  185: 
+  186:       if (!context) {
+  187:         return "No agent context available.";
+  188:       }
+  189: 
+  190:       const report = {
+  191:         task: context.userRequest,
+  192:         taskGoal: context.taskGoal,
+  193:         discoveredFiles:
+  194:           context.discoveredFiles,
+  195:         currentFile:
+  196:           context.currentFilePath,
+  197:         selectedTools:
+  198:           context.selectedTools,
+  199:         toolHistory:
+  200:           context.toolHistory,
+  201:         changesMade:
+  202:           context.changesMade,
+  203:         testResults:
+  204:           context.testResults,
+  205:         observations:
+  206:           context.observations,
+  207:         decisionsMade:
+  208:           context.decisionsMade,
+  209:         knownIssues:
+  210:           context.knownIssues,
+  211:         currentPlanStep:
+  212:           context.currentPlanStep,
+  213:         completedPlanSteps:
+  214:           context.completedPlanSteps
+  215:       };
+  216: 
+  217:       return JSON.stringify(
+  218:         report,
+  219:         null,
+  220:         2
+
+=====================================================================================
+FILE: src\agent\agentContext.ts
+
+    1: export interface AgentContext {
+    2:   userRequest: string;
+    3:   projectPath: string;
+    4: 
+    5:   discoveredFiles: string[];
+    6: 
+    7:   currentFilePath: string;
+    8:   currentFileContent: string;
+    9: 
+   10:   analysisRequests: string[];
+   11:   testResults: string[];
+   12: 
+   13:   changesMade: string[];
+   14:   selectedTools: string[];
+   15:   toolHistory: string[];
+   16: 
+   17:   observations: string[];
+   18:   decisionsMade: string[];
+   19:   knownIssues: string[];
+   20: 
+   21:   taskGoal: string;
+   22: 
+   23:   // Current step being executed
+   24:   currentPlanStep: number;
+   25: 
+   26:   // Successfully completed plan steps
+   27:   completedPlanSteps: number[];
+   28: }
+   29: 
+   30: export function createAgentContext(
+   31:   userRequest: string,
+   32:   projectPath: string
+   33: ): AgentContext {
+   34:   return {
+   35:     userRequest,
+   36:     projectPath,
+   37: 
+   38:     discoveredFiles: [],
+   39: 
+   40:     currentFilePath: "",
+   41:     currentFileContent: "",
+   42: 
+   43:     analysisRequests: [],
+   44:     testResults: [],
+   45: 
+   46:     changesMade: [],
+   47:     selectedTools: [],
+   48:     toolHistory: [],
+   49: 
+   50:     observations: [],
+   51:     decisionsMade: [],
+   52:     knownIssues: [],
+   53: 
+   54:     taskGoal: userRequest,
+   55: 
+   56:     currentPlanStep: 1,
+   57: 
+   58:     completedPlanSteps: [],
+   59:   };
+   60: }
+
+=====================================================================================
+FILE: src\agent\agentLoop.ts
+
+    1: import { AgentContext } from "./agentContext";
+    2: import { makeDecision } from "./decisionEngine";
+    3: import { executeTool } from "./toolExecutor";
+    4: import { analyzeFailure } from "./errorRecovery";
+    5: import {
+    6:   createRetryState,
+    7:   evaluateRetry
+    8: } from "./retryController";
+    9: import { askAI } from "../ai/modelManager";
+   10: import {
+   11:   loadAgentMemory,
+   12:   saveAgentMemory
+   13: } from "./agentMemory";
+   14: import {
+   15:   recordTaskHistory
+   16: } from "./taskHistory";
+   17: 
+   18: const MAX_AUTONOMOUS_STEPS = 10;
+   19: 
+   20: export async function runAgentLoop(
+   21:   context: AgentContext,
+   22:   model: "gemini" | "local" = "local"
+   23: ): Promise<string> {
+   24: 
+   25:   const recordHistory = (
+   26:     success: boolean,
+   27:     result: string
+   28:   ): void => {
+   29:     recordTaskHistory(
+   30:       context.projectPath,
+   31:       context.userRequest,
+   32:       success,
+   33:       context.changesMade,
+   34:       result
+   35:     );
+   36:   };
+   37: 
+   38:   console.log("\n================================");
+   39:   console.log("          AGENT LOOP");
+   40:   console.log("================================");
+   41: 
+   42:   // ============================================
+   43:   // LOAD PREVIOUS AGENT MEMORY
+   44:   // ============================================
+   45: 
+   46:   const previousMemory =
+   47:     loadAgentMemory(context.projectPath);
+   48: 
+   49:   if (
+   50:     previousMemory.observations ||
+   51:     previousMemory.decisionsMade ||
+   52:     previousMemory.knownIssues ||
+   53:     previousMemory.changesMade
+   54:   ) {
+   55: 
+   56:     context.observations.push(
+   57:       ...(previousMemory.observations ?? [])
+   58:     );
+   59: 
+   60:     context.decisionsMade.push(
+   61:       ...(previousMemory.decisionsMade ?? [])
+   62:     );
+   63: 
+   64:     context.knownIssues.push(
+   65:       ...(previousMemory.knownIssues ?? [])
+   66:     );
+   67: 
+   68:     context.changesMade.push(
+   69:       ...(previousMemory.changesMade ?? [])
+   70:     );
+   71: 
+   72:     context.observations.push(
+   73:       "Previous agent memory loaded successfully."
+   74:     );
+   75: 
+   76:     console.log(
+   77:       "\n=== AGENT MEMORY LOADED ==="
+   78:     );
+   79: 
+   80:     console.log(
+   81:       `Previous observations: ${
+   82:         previousMemory.observations?.length ?? 0
+   83:       }`
+   84:     );
+   85: 
+   86:     console.log(
+   87:       `Previous decisions: ${
+   88:         previousMemory.decisionsMade?.length ?? 0
+   89:       }`
+   90:     );
+   91: 
+   92:     console.log(
+   93:       `Previous known issues: ${
+   94:         previousMemory.knownIssues?.length ?? 0
+   95:       }`
+   96:     );
+   97: 
+   98:     console.log(
+   99:       `Previous changes: ${
+  100:         previousMemory.changesMade?.length ?? 0
+  101:       }`
+  102:     );
+  103:   }
+  104: 
+  105:   // ============================================
+  106:   // CREATE AGENT PLAN
+  107:   // ============================================
+  108: 
+  109:   if (
+  110:     context.analysisRequests.length === 0
+  111:   ) {
+  112: 
+  113:     const plan = await askAI(
+  114:       model,
+  115:       {
+  116:         goal: context.taskGoal,
+  117:         createdAt: new Date()
+  118:       }
+  119:     );
+  120: 
+  121:     context.analysisRequests =
+  122:       plan.map(
+  123:         (planStep) =>
+  124:           planStep.description
+  125:       );
+  126:   }
+  127: 
+  128:   console.log("\n=== AGENT PLAN ===");
+  129: 
+  130:   context.analysisRequests.forEach(
+  131:     (planStep, index) => {
+  132:       console.log(
+  133:         `${index + 1}. ${planStep}`
+  134:       );
+  135:     }
+  136:   );
+  137: 
+  138:   // ============================================
+  139:   // RETRY STATE
+  140:   // ============================================
+  141: 
+  142:   const retryState =
+  143:     createRetryState();
+  144: 
+  145:   // ============================================
+  146:   // AGENT LOOP
+  147:   // ============================================
+  148: 
+  149:   for (
+  150:     let step = 1;
+  151:     step <= MAX_AUTONOMOUS_STEPS;
+  152:     step++
+  153:   ) {
+  154: 
+  155:     // ==========================================
+  156:     // CURRENT PLAN STEP
+  157:     // ==========================================
+  158: 
+  159:     if (context.completedPlanSteps.length > 0) {
+  160:       let nextPlanStep = 1;
+  161: 
+  162:       while (
+  163:         nextPlanStep <= context.analysisRequests.length &&
+  164:         context.completedPlanSteps.includes(nextPlanStep)
+  165:       ) {
+  166:         nextPlanStep++;
+  167:       }
+  168: 
+  169:       if (nextPlanStep <= context.analysisRequests.length) {
+  170:         context.currentPlanStep = nextPlanStep;
+  171:       }
+  172:     }
+  173: 
+  174:     console.log(
+  175:       `\n=== AGENT STEP ${step} ===`
+  176:     );
+  177: 
+  178:     console.log(
+  179:       `Current Plan Step: ${
+  180:         context.currentPlanStep
+  181:       }`
+  182:     );
+  183: 
+  184:     console.log(
+  185:       `Plan: ${
+  186:         context.analysisRequests[
+  187:           context.currentPlanStep - 1
+  188:         ]
+  189:       }`
+  190:     );
+  191: 
+  192:     // ==========================================
+  193:     // MAKE DECISION
+  194:     // ==========================================
+  195: 
+  196:     const decision =
+  197:       makeDecision(context);
+  198: 
+  199:     context.decisionsMade.push(
+  200:       `Plan step ${context.currentPlanStep}: ${decision.decision} -> ${decision.tool}`
+  201:     );
+  202: 
+  203:     console.log(
+  204:       `Decision: ${decision.decision}`
+  205:     );
+  206: 
+  207:     console.log(
+  208:       `Reasoning: ${decision.reasoning}`
+  209:     );
+  210: 
+  211:     console.log(
+  212:       `Next Action: ${decision.nextAction}`
+  213:     );
+  214: 
+  215:     console.log(
+  216:       `Tool: ${decision.tool}`
+  217:     );
+  218: 
+  219:     // ==========================================
+  220:     // FINISH
+  221:     // ==========================================
+  222: 
+  223:     if (
+  224:       decision.tool === "none"
+  225:     ) {
+  226: 
+  227:       recordHistory(
+  228:         true,
+  229:         decision.reasoning
+  230:       );
+  231: 
+  232:       saveAgentMemory(context);
+  233: 
+  234:       console.log(
+  235:         "\n=== AGENT MEMORY SAVED ==="
+  236:       );
+  237: 
+  238:       console.log(
+  239:         "\n=== AGENT LOOP COMPLETE ==="
+  240:       );
+
+=====================================================================================
+FILE: src\server\server.ts
+
+  500:       const rawResult = await runTests(projectPath);
+  501:       let result: unknown;
+  502: 
+  503:       try {
+  504:         result = JSON.parse(rawResult);
+  505:       } catch {
+  506:         return res.status(500).json({
+  507:           success: false,
+  508:           error: "The test runner returned an invalid response.",
+  509:         });
+  510:       }
+  511: 
+  512:       return res.json({ success: true, result });
+  513:     } catch (error) {
+  514:       console.error(
+  515:         "Project test request failed:",
+  516:         error instanceof Error ? error.message : "Unknown server error.",
+  517:       );
+  518:       return res.status(500).json({
+  519:         success: false,
+  520:         error: "Could not run project tests.",
+  521:       });
+  522:     }
+  523:   },
+  524: );
+  525: /* AI Agent */
+  526: app.post(
+  527:   "/api/agent",
+  528:   requireAuth,
+  529:   agentRateLimit,
+  530:   async (req: AuthenticatedRequest, res) => {
+  531:     try {
+  532:       const { task } = req.body ?? {};
+  533: 
+  534:       if (
+  535:         typeof task !== "string" ||
+  536:         task.trim().length === 0
+  537:       ) {
+  538:         return res.status(400).json({
+  539:           success: false,
+  540:           error: "A non-empty task is required.",
+  541:         });
+  542:       }
+  543: 
+  544:       if (task.length > MAX_TASK_LENGTH) {
+  545:         return res.status(400).json({
+  546:           success: false,
+  547:           error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+  548:         });
+  549:       }
+  550: 
+  551:       if (!req.userId) {
+  552:         return res.status(401).json({
+  553:           success: false,
+  554:           error: "Authentication required.",
+  555:         });
+  556:       }
+  557: 
+  558:       // Always select the workspace using the authenticated user.
+  559:       // Never trust a project path supplied by the browser.
+  560:       const projectPath = getUserWorkspace(req.userId);
+  561: 
+  562:       const conversationHistory = Array.isArray(req.body?.history)
+  563: 
+  564:         ? req.body.history
+  565: 
+  566:             .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+  567: 
+  568:               if (!item || typeof item !== "object") return false;
+  569: 
+  570:               const entry = item as { role?: unknown; content?: unknown };
+  571: 
+  572:               return (
+  573: 
+  574:                 (entry.role === "user" || entry.role === "assistant") &&
+  575: 
+  576:                 typeof entry.content === "string" &&
+  577: 
+  578:                 entry.content.length <= 4000
+  579: 
+  580:               );
+  581: 
+  582:             })
+  583: 
+  584:             .slice(-12)
+  585: 
+  586:         : [];
+  587: 
+  588:       const result = await runAgent(
+  589: 
+  590:         task.trim(),
+
+=====================================================================================
+FILE: src\web\app.js
+
+  960: async function sendTask() {
+  961:     const task = taskInput?.value.trim();
+  962: 
+  963:     if (!task) {
+  964:         if (fileInput?.files?.length) {
+  965:             await uploadSelectedFiles();
+  966:         } else {
+  967:             taskInput?.focus();
+  968:         }
+  969:         return;
+  970:     }
+  971:     const auth = getStoredAuth();
+  972: 
+  973:     if (!auth?.token) {
+  974:         addMessage(
+  975:             "Please log in before using the LORVYA.",
+  976:             "agent"
+  977:         );
+  978: 
+  979:         setAuthMode("login");
+  980:         openAccountModal();
+  981:         return;
+  982:     }
+  983: 
+  984:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+  985: 
+  986:     window.lorvyaCurrentTask = task;
+  987:     addMessage(task, "user");
+  988: 
+  989:     if (taskInput) taskInput.value = "";
+  990: 
+  991:     if (sendButton) {
+  992:         sendButton.disabled = true;
+  993:         sendButton.setAttribute("aria-label", "Sending message");
+  994:         sendButton.classList.add("is-loading");
+  995:     }
+  996: 
+  997:     const startedAt = Date.now();
+  998:     let requestSucceeded = false;
+  999:     const activity = document.createElement("div");
+ 1000:     activity.className = "task-activity";
+ 1001:     activity.textContent = "WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦";
+ 1002:     if (chat) chat.appendChild(activity);
+ 1003: 
+ 1004:     const activityTimer = window.setInterval(() => {
+ 1005:         const seconds = Math.floor((Date.now() - startedAt) / 1000);
+ 1006:         activity.textContent = `WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ ${seconds}s`;
+ 1007:     }, 1000);
+ 1008: 
+ 1009:     try {
+ 1010:         const response = await fetch("/api/agent", {
+ 1011:             method: "POST",
+ 1012:             headers: {
+ 1013:                 "Content-Type": "application/json",
+ 1014:                 Authorization: `Bearer ${auth.token}`
+ 1015:             },
+ 1016:             body: JSON.stringify({ task, history: conversationHistory })
+ 1017:         });
+ 1018: 
+ 1019:         let data;
+ 1020: 
+ 1021:         try {
+ 1022:             data = await response.json();
+ 1023:         } catch {
+ 1024:             throw new Error("The server returned an invalid response.");
+ 1025:         }
+ 1026: 
+ 1027:         if (response.status === 401) {
+ 1028:             localStorage.removeItem("authToken");
+ 1029:             localStorage.removeItem("authUser");
+ 1030: 
+ 1031:             updateAccountUI();
+ 1032:             updateProfileMenu();
+ 1033:             updateProfileModal();
+ 1034: 
+ 1035:             addMessage(
+ 1036:                 "Your session has expired. Please log in again.",
+ 1037:                 "agent"
+ 1038:             );
+ 1039: 
+ 1040:             setAuthMode("login");
+ 1041:             openAccountModal();
+ 1042:             return;
+ 1043:         }
+ 1044: 
+ 1045:         if (!response.ok) {
+ 1046:             throw new Error(data.error || "Request failed.");
+ 1047:         }
+ 1048: 
+ 1049:         const result = formatAgentResult(data.result);
+ 1050:         addMessage(result, "agent");
+ 1051:         const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+ 1052:         if (previewMatch) {
+ 1053:             window.lorvyaLatestGeneratedAppId = previewMatch[1];
+ 1054:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+ 1055:                 detail: { appId: previewMatch[1] }
+ 1056:             }));
+ 1057:         }
+ 1058:         window.lorvyaFullConversationMessages.push(
+ 1059:             { role: "user", content: task },
+ 1060:             { role: "assistant", content: result }
+ 1061:         );
+ 1062: 
+ 1063:         const conversationText = window.lorvyaFullConversationMessages
+ 1064:             .map((message) => message.content)
+ 1065:             .join("\n");
+ 1066: 
+ 1067:         const restoredMatch = conversationText.match(
+ 1068:             /Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i
+ 1069:         );
+ 1070: 
+ 1071:         const latestAppId = previewMatch
+ 1072:             ? previewMatch[1]
+ 1073:             : (restoredMatch ? restoredMatch[1] : null);
+ 1074: 
+ 1075:         window.lorvyaLatestGeneratedAppId = latestAppId;
+ 1076: 
+ 1077:         if (!previewMatch) {
+ 1078:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+ 1079:                 detail: { appId: latestAppId }
+ 1080:             }));
+ 1081:         }
+ 1082: 
+ 1083:         window.lorvyaConversationHistory =
+ 1084:             window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+ 1085:                 role: message.role,
+
+=====================================================================================
+FILE: tests\toolExecutor.test.ts
+
+    1: import { afterEach, describe, expect, it, vi } from "vitest";
+    2: 
+    3: const mocks = vi.hoisted(() => ({
+    4:   scanProject: vi.fn(),
+    5:   readFile: vi.fn(),
+    6:   writeFile: vi.fn(),
+    7:   runCommand: vi.fn(),
+    8:   analyzeCodeFile: vi.fn(),
+    9:   runTests: vi.fn(),
+   10:   generateLocalFix: vi.fn(),
+   11: }));
+   12: 
+   13: vi.mock("../src/tools/projectScanner", () => ({
+   14:   scanProject: mocks.scanProject,
+   15: }));
+   16: 
+   17: vi.mock("../src/tools/fileReader", () => ({
+   18:   readFile: mocks.readFile,
+   19: }));
+   20: 
+   21: vi.mock("../src/tools/fileEditor", () => ({
+   22:   writeFile: mocks.writeFile,
+   23: }));
+   24: 
+   25: vi.mock("../src/tools/commandRunner", () => ({
+   26:   runCommand: mocks.runCommand,
+   27: }));
+   28: 
+   29: vi.mock("../src/tools/codeAnalyzer", () => ({
+   30:   analyzeCodeFile: mocks.analyzeCodeFile,
+   31: }));
+   32: 
+   33: vi.mock("../src/tools/testRunner", () => ({
+   34:   runTests: mocks.runTests,
+   35: }));
+   36: 
+   37: vi.mock("../src/agent/aiFixer", () => ({
+   38:   generateLocalFix: mocks.generateLocalFix,
+   39: }));
+   40: 
+   41: import { executeTool } from "../src/agent/toolExecutor";
+   42: 
+   43: const projectPath = "F:\\Chrome\\files\\AI-Software-Engineer";
+   44: 
+   45: afterEach(() => {
+   46:   vi.clearAllMocks();
+   47: });
+   48: 
+   49: describe("Tool Executor - Safety", () => {
+   50:   it("rejects file access outside the project directory", async () => {
+   51:     await expect(
+   52:       executeTool("fileReader", projectPath, "..\\package.json"),
+   53:     ).rejects.toThrow(
+   54:       "File access outside the project directory is not allowed.",
+   55:     );
+   56:   });
+   57: 
+   58:   it("rejects unknown tools", async () => {
+   59:     await expect(
+   60:       executeTool("unknownTool", projectPath),
+   61:     ).rejects.toThrow("Unknown tool: unknownTool");
+   62:   });
+   63: 
+   64:   it("rejects file editing without agent context", async () => {
+   65:     await expect(
+   66:       executeTool("fileEditor", projectPath),
+   67:     ).rejects.toThrow("Agent context is required for file editing.");
+   68:   });
+   69: });
+   70: 
+   71: describe("Tool Executor - Tool Dispatch", () => {
+   72:   it("runs the project scanner and returns JSON", async () => {
+   73:     mocks.scanProject.mockResolvedValue({ files: ["package.json"] });
+   74: 
+   75:     const result = await executeTool("projectScanner", projectPath);
+   76: 
+   77:     expect(JSON.parse(result)).toEqual({ files: ["package.json"] });
+   78:     expect(mocks.scanProject).toHaveBeenCalledWith(projectPath);
+   79:   });
+   80: 
+   81:   it("reads package.json by default", async () => {
+   82:     mocks.readFile.mockResolvedValue('{"name":"lorvya"}');
+   83: 
+   84:     const result = await executeTool("fileReader", projectPath);
+   85: 
+   86:     expect(result).toBe('{"name":"lorvya"}');
+   87:     expect(mocks.readFile).toHaveBeenCalledWith(
+   88:       projectPath,
+   89:       `${projectPath}\\package.json`,
+   90:     );
+   91:   });
+   92: 
+   93:   it("rejects absolute paths outside the project", async () => {
+   94:     await expect(
+   95:       executeTool("fileReader", projectPath, "C:\\Windows\\win.ini"),
+   96:     ).rejects.toThrow(
+   97:       "File access outside the project directory is not allowed.",
+   98:     );
+   99: 
+  100:     expect(mocks.readFile).not.toHaveBeenCalled();
+  101:   });
+  102: 
+  103:   it("analyzes the default agent file", async () => {
+  104:     mocks.analyzeCodeFile.mockResolvedValue({ issues: [] });
+  105: 
+  106:     const result = await executeTool("codeAnalyzer", projectPath);
+  107: 
+  108:     expect(JSON.parse(result)).toEqual({ issues: [] });
+  109:     expect(mocks.analyzeCodeFile).toHaveBeenCalledWith(
+  110:       `${projectPath}\\src\\agent\\agent.ts`,
+  111:     );
+  112:   });
+  113: 
+  114:   it("requires a target file before editing", async () => {
+  115:     const context = {
+  116:       currentFilePath: "",
+  117:       currentFileContent: "",
+  118:       changesMade: [],
+  119:     } as any;
+  120: 
+  121:     await expect(
+  122:       executeTool("fileEditor", projectPath, undefined, context),
+  123:     ).rejects.toThrow("No target file is available for editing.");
+  124: 
+  125:     expect(mocks.writeFile).not.toHaveBeenCalled();
+  126:   });
+  127: 
+  128:   it("runs the command runner with the expected command", async () => {
+  129:     mocks.runCommand.mockResolvedValue("v24.20.0");
+  130: 
+  131:     const result = await executeTool("commandRunner", projectPath);
+  132: 
+  133:     expect(result).toBe("v24.20.0");
+  134:     expect(mocks.runCommand).toHaveBeenCalledWith(
+  135:       "node --version",
+  136:       projectPath,
+  137:     );
+  138:   });
+  139: 
+  140:   it("runs tests and records results in the agent context", async () => {
+  141:     mocks.runTests.mockResolvedValue("All tests passed");
+  142:     const context = { testResults: [] } as any;
+  143: 
+  144:     const result = await executeTool(
+  145:       "testRunner",
+  146:       projectPath,
+  147:       undefined,
+  148:       context,
+  149:     );
+  150: 
+  151:     expect(result).toBe("All tests passed");
+  152:     expect(context.testResults).toEqual(["All tests passed"]);
+  153:   });
+  154: 
+  155:   it("returns a report when context is available", async () => {
+  156:     const context = {
+  157:       userRequest: "Fix a bug",
+  158:       taskGoal: "Pass tests",
+  159:       discoveredFiles: [],
+  160:       currentFilePath: "src/agent/agent.ts",
+  161:       selectedTools: [],
+  162:       toolHistory: [],
+  163:       changesMade: [],
+  164:       testResults: [],
+  165:       observations: [],
+  166:       decisionsMade: [],
+  167:       knownIssues: [],
+  168:       currentPlanStep: 0,
+  169:       completedPlanSteps: [],
+  170:     };
+  171: 
+  172:     const result = JSON.parse(
+  173:       await executeTool("report", projectPath, undefined, context as any),
+  174:     );
+  175: 
+  176:     expect(result.task).toBe("Fix a bug");
+  177:     expect(result.taskGoal).toBe("Pass tests");
+  178:     expect(result.currentFile).toBe("src/agent/agent.ts");
+  179:   });
+  180: 
+  181:   it("returns a message when a report has no context", async () => {
+  182:     await expect(
+  183:       executeTool("report", projectPath),
+  184:     ).resolves.toBe("No agent context available.");
+  185:   });
+  186: });
+
+=====================================================================================
+FILE: tests\server.test.ts
+
+    1: 
+    2: import { afterEach, describe, expect, it, vi } from "vitest";
+    3: import request from "supertest";
+    4: 
+    5: vi.mock("../src/agent/agent", () => ({
+    6:   runAgent: vi.fn().mockResolvedValue("Agent test result"),
+    7: }));
+    8: 
+    9: vi.mock("../src/server/workspaceManager", () => ({
+   10:   getUserWorkspace: vi.fn((userId: string) =>
+   11:     `C:/test-workspaces/${userId}`
+   12:   ),
+   13: }));
+   14: 
+   15: import app from "../src/server/server";
+   16: import { runAgent } from "../src/agent/agent";
+   17: import { getUserWorkspace } from "../src/server/workspaceManager";
+   18: import { createSession, deleteSession } from "../src/auth/authSession";
+   19: 
+   20: describe("Real API server", () => {
+   21:   const tokens: string[] = [];
+   22: 
+   23:   afterEach(() => {
+   24:     vi.clearAllMocks();
+   25: 
+   26:     for (const token of tokens.splice(0)) {
+   27:       deleteSession(token);
+   28:     }
+   29:   });
+   30: 
+   31:   it("returns a healthy status", async () => {
+   32:     const response = await request(app).get("/api/health");
+   33: 
+   34:     expect(response.status).toBe(200);
+   35:     expect(response.body.status).toBe("ok");
+   36:   });
+   37: 
+   38:   it("rejects an unauthenticated agent request", async () => {
+   39:     const response = await request(app)
+   40:       .post("/api/agent")
+   41:       .send({ task: "Analyze the project." });
+   42: 
+   43:     expect(response.status).toBe(401);
+   44:     expect(runAgent).not.toHaveBeenCalled();
+   45:   });
+   46: 
+   47:   it("rejects an invalid session token", async () => {
+   48:     const response = await request(app)
+   49:       .post("/api/agent")
+   50:       .set("Authorization", "Bearer invalid-token")
+   51:       .send({ task: "Analyze the project." });
+   52: 
+   53:     expect(response.status).toBe(401);
+   54:     expect(runAgent).not.toHaveBeenCalled();
+   55:   });
+   56: 
+   57:   it("rejects an empty task for an authenticated user", async () => {
+   58:     const userId = "11111111-1111-4111-8111-111111111111";
+   59:     const token = createSession(userId);
+   60:     tokens.push(token);
+   61: 
+   62:     const response = await request(app)
+   63:       .post("/api/agent")
+   64:       .set("Authorization", `Bearer ${token}`)
+   65:       .send({ task: "   " });
+   66: 
+   67:     expect(response.status).toBe(400);
+   68:     expect(runAgent).not.toHaveBeenCalled();
+   69:   });
+   70: 
+   71:   it("uses the authenticated user's workspace, not a client-supplied path", async () => {
+   72:     const userId = "22222222-2222-4222-8222-222222222222";
+   73:     const token = createSession(userId);
+   74:     tokens.push(token);
+   75: 
+   76:     const response = await request(app)
+   77:       .post("/api/agent")
+   78:       .set("Authorization", `Bearer ${token}`)
+   79:       .send({
+   80:         task: "Analyze the project.",
+   81:         projectPath: "C:/another-users-private-files",
+   82:       });
+   83: 
+   84:     expect(response.status).toBe(200);
+   85:     expect(getUserWorkspace).toHaveBeenCalledWith(userId);
+   86:     expect(runAgent).toHaveBeenCalledWith(
+   87:       "Analyze the project.",
+   88:       `C:/test-workspaces/${userId}`,
+   89:       []
+   90:     );
+   91:   });
+   92: 
+   93:   it("assigns separate workspaces to different authenticated users", async () => {
+   94:     const userA = "33333333-3333-4333-8333-333333333333";
+   95:     const userB = "44444444-4444-4444-8444-444444444444";
+   96: 
+   97:     const tokenA = createSession(userA);
+   98:     const tokenB = createSession(userB);
+   99:     tokens.push(tokenA, tokenB);
+  100: 
+  101:     await request(app)
+  102:       .post("/api/agent")
+  103:       .set("Authorization", `Bearer ${tokenA}`)
+  104:       .send({ task: "Analyze project A." });
+  105: 
+  106:     await request(app)
+  107:       .post("/api/agent")
+  108:       .set("Authorization", `Bearer ${tokenB}`)
+  109:       .send({ task: "Analyze project B." });
+  110: 
+  111:     expect(getUserWorkspace).toHaveBeenNthCalledWith(1, userA);
+  112:     expect(getUserWorkspace).toHaveBeenNthCalledWith(2, userB);
+  113:   });
+  114: 
+  115:   it("rejects an unauthenticated preview request", async () => {
+  116:     const response = await request(app)
+  117:       .get("/api/preview/app-2026-10-28T13-58-54-975Z/index.html");
+  118: 
+  119:     expect(response.status).toBe(401);
+  120:   });
+  121: });
+
+END — NO SOURCE FILES MODIFIED
+No commits, cleanup, or credential access.

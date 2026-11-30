@@ -123,6 +123,24 @@ export async function executeTool(
           fix.filePath
         );
 
+      if (!context.requestApproval) {
+        throw new Error("File edit blocked: approval service unavailable.");
+      }
+
+      const approved = await context.requestApproval({
+        title: "Approve code modification",
+        description: fix.explanation,
+        files: [{
+          path: safeFixPath,
+          before: context.currentFileContent,
+          after: fix.fixedCode
+        }]
+      });
+
+      if (!approved) {
+        throw new Error("File edit rejected or approval expired. No changes written.");
+      }
+
       const result =
         writeFile(
           projectPath,

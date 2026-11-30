@@ -85,7 +85,9 @@ describe("Real API server", () => {
     expect(getUserWorkspace).toHaveBeenCalledWith(userId);
     expect(runAgent).toHaveBeenCalledWith(
       "Analyze the project.",
-      `C:/test-workspaces/${userId}`
+      `C:/test-workspaces/${userId}`,
+      [],
+      expect.any(Function)
     );
   });
 
@@ -109,5 +111,12 @@ describe("Real API server", () => {
 
     expect(getUserWorkspace).toHaveBeenNthCalledWith(1, userA);
     expect(getUserWorkspace).toHaveBeenNthCalledWith(2, userB);
+  });
+
+  it("rejects an unauthenticated preview request", async () => {
+    const response = await request(app)
+      .get("/api/preview/app-2026-10-28T13-58-54-975Z/index.html");
+
+    expect(response.status).toBe(401);
   });
 });

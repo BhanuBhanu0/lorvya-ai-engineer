@@ -12,15 +12,24 @@ export function parsePlan(planText: string): PlanStep[] {
   const steps: PlanStep[] = [];
 
   for (const line of lines) {
-    const match = line.match(/^(\d+)[.)]\s*(.+)$/);
+    const numberedLine = line.match(/^(\d+)[.)](?:\s*(.*))$/);
 
-    if (!match) {
+    if (!numberedLine) {
       continue;
     }
 
+    const stepNumber = Number(numberedLine[1]);
+    const description = numberedLine[2].trim();
+
+    if (!description) {
+      throw new Error(
+        "Plan steps must have non-empty descriptions."
+      );
+    }
+
     steps.push({
-      step: Number(match[1]),
-      description: match[2].trim(),
+      step: stepNumber,
+      description,
     });
   }
 
@@ -28,6 +37,14 @@ export function parsePlan(planText: string): PlanStep[] {
     throw new Error(
       "Could not parse the AI-generated plan."
     );
+  }
+
+  for (let index = 0; index < steps.length; index++) {
+    if (steps[index].step !== index + 1) {
+      throw new Error(
+        "Plan steps must be numbered consecutively starting at 1."
+      );
+    }
   }
 
   console.log(

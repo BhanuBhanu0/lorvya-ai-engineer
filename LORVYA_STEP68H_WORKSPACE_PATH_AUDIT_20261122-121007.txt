@@ -1,0 +1,795 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261122121007
+Username: DESKTOP-ABHG9BF\keerthana bhanu
+RunAs User: DESKTOP-ABHG9BF\keerthana bhanu
+Configuration Name: 
+Machine: DESKTOP-ABHG9BF (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "f:\Chrome\Microsoft VS Code\8a14f0cc1b\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 21136
+PSVersion: 5.1.19041.7844
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.7844
+BuildVersion: 10.0.19041.7844
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is F:\Chrome\files\AI-Software-Engineer\LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121007.txt
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+]633;D]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Write-Host "`n===== 1. APP GENERATOR CALL SITES =====" -ForegroundColor Cyan
+
+===== 1. APP GENERATOR CALL SITES =====
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Get-ChildItem (Join-Path $root "src") -Recurse -File -Include *.ts,*.js |
+    Select-String -Pattern "createWebApp|appCreator|projectRoot" -Context 3,5
+
+  src\agent\agent.ts:11:import { executeTool } from "./toolExecutor";
+  src\agent\agent.ts:12:import { getBasicReply } from "./conversation";
+  src\agent\agent.ts:13:import { askGemini } from "../ai/gemini";
+> src\agent\agent.ts:14:import { createWebApp, isAppCreationTask } from "./appCreator";
+  src\agent\agent.ts:15:
+  src\agent\agent.ts:16:function chooseTargetFile(
+  src\agent\agent.ts:17:  context: AgentContext,
+  src\agent\agent.ts:18:  task: string
+  src\agent\agent.ts:19:): string | undefined {
+  src\agent\agent.ts:178:      throw new Error("Project path must be an existing directory.");
+  src\agent\agent.ts:179:    }
+  src\agent\agent.ts:180:    console.log("\n=== LORVYA WEB APP CREATION ===");
+> src\agent\agent.ts:181:    return await createWebApp(task, projectPath);
+  src\agent\agent.ts:182:  }
+  src\agent\agent.ts:183:  // General questions use Gemini directly instead of project tools.
+  src\agent\agent.ts:184:  if (!isEngineeringTask(task)) {
+  src\agent\agent.ts:185:    console.log("\n=== LORVYA GENERAL CHAT ===");
+  src\agent\agent.ts:186:
+  src\agent\appCreator.ts:70:  return files as GeneratedFile[];
+  src\agent\appCreator.ts:71:}
+  src\agent\appCreator.ts:72:
+> src\agent\appCreator.ts:73:export async function createWebApp(
+  src\agent\appCreator.ts:74:  task: string,
+  src\agent\appCreator.ts:75:  projectPath: string,
+  src\agent\appCreator.ts:76:): Promise<string> {
+> src\agent\appCreator.ts:77:  const projectRoot = path.resolve(projectPath);
+  src\agent\appCreator.ts:78:
+> src\agent\appCreator.ts:79:  if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory())
+{
+  src\agent\appCreator.ts:80:    throw new Error("The selected project directory does not exist.");
+  src\agent\appCreator.ts:81:  }
+  src\agent\appCreator.ts:82:
+  src\agent\appCreator.ts:83:  const prompt = [
+  src\agent\appCreator.ts:84:    "You are LORVYA AI, an expert web application developer.",
+  src\agent\appCreator.ts:156:  }
+  src\agent\appCreator.ts:157:
+  src\agent\appCreator.ts:158:
+> src\agent\appCreator.ts:159:  const outputRoot = path.resolve(projectRoot, "generated-apps");
+  src\agent\appCreator.ts:160:  if (
+> src\agent\appCreator.ts:161:    outputRoot === projectRoot ||
+> src\agent\appCreator.ts:162:    !outputRoot.startsWith(projectRoot + path.sep)
+  src\agent\appCreator.ts:163:  ) {
+  src\agent\appCreator.ts:164:    throw new Error("Generated app directory failed the safety check.");
+  src\agent\appCreator.ts:165:  }
+  src\agent\appCreator.ts:166:
+  src\agent\appCreator.ts:167:  fs.mkdirSync(outputRoot, { recursive: true });
+  src\server\server.ts:208:      });
+  src\server\server.ts:209:    }
+  src\server\server.ts:210:
+> src\server\server.ts:211:    const projectRoot = fs.realpathSync(path.resolve(process.cwd()));
+> src\server\server.ts:212:    const targetPath = path.resolve(projectRoot, ...parts);
+> src\server\server.ts:213:    const relativePath = path.relative(projectRoot, targetPath);
+  src\server\server.ts:214:
+  src\server\server.ts:215:    if (
+  src\server\server.ts:216:      !relativePath ||
+  src\server\server.ts:217:      relativePath === ".." ||
+  src\server\server.ts:218:      relativePath.startsWith(".." + path.sep) ||
+  src\server\server.ts:224:      });
+  src\server\server.ts:225:    }
+  src\server\server.ts:226:
+> src\server\server.ts:227:    let currentPath = projectRoot;
+  src\server\server.ts:228:
+  src\server\server.ts:229:    for (const part of parts) {
+  src\server\server.ts:230:      currentPath = path.join(currentPath, part);
+  src\server\server.ts:231:
+  src\server\server.ts:232:      if (!fs.existsSync(currentPath)) {
+
+
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+]633;D]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Write-Host "`n===== 2. WORKSPACE MANAGER =====" -ForegroundColor Cyan
+
+===== 2. WORKSPACE MANAGER =====
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) $workspaceManager = Join-Path $root "src\server\workspaceManager.ts"
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) if (Test-Path $workspaceManager) {
+    Get-Content $workspaceManager
+} else {
+    Write-Host "workspaceManager.ts not found at expected path."
+}
+
+import fs from "node:fs";
+import path from "node:path";
+
+const workspaceRoot = path.resolve(
+  process.env.WORKSPACE_ROOT ??
+    path.join(process.cwd(), "workspaces")
+);
+
+function validateUserId(userId: string): void {
+  if (
+    typeof userId !== "string" ||
+    !/^[a-f0-9-]{36}$/i.test(userId)
+  ) {
+    throw new Error("Invalid authenticated user ID.");
+  }
+}
+
+export function getUserWorkspace(userId: string): string {
+  validateUserId(userId);
+
+  fs.mkdirSync(workspaceRoot, {
+    recursive: true,
+  });
+
+  const resolvedRoot = fs.realpathSync(workspaceRoot);
+  const workspacePath = path.resolve(resolvedRoot, userId);
+
+  if (
+    path.dirname(workspacePath) !== resolvedRoot ||
+    workspacePath === resolvedRoot
+  ) {
+    throw new Error("Invalid workspace path.");
+  }
+
+  if (fs.existsSync(workspacePath)) {
+    const stats = fs.lstatSync(workspacePath);
+
+    if (stats.isSymbolicLink() || !stats.isDirectory()) {
+      throw new Error("Workspace must be a real directory.");
+    }
+
+    const actualPath = fs.realpathSync(workspacePath);
+
+    if (path.dirname(actualPath) !== resolvedRoot) {
+      throw new Error("Workspace path is outside the workspace root.");
+    }
+  } else {
+    fs.mkdirSync(workspacePath);
+  }
+
+  return workspacePath;
+}
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+]633;D]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Write-Host "`n===== 3. COMPLETE APP CREATOR =====" -ForegroundColor Cyan
+
+===== 3. COMPLETE APP CREATOR =====
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) $creator = Join-Path $root "src\agent\appCreator.ts"
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Get-Content $creator
+import fs from "node:fs";
+import path from "node:path";
+import { askGemini } from "../ai/gemini";
+
+export function isAppCreationTask(task: string): boolean {
+  const text = task.toLowerCase();
+  const asksToCreate =
+    /\b(create|build|make|generate|develop)\b/.test(text);
+  const namesAnApp =
+    /\b(app|application|website|web site|webpage|calculator|game)\b/.test(text);
+
+  return asksToCreate && namesAnApp;
+}
+
+interface GeneratedFile {
+  path: string;
+  content: string;
+}
+
+function parseGeneratedFiles(response: string): GeneratedFile[] {
+  const cleaned = response
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    throw new Error("Gemini did not return valid JSON for the app files.");
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !("files" in parsed) ||
+    !Array.isArray((parsed as { files: unknown }).files)
+  ) {
+    throw new Error('Gemini response must contain a "files" array.');
+  }
+
+  const files = (parsed as { files: unknown[] }).files;
+  const allowed = new Set(["index.html", "style.css", "script.js"]);
+  const seen = new Set<string>();
+
+  for (const item of files) {
+    if (!item || typeof item !== "object") {
+      throw new Error("Gemini returned an invalid file entry.");
+    }
+
+    const candidate = item as Record<string, unknown>;
+    if (
+      typeof candidate.path !== "string" ||
+      typeof candidate.content !== "string" ||
+      !allowed.has(candidate.path) ||
+      seen.has(candidate.path)
+    ) {
+      throw new Error("Only unique index.html, style.css, and script.js files are allowed.");
+    }
+
+    seen.add(candidate.path);
+  }
+
+  for (const required of allowed) {
+    if (!seen.has(required)) {
+      throw new Error(`Gemini omitted the required file: ${required}`);
+    }
+  }
+
+  return files as GeneratedFile[];
+}
+
+export async function createWebApp(
+  task: string,
+  projectPath: string,
+): Promise<string> {
+  const projectRoot = path.resolve(projectPath);
+
+  if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+    throw new Error("The selected project directory does not exist.");
+  }
+
+  const prompt = [
+    "You are LORVYA AI, an expert web application developer.",
+    "Create a complete, polished, responsive web app for this request:",
+    task,
+    "",
+    "Return ONLY valid JSON with this exact shape:",
+    '{"files":[{"path":"index.html","content":"..."},{"path":"style.css","content":"..."},{"path":"script.js","content":"..."}]}',
+    "Include all three files. Use plain HTML, CSS, and browser JavaScript.",
+    "Link style.css and script.js correctly from index.html.",
+    "Do not use markdown fences, explanations, additional filenames, or external dependencies.",
+    "Make the app functional, accessible, responsive, and visually polished.",
+  ].join("\n");
+
+  let files: GeneratedFile[];
+  try {
+    const response = await askGemini(prompt);
+    files = parseGeneratedFiles(response);
+  } catch (error) {
+    const isCalculator =
+      /\bcalculator\b/i.test(task) &&
+      /\b(create|build|make|generate|develop)\b/i.test(task);
+    if (!isCalculator) throw error;
+
+    console.warn("Gemini failed; using built-in calculator fallback.");
+    files = [
+      {
+        path: "index.html",
+        content: `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LORVYA Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="calculator">
+<h1>LORVYA Calculator</h1>
+<output id="display" aria-live="polite">0</output>
+<div class="keys">
+<button data-action="clear">AC</button><button data-action="delete">DEL</button><button data-op="/">Ã·</button><button data-op="*">Ã—</button>
+<button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="-">âˆ’</button>
+<button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="+">+</button>
+<button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button data-action="equals">=</button>
+<button data-digit="0" class="zero">0</button><button data-digit=".">.</button>
+</div></main><script src="script.js"></script>
+</body></html>`,
+      },
+      {
+        path: "style.css",
+        content: `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#101426;color:#f5f7ff;font-family:system-ui,sans-serif}.calculator{width:min(100%,360px);padding:24px;border-radius:24px;background:#1b2238;box-shadow:0 20px 60px #0007}h1{font-size:1.4rem}output{display:block;overflow-wrap:anywhere;text-align:right;padding:20px 8px;margin-bottom:16px;border-radius:12px;background:#0c1120;font-size:2rem;min-height:76px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}button{min-height:54px;border:0;border-radius:12px;cursor:pointer;background:#303a57;color:white;font-size:1.1rem}button:focus-visible{outline:3px solid #b4a4ff}button[data-op],button[data-action=equals]{background:#7549ef}.zero{grid-column:span 2}`,
+      },
+      {
+        path: "script.js",
+        content: `const display=document.querySelector("#display");
+let current="0",stored=null,operation=null,resetNext=false;
+function show(){display.textContent=current}
+function calculate(a,op,b){if(op==="+")return a+b;if(op==="-")return a-b;if(op==="*")return a*b;if(op==="/"){if(b===0)throw Error("Cannot divide by zero");return a/b}return b}
+document.querySelector(".keys").addEventListener("click",event=>{
+const button=event.target.closest("button");if(!button)return;
+if(button.dataset.action==="clear"){current="0";stored=null;operation=null;resetNext=false}
+else if(button.dataset.action==="delete"){current=current.length>1?current.slice(0,-1):"0"}
+else if(button.dataset.digit!==undefined){const digit=button.dataset.digit;
+if(resetNext){current=digit==="."?"0.":digit;resetNext=false}
+else if(digit==="."&&current.includes("."))return;
+else if(current==="0"&&digit!==".")current=digit;
+else if(current.length<16)current+=digit}
+else if(button.dataset.op){if(operation&&stored!==null&&!resetNext){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message;stored=null;operation=null;show();return}}
+stored=Number(current);operation=button.dataset.op;resetNext=true}
+else if(button.dataset.action==="equals"&&operation&&stored!==null){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message}stored=null;operation=null;resetNext=true}
+show()});`,
+      },
+    ];
+  }
+
+
+  const outputRoot = path.resolve(projectRoot, "generated-apps");
+  if (
+    outputRoot === projectRoot ||
+    !outputRoot.startsWith(projectRoot + path.sep)
+  ) {
+    throw new Error("Generated app directory failed the safety check.");
+  }
+
+  fs.mkdirSync(outputRoot, { recursive: true });
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const appDirectory = path.resolve(outputRoot, `app-${stamp}`);
+
+  if (!appDirectory.startsWith(outputRoot + path.sep)) {
+    throw new Error("Generated app path failed the safety check.");
+  }
+
+  fs.mkdirSync(appDirectory, { recursive: false });
+
+  const written: string[] = [];
+  for (const file of files) {
+    const destination = path.resolve(appDirectory, file.path);
+    if (path.dirname(destination) !== appDirectory) {
+      throw new Error("Generated file path failed the safety check.");
+    }
+
+    fs.writeFileSync(destination, file.content, {
+      encoding: "utf8",
+      flag: "wx",
+    });
+    written.push(file.path);
+  }
+
+  return [
+    "Web app created successfully.",
+    `Location: ${appDirectory}`,
+    `Files: ${written.join(", ")}`,
+    "Open index.html in a browser to preview the app.",
+  ].join("\n");
+}
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+]633;D]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Write-Host "`n===== 4. COMPLETE PREVIEW ROUTE =====" -ForegroundColor Cyan
+
+===== 4. COMPLETE PREVIEW ROUTE =====
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) $server = Join-Path $root "src\server\server.ts"
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) $serverLines = Get-Content $server
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) $start = 619
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) $end = [Math]::Min(715, $serverLines.Count)
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) for ($i = $start; $i -le $end; $i++) {
+    "{0,4}: {1}" -f $i, $serverLines[$i - 1]
+}
+ 619: /* Authenticated, workspace-isolated generated-app preview files */
+ 620: app.get(
+ 621:   "/api/preview/:appId/:filename",
+ 622:   requireAuth,
+ 623:   (req: AuthenticatedRequest, res) => {
+ 624:     try {
+ 625:       const userId = req.userId;
+ 626:       const appId = String(req.params.appId ?? "");
+ 627:       const filename = String(req.params.filename ?? "");
+ 628:
+ 629:       if (!userId) {
+ 630:         res.status(401).json({ error: "Authentication required." });
+ 631:         return;
+ 632:       }
+ 633:
+ 634:       if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+ 635:         res.status(400).json({ error: "Invalid app ID." });
+ 636:         return;
+ 637:       }
+ 638:
+ 639:       const contentTypes: Record<string, string> = {
+ 640:         "index.html": "text/html; charset=utf-8",
+ 641:         "style.css": "text/css; charset=utf-8",
+ 642:         "script.js": "text/javascript; charset=utf-8",
+ 643:       };
+ 644:
+ 645:       if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+ 646:         res.status(400).json({ error: "Unsupported preview filename." });
+ 647:         return;
+ 648:       }
+ 649:
+ 650:       const workspace = getUserWorkspace(userId);
+ 651:       const workspaceReal = fs.realpathSync(workspace);
+ 652:       const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+ 653:
+ 654:       if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+ 655:         res.status(404).json({ error: "Generated app not found." });
+ 656:         return;
+ 657:       }
+ 658:
+ 659:       const generatedReal = fs.realpathSync(generatedRoot);
+ 660:       if (path.dirname(generatedReal) !== workspaceReal) {
+ 661:         res.status(403).json({ error: "Preview path rejected." });
+ 662:         return;
+ 663:       }
+ 664:
+ 665:       const appDirectory = path.resolve(generatedReal, appId);
+ 666:       if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+ 667:         res.status(404).json({ error: "Generated app not found." });
+ 668:         return;
+ 669:       }
+ 670:
+ 671:       const appStats = fs.lstatSync(appDirectory);
+ 672:       if (appStats.isSymbolicLink() || !appStats.isDirectory()) {
+ 673:         res.status(403).json({ error: "Preview path rejected." });
+ 674:         return;
+ 675:       }
+ 676:
+ 677:       const appReal = fs.realpathSync(appDirectory);
+ 678:       if (path.dirname(appReal) !== generatedReal) {
+ 679:         res.status(403).json({ error: "Preview path rejected." });
+ 680:         return;
+ 681:       }
+ 682:
+ 683:       const filePath = path.resolve(appReal, filename);
+ 684:       if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+ 685:         res.status(404).json({ error: "Preview file not found." });
+ 686:         return;
+ 687:       }
+ 688:
+ 689:       const fileStats = fs.lstatSync(filePath);
+ 690:       if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+ 691:         res.status(403).json({ error: "Preview file rejected." });
+ 692:         return;
+ 693:       }
+ 694:
+ 695:       const fileReal = fs.realpathSync(filePath);
+ 696:       if (path.dirname(fileReal) !== appReal) {
+ 697:         res.status(403).json({ error: "Preview file rejected." });
+ 698:         return;
+ 699:       }
+ 700:
+ 701:       res.setHeader("X-Content-Type-Options", "nosniff");
+ 702:       res.setHeader("Cache-Control", "no-store");
+ 703:       res.setHeader("Referrer-Policy", "no-referrer");
+ 704:       res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+ 705:     } catch {
+ 706:       res.status(404).json({ error: "Preview file unavailable." });
+ 707:     }
+ 708:   }
+ 709: );
+ 710: export default app;
+ 711:
+ 712: // Start the server only when this file is run directly.
+ 713: const entryFile = process.argv[1]
+ 714:   ? path.resolve(process.argv[1])
+ 715:   : "";
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+]633;D]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Write-Host "`n===== 5. WORKSPACE DIRECTORY CONFIGURATION =====" -ForegroundColor Cyan
+
+===== 5. WORKSPACE DIRECTORY CONFIGURATION =====
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Get-ChildItem (Join-Path $root "src") -Recurse -File -Include *.ts |
+    Select-String -Pattern "getUserWorkspace|WORKSPACE|workspaceRoot|workspaces" -Context 2,3
+
+  src\agent\agent.ts:137:  const asksForStandaloneExample =
+  src\agent\agent.ts:138:
+/\b(write|show|give|provide|generate|explain)\b.{0,100}\b(function|snippet|code example|code
+sample)\b/.test(text) &&
+> src\agent\agent.ts:139:
+!/\b(project|workspace|repository|save|build|implement|modify|edit|file|application|app)\b/.test(text);
+  src\agent\agent.ts:140:
+  src\agent\agent.ts:141:  if (asksForStandaloneExample) return false;
+  src\agent\agent.ts:142:  const engineeringPatterns = [
+  src\agent\agent.ts:143:    /\b(fix|debug|refactor|compile|build|deploy|implement)\b/,
+  src\agent\agent.ts:144:    /\b(edit|modify|change|create|delete|rename)\b.{0,45}\b(file|folder|function|c
+lass|module|code|project|script)\b/,
+> src\agent\agent.ts:145:
+/\b(code|coding|programming|typescript|javascript|python|npm|git|terminal|repository|workspace)\b/,
+  src\agent\agent.ts:146:    /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependenc
+ies|packages|api|endpoint|function|code|files?)\b/,
+  src\agent\agent.ts:147:    /\b(project|source file|stack trace|test suite|unit test|login bug|software
+agent)\b/,
+> src\agent\agent.ts:148:    /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|
+codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool
+execution|file)\b/,
+> src\agent\agent.ts:149:    /\b(project|codebase|repository|workspace|implementation|source
+files?|code|agent|history|routing|tool
+execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+  src\agent\agent.ts:150:  ];
+  src\agent\agent.ts:151:
+  src\agent\agent.ts:152:  return engineeringPatterns.some((pattern) => pattern.test(text));
+  src\server\server.ts:13:  type AuthenticatedRequest,
+  src\server\server.ts:14:} from "../auth/authMiddleware";
+> src\server\server.ts:15:import { getUserWorkspace } from "./workspaceManager";
+  src\server\server.ts:16:import { scanProject } from "../tools/projectScanner";
+  src\server\server.ts:17:import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+  src\server\server.ts:18:import { uploadHandler } from "./uploadHandler";
+  src\server\server.ts:483:      }
+  src\server\server.ts:484:
+> src\server\server.ts:485:      const projectPath = getUserWorkspace(req.userId);
+  src\server\server.ts:486:      const packageFile = path.join(projectPath, "package.json");
+  src\server\server.ts:487:
+  src\server\server.ts:488:      if (
+  src\server\server.ts:494:        return res.status(400).json({
+  src\server\server.ts:495:          success: false,
+> src\server\server.ts:496:          error: "No project package.json found in your workspace. Upload or
+create a project first.",
+  src\server\server.ts:497:        });
+  src\server\server.ts:498:      }
+  src\server\server.ts:499:
+  src\server\server.ts:556:      }
+  src\server\server.ts:557:
+> src\server\server.ts:558:      // Always select the workspace using the authenticated user.
+  src\server\server.ts:559:      // Never trust a project path supplied by the browser.
+> src\server\server.ts:560:      const projectPath = getUserWorkspace(req.userId);
+  src\server\server.ts:561:
+  src\server\server.ts:562:      const conversationHistory = Array.isArray(req.body?.history)
+  src\server\server.ts:563:
+  src\server\server.ts:617:
+  src\server\server.ts:618:
+> src\server\server.ts:619:/* Authenticated, workspace-isolated generated-app preview files */
+  src\server\server.ts:620:app.get(
+  src\server\server.ts:621:  "/api/preview/:appId/:filename",
+  src\server\server.ts:622:  requireAuth,
+  src\server\server.ts:648:      }
+  src\server\server.ts:649:
+> src\server\server.ts:650:      const workspace = getUserWorkspace(userId);
+> src\server\server.ts:651:      const workspaceReal = fs.realpathSync(workspace);
+> src\server\server.ts:652:      const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+  src\server\server.ts:653:
+  src\server\server.ts:654:      if (!fs.existsSync(generatedRoot) ||
+fs.lstatSync(generatedRoot).isSymbolicLink()) {
+  src\server\server.ts:655:        res.status(404).json({ error: "Generated app not found." });
+  src\server\server.ts:658:
+  src\server\server.ts:659:      const generatedReal = fs.realpathSync(generatedRoot);
+> src\server\server.ts:660:      if (path.dirname(generatedReal) !== workspaceReal) {
+  src\server\server.ts:661:        res.status(403).json({ error: "Preview path rejected." });
+  src\server\server.ts:662:        return;
+  src\server\server.ts:663:      }
+  src\server\uploadHandler.ts:8:  type AuthenticatedRequest,
+  src\server\uploadHandler.ts:9:} from "../auth/authMiddleware";
+> src\server\uploadHandler.ts:10:import { getUserWorkspace } from "./workspaceManager";
+  src\server\uploadHandler.ts:11:
+  src\server\uploadHandler.ts:12:const MAX_FILE_SIZE = 5 * 1024 * 1024;
+  src\server\uploadHandler.ts:13:const MAX_FILES = 10;
+  src\server\uploadHandler.ts:118:      }
+  src\server\uploadHandler.ts:119:
+> src\server\uploadHandler.ts:120:      const workspace = path.resolve(getUserWorkspace(req.userId));
+  src\server\uploadHandler.ts:121:      const names: string[] = [];
+  src\server\uploadHandler.ts:122:      const destinations: string[] = [];
+  src\server\uploadHandler.ts:123:      const reservedNames = new Set<string>();
+  src\server\uploadHandler.ts:132:
+  src\server\uploadHandler.ts:133:        while (true) {
+> src\server\uploadHandler.ts:134:          const destination = path.resolve(workspace, candidate);
+  src\server\uploadHandler.ts:135:          const key = candidate.toLowerCase();
+  src\server\uploadHandler.ts:136:
+> src\server\uploadHandler.ts:137:          if (path.dirname(destination) !== workspace) {
+  src\server\uploadHandler.ts:138:            throw new Error("Invalid filename.");
+  src\server\uploadHandler.ts:139:          }
+  src\server\uploadHandler.ts:140:
+  src\server\workspaceManager.ts:3:import path from "node:path";
+  src\server\workspaceManager.ts:4:
+> src\server\workspaceManager.ts:5:const workspaceRoot = path.resolve(
+> src\server\workspaceManager.ts:6:  process.env.WORKSPACE_ROOT ??
+> src\server\workspaceManager.ts:7:    path.join(process.cwd(), "workspaces")
+  src\server\workspaceManager.ts:8:);
+  src\server\workspaceManager.ts:9:
+  src\server\workspaceManager.ts:10:function validateUserId(userId: string): void {
+  src\server\workspaceManager.ts:17:}
+  src\server\workspaceManager.ts:18:
+> src\server\workspaceManager.ts:19:export function getUserWorkspace(userId: string): string {
+  src\server\workspaceManager.ts:20:  validateUserId(userId);
+  src\server\workspaceManager.ts:21:
+> src\server\workspaceManager.ts:22:  fs.mkdirSync(workspaceRoot, {
+  src\server\workspaceManager.ts:23:    recursive: true,
+  src\server\workspaceManager.ts:24:  });
+  src\server\workspaceManager.ts:25:
+> src\server\workspaceManager.ts:26:  const resolvedRoot = fs.realpathSync(workspaceRoot);
+> src\server\workspaceManager.ts:27:  const workspacePath = path.resolve(resolvedRoot, userId);
+  src\server\workspaceManager.ts:28:
+  src\server\workspaceManager.ts:29:  if (
+> src\server\workspaceManager.ts:30:    path.dirname(workspacePath) !== resolvedRoot ||
+> src\server\workspaceManager.ts:31:    workspacePath === resolvedRoot
+  src\server\workspaceManager.ts:32:  ) {
+> src\server\workspaceManager.ts:33:    throw new Error("Invalid workspace path.");
+  src\server\workspaceManager.ts:34:  }
+  src\server\workspaceManager.ts:35:
+> src\server\workspaceManager.ts:36:  if (fs.existsSync(workspacePath)) {
+> src\server\workspaceManager.ts:37:    const stats = fs.lstatSync(workspacePath);
+  src\server\workspaceManager.ts:38:
+  src\server\workspaceManager.ts:39:    if (stats.isSymbolicLink() || !stats.isDirectory()) {
+> src\server\workspaceManager.ts:40:      throw new Error("Workspace must be a real directory.");
+  src\server\workspaceManager.ts:41:    }
+  src\server\workspaceManager.ts:42:
+> src\server\workspaceManager.ts:43:    const actualPath = fs.realpathSync(workspacePath);
+  src\server\workspaceManager.ts:44:
+  src\server\workspaceManager.ts:45:    if (path.dirname(actualPath) !== resolvedRoot) {
+> src\server\workspaceManager.ts:46:      throw new Error("Workspace path is outside the workspace root.");
+  src\server\workspaceManager.ts:47:    }
+  src\server\workspaceManager.ts:48:  } else {
+> src\server\workspaceManager.ts:49:    fs.mkdirSync(workspacePath);
+  src\server\workspaceManager.ts:50:  }
+  src\server\workspaceManager.ts:51:
+> src\server\workspaceManager.ts:52:  return workspacePath;
+  src\server\workspaceManager.ts:53:}
+  src\tools\commandRunner.ts:16:]);
+  src\tools\commandRunner.ts:17:
+> src\tools\commandRunner.ts:18:function getWorkspaceRoot(): string {
+  src\tools\commandRunner.ts:19:  const configuredRoot =
+> src\tools\commandRunner.ts:20:    process.env.WORKSPACE_ROOT ??
+> src\tools\commandRunner.ts:21:    path.join(process.cwd(), "workspaces");
+  src\tools\commandRunner.ts:22:
+  src\tools\commandRunner.ts:23:  fs.mkdirSync(configuredRoot, { recursive: true });
+  src\tools\commandRunner.ts:24:
+  src\tools\commandRunner.ts:31:  }
+  src\tools\commandRunner.ts:32:
+> src\tools\commandRunner.ts:33:  const workspaceRoot = getWorkspaceRoot();
+  src\tools\commandRunner.ts:34:  const resolvedPath = path.resolve(projectPath);
+  src\tools\commandRunner.ts:35:
+> src\tools\commandRunner.ts:36:  // Reject the workspace root itself and paths outside it.
+> src\tools\commandRunner.ts:37:  const relativePath = path.relative(workspaceRoot, resolvedPath);
+  src\tools\commandRunner.ts:38:
+  src\tools\commandRunner.ts:39:  if (
+  src\tools\commandRunner.ts:40:    relativePath === "" ||
+  src\tools\commandRunner.ts:44:  ) {
+  src\tools\commandRunner.ts:45:    throw new Error(
+> src\tools\commandRunner.ts:46:      "Project path must be inside an approved user workspace.",
+  src\tools\commandRunner.ts:47:    );
+  src\tools\commandRunner.ts:48:  }
+  src\tools\commandRunner.ts:49:
+  src\tools\commandRunner.ts:53:
+  src\tools\commandRunner.ts:54:  // Reject symbolic links in each path component.
+> src\tools\commandRunner.ts:55:  let currentPath = workspaceRoot;
+  src\tools\commandRunner.ts:56:
+  src\tools\commandRunner.ts:57:  for (const part of relativePath.split(path.sep)) {
+  src\tools\commandRunner.ts:58:    if (!part || part === ".") {
+  src\tools\commandRunner.ts:68:    if (fs.lstatSync(currentPath).isSymbolicLink()) {
+  src\tools\commandRunner.ts:69:      throw new Error(
+> src\tools\commandRunner.ts:70:        "Symbolic links are not allowed in workspace paths.",
+  src\tools\commandRunner.ts:71:      );
+  src\tools\commandRunner.ts:72:    }
+  src\tools\commandRunner.ts:73:  }
+  src\tools\commandRunner.ts:77:  }
+  src\tools\commandRunner.ts:78:
+> src\tools\commandRunner.ts:79:  // Confirm the resolved directory remains inside the workspace.
+  src\tools\commandRunner.ts:80:  const actualPath = fs.realpathSync(resolvedPath);
+> src\tools\commandRunner.ts:81:  const actualRelative = path.relative(workspaceRoot, actualPath);
+  src\tools\commandRunner.ts:82:
+  src\tools\commandRunner.ts:83:  if (
+  src\tools\commandRunner.ts:84:    actualRelative === "" ||
+  src\tools\commandRunner.ts:88:  ) {
+  src\tools\commandRunner.ts:89:    throw new Error(
+> src\tools\commandRunner.ts:90:      "Project path resolves outside the workspace root.",
+  src\tools\commandRunner.ts:91:    );
+  src\tools\commandRunner.ts:92:  }
+  src\tools\commandRunner.ts:93:
+  src\tools\commandRunner.ts:144:      ) {
+  src\tools\commandRunner.ts:145:        throw new Error(
+> src\tools\commandRunner.ts:146:          "No package.json found in the project workspace. Upload or
+create a project before running tests.",
+  src\tools\commandRunner.ts:147:        );
+  src\tools\commandRunner.ts:148:      }
+  src\tools\commandRunner.ts:149:    } catch (error) {
+  src\tools\commandRunner.ts:177:      "node",
+  src\tools\commandRunner.ts:178:
+> src\tools\commandRunner.ts:179:      // Mount only the approved project workspace.
+  src\tools\commandRunner.ts:180:      "--mount",
+> src\tools\commandRunner.ts:181:      `type=bind,source=${safeProjectPath},target=/workspace,readonly`,
+  src\tools\commandRunner.ts:182:      "--workdir",
+> src\tools\commandRunner.ts:183:      "/workspace",
+  src\tools\commandRunner.ts:184:
+  src\tools\commandRunner.ts:185:      DOCKER_IMAGE,
+  src\tools\commandRunner.ts:186:      ...commandArgs,
+  src\tools\fileEditor.ts:13:}
+  src\tools\fileEditor.ts:14:
+> src\tools\fileEditor.ts:15:function getWorkspaceRoot(): string {
+  src\tools\fileEditor.ts:16:  const configuredRoot =
+> src\tools\fileEditor.ts:17:    process.env.WORKSPACE_ROOT ??
+> src\tools\fileEditor.ts:18:    path.join(process.cwd(), "workspaces");
+  src\tools\fileEditor.ts:19:
+  src\tools\fileEditor.ts:20:  fs.mkdirSync(configuredRoot, { recursive: true });
+  src\tools\fileEditor.ts:21:
+  src\tools\fileEditor.ts:38:  }
+  src\tools\fileEditor.ts:39:
+> src\tools\fileEditor.ts:40:  const workspaceRoot = getWorkspaceRoot();
+  src\tools\fileEditor.ts:41:  const project = path.resolve(projectPath);
+  src\tools\fileEditor.ts:42:
+> src\tools\fileEditor.ts:43:  // The project must be inside the approved workspace.
+> src\tools\fileEditor.ts:44:  if (!isPathInside(workspaceRoot, project)) {
+  src\tools\fileEditor.ts:45:    throw new Error(
+> src\tools\fileEditor.ts:46:      "Project path must be inside an approved user workspace.",
+  src\tools\fileEditor.ts:47:    );
+  src\tools\fileEditor.ts:48:  }
+  src\tools\fileEditor.ts:49:
+  src\tools\fileEditor.ts:53:
+  src\tools\fileEditor.ts:54:  // Reject symbolic links in the project path.
+> src\tools\fileEditor.ts:55:  const relativeProject = path.relative(workspaceRoot, project);
+> src\tools\fileEditor.ts:56:  let current = workspaceRoot;
+  src\tools\fileEditor.ts:57:
+  src\tools\fileEditor.ts:58:  for (const part of relativeProject.split(path.sep)) {
+  src\tools\fileEditor.ts:59:    if (!part) continue;
+  src\tools\fileEditor.ts:69:  const realProject = fs.realpathSync(project);
+  src\tools\fileEditor.ts:70:
+> src\tools\fileEditor.ts:71:  if (!isPathInside(workspaceRoot, realProject)) {
+> src\tools\fileEditor.ts:72:    throw new Error("Project path resolves outside the workspace.");
+  src\tools\fileEditor.ts:73:  }
+  src\tools\fileEditor.ts:74:
+  src\tools\fileEditor.ts:75:  if (!fs.statSync(realProject).isDirectory()) {
+  src\tools\fileReader.ts:13:}
+  src\tools\fileReader.ts:14:
+> src\tools\fileReader.ts:15:function getApprovedWorkspaceRoot(): string {
+  src\tools\fileReader.ts:16:  const configuredRoot =
+> src\tools\fileReader.ts:17:    process.env.WORKSPACE_ROOT ??
+> src\tools\fileReader.ts:18:    path.join(process.cwd(), "workspaces");
+  src\tools\fileReader.ts:19:
+  src\tools\fileReader.ts:20:  fs.mkdirSync(configuredRoot, { recursive: true });
+  src\tools\fileReader.ts:21:
+  src\tools\fileReader.ts:36:  }
+  src\tools\fileReader.ts:37:
+> src\tools\fileReader.ts:38:  const workspaceRoot = getApprovedWorkspaceRoot();
+  src\tools\fileReader.ts:39:  const project = path.resolve(projectPath);
+  src\tools\fileReader.ts:40:
+> src\tools\fileReader.ts:41:  if (!isPathInside(workspaceRoot, project)) {
+  src\tools\fileReader.ts:42:    throw new Error(
+> src\tools\fileReader.ts:43:      "Project path must be inside an approved user workspace.",
+  src\tools\fileReader.ts:44:    );
+  src\tools\fileReader.ts:45:  }
+  src\tools\fileReader.ts:46:
+  src\tools\fileReader.ts:50:
+  src\tools\fileReader.ts:51:  // Reject symbolic links in the project path.
+> src\tools\fileReader.ts:52:  const relativeProject = path.relative(workspaceRoot, project);
+> src\tools\fileReader.ts:53:  let current = workspaceRoot;
+  src\tools\fileReader.ts:54:
+  src\tools\fileReader.ts:55:  for (const part of relativeProject.split(path.sep)) {
+  src\tools\fileReader.ts:56:    if (!part) continue;
+  src\tools\fileReader.ts:66:  const realProject = fs.realpathSync(project);
+  src\tools\fileReader.ts:67:
+> src\tools\fileReader.ts:68:  if (!isPathInside(workspaceRoot, realProject)) {
+> src\tools\fileReader.ts:69:    throw new Error("Project path resolves outside the workspace.");
+  src\tools\fileReader.ts:70:  }
+  src\tools\fileReader.ts:71:
+  src\tools\fileReader.ts:72:  if (!fs.statSync(realProject).isDirectory()) {
+
+
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+]633;D]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Write-Host "`n===== 6. EXISTING GENERATED APP DIRECTORIES =====" -ForegroundColor Cyan
+
+===== 6. EXISTING GENERATED APP DIRECTORIES =====
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Get-ChildItem $root -Directory -Recurse -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -eq "generated-apps" } |
+    Select-Object FullName, LastWriteTime
+
+FullName                                                                                            LastWri
+                                                                                                    teTime
+--------                                                                                            -------
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps 11/2...
+
+
+]633;D;0]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+]633;D]633;A]633;P;Cwd=F:\x5cChrome\x5cfiles\x5cAI-Software-EngineerPS F:\Chrome\files\AI-Software-Engineer> ]633;B
+(.venv) Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261122121010
+**********************

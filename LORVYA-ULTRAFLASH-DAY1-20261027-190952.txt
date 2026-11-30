@@ -1,0 +1,1715 @@
+﻿ LORVYA AI — ULTRAFLASH DAY 1 
+
+===== HTML WORKSPACE (100-270) =====
+  100: 
+  101:         <!-- MOBILE SIDEBAR OVERLAY -->
+  102: <div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+  103: 
+  104: <!-- MAIN -->
+  105:         <main class="main">
+  106: 
+  107:             <header class="topbar lorvya-topbar">
+  108: <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+  109: <div class="lorvya-brand">
+  110:     <span class="lorvya-brand-mark" aria-hidden="true">
+  111:         <svg viewBox="0 0 40 40" focusable="false">
+  112:             <path d="M20 2 36 11 36 29 20 38 4 29 4 11Z" fill="#171126" stroke="#8b5cff" stroke-width="1.4"/>
+  113:             <path d="M20 6 30 12 20 18 10 12Z" fill="#a58aff"/>
+  114:             <path d="M10 15 19 20 19 30 10 25Z" fill="#7545f5"/>
+  115:             <path d="M30 15 21 20 21 30 30 25Z" fill="#55d6e8"/>
+  116:             <path d="M20 22 27 26 20 30 13 26Z" fill="#c4b5fd"/>
+  117:         </svg>
+  118:     </span>
+  119:     <div class="lorvya-brand-copy">
+  120:         <h1>LORVYA AI</h1>
+  121:         <span>Your AI Software Engineer</span>
+  122:     </div>
+  123: </div>
+  124: <div class="lorvya-header-actions">
+  125: <button id="lorvyaSearchButton" class="lorvya-header-button" type="button" aria-label="Focus chat input">&#9906;</button>
+  126: <button id="lorvyaWorkspaceButton" class="lorvya-workspace-button" type="button">Workspace &#9662;</button>
+  127: <button id="lorvyaThemeButton" class="lorvya-header-button" type="button" aria-label="Switch theme">&#9788;</button>
+  128: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings">&#128276;</button>
+  129: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account">&#128100;</button>
+  130: <span id="status">Offline</span>
+  131: </div>
+  132: </header>
+  133: 
+  134:             <!-- CHAT -->
+  135:                 <section class="recent-projects" aria-label="Recent projects">
+  136:                     <div class="recent-projects-heading">
+  137:                         <h2>Recent projects</h2>
+  138:                         <span>Pick up where you left off</span>
+  139:                     </div>
+  140:                     <div class="recent-projects-grid">
+  141:                         <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+  142:                             <span class="recent-project-icon">AI</span>
+  143:                             <span><strong>LORVYA AI Projects</strong><small>Plan, build, and improve software</small></span>
+  144:                         </button>
+  145:                         <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+  146:                             <span class="recent-project-icon">YT</span>
+  147:                             <span><strong>AI Creator Studio</strong><small>Ideas, scripts, and content workflows</small></span>
+  148:                         </button>
+  149:                     </div>
+  150:                 </section>
+  151:             <section id="chat" class="chat">
+  152:                 <div class="welcome">
+  153:                     <h2>What can I help you with?</h2>
+  154: 
+  155:                     <p>
+  156:                         Ask me anything - get answers, explore ideas, write, learn, or build.
+  157:                     </p>
+  158: 
+  159:                     <!-- LORVYA SUGGESTION CARDS 2026-10-19 -->
+  160:                     <div class="suggestion-cards">
+  161:                         <button type="button" class="suggestion-card" data-prompt="Explain an interesting topic in simple words.">
+  162:                             <strong>Ask anything</strong>
+  163:                             <span>Explore a question or idea</span>
+  164:                         </button>
+  165:                         <button type="button" class="suggestion-card" data-prompt="Help me write a clear, engaging piece of content.">
+  166:                             <strong>Write something</strong>
+  167:                             <span>Create or improve your writing</span>
+  168:                         </button>
+  169:                         <button type="button" class="suggestion-card" data-prompt="Teach me a new topic step by step with examples.">
+  170:                             <strong>Learn a topic</strong>
+  171:                             <span>Understand it step by step</span>
+  172:                         </button>
+  173:                         <button type="button" class="suggestion-card" data-prompt="Help me plan and build a software project.">
+  174:                             <strong>Build with code</strong>
+  175:                             <span>Plan a project or solve a coding problem</span>
+  176:                         </button>
+  177:                     </div>
+  178:                 </div>
+  179:             </section>
+  180: 
+  181:             <!-- TASK INPUT: NO CLIENT-SUPPLIED PROJECT PATH -->
+  182:             <div class="input-area">
+  183:                 <div class="input-row">
+  184:                     <textarea
+  185:                         id="taskInput"
+  186:                         placeholder="Ask your LORVYA..."
+  187:                         rows="1"
+  188:                     ></textarea>
+  189: 
+  190:                     <button id="sendButton">
+  191:                         Send
+  192:                     </button>
+  193: 
+  194:                     <div class="composer-plus-wrap">
+  195:                         <button id="uploadButton" type="button" aria-label="Open attachment and tools menu" aria-expanded="false" aria-controls="plusMenu">+</button>
+  196:                         <div id="plusMenu" class="composer-plus-menu" hidden>
+  197:                             <button id="plusAttachFiles" type="button">+ Attach files</button>
+  198:                             <button id="plusSuggestPrompt" type="button">* Suggest a prompt</button>
+  199:                         </div>
+  200:                     </div>
+  201: 
+  202:                     <input
+  203:                         id="fileInput"
+  204:                         type="file"
+  205:                         multiple
+  206:                         hidden
+  207:                         aria-label="Choose files to upload"
+  208:                     />
+  209:                 </div>
+  210: 
+  211:                 <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+  212:             </div>
+  213: 
+  214:         </main>
+  215: 
+  216:         <!-- LORVYA TOOLS PANEL: STEP 243M -->
+  217:         <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA quick tools">
+  218:             <div class="lorvya-tools-heading">
+  219:                 <div>
+  220:                     <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+  221:                     <h2>Quick Tools</h2>
+  222:                 </div>
+  223:                 <span class="lorvya-tools-status">PREVIEW</span>
+  224:             </div>
+  225: 
+  226:             <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+  227: 
+  228:             <div class="lorvya-tools-grid">
+  229:                 <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card">
+  230:                     <span class="lorvya-tool-icon">ï¼‹</span>
+  231:                     <strong>Create Project</strong>
+  232:                     <small>Start a new workspace</small>
+  233:                 </button>
+  234:                 <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card">
+  235:                     <span class="lorvya-tool-icon">âŒ•</span>
+  236:                     <strong>Analyze Code</strong>
+  237:                     <small>Review code quality</small>
+  238:                 </button>
+  239:                 <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card">
+  240:                     <span class="lorvya-tool-icon">â–¶</span>
+  241:                     <strong>Run Tests</strong>
+  242:                     <small>Check project health</small>
+  243:                 </button>
+  244:                 <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card">
+  245:                     <span class="lorvya-tool-icon">âŒ˜</span>
+  246:                     <strong>Explain Code</strong>
+  247:                     <small>Understand a codebase</small>
+  248:                 </button>
+  249:                 <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card">
+  250:                     <span class="lorvya-tool-icon">âœ¦</span>
+  251:                     <strong>Generate Image</strong>
+  252:                     <small>Create visual concepts</small>
+  253:                 </button>
+  254:                 <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card">
+  255:                     <span class="lorvya-tool-icon">â—Ž</span>
+  256:                     <strong>Web Search</strong>
+  257:                     <small>Research information</small>
+  258:                 </button>
+  259:             </div>
+  260: 
+  261:             <section class="lorvya-current-project">
+  262:                 <div class="lorvya-project-heading">
+  263:                     <span class="lorvya-project-dot"></span>
+  264:                     <h3>Current Project</h3>
+  265:                 </div>
+  266:                 <p class="lorvya-project-name">LORVYA AI</p>
+  267:                 <p class="lorvya-project-path">AI-Software-Engineer</p>
+  268:                 <div class="lorvya-project-meta">
+  269:                     <span>Local workspace</span>
+  270:                     <span>Not connected</span>
+
+===== MESSAGE RENDERER (160-330) =====
+  160:         if (!response.ok) {
+  161:             throw new Error("Server unavailable");
+  162:         }
+  163: 
+  164:         if (status) {
+  165:             status.textContent = "Online";
+  166:             status.classList.remove("offline");
+  167:             status.classList.add("online");
+  168:         }
+  169:     } catch {
+  170:         if (status) {
+  171:             status.textContent = "Offline";
+  172:             status.classList.remove("online");
+  173:             status.classList.add("offline");
+  174:         }
+  175:     }
+  176: }
+  177: 
+  178: /* =========================================================
+  179:    CHAT
+  180:    ========================================================= */
+  181: 
+  182: function addMessage(text, type) {
+  183:     if (!chat) return;
+  184: 
+  185:     const message = document.createElement("div");
+  186:     message.className = type === "user"
+  187:         ? "message user-message"
+  188:         : "message agent-message";
+  189: 
+  190:     message.innerHTML = renderBasicMarkdown(text);
+  191:     message.setAttribute("role", "article");
+  192:     message.classList.add("message-enter");
+  193:     if (type === "user") {
+  194:         const group = document.createElement("div");
+  195:         group.className = "user-message-group";
+  196:         group.appendChild(message);
+  197:         group.appendChild(createUserToolbar());
+  198:         chat.appendChild(group);
+  199:     } else {
+  200:         chat.appendChild(message);
+  201:         message.after(createResponseToolbar());
+  202:         const toolbar = message.nextElementSibling;
+  203:         if (toolbar?.classList.contains("response-toolbar")) {
+  204:             toolbar.dataset.originalTask = window.lorvyaCurrentTask || "";
+  205:         }
+  206:     }
+  207: 
+  208:     chat.scrollTop = chat.scrollHeight;
+  209: }
+  210: 
+  211: function createUserToolbar() {
+  212:     const toolbar = document.createElement("div");
+  213:     toolbar.className = "response-toolbar user-response-toolbar";
+  214:     toolbar.setAttribute("aria-label", "Message actions");
+  215: 
+  216:     const actions = [
+  217:         {
+  218:             label: "Copy message",
+  219:             action: "user-copy",
+  220:             path: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'
+  221:         },
+  222:         {
+  223:             label: "Share message",
+  224:             action: "user-share",
+  225:             path: '<path d="M12 16V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'
+  226:         },
+  227:         {
+  228:             label: "Edit message",
+  229:             action: "user-edit",
+  230:             path: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>'
+  231:         }
+  232:     ];
+  233: 
+  234:     for (const item of actions) {
+  235:         const button = document.createElement("button");
+  236:         button.type = "button";
+  237:         button.className = "response-action";
+  238:         button.dataset.action = item.action;
+  239:         button.dataset.tooltip = item.label;
+  240:         button.setAttribute("aria-label", item.label);
+  241:         button.title = item.label;
+  242:         button.innerHTML =
+  243:             '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  244:             item.path + '</svg>';
+  245:         toolbar.appendChild(button);
+  246:     }
+  247: 
+  248:     return toolbar;
+  249: }
+  250: function createResponseToolbar() {
+  251:     const toolbar = document.createElement("div");
+  252:     toolbar.className = "response-toolbar";
+  253:     toolbar.setAttribute("aria-label", "Response actions");
+  254: 
+  255:     const actions = [
+  256:         { label: "Copy", action: "copy", path: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>' },
+  257:         { label: "Like", action: "like", path: '<path d="M7 10v11H3V10h4Z"/><path d="M7 10 12 3a3 3 0 0 1 2 3v3h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>' },
+  258:         { label: "Dislike", action: "dislike", path: '<path d="M7 14V3H3v11h4Z"/><path d="M7 14 12 21a3 3 0 0 0 2-3v-3h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7"/>' },
+  259:         { label: "Share", action: "share", path: '<path d="M12 16V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>' },
+  260:         { label: "Read aloud", action: "read aloud", path: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a5 5 0 0 1 0 6"/><path d="M18 5a10 10 0 0 1 0 14"/>' },
+  261:         { label: "Regenerate", action: "regenerate", path: '<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/>' },
+  262:         { label: "More", action: "more", path: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>' }
+  263:     ];
+  264: 
+  265:     for (const item of actions) {
+  266:         const button = document.createElement("button");
+  267:         button.type = "button";
+  268:         button.className = "response-action";
+  269:         button.dataset.action = item.action;
+  270:         button.setAttribute("aria-label", item.label);
+  271:         button.dataset.tooltip = item.label;
+  272: 
+  273:         const ns = "http://www.w3.org/2000/svg";
+  274:         const svg = document.createElementNS(ns, "svg");
+  275:         svg.setAttribute("viewBox", "0 0 24 24");
+  276:         svg.setAttribute("width", "19");
+  277:         svg.setAttribute("height", "19");
+  278:         svg.setAttribute("fill", "none");
+  279:         svg.setAttribute("stroke", "currentColor");
+  280:         svg.setAttribute("stroke-width", "1.7");
+  281:         svg.setAttribute("stroke-linecap", "round");
+  282:         svg.setAttribute("stroke-linejoin", "round");
+  283:         svg.setAttribute("aria-hidden", "true");
+  284: 
+  285:         const group = document.createElementNS(ns, "g");
+  286:         group.innerHTML = item.path;
+  287:         svg.appendChild(group);
+  288:         button.appendChild(svg);
+  289:         toolbar.appendChild(button);
+  290:     }
+  291: 
+  292:     return toolbar;
+  293: }
+  294: function renderBasicMarkdown(text) {
+  295:     const escapeHtml = (value) => String(value)
+  296:         .replace(/&/g, "&amp;")
+  297:         .replace(/</g, "&lt;")
+  298:         .replace(/>/g, "&gt;")
+  299:         .replace(/"/g, "&quot;")
+  300:         .replace(/'/g, "&#39;");
+  301: 
+  302:     const lines = String(text).replace(/\r\n/g, "\n").split("\n");
+  303:     const output = [];
+  304:     let inList = false;
+  305:     let inCodeBlock = false;
+  306:     let codeLanguage = "";
+  307:     let codeLines = [];
+  308: 
+  309:     const inline = (value) => escapeHtml(value)
+  310:         .replace(/`([^`]+)`/g, "<code>$1</code>")
+  311:         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  312:         .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  313: 
+  314:     const closeList = () => {
+  315:         if (inList) {
+  316:             output.push("</ul>");
+  317:             inList = false;
+  318:         }
+  319:     };
+  320: 
+  321:     const renderCodeBlock = () => {
+  322:         const language = escapeHtml(codeLanguage || "code");
+  323:         const code = escapeHtml(codeLines.join("\n"));
+  324:         output.push(
+  325:             '<div class="lorvya-code-block">' +
+  326:                 '<div class="lorvya-code-toolbar">' +
+  327:                     '<span class="lorvya-code-language">' + language + '</span>' +
+  328:                     '<button type="button" class="lorvya-code-copy" ' +
+  329:                         'aria-label="Copy code">Copy code</button>' +
+  330:                 '</div>' +
+
+===== CLEAR CHAT AND SAVED CHAT LOADING (520-750) =====
+  520:                     } catch {
+  521:                         feedback("Clipboard access was denied");
+  522:                     }
+  523:                     menu.remove();
+  524:                 });
+  525:                 menu.appendChild(copyButton);
+  526:                 toolbar.appendChild(menu);
+  527:             }
+  528:         }
+  529:     } catch (error) {
+  530:         feedback(error instanceof Error ? error.message : "Action failed");
+  531:     }
+  532: });
+  533: function clearChat() {
+  534:     window.lorvyaCurrentConversationId = null;
+  535:     window.lorvyaConversationHistory = [];
+  536:     window.lorvyaFullConversationMessages = [];
+  537:     document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  538:         item.classList.remove("active");
+  539:         item.removeAttribute("aria-current");
+  540:     });
+  541:     if (!chat) return;
+  542: 
+  543:     chat.innerHTML = `
+  544:         <div class="welcome">
+  545:             <h2>What can I help you build?</h2>
+  546:             <p>
+  547:                 Ask the LORVYA to analyze, inspect,
+  548:                 test, or work on your project.
+  549:             </p>
+  550:         </div>
+  551:     `;
+  552: 
+  553:     if (taskInput) {
+  554:         taskInput.value = "";
+  555:         taskInput.focus();
+  556:     }
+  557: }
+  558: 
+  559: /* STEP 224 - Initial Recent Chats refresh */
+  560: if (document.readyState === "loading") {
+  561:     document.addEventListener("DOMContentLoaded", loadRecentConversations, { once: true });
+  562: } else {
+  563:     loadRecentConversations();
+  564: }
+  565: /* END STEP 224 */
+  566: /* STEP 221 - Recent Chats loader */
+  567: window.lorvyaCurrentConversationId = window.lorvyaCurrentConversationId || null;
+  568: 
+  569: async function loadRecentConversations() {
+  570:     const list = document.getElementById("recentChatsList");
+  571:     const empty = document.getElementById("recentChatsEmpty");
+  572:     const auth = getStoredAuth();
+  573: 
+  574:     if (!list || !empty) return;
+  575: 
+  576:     list.replaceChildren();
+  577: 
+  578:     if (!auth?.token) {
+  579:         empty.textContent = "Log in to see your saved conversations.";
+  580:         empty.hidden = false;
+  581:         return;
+  582:     }
+  583: 
+  584:     empty.textContent = "Loading conversations...";
+  585:     empty.hidden = false;
+  586: 
+  587:     try {
+  588:         const response = await fetch("/api/conversations", {
+  589:             headers: { Authorization: `Bearer ${auth.token}` }
+  590:         });
+  591: 
+  592:         if (!response.ok) {
+  593:             if (response.status === 401) {
+  594:                 localStorage.removeItem("authToken");
+  595:                 localStorage.removeItem("authUser");
+  596:                 window.lorvyaCurrentConversationId = null;
+  597:                 window.lorvyaConversationHistory = [];
+  598:                 window.lorvyaFullConversationMessages = [];
+  599:                 empty.textContent = "Your session has expired. Please log in again.";
+  600:                 empty.hidden = false;
+  601:                 document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  602:                     item.classList.remove("active");
+  603:                     item.removeAttribute("aria-current");
+  604:                 });
+  605:                 updateAccountUI();
+  606:                 updateProfileMenu();
+  607:                 updateProfileModal();
+  608:                 return;
+  609:             }
+  610:             throw new Error("Could not load saved conversations.");
+  611:         }
+  612: 
+  613:         const data = await response.json();
+  614:         const conversations = Array.isArray(data.conversations)
+  615:             ? data.conversations
+  616:             : Array.isArray(data)
+  617:                 ? data
+  618:                 : [];
+  619: 
+  620:         list.replaceChildren();
+  621: 
+  622:         if (!conversations.length) {
+  623:             empty.textContent = "No saved conversations yet.";
+  624:             empty.hidden = false;
+  625:             return;
+  626:         }
+  627: 
+  628:         empty.hidden = true;
+  629: 
+  630:         conversations.forEach((conversation) => {
+  631:             if (!conversation || typeof conversation.id !== "string") return;
+  632: 
+  633:             const button = document.createElement("button");
+  634:             button.type = "button";
+  635:             button.className = "sidebar-recent-item";
+  636:             button.dataset.conversationId = conversation.id;
+  637:             const active = conversation.id === window.lorvyaCurrentConversationId;
+  638:             button.classList.toggle("active", active);
+  639:             if (active) button.setAttribute("aria-current", "page");
+  640:             button.textContent =
+  641:                 typeof conversation.title === "string" && conversation.title.trim()
+  642:                     ? conversation.title
+  643:                     : "Untitled conversation";
+  644:             button.addEventListener("click", () => {
+  645:                 window.lorvyaOpenConversation?.(conversation.id);
+  646:             });
+  647:             list.appendChild(button);
+  648:         });
+  649: 
+  650:         if (!list.children.length) {
+  651:             empty.textContent = "No saved conversations yet.";
+  652:             empty.hidden = false;
+  653:         }
+  654:     } catch (error) {
+  655:         console.error("Recent Chats loading failed:", error);
+  656:         empty.textContent = "Could not load conversations. Try again later.";
+  657:         empty.hidden = false;
+  658:     }
+  659: }
+  660: /* END STEP 221 */
+  661: /* STEP 222 - Open a saved conversation */
+  662: window.lorvyaOpenConversation = async function (conversationId) {
+  663:     const auth = getStoredAuth();
+  664: 
+  665:     if (!auth?.token || typeof conversationId !== "string" || !conversationId) {
+  666:         return;
+  667:     }
+  668: 
+  669:     const chatPanel = document.getElementById("chat");
+  670:     if (!chatPanel) return;
+  671: 
+  672:     try {
+  673:         const response = await fetch(
+  674:             `/api/conversations/${encodeURIComponent(conversationId)}`,
+  675:             { headers: { Authorization: `Bearer ${auth.token}` } }
+  676:         );
+  677: 
+  678:         if (!response.ok) {
+  679:             throw new Error(
+  680:                 response.status === 404
+  681:                     ? "This conversation was not found."
+  682:                     : "Could not open this conversation."
+  683:             );
+  684:         }
+  685: 
+  686:         const data = await response.json();
+  687:         const conversation = data.conversation || data;
+  688: 
+  689:         if (!Array.isArray(conversation.messages)) {
+  690:             throw new Error("The conversation data is invalid.");
+  691:         }
+  692: 
+  693:         const messages = conversation.messages.filter((message) =>
+  694:             message &&
+  695:             (message.role === "user" || message.role === "assistant") &&
+  696:             typeof message.content === "string"
+  697:         );
+  698: 
+  699:         chatPanel.replaceChildren();
+  700: 
+  701:         messages.forEach((message) => {
+  702:             addMessage(
+  703:                 message.content,
+  704:                 message.role === "user" ? "user" : "agent"
+  705:             );
+  706:         });
+  707: 
+  708:         window.lorvyaCurrentConversationId = conversation.id || conversationId;
+  709:         document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  710:             const active = item.dataset.conversationId === window.lorvyaCurrentConversationId;
+  711:             item.classList.toggle("active", active);
+  712:             if (active) item.setAttribute("aria-current", "page");
+  713:             else item.removeAttribute("aria-current");
+  714:         });
+  715:         window.lorvyaFullConversationMessages = messages.map((message) => ({
+  716:             role: message.role,
+  717:             content: message.content
+  718:         }));
+  719:         window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  720:             role: message.role,
+  721:             content: message.content
+  722:         }));
+  723: 
+  724:         document.getElementById("navigationNotice")?.remove();
+  725: 
+  726:         document.querySelectorAll(".sidebar-nav-item").forEach((button) => {
+  727:             const active = button.dataset.navPage === "Chats";
+  728:             button.classList.toggle("active", active);
+  729:             if (active) button.setAttribute("aria-current", "page");
+  730:             else button.removeAttribute("aria-current");
+  731:         });
+  732: 
+  733:         const recentProjects = document.querySelector(".recent-projects");
+  734:         if (recentProjects) recentProjects.hidden = true;
+  735: 
+  736:         chatPanel.hidden = false;
+  737:     } catch (error) {
+  738:         console.error("Opening conversation failed:", error);
+  739:         window.alert(
+  740:             error instanceof Error
+  741:                 ? error.message
+  742:                 : "Could not open this conversation."
+  743:         );
+  744:     }
+  745: };
+  746: /* END STEP 222 */
+  747: /* STEP 226 - Persist the current conversation */
+  748: async function saveCurrentConversation() {
+  749:     const auth = getStoredAuth();
+  750:     if (!auth?.token) return;
+
+===== SEND TASK AND RESPONSE FLOW (790-960) =====
+  790: }
+  791: /* END STEP 226 */
+  792: /* =========================================================
+  793:    SEND TASK TO BACKEND
+  794:    ========================================================= */
+  795: 
+  796: window.lorvyaConversationHistory = window.lorvyaConversationHistory || [];
+  797: window.lorvyaFullConversationMessages = window.lorvyaFullConversationMessages || [];
+  798: 
+  799: async function sendTask() {
+  800:     const task = taskInput?.value.trim();
+  801: 
+  802:     if (!task) {
+  803:         if (fileInput?.files?.length) {
+  804:             await uploadSelectedFiles();
+  805:         } else {
+  806:             taskInput?.focus();
+  807:         }
+  808:         return;
+  809:     }
+  810:     const auth = getStoredAuth();
+  811: 
+  812:     if (!auth?.token) {
+  813:         addMessage(
+  814:             "Please log in before using the LORVYA.",
+  815:             "agent"
+  816:         );
+  817: 
+  818:         setAuthMode("login");
+  819:         openAccountModal();
+  820:         return;
+  821:     }
+  822: 
+  823:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+  824: 
+  825:     window.lorvyaCurrentTask = task;
+  826:     addMessage(task, "user");
+  827: 
+  828:     if (taskInput) taskInput.value = "";
+  829: 
+  830:     if (sendButton) {
+  831:         sendButton.disabled = true;
+  832:         sendButton.textContent = "Working...";
+  833:         sendButton.classList.add("is-loading");
+  834:     }
+  835: 
+  836:     const startedAt = Date.now();
+  837:     let requestSucceeded = false;
+  838:     const activity = document.createElement("div");
+  839:     activity.className = "task-activity";
+  840:     activity.textContent = "WorkingÃ¢â‚¬Â¦";
+  841:     if (chat) chat.appendChild(activity);
+  842: 
+  843:     const activityTimer = window.setInterval(() => {
+  844:         const seconds = Math.floor((Date.now() - startedAt) / 1000);
+  845:         activity.textContent = `WorkingÃ¢â‚¬Â¦ ${seconds}s`;
+  846:     }, 1000);
+  847: 
+  848:     try {
+  849:         const response = await fetch("/api/agent", {
+  850:             method: "POST",
+  851:             headers: {
+  852:                 "Content-Type": "application/json",
+  853:                 Authorization: `Bearer ${auth.token}`
+  854:             },
+  855:             body: JSON.stringify({ task, history: conversationHistory })
+  856:         });
+  857: 
+  858:         let data;
+  859: 
+  860:         try {
+  861:             data = await response.json();
+  862:         } catch {
+  863:             throw new Error("The server returned an invalid response.");
+  864:         }
+  865: 
+  866:         if (response.status === 401) {
+  867:             localStorage.removeItem("authToken");
+  868:             localStorage.removeItem("authUser");
+  869: 
+  870:             updateAccountUI();
+  871:             updateProfileMenu();
+  872:             updateProfileModal();
+  873: 
+  874:             addMessage(
+  875:                 "Your session has expired. Please log in again.",
+  876:                 "agent"
+  877:             );
+  878: 
+  879:             setAuthMode("login");
+  880:             openAccountModal();
+  881:             return;
+  882:         }
+  883: 
+  884:         if (!response.ok) {
+  885:             throw new Error(data.error || "Request failed.");
+  886:         }
+  887: 
+  888:         const result =
+  889:             typeof data.result === "string"
+  890:                 ? data.result
+  891:                 : JSON.stringify(data.result, null, 2);
+  892: 
+  893:         addMessage(result, "agent");
+  894:         window.lorvyaFullConversationMessages.push(
+  895:             { role: "user", content: task },
+  896:             { role: "assistant", content: result }
+  897:         );
+  898:         window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  899:             role: message.role,
+  900:             content: message.content
+  901:         }));
+  902:         await saveCurrentConversation();
+  903:         requestSucceeded = true;
+  904: 
+  905:         if (notificationsToggle?.checked) {
+  906:             showNotification("Task completed");
+  907:         }
+  908:     } catch (error) {
+  909:         addMessage(
+  910:             `Error: ${
+  911:                 error instanceof Error
+  912:                     ? error.message
+  913:                     : "An unexpected error occurred."
+  914:             }`,
+  915:             "agent"
+  916:         );
+  917:     } finally {
+  918:         window.clearInterval(activityTimer);
+  919:         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+  920:         activity.textContent = requestSucceeded
+  921:             ? `Completed in ${elapsed}s`
+  922:             : `Request ended in ${elapsed}s`;
+  923:         if (sendButton) {
+  924:             sendButton.disabled = false;
+  925:             sendButton.textContent = "Send";
+  926:             sendButton.classList.remove("is-loading");
+  927:         }
+  928: 
+  929:         taskInput?.focus();
+  930:     }
+  931: }
+  932: 
+  933: /* =========================================================
+  934:    NOTIFICATIONS
+  935:    ========================================================= */
+  936: 
+  937: function showNotification(message) {
+  938:     if (
+  939:         "Notification" in window &&
+  940:         Notification.permission === "granted"
+  941:     ) {
+  942:         new Notification("LORVYA", {
+  943:             body: message
+  944:         });
+  945:     }
+  946: }
+  947: 
+  948: /* =========================================================
+  949:    THEME AND SETTINGS
+  950:    ========================================================= */
+  951: 
+  952: function applyTheme(theme) {
+  953:     document.body.classList.toggle("light-theme", theme === "light");
+  954:     localStorage.setItem("theme", theme);
+  955: }
+  956: 
+  957: function loadSettings() {
+  958:     const savedTheme = localStorage.getItem("theme") || "dark";
+  959:     const savedModel = localStorage.getItem("model") || "gemini";
+  960:     const savedNotifications = localStorage.getItem("notifications");
+
+===== SIDEBAR NAVIGATION (1580-1675) =====
+ 1580:     }
+ 1581: }
+ 1582: 
+ 1583: /* STEP 176: Plus click is handled by the menu. */
+ 1584: 
+ 1585: fileInput?.addEventListener("change", displaySelectedFiles);
+ 1586: 
+ 1587: /* Main controls */
+ 1588: sendButton?.addEventListener("click", sendTask);
+ 1589: 
+ 1590: taskInput?.addEventListener("keydown", (event) => {
+ 1591:     if (event.key === "Enter" && !event.shiftKey) {
+ 1592:         event.preventDefault();
+ 1593:         sendTask();
+ 1594:     }
+ 1595: });
+ 1596: 
+ 1597: newTaskButton?.addEventListener("click", clearChat);
+ 1598: 
+ 1599: // STEP 187 - Sidebar Navigation Actions
+ 1600: (() => {
+ 1601:     const navButtons = document.querySelectorAll(".sidebar-nav-item");
+ 1602:     const chatPanel = document.getElementById("chat");
+ 1603:     const recentProjects = document.querySelector(".recent-projects");
+ 1604: 
+ 1605:     if (!navButtons.length || !chatPanel) return;
+ 1606: 
+ 1607:     function showNotice(title, message) {
+ 1608:         let notice = document.getElementById("navigationNotice");
+ 1609:         if (!notice) {
+ 1610:             notice = document.createElement("div");
+ 1611:             notice.id = "navigationNotice";
+ 1612:             notice.className = "navigation-notice";
+ 1613:             notice.setAttribute("role", "status");
+ 1614:             chatPanel.prepend(notice);
+ 1615:         }
+ 1616:         notice.replaceChildren();
+ 1617: 
+ 1618:         const heading = document.createElement("h2");
+ 1619:         heading.textContent = title;
+ 1620:         const description = document.createElement("p");
+ 1621:         description.textContent = message;
+ 1622: 
+ 1623:         notice.append(heading, description);
+ 1624:     }
+ 1625: 
+ 1626:     navButtons.forEach((button) => {
+ 1627:         button.addEventListener("click", () => {
+ 1628:             const page = button.dataset.navPage;
+ 1629:             navButtons.forEach((item) => {
+ 1630:                 const active = item === button;
+ 1631:                 item.classList.toggle("active", active);
+ 1632:                 if (active) item.setAttribute("aria-current", "page");
+ 1633:                 else item.removeAttribute("aria-current");
+ 1634:             });
+ 1635: 
+ 1636:             if (page === "Home") {
+ 1637:                 document.getElementById("navigationNotice")?.remove();
+ 1638:                 if (recentProjects) recentProjects.hidden = false;
+ 1639:                 chatPanel.hidden = false;
+ 1640:                 return;
+ 1641:             }
+ 1642: 
+ 1643:             if (recentProjects) recentProjects.hidden = true;
+ 1644:             chatPanel.hidden = false;
+ 1645: 
+ 1646:             if (page === "Chats") {
+ 1647:                 document.getElementById("navigationNotice")?.remove();
+ 1648:                 loadRecentConversations();
+ 1649:                 return;
+ 1650:             }
+ 1651: 
+ 1652:             showNotice(
+ 1653:                 page + " Ã¢â‚¬â€ Coming soon",
+ 1654:                 "This section is not connected yet. Your existing chat and project features remain available from Home."
+ 1655:             );
+ 1656:         });
+ 1657:     });
+ 1658: })();
+ 1659: // END STEP 187
+ 1660: 
+ 1661: /* Close open panels with Escape */
+ 1662: document.addEventListener("keydown", (event) => {
+ 1663:     if (event.key !== "Escape") return;
+ 1664: 
+ 1665:     closeSettingsPanel();
+ 1666:     closeAccountModalPanel();
+ 1667:     closeProfileModalPanel();
+ 1668:     closeProfileMenu();
+ 1669: });
+ 1670: 
+ 1671: /* =========================================================
+ 1672:    STARTUP
+ 1673:    ========================================================= */
+ 1674: 
+ 1675: loadSettings();
+
+===== BASE LAYOUT AND COMPOSER (1-100) =====
+    1: * {
+    2: 
+    3:     box-sizing: border-box;
+    4: 
+    5:     margin: 0;
+    6: 
+    7:     padding: 0;
+    8: 
+    9: }
+   10: 
+   11: body {
+   12: 
+   13:     font-family: Arial, sans-serif;
+   14: 
+   15:     background: #0f1115;
+   16: 
+   17:     color: #e8e8e8;
+   18: 
+   19:     height: 100vh;
+   20: 
+   21:     overflow: hidden;
+   22: 
+   23: }
+   24: 
+   25: .app {
+   26: 
+   27:     display: flex;
+   28: 
+   29:     height: 100vh;
+   30: 
+   31: }
+   32: 
+   33: /* =========================
+   34: 
+   35:    SIDEBAR
+   36: 
+   37: ========================= */
+   38: 
+   39: .sidebar {
+   40: 
+   41:     width: 250px;
+   42: 
+   43:     background: #15171c;
+   44: 
+   45:     border-right: 1px solid #292c33;
+   46: 
+   47:     display: flex;
+   48: 
+   49:     flex-direction: column;
+   50: 
+   51:     padding: 18px;
+   52: 
+   53: }
+   54: 
+   55: .logo {
+   56: 
+   57:     font-size: 18px;
+   58: 
+   59:     font-weight: 700;
+   60: 
+   61:     margin-bottom: 20px;
+   62: 
+   63:     color: #ffffff;
+   64: 
+   65: }
+   66: 
+   67: .new-task {
+   68: 
+   69:     border: 1px solid #343841;
+   70: 
+   71:     background: #1c1f25;
+   72: 
+   73:     color: #e8e8e8;
+   74: 
+   75:     border-radius: 8px;
+   76: 
+   77:     padding: 11px;
+   78: 
+   79:     font-size: 14px;
+   80: 
+   81:     cursor: pointer;
+   82: 
+   83: }
+   84: 
+   85: .new-task:hover {
+   86: 
+   87:     background: #272a31;
+   88: 
+   89: }
+   90: 
+   91: .sidebar-bottom {
+   92: 
+   93:     position: relative;
+   94: 
+   95:     margin-top: auto;
+   96: 
+   97:     display: flex;
+   98: 
+   99:     flex-direction: column;
+  100: 
+
+===== TOOLS PANEL (4620-4810) =====
+ 4620: /* STEP 239B - Selected conversation highlight */
+ 4621: .sidebar-recent-item.active {
+ 4622:     background: rgba(113, 56, 255, 0.20);
+ 4623:     color: #ffffff;
+ 4624:     border: 1px solid rgba(113, 56, 255, 0.65);
+ 4625: }
+ 4626: body.light-theme .sidebar-recent-item.active {
+ 4627:     background: #eee7ff;
+ 4628:     color: #38206f;
+ 4629:     border-color: #7138ff;
+ 4630: }
+ 4631: /* END STEP 239B */
+ 4632: /* STEP 243M - Reference-inspired right Tools panel */
+ 4633: .lorvya-tools-panel {
+ 4634:     box-sizing: border-box;
+ 4635:     width: 292px;
+ 4636:     flex: 0 0 292px;
+ 4637:     height: 100%;
+ 4638:     overflow-y: auto;
+ 4639:     padding: 24px 18px;
+ 4640:     color: #f2f0ff;
+ 4641:     background: linear-gradient(180deg, #171722 0%, #111118 100%);
+ 4642:     border-left: 1px solid rgba(166, 148, 255, .16);
+ 4643: }
+ 4644: .lorvya-tools-heading {
+ 4645:     display: flex;
+ 4646:     align-items: center;
+ 4647:     justify-content: space-between;
+ 4648:     gap: 8px;
+ 4649: }
+ 4650: .lorvya-tools-eyebrow {
+ 4651:     margin: 0 0 6px;
+ 4652:     color: #a99aff;
+ 4653:     font-size: 10px;
+ 4654:     font-weight: 800;
+ 4655:     letter-spacing: .16em;
+ 4656: }
+ 4657: .lorvya-tools-heading h2 {
+ 4658:     margin: 0;
+ 4659:     font-size: 21px;
+ 4660:     letter-spacing: -.04em;
+ 4661: }
+ 4662: .lorvya-tools-status {
+ 4663:     padding: 5px 7px;
+ 4664:     border: 1px solid rgba(169, 154, 255, .3);
+ 4665:     border-radius: 7px;
+ 4666:     color: #c6bbff;
+ 4667:     font-size: 9px;
+ 4668:     letter-spacing: .08em;
+ 4669: }
+ 4670: .lorvya-tools-description {
+ 4671:     margin: 12px 0 20px;
+ 4672:     color: #a5a3b5;
+ 4673:     font-size: 12px;
+ 4674:     line-height: 1.6;
+ 4675: }
+ 4676: .lorvya-tools-grid {
+ 4677:     display: grid;
+ 4678:     grid-template-columns: repeat(2, minmax(0, 1fr));
+ 4679:     gap: 10px;
+ 4680: }
+ 4681: .lorvya-tool-card {
+ 4682:     display: flex;
+ 4683:     min-width: 0;
+ 4684:     min-height: 116px;
+ 4685:     flex-direction: column;
+ 4686:     align-items: flex-start;
+ 4687:     gap: 8px;
+ 4688:     padding: 13px 11px;
+ 4689:     border: 1px solid rgba(255, 255, 255, .08);
+ 4690:     border-radius: 13px;
+ 4691:     color: #f0edff;
+ 4692:     background: rgba(255, 255, 255, .025);
+ 4693:     text-align: left;
+ 4694:     opacity: .78;
+ 4695:     cursor: not-allowed;
+ 4696: }
+ 4697: .lorvya-tool-icon {
+ 4698:     display: grid;
+ 4699:     width: 30px;
+ 4700:     height: 30px;
+ 4701:     place-items: center;
+ 4702:     border: 1px solid rgba(169, 154, 255, .25);
+ 4703:     border-radius: 9px;
+ 4704:     color: #b6a8ff;
+ 4705:     background: rgba(139, 124, 255, .12);
+ 4706:     font-size: 17px;
+ 4707: }
+ 4708: .lorvya-tool-card strong {
+ 4709:     font-size: 11px;
+ 4710:     line-height: 1.35;
+ 4711: }
+ 4712: .lorvya-tool-card small {
+ 4713:     color: #9997aa;
+ 4714:     font-size: 10px;
+ 4715:     line-height: 1.4;
+ 4716: }
+ 4717: .lorvya-current-project {
+ 4718:     margin-top: 22px;
+ 4719:     padding: 15px 13px;
+ 4720:     border: 1px solid rgba(169, 154, 255, .2);
+ 4721:     border-radius: 14px;
+ 4722:     background: linear-gradient(145deg, rgba(139, 124, 255, .09), rgba(255, 255, 255, .02));
+ 4723: }
+ 4724: .lorvya-project-heading {
+ 4725:     display: flex;
+ 4726:     align-items: center;
+ 4727:     gap: 8px;
+ 4728: }
+ 4729: .lorvya-project-heading h3 {
+ 4730:     margin: 0;
+ 4731:     font-size: 12px;
+ 4732: }
+ 4733: .lorvya-project-dot {
+ 4734:     width: 7px;
+ 4735:     height: 7px;
+ 4736:     border-radius: 50%;
+ 4737:     background: #9b8aff;
+ 4738:     box-shadow: 0 0 12px rgba(155, 138, 255, .7);
+ 4739: }
+ 4740: .lorvya-project-name {
+ 4741:     margin: 16px 0 4px;
+ 4742:     font-size: 14px;
+ 4743:     font-weight: 750;
+ 4744: }
+ 4745: .lorvya-project-path {
+ 4746:     margin: 0;
+ 4747:     color: #a5a3b5;
+ 4748:     font-size: 11px;
+ 4749:     overflow-wrap: anywhere;
+ 4750: }
+ 4751: .lorvya-project-meta {
+ 4752:     display: flex;
+ 4753:     justify-content: space-between;
+ 4754:     gap: 8px;
+ 4755:     margin-top: 15px;
+ 4756:     padding-top: 11px;
+ 4757:     border-top: 1px solid rgba(255, 255, 255, .08);
+ 4758:     color: #aaa6bf;
+ 4759:     font-size: 9px;
+ 4760: }
+ 4761: .lorvya-project-note {
+ 4762:     margin: 12px 0 0;
+ 4763:     color: #9693a8;
+ 4764:     font-size: 10px;
+ 4765:     line-height: 1.5;
+ 4766: }
+ 4767: body.light-theme .lorvya-tools-panel {
+ 4768:     color: #252139;
+ 4769:     background: #f7f6fc;
+ 4770:     border-left-color: #e5e0f5;
+ 4771: }
+ 4772: body.light-theme .lorvya-tool-card {
+ 4773:     color: #252139;
+ 4774:     background: #fff;
+ 4775:     border-color: #e6e1f3;
+ 4776: }
+ 4777: body.light-theme .lorvya-tool-card small,
+ 4778: body.light-theme .lorvya-tools-description,
+ 4779: body.light-theme .lorvya-project-path,
+ 4780: body.light-theme .lorvya-project-meta,
+ 4781: body.light-theme .lorvya-project-note {
+ 4782:     color: #6f6b81;
+ 4783: }
+ 4784: body.light-theme .lorvya-current-project {
+ 4785:     background: #f0edff;
+ 4786:     border-color: #ded6ff;
+ 4787: }
+ 4788: @media (max-width: 1100px) {
+ 4789:     .lorvya-tools-panel {
+ 4790:         width: 252px;
+ 4791:         flex-basis: 252px;
+ 4792:         padding: 20px 12px;
+ 4793:     }
+ 4794: }
+ 4795: @media (max-width: 850px) {
+ 4796:     .lorvya-tools-panel {
+ 4797:         display: none;
+ 4798:     }
+ 4799: }
+ 4800: 
+ 4801: /* STEP 243T - LORVYA header */
+ 4802: .lorvya-topbar { box-sizing:border-box; min-height:60px; padding:8px 18px; gap:16px; background:#11111a; border-bottom:1px solid rgba(255,255,255,.08); }
+ 4803: .lorvya-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+ 4804: .lorvya-brand-mark { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid #8c70ff; border-radius:10px; color:white; background:linear-gradient(145deg,#8745ff,#4d20d8); font-weight:800; }
+ 4805: .lorvya-brand-copy h1 { margin:0; color:#f7f5ff; font-size:15px; font-weight:750; }
+ 4806: .lorvya-brand-copy>span { display:block; margin-top:3px; color:#a5a2b5; font-size:11px; }
+ 4807: .lorvya-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:7px; min-width:0; margin-left:auto; }
+ 4808: .lorvya-header-button,.lorvya-workspace-button,.lorvya-profile-button { display:inline-flex; align-items:center; justify-content:center; min-width:36px; height:36px; padding:0 9px; border:1px solid rgba(255,255,255,.1); border-radius:10px; color:#eeebff; background:rgba(255,255,255,.035); cursor:pointer; }
+ 4809: .lorvya-profile-button { border-radius:50%; color:white; background:#4c56df; }
+ 4810: .lorvya-workspace-button { gap:8px; font-size:11px; }
+
+===== LATEST LAYOUT OVERRIDES (4960-5500) =====
+ 4960:   transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+ 4961: }
+ 4962: 
+ 4963: .recent-project-card:hover,
+ 4964: .suggestion-card:hover,
+ 4965: .lorvya-tool-card:hover {
+ 4966:   border-color: var(--lorvya-ui-border-strong);
+ 4967:   transform: translateY(-1px);
+ 4968: }
+ 4969: 
+ 4970: .lorvya-tools-panel {
+ 4971:   background: #0d0e14;
+ 4972:   border-left: 1px solid var(--lorvya-ui-border);
+ 4973: }
+ 4974: 
+ 4975: .lorvya-current-project {
+ 4976:   background: var(--lorvya-ui-surface);
+ 4977:   border: 1px solid var(--lorvya-ui-border);
+ 4978:   border-radius: var(--lorvya-ui-radius);
+ 4979: }
+ 4980: 
+ 4981: .input-area {
+ 4982:   background: linear-gradient(180deg, rgba(9, 10, 15, 0.78), #090a0f 28%);
+ 4983: }
+ 4984: 
+ 4985: .input-row {
+ 4986:   border: 1px solid var(--lorvya-ui-border-strong);
+ 4987:   border-radius: 17px;
+ 4988:   background: #11121a;
+ 4989:   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.22);
+ 4990:   transition: border-color 160ms ease, box-shadow 160ms ease;
+ 4991: }
+ 4992: 
+ 4993: .input-row:focus-within {
+ 4994:   border-color: rgba(135, 92, 255, 0.65);
+ 4995:   box-shadow: 0 0 0 3px rgba(112, 64, 255, 0.10);
+ 4996: }
+ 4997: 
+ 4998: #taskInput {
+ 4999:   color: var(--lorvya-ui-text);
+ 5000: }
+ 5001: 
+ 5002: #taskInput::placeholder {
+ 5003:   color: #9695aa;
+ 5004: }
+ 5005: 
+ 5006: button:focus-visible,
+ 5007: input:focus-visible,
+ 5008: textarea:focus-visible,
+ 5009: select:focus-visible {
+ 5010:   outline: 2px solid var(--lorvya-ui-violet-bright);
+ 5011:   outline-offset: 2px;
+ 5012: }
+ 5013: 
+ 5014: body.light-theme {
+ 5015:   --lorvya-ui-bg: #f6f6fb;
+ 5016:   --lorvya-ui-surface: #ffffff;
+ 5017:   --lorvya-ui-surface-raised: #f0edff;
+ 5018:   --lorvya-ui-text: #202033;
+ 5019:   --lorvya-ui-muted: #696980;
+ 5020:   background: var(--lorvya-ui-bg);
+ 5021:   color: var(--lorvya-ui-text);
+ 5022: }
+ 5023: 
+ 5024: @media (min-width: 1101px) {
+ 5025:   .app {
+ 5026:     min-height: 100vh;
+ 5027:   }
+ 5028: 
+ 5029:   .sidebar {
+ 5030:     flex-shrink: 0;
+ 5031:   }
+ 5032: 
+ 5033:   .main {
+ 5034:     flex: 1 1 auto;
+ 5035:   }
+ 5036: 
+ 5037:   .lorvya-tools-panel {
+ 5038:     flex-shrink: 0;
+ 5039:   }
+ 5040: }
+ 5041: 
+ 5042: @media (prefers-reduced-motion: reduce) {
+ 5043:   .sidebar-nav-item,
+ 5044:   .recent-project-card,
+ 5045:   .suggestion-card,
+ 5046:   .lorvya-tool-card,
+ 5047:   .input-row {
+ 5048:     transition: none;
+ 5049:   }
+ 5050: }
+ 5051: /* END LORVYA UI REFINEMENT */
+ 5052: 
+ 5053: /* LORVYA DUAL BRAND MARKS — SAFE UPDATE */
+ 5054: .sidebar .lorvya-sidebar-logo {
+ 5055:   display: flex;
+ 5056:   align-items: center;
+ 5057:   gap: 9px;
+ 5058:   width: 100%;
+ 5059:   min-width: 0;
+ 5060:   margin: 0 0 22px;
+ 5061:   padding: 0 4px;
+ 5062:   background: transparent;
+ 5063:   border: 0;
+ 5064:   box-shadow: none;
+ 5065:   color: #f7f5ff;
+ 5066:   font-size: 17px;
+ 5067:   font-weight: 780;
+ 5068:   letter-spacing: -0.035em;
+ 5069:   text-shadow: none;
+ 5070: }
+ 5071: 
+ 5072: .lorvya-sidebar-emblem {
+ 5073:   display: grid;
+ 5074:   place-items: center;
+ 5075:   flex: 0 0 34px;
+ 5076:   width: 34px;
+ 5077:   height: 34px;
+ 5078:   filter: drop-shadow(0 0 8px rgba(123, 74, 255, 0.24));
+ 5079: }
+ 5080: 
+ 5081: .lorvya-sidebar-emblem svg,
+ 5082: .lorvya-brand-mark svg {
+ 5083:   display: block;
+ 5084:   width: 100%;
+ 5085:   height: 100%;
+ 5086: }
+ 5087: 
+ 5088: .lorvya-sidebar-wordmark {
+ 5089:   white-space: nowrap;
+ 5090:   overflow: hidden;
+ 5091:   text-overflow: ellipsis;
+ 5092: }
+ 5093: 
+ 5094: .lorvya-brand-mark {
+ 5095:   display: grid;
+ 5096:   place-items: center;
+ 5097:   flex: 0 0 34px;
+ 5098:   width: 34px;
+ 5099:   height: 34px;
+ 5100:   padding: 0;
+ 5101:   background: transparent;
+ 5102:   border: 0;
+ 5103:   border-radius: 9px;
+ 5104: }
+ 5105: 
+ 5106: .lorvya-brand-copy h1 {
+ 5107:   margin: 0;
+ 5108:   color: #f7f5ff;
+ 5109:   font-size: 15px;
+ 5110:   font-weight: 760;
+ 5111:   letter-spacing: -0.035em;
+ 5112: }
+ 5113: 
+ 5114: .lorvya-brand-copy > span {
+ 5115:   display: block;
+ 5116:   margin-top: 3px;
+ 5117:   color: #a5a2b5;
+ 5118:   font-size: 11px;
+ 5119: }
+ 5120: /* END LORVYA DUAL BRAND MARKS */
+ 5121: /* LORVYA RESPONSIVE LAYOUT REFINEMENT - STEP 243BS.13 */
+ 5122: .app {
+ 5123:     width: 100%;
+ 5124:     min-width: 0;
+ 5125:     min-height: 100vh;
+ 5126:     overflow: hidden;
+ 5127: }
+ 5128: 
+ 5129: .sidebar {
+ 5130:     flex-shrink: 0;
+ 5131:     min-width: 0;
+ 5132: }
+ 5133: 
+ 5134: .main {
+ 5135:     flex: 1 1 auto;
+ 5136:     min-width: 0;
+ 5137:     min-height: 0;
+ 5138:     overflow: hidden;
+ 5139: }
+ 5140: 
+ 5141: .lorvya-topbar {
+ 5142:     flex-shrink: 0;
+ 5143:     min-width: 0;
+ 5144:     gap: 12px;
+ 5145: }
+ 5146: 
+ 5147: .lorvya-brand {
+ 5148:     min-width: 0;
+ 5149:     flex-shrink: 0;
+ 5150: }
+ 5151: 
+ 5152: .lorvya-header-actions {
+ 5153:     min-width: 0;
+ 5154:     flex-shrink: 0;
+ 5155: }
+ 5156: 
+ 5157: .recent-projects {
+ 5158:     width: min(100% - 48px, 980px);
+ 5159:     margin-left: auto;
+ 5160:     margin-right: auto;
+ 5161: }
+ 5162: 
+ 5163: .recent-projects-grid {
+ 5164:     grid-template-columns: repeat(2, minmax(0, 1fr));
+ 5165: }
+ 5166: 
+ 5167: .recent-project-card {
+ 5168:     min-width: 0;
+ 5169: }
+ 5170: 
+ 5171: .chat {
+ 5172:     width: 100%;
+ 5173:     min-width: 0;
+ 5174:     min-height: 0;
+ 5175: }
+ 5176: 
+ 5177: .welcome {
+ 5178:     width: min(100%, 720px);
+ 5179:     margin-left: auto;
+ 5180:     margin-right: auto;
+ 5181: }
+ 5182: 
+ 5183: .suggestion-cards {
+ 5184:     grid-template-columns: repeat(2, minmax(0, 1fr));
+ 5185: }
+ 5186: 
+ 5187: .input-area {
+ 5188:     flex-shrink: 0;
+ 5189:     width: 100%;
+ 5190:     min-width: 0;
+ 5191: }
+ 5192: 
+ 5193: .input-row {
+ 5194:     min-width: 0;
+ 5195: }
+ 5196: 
+ 5197: #taskInput {
+ 5198:     min-width: 0;
+ 5199:     max-width: 100%;
+ 5200: }
+ 5201: 
+ 5202: .lorvya-tools-panel {
+ 5203:     flex-shrink: 0;
+ 5204:     min-width: 0;
+ 5205: }
+ 5206: 
+ 5207: .lorvya-tool-card {
+ 5208:     min-width: 0;
+ 5209:     overflow-wrap: anywhere;
+ 5210: }
+ 5211: 
+ 5212: @media (max-width: 1100px) {
+ 5213:     .recent-projects {
+ 5214:         width: calc(100% - 32px);
+ 5215:     }
+ 5216: 
+ 5217:     .lorvya-header-actions {
+ 5218:         gap: 5px;
+ 5219:     }
+ 5220: }
+ 5221: 
+ 5222: @media (max-width: 700px) {
+ 5223:     .app {
+ 5224:         min-height: 100vh;
+ 5225:         overflow: hidden;
+ 5226:     }
+ 5227: 
+ 5228:     .main {
+ 5229:         width: 100%;
+ 5230:         flex: 1 1 auto;
+ 5231:     }
+ 5232: 
+ 5233:     .recent-projects {
+ 5234:         width: calc(100% - 24px);
+ 5235:     }
+ 5236: 
+ 5237:     .recent-projects-grid,
+ 5238:     .suggestion-cards {
+ 5239:         grid-template-columns: minmax(0, 1fr);
+ 5240:     }
+ 5241: 
+ 5242:     .welcome {
+ 5243:         width: 100%;
+ 5244:     }
+ 5245: 
+ 5246:     .lorvya-brand {
+ 5247:         flex: 1 1 auto;
+ 5248:         min-width: 0;
+ 5249:     }
+ 5250: 
+ 5251:     .lorvya-header-actions {
+ 5252:         max-width: 100%;
+ 5253:     }
+ 5254: }
+ 5255: /* END LORVYA RESPONSIVE LAYOUT REFINEMENT - STEP 243BS.13 */
+ 5256: 
+ 5257: /* LORVYA ACTIVE CHAT POLISH - STEP 243BS.14A.2 */
+ 5258: .chat > .message.agent-message {
+ 5259:     box-sizing: border-box;
+ 5260:     width: min(760px, 100%);
+ 5261:     max-width: min(760px, 100%);
+ 5262:     margin: 0 auto 14px;
+ 5263:     padding: 16px 18px;
+ 5264:     border-radius: 14px;
+ 5265:     line-height: 1.7;
+ 5266:     overflow-wrap: anywhere;
+ 5267:     word-break: normal;
+ 5268: }
+ 5269: 
+ 5270: .chat > .message.agent-message p:first-child {
+ 5271:     margin-top: 0;
+ 5272: }
+ 5273: 
+ 5274: .chat > .message.agent-message p:last-child {
+ 5275:     margin-bottom: 0;
+ 5276: }
+ 5277: 
+ 5278: .chat > .message.agent-message h1,
+ 5279: .chat > .message.agent-message h2,
+ 5280: .chat > .message.agent-message h3,
+ 5281: .chat > .message.agent-message h4 {
+ 5282:     margin-top: 18px;
+ 5283:     margin-bottom: 9px;
+ 5284:     line-height: 1.35;
+ 5285: }
+ 5286: 
+ 5287: .chat > .message.agent-message ul,
+ 5288: .chat > .message.agent-message ol {
+ 5289:     padding-left: 24px;
+ 5290:     overflow-wrap: anywhere;
+ 5291: }
+ 5292: 
+ 5293: .chat > .message.agent-message li {
+ 5294:     margin: 5px 0;
+ 5295: }
+ 5296: 
+ 5297: .chat > .message.agent-message code {
+ 5298:     padding: 2px 6px;
+ 5299:     border: 1px solid rgba(160, 150, 255, 0.16);
+ 5300:     border-radius: 5px;
+ 5301:     background: rgba(115, 93, 200, 0.16);
+ 5302:     color: #d9d0ff;
+ 5303:     font-family: Consolas, "Courier New", monospace;
+ 5304:     font-size: 0.92em;
+ 5305:     overflow-wrap: anywhere;
+ 5306: }
+ 5307: 
+ 5308: .chat > .user-message-group > .user-message {
+ 5309:     line-height: 1.65;
+ 5310:     overflow-wrap: anywhere;
+ 5311: }
+ 5312: 
+ 5313: .chat > .message.agent-message a {
+ 5314:     color: #b9a8ff;
+ 5315:     text-underline-offset: 3px;
+ 5316: }
+ 5317: 
+ 5318: .chat > .message.agent-message a:hover {
+ 5319:     color: #d3c8ff;
+ 5320: }
+ 5321: 
+ 5322: .chat > .message.agent-message :focus-visible,
+ 5323: .chat > .user-message-group .response-action:focus-visible {
+ 5324:     outline: 2px solid #9b82ff;
+ 5325:     outline-offset: 3px;
+ 5326: }
+ 5327: 
+ 5328: @media (max-width: 700px) {
+ 5329:     .chat > .message.agent-message {
+ 5330:         width: 100%;
+ 5331:         max-width: 100%;
+ 5332:         padding: 13px 14px;
+ 5333:         margin-bottom: 12px;
+ 5334:     }
+ 5335: 
+ 5336:     .chat > .user-message-group {
+ 5337:         margin-bottom: 14px;
+ 5338:     }
+ 5339: }
+ 5340: 
+ 5341: /* LORVYA CODE PANELS - STEP 243BS.14A.18 */
+ 5342: .chat .lorvya-code-block {
+ 5343:     margin: 16px 0;
+ 5344:     overflow: hidden;
+ 5345:     border: 1px solid rgba(160, 150, 255, 0.24);
+ 5346:     border-radius: 12px;
+ 5347:     background: #11111b;
+ 5348: }
+ 5349: 
+ 5350: .chat .lorvya-code-toolbar {
+ 5351:     display: flex;
+ 5352:     align-items: center;
+ 5353:     justify-content: space-between;
+ 5354:     gap: 12px;
+ 5355:     padding: 9px 12px;
+ 5356:     border-bottom: 1px solid rgba(160, 150, 255, 0.18);
+ 5357:     background: rgba(115, 93, 200, 0.12);
+ 5358: }
+ 5359: 
+ 5360: .chat .lorvya-code-language {
+ 5361:     color: #c8bcff;
+ 5362:     font-size: 12px;
+ 5363:     font-weight: 600;
+ 5364: }
+ 5365: 
+ 5366: .chat .lorvya-code-copy {
+ 5367:     padding: 5px 10px;
+ 5368:     border: 1px solid rgba(180, 165, 255, 0.3);
+ 5369:     border-radius: 7px;
+ 5370:     background: rgba(115, 93, 200, 0.2);
+ 5371:     color: #f1edff;
+ 5372:     font: inherit;
+ 5373:     font-size: 12px;
+ 5374:     cursor: pointer;
+ 5375: }
+ 5376: 
+ 5377: .chat .lorvya-code-copy:hover {
+ 5378:     background: rgba(115, 93, 200, 0.38);
+ 5379: }
+ 5380: 
+ 5381: .chat .lorvya-code-block pre {
+ 5382:     max-width: 100%;
+ 5383:     margin: 0;
+ 5384:     padding: 16px;
+ 5385:     overflow-x: auto;
+ 5386:     color: #e9e6f5;
+ 5387:     font-family: Consolas, "Courier New", monospace;
+ 5388:     font-size: 13px;
+ 5389:     line-height: 1.65;
+ 5390:     tab-size: 4;
+ 5391:     white-space: pre;
+ 5392: }
+ 5393: 
+ 5394: .chat .lorvya-code-block pre code {
+ 5395:     padding: 0;
+ 5396:     border: 0;
+ 5397:     border-radius: 0;
+ 5398:     background: transparent;
+ 5399:     color: inherit;
+ 5400:     font: inherit;
+ 5401:     white-space: pre;
+ 5402:     overflow-wrap: normal;
+ 5403: }
+ 5404: 
+ 5405: @media (max-width: 700px) {
+ 5406:     .chat .lorvya-code-block pre {
+ 5407:         padding: 12px;
+ 5408:         font-size: 12px;
+ 5409:     }
+ 5410: }
+ 5411: /* END LORVYA CODE PANELS - STEP 243BS.14A.18 */
+ 5412: /* END LORVYA ACTIVE CHAT POLISH - STEP 243BS.14A.2 */
+ 5413: 
+ 5414: /* LORVYA DAY 1 STEP 11 DESKTOP LAYOUT */
+ 5415: @media (min-width: 1101px) {
+ 5416:     .app {
+ 5417:         display: flex;
+ 5418:         width: 100%;
+ 5419:         min-width: 0;
+ 5420:         min-height: 100vh;
+ 5421:     }
+ 5422: 
+ 5423:     .sidebar {
+ 5424:         box-sizing: border-box;
+ 5425:         flex: 0 0 225px;
+ 5426:         width: 225px;
+ 5427:         min-width: 0;
+ 5428:     }
+ 5429: 
+ 5430:     .main {
+ 5431:         flex: 1 1 0;
+ 5432:         width: auto;
+ 5433:         min-width: 0;
+ 5434:     }
+ 5435: 
+ 5436:     .lorvya-tools-panel {
+ 5437:         box-sizing: border-box;
+ 5438:         flex: 0 0 300px;
+ 5439:         width: 300px;
+ 5440:         min-width: 0;
+ 5441:     }
+ 5442: }
+ 5443: /* LORVYA DAY 1 STEP 12 CODE CARD REFINEMENT */
+ 5444: .chat .lorvya-code-block {
+ 5445:     box-sizing: border-box;
+ 5446:     max-width: 100%;
+ 5447:     overflow: hidden;
+ 5448:     border: 1px solid rgba(148, 163, 184, 0.24);
+ 5449:     border-radius: 14px;
+ 5450:     background: #10131c;
+ 5451:     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+ 5452: }
+ 5453: 
+ 5454: .chat .lorvya-code-toolbar {
+ 5455:     box-sizing: border-box;
+ 5456:     display: flex;
+ 5457:     align-items: center;
+ 5458:     justify-content: space-between;
+ 5459:     gap: 12px;
+ 5460:     min-width: 0;
+ 5461:     padding: 10px 14px;
+ 5462:     border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+ 5463:     background: rgba(148, 163, 184, 0.055);
+ 5464: }
+ 5465: 
+ 5466: .chat .lorvya-code-copy {
+ 5467:     flex: 0 0 auto;
+ 5468:     border: 1px solid rgba(148, 163, 184, 0.28);
+ 5469:     border-radius: 8px;
+ 5470:     padding: 6px 10px;
+ 5471:     background: rgba(148, 163, 184, 0.08);
+ 5472:     color: #e2e8f0;
+ 5473:     cursor: pointer;
+ 5474:     transition: background-color 160ms ease, border-color 160ms ease;
+ 5475: }
+ 5476: 
+ 5477: .chat .lorvya-code-copy:hover {
+ 5478:     background: rgba(139, 92, 246, 0.18);
+ 5479:     border-color: rgba(167, 139, 250, 0.7);
+ 5480: }
+ 5481: 
+ 5482: .chat .lorvya-code-block pre {
+ 5483:     box-sizing: border-box;
+ 5484:     max-width: 100%;
+ 5485:     margin: 0;
+ 5486:     padding: 16px;
+ 5487:     overflow-x: auto;
+ 5488:     color: #dbeafe;
+ 5489:     background: transparent;
+ 5490:     tab-size: 2;
+ 5491:     -webkit-overflow-scrolling: touch;
+ 5492: }
+ 5493: 
+ 5494: .chat .lorvya-code-block pre code {
+ 5495:     font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+ 5496:     font-size: 13px;
+ 5497:     line-height: 1.7;
+ 5498:     overflow-wrap: normal;
+ 5499:     white-space: pre;
+ 5500: }
+
+===== ENCODING CHECK =====
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:235: <span class="lorvya-tool-icon">âŒ•</span>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:240: <span class="lorvya-tool-icon">â–¶</span>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:245: <span class="lorvya-tool-icon">âŒ˜</span>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:250: <span class="lorvya-tool-icon">âœ¦</span>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:255: <span class="lorvya-tool-icon">â—Ž</span>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:280: <button id="closeSettings">Ã—</button>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:290: <div class="account-avatar">ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤</div>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:435: <span>Local Agent ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ v1.0.0</span>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:458: ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:490: <strong id="profileDetailCreated">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</strong>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:514: Ã—
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:572: <span>ÃƒÂ¢Ã¢â‚¬â€Ã¢â‚¬Â°</span>
+F:\Chrome\files\AI-Software-Engineer\src\web\index.html:607: <p class="upgrade-plan-price">Ã¢â€šÂ¹0 <span>/ month</span></p>
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:5: LORVYA Ã¢â‚¬â€ PREMIUM FRONTEND
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:127: if (!cleanName) return "Ã°Å¸â€˜Â¤";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:139: if (!createdAt) return "Ã¢â‚¬â€";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:143: if (Number.isNaN(date.getTime())) return "Ã¢â‚¬â€";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:840: activity.textContent = "WorkingÃ¢â‚¬Â¦";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:845: activity.textContent = `WorkingÃ¢â‚¬Â¦ ${seconds}s`;
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1095: if (sidebarAccountIcon) sidebarAccountIcon.textContent = "Ã°Å¸â€˜Â¤";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1125: if (profileMenuAvatar) profileMenuAvatar.textContent = "Ã°Å¸â€˜Â¤";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1153: if (profileModalAvatar) profileModalAvatar.textContent = "Ã°Å¸â€˜Â¤";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1159: if (profileDetailCreated) profileDetailCreated.textContent = "Ã¢â‚¬â€";
+F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1653: page + " Ã¢â‚¬â€ Coming soon",

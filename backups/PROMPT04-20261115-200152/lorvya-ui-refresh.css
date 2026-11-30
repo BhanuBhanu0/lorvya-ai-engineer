@@ -1,0 +1,1385 @@
+﻿/*
+ LORVYA AI - STEP 13 UI REFRESH
+ Premium Graphite / Cyan / Teal
+ Scoped visual layer. Existing JavaScript and APIs preserved.
+*/
+
+:root {
+    color-scheme: dark;
+
+    --lv-bg: #101719;
+    --lv-bg-deep: #0B1113;
+    --lv-surface: #151F22;
+    --lv-surface-2: #1A282B;
+    --lv-surface-3: #203034;
+    --lv-border: rgba(177, 210, 211, 0.11);
+    --lv-border-hover: rgba(25, 201, 181, 0.38);
+
+    --lv-text: #F1F7F6;
+    --lv-muted: #91A3A5;
+    --lv-subtle: #657779;
+
+    --lv-accent: #19C9B5;
+    --lv-accent-2: #42DCCB;
+    --lv-accent-soft: rgba(25, 201, 181, 0.11);
+    --lv-accent-glow: rgba(25, 201, 181, 0.18);
+
+    --lv-radius-sm: 10px;
+    --lv-radius-md: 15px;
+    --lv-radius-lg: 21px;
+    --lv-radius-xl: 26px;
+
+    --lv-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.22);
+
+    --lv-transition:
+        180ms cubic-bezier(.2, .75, .25, 1);
+}
+
+html {
+    background: var(--lv-bg-deep);
+    color-scheme: dark;
+}
+
+body {
+    background: var(--lv-bg-deep);
+    color: var(--lv-text);
+    font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+    color: #071615;
+    background: rgba(25, 201, 181, .72);
+}
+
+/* MAIN APPLICATION */
+
+.app {
+    background: var(--lv-bg-deep);
+    color: var(--lv-text);
+}
+
+.sidebar,
+.lorvya-tools-panel {
+    background: rgba(17, 25, 28, .97);
+    border-color: var(--lv-border);
+    color: var(--lv-text);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.main {
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(25, 201, 181, .045),
+            transparent 48%
+        ),
+        var(--lv-bg);
+    color: var(--lv-text);
+    min-width: 0;
+}
+
+/* BRAND */
+
+.lorvya-brand,
+.logo {
+    color: var(--lv-text);
+}
+
+.lorvya-brand-mark,
+.lorvya-sidebar-emblem {
+    color: var(--lv-accent);
+    transition: transform 300ms ease, filter 300ms ease;
+}
+
+.lorvya-brand-mark:hover,
+.lorvya-sidebar-emblem:hover {
+    transform: rotate(-7deg) scale(1.05);
+    filter: drop-shadow(0 0 10px var(--lv-accent-glow));
+}
+
+.lorvya-brand-copy,
+.lorvya-sidebar-wordmark {
+    color: var(--lv-text);
+    letter-spacing: -.035em;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    border-right: 1px solid var(--lv-border);
+}
+
+.new-task {
+    background: var(--lv-accent-soft);
+    color: var(--lv-accent-2);
+    border: 1px solid rgba(25, 201, 181, .23);
+    border-radius: 13px;
+    transition: var(--lv-transition);
+}
+
+.new-task:hover {
+    background: rgba(25, 201, 181, .18);
+    border-color: var(--lv-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--lv-accent-glow);
+}
+
+.sidebar-nav-item {
+    color: var(--lv-muted);
+    border-radius: 11px;
+    transition:
+        background var(--lv-transition),
+        color var(--lv-transition),
+        transform var(--lv-transition);
+}
+
+.sidebar-nav-item:hover {
+    color: var(--lv-text);
+    background: rgba(255, 255, 255, .045);
+    transform: translateX(2px);
+}
+
+.sidebar-nav-item.active {
+    color: var(--lv-accent-2);
+    background: var(--lv-accent-soft);
+}
+
+.sidebar-nav-item.active svg {
+    color: var(--lv-accent);
+}
+
+.sidebar-section-heading,
+.sidebar-recent-empty {
+    color: var(--lv-subtle);
+}
+
+.account-button {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    transition: var(--lv-transition);
+}
+
+.account-button:hover {
+    background: var(--lv-surface);
+    border-color: var(--lv-border);
+}
+
+.account-button-name {
+    color: var(--lv-text);
+}
+
+.account-button-email {
+    color: var(--lv-muted);
+}
+
+/* PROFILE MENU */
+
+.profile-menu {
+    background: #182326;
+    border: 1px solid var(--lv-border);
+    border-radius: 15px;
+    box-shadow: var(--lv-shadow);
+    backdrop-filter: blur(20px);
+}
+
+.profile-menu-item {
+    color: var(--lv-muted);
+    border-radius: 9px;
+    transition: var(--lv-transition);
+}
+
+.profile-menu-item:hover {
+    color: var(--lv-text);
+    background: var(--lv-accent-soft);
+}
+
+/* TOPBAR */
+
+.lorvya-topbar {
+    background: rgba(16, 23, 25, .78);
+    border-bottom: 1px solid var(--lv-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.lorvya-header-button,
+.lorvya-profile-button,
+.lorvya-workspace-button {
+    color: var(--lv-muted);
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: 11px;
+    transition: var(--lv-transition);
+}
+
+.lorvya-header-button:hover,
+.lorvya-profile-button:hover,
+.lorvya-workspace-button:hover {
+    color: var(--lv-accent-2);
+    border-color: var(--lv-border-hover);
+    background: var(--lv-accent-soft);
+    transform: translateY(-1px);
+}
+
+#status {
+    color: var(--lv-muted);
+}
+
+/* HOME AND WELCOME */
+
+.recent-projects-heading h2,
+.lorvya-home-welcome h2 {
+    color: var(--lv-text);
+    letter-spacing: -.045em;
+}
+
+.recent-projects-heading span,
+.lorvya-welcome-description {
+    color: var(--lv-muted);
+}
+
+.lorvya-home-welcome {
+    animation: lv-fade-up 650ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.lorvya-welcome-symbol {
+    color: var(--lv-accent);
+    filter: drop-shadow(0 0 15px var(--lv-accent-glow));
+    animation: lv-symbol-float 5s ease-in-out infinite;
+}
+
+.lorvya-home-welcome h2 span {
+    color: var(--lv-accent-2);
+}
+
+.recent-project-card {
+    background: var(--lv-surface);
+    color: var(--lv-text);
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius-md);
+    transition:
+        transform 220ms ease,
+        border-color 220ms ease,
+        background 220ms ease,
+        box-shadow 220ms ease;
+}
+
+.recent-project-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--lv-border-hover);
+    background: var(--lv-surface-2);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+}
+
+.recent-project-card small {
+    color: var(--lv-muted);
+}
+
+.recent-project-icon {
+    color: var(--lv-accent);
+    background: var(--lv-accent-soft);
+    border-radius: 12px;
+}
+
+/* ACTION CARDS */
+
+.suggestion-card {
+    color: var(--lv-text);
+    background: linear-gradient(
+        145deg,
+        rgba(26, 40, 43, .94),
+        rgba(19, 29, 32, .97)
+    );
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius-lg);
+    transition:
+        transform 240ms cubic-bezier(.2, .75, .25, 1),
+        border-color 240ms ease,
+        box-shadow 240ms ease;
+}
+
+.suggestion-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--lv-border-hover);
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, .22),
+        0 0 20px rgba(25, 201, 181, .055);
+}
+
+.suggestion-card strong {
+    color: var(--lv-text);
+}
+
+.suggestion-card > span:last-child {
+    color: var(--lv-muted);
+}
+
+.lorvya-action-icon {
+    color: var(--lv-accent);
+    background: var(--lv-accent-soft);
+    border: 1px solid rgba(25, 201, 181, .14);
+    border-radius: 12px;
+}
+
+/* CHAT */
+
+.chat {
+    color: var(--lv-text);
+}
+
+.chat a {
+    color: var(--lv-accent-2);
+}
+
+.chat pre {
+    background: #0B1214;
+    border: 1px solid var(--lv-border);
+    border-radius: 13px;
+}
+
+.chat code {
+    color: #A7EDE3;
+}
+
+.chat blockquote {
+    border-left-color: var(--lv-accent);
+}
+
+/* COMPOSER */
+
+.input-area {
+    background: linear-gradient(
+        to top,
+        var(--lv-bg) 76%,
+        rgba(16, 23, 25, 0)
+    );
+}
+
+.composer-shell {
+    background: #182326;
+    border: 1px solid rgba(177, 210, 211, .16);
+    border-radius: 21px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, .2);
+    transition:
+        border-color 220ms ease,
+        box-shadow 220ms ease,
+        transform 220ms ease;
+}
+
+.composer-shell:focus-within {
+    border-color: rgba(25, 201, 181, .55);
+    box-shadow:
+        0 0 0 3px rgba(25, 201, 181, .07),
+        0 15px 42px rgba(0, 0, 0, .24);
+}
+
+#taskInput {
+    color: var(--lv-text);
+    caret-color: var(--lv-accent);
+}
+
+#taskInput::placeholder {
+    color: #849698;
+    opacity: 1;
+}
+
+.composer-action {
+    color: var(--lv-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    transition: var(--lv-transition);
+}
+
+.composer-action:hover {
+    color: var(--lv-accent-2);
+    background: var(--lv-accent-soft);
+    border-color: rgba(25, 201, 181, .15);
+}
+
+#uploadButton {
+    color: var(--lv-accent-2);
+    background: var(--lv-accent-soft);
+    border-radius: 10px;
+    transition: var(--lv-transition);
+}
+
+#uploadButton:hover {
+    background: rgba(25, 201, 181, .2);
+    transform: rotate(90deg);
+}
+
+#sendButton {
+    color: #071615;
+    background: var(--lv-accent);
+    border: 1px solid var(--lv-accent);
+    border-radius: 12px;
+    transition: var(--lv-transition);
+}
+
+#sendButton:hover {
+    background: var(--lv-accent-2);
+    box-shadow: 0 0 20px var(--lv-accent-glow);
+    transform: translateY(-2px);
+}
+
+.selected-files {
+    color: var(--lv-muted);
+}
+
+/* WORKSPACE */
+
+.lorvya-tools-panel {
+    border-left: 1px solid var(--lv-border);
+}
+
+.lorvya-panel-tabs {
+    background: var(--lv-bg-deep);
+    border: 1px solid var(--lv-border);
+    border-radius: 12px;
+    padding: 4px;
+}
+
+.lorvya-panel-tab {
+    color: var(--lv-muted);
+    border-radius: 9px;
+    transition: var(--lv-transition);
+}
+
+.lorvya-panel-tab:hover {
+    color: var(--lv-text);
+    background: rgba(255, 255, 255, .04);
+}
+
+.lorvya-panel-tab.is-active {
+    color: var(--lv-accent-2);
+    background: var(--lv-accent-soft);
+}
+
+.lorvya-tools-eyebrow,
+.lorvya-tools-status {
+    color: var(--lv-accent);
+}
+
+.lorvya-tools-heading h2,
+.lorvya-project-heading h3 {
+    color: var(--lv-text);
+}
+
+.lorvya-tools-description {
+    color: var(--lv-muted);
+}
+
+.lorvya-tool-card {
+    color: var(--lv-text);
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: 14px;
+    transition:
+        transform 220ms ease,
+        border-color 220ms ease,
+        background 220ms ease;
+}
+
+.lorvya-tool-card:hover {
+    transform: translateY(-3px);
+    background: var(--lv-surface-2);
+    border-color: var(--lv-border-hover);
+}
+
+.lorvya-tool-card strong {
+    color: var(--lv-text);
+}
+
+.lorvya-tool-card small {
+    color: var(--lv-muted);
+}
+
+.lorvya-tool-icon {
+    color: var(--lv-accent);
+    background: var(--lv-accent-soft);
+    border-radius: 11px;
+}
+
+/* CURRENT PROJECT */
+
+.lorvya-current-project {
+    background: linear-gradient(
+        145deg,
+        var(--lv-surface-2),
+        var(--lv-surface)
+    );
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius-lg);
+    box-shadow: var(--lv-shadow);
+}
+
+.lorvya-project-title h3,
+.lorvya-project-name {
+    color: var(--lv-text);
+}
+
+.lorvya-project-path,
+.lorvya-project-stat span {
+    color: var(--lv-muted);
+}
+
+.lorvya-project-dot {
+    background: var(--lv-accent);
+    box-shadow: 0 0 10px var(--lv-accent-glow);
+}
+
+.lorvya-project-live {
+    color: var(--lv-accent-2);
+}
+
+.lorvya-project-stat {
+    background: rgba(7, 16, 18, .38);
+    border: 1px solid var(--lv-border);
+    border-radius: 10px;
+}
+
+.lorvya-project-stat strong {
+    color: var(--lv-text);
+}
+
+.lorvya-project-open {
+    color: var(--lv-text);
+    background: var(--lv-surface-3);
+    border: 1px solid var(--lv-border);
+    border-radius: 10px;
+    transition: var(--lv-transition);
+}
+
+.lorvya-project-run {
+    color: #071615;
+    background: var(--lv-accent);
+    border: 1px solid var(--lv-accent);
+    border-radius: 10px;
+    transition: var(--lv-transition);
+}
+
+.lorvya-project-open:hover,
+.lorvya-project-run:hover {
+    transform: translateY(-2px);
+}
+
+/* SETTINGS */
+
+.settings-panel {
+    background: #111B1E;
+    color: var(--lv-text);
+    border-left: 1px solid var(--lv-border);
+    box-shadow: var(--lv-shadow);
+}
+
+.settings-header {
+    border-bottom: 1px solid var(--lv-border);
+}
+
+.settings-header h2,
+.settings-section h2 {
+    color: var(--lv-text);
+}
+
+.setting-item,
+.account-card {
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: 13px;
+}
+
+.setting-item h3,
+.account-card h3 {
+    color: var(--lv-text);
+}
+
+.setting-item p,
+.account-card p {
+    color: var(--lv-muted);
+}
+
+.settings-panel select,
+.settings-panel input,
+.settings-panel textarea {
+    color: var(--lv-text);
+    background: var(--lv-surface-2);
+    border: 1px solid var(--lv-border);
+    border-radius: 9px;
+}
+
+.primary-settings-button {
+    color: #071615;
+    background: var(--lv-accent);
+    border-radius: 10px;
+}
+
+.secondary-settings-button {
+    color: var(--lv-text);
+    background: var(--lv-surface-2);
+    border: 1px solid var(--lv-border);
+    border-radius: 10px;
+}
+
+.danger-button {
+    color: #FF9C9C;
+    background: rgba(226, 76, 76, .08);
+    border: 1px solid rgba(226, 76, 76, .2);
+    border-radius: 10px;
+}
+
+.about-section {
+    color: var(--lv-muted);
+    border-top: 1px solid var(--lv-border);
+}
+
+/* MODALS */
+
+.profile-modal,
+.account-modal {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.profile-modal-card,
+.account-modal-card {
+    color: var(--lv-text);
+    background: #182326;
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius-xl);
+    box-shadow: 0 25px 80px rgba(0, 0, 0, .45);
+}
+
+.profile-detail {
+    border-bottom: 1px solid var(--lv-border);
+}
+
+.profile-detail-label {
+    color: var(--lv-muted);
+}
+
+.profile-detail strong {
+    color: var(--lv-text);
+}
+
+.auth-input {
+    color: var(--lv-text);
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: 11px;
+}
+
+.auth-input:focus {
+    border-color: var(--lv-accent);
+    outline: 2px solid rgba(25, 201, 181, .12);
+}
+
+.auth-primary-button {
+    color: #071615;
+    background: var(--lv-accent);
+    border-radius: 11px;
+}
+
+.social-auth-button {
+    color: var(--lv-text);
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: 11px;
+}
+
+/* UPGRADE PANEL */
+
+.upgrade-plan-panel {
+    color: var(--lv-text);
+    background: #111B1E;
+}
+
+.upgrade-plan-card {
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius-lg);
+}
+
+.upgrade-plan-pro {
+    border-color: rgba(25, 201, 181, .4);
+    box-shadow: 0 0 24px rgba(25, 201, 181, .06);
+}
+
+.upgrade-plan-price,
+.upgrade-plan-label {
+    color: var(--lv-text);
+}
+
+.upgrade-plan-note {
+    color: var(--lv-muted);
+}
+
+/* FOCUS AND ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--lv-accent);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+/* ANIMATIONS */
+
+@keyframes lv-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes lv-symbol-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes lv-soft-glow {
+    0%, 100% {
+        box-shadow: 0 0 8px rgba(25, 201, 181, .06);
+    }
+    50% {
+        box-shadow: 0 0 17px rgba(25, 201, 181, .14);
+    }
+}
+
+/* SCROLLBARS */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #34494B transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: #34494B;
+    border-radius: 20px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: #4D6B6D;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .lorvya-tools-panel {
+        background: #111B1E;
+    }
+
+    .suggestion-card {
+        border-radius: 15px;
+    }
+}
+
+@media (max-width: 760px) {
+    .main {
+        background: var(--lv-bg);
+    }
+
+    .lorvya-topbar {
+        background: rgba(16, 23, 25, .96);
+    }
+
+    .composer-shell {
+        border-radius: 17px;
+    }
+
+    .suggestion-card:hover,
+    .recent-project-card:hover,
+    .lorvya-tool-card:hover {
+        transform: none;
+    }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* =========================================================
+   STEP 17 - TARGETED VISUAL REPAIR
+   Existing functionality and layout preserved.
+   ========================================================= */
+
+:root {
+    --lv-bg: #101719;
+    --lv-bg-deep: #0B1113;
+    --lv-surface: #151F22;
+    --lv-surface-2: #1A282B;
+    --lv-accent: #19C9B5;
+    --lv-accent-2: #42DCCB;
+}
+
+.lorvya-sidebar-emblem svg path {
+    stroke: var(--lv-accent) !important;
+}
+
+.lorvya-sidebar-emblem svg path:nth-of-type(1) {
+    fill: #142326 !important;
+}
+
+.lorvya-sidebar-emblem svg path:nth-of-type(2) {
+    stroke: var(--lv-accent-2) !important;
+}
+
+.lorvya-sidebar-emblem svg path:nth-of-type(3) {
+    fill: #D9FFFA !important;
+}
+
+.lorvya-home-welcome {
+    color: var(--lv-text);
+}
+
+.lorvya-home-welcome h2 {
+    letter-spacing: -0.045em;
+}
+
+.lorvya-home-welcome h2 span {
+    color: var(--lv-accent-2);
+}
+
+.lorvya-welcome-symbol {
+    color: var(--lv-accent);
+}
+
+.lorvya-action-icon {
+    color: var(--lv-accent-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.suggestion-card {
+    transition:
+        transform var(--lv-transition),
+        border-color var(--lv-transition),
+        background var(--lv-transition),
+        box-shadow var(--lv-transition);
+}
+
+.suggestion-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--lv-border-hover);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
+
+.lorvya-project-folder-icon {
+    color: var(--lv-accent-2);
+}
+
+.lorvya-project-identity-text {
+    min-width: 0;
+}
+
+.lorvya-project-name,
+.lorvya-project-path {
+    overflow-wrap: anywhere;
+}
+
+#sendButton::after {
+    content: "\2191" !important;
+}
+
+#closeSettings,
+.profile-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.account-avatar,
+.profile-modal-avatar {
+    color: #071615;
+    background: linear-gradient(135deg, #42DCCB, #19AFA5);
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .suggestion-card {
+        transition: none !important;
+    }
+
+    .suggestion-card:hover {
+        transform: none !important;
+    }
+}
+
+/* END STEP 17 */
+/* =========================================================
+   STEP 21 - FINAL CYAN TEAL OVERRIDES
+   Scoped visual correction. Existing functionality preserved.
+   ========================================================= */
+
+:root {
+    --lv-bg: #101719;
+    --lv-bg-deep: #0B1113;
+    --lv-surface: #151F22;
+    --lv-surface-2: #1A282B;
+    --lv-accent: #19C9B5;
+    --lv-accent-2: #42DCCB;
+    --lv-accent-soft: rgba(25, 201, 181, .10);
+    --lv-border: #29383B;
+    --lv-border-hover: #347D78;
+}
+
+/* Header brand */
+body:not(.light-theme) .lorvya-brand-mark {
+    color: #E8FFFC !important;
+    background: linear-gradient(145deg, #176E68, #123D40) !important;
+    border: 1px solid #27BDAE !important;
+    box-shadow: 0 0 16px rgba(25, 201, 181, .12);
+}
+
+body:not(.light-theme) .lorvya-brand-copy h1 {
+    color: #F0F7F6 !important;
+}
+
+/* Header controls and profile */
+body:not(.light-theme) .lorvya-header-button,
+body:not(.light-theme) .lorvya-workspace-button,
+body:not(.light-theme) .lorvya-profile-button {
+    color: #DDEBE9 !important;
+    border-color: var(--lv-border) !important;
+    background: #172124 !important;
+}
+
+body:not(.light-theme) .lorvya-profile-button {
+    color: #E8FFFC !important;
+    background: linear-gradient(145deg, #167E75, #12534F) !important;
+    border-color: #278F84 !important;
+}
+
+body:not(.light-theme) .lorvya-header-button:hover,
+body:not(.light-theme) .lorvya-workspace-button:hover,
+body:not(.light-theme) .lorvya-profile-button:hover {
+    color: #5CE6D5 !important;
+    background: #1B302F !important;
+    border-color: #278F84 !important;
+}
+
+/* Welcome area */
+body:not(.light-theme) #chat .lorvya-home-welcome h2 span {
+    color: #42DCCB !important;
+}
+
+body:not(.light-theme) .lorvya-welcome-symbol {
+    color: #19C9B5 !important;
+    filter: drop-shadow(0 0 15px rgba(25, 201, 181, .20)) !important;
+}
+
+/* Action cards */
+body:not(.light-theme) #chat .lorvya-home-actions .suggestion-card {
+    background: #151F22 !important;
+    border-color: #29383B !important;
+}
+
+body:not(.light-theme) #chat .lorvya-home-actions .suggestion-card:hover {
+    background: #192A2C !important;
+    border-color: #347D78 !important;
+}
+
+body:not(.light-theme) .lorvya-action-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    flex: 0 0 36px !important;
+    padding: 0 !important;
+    color: #42DCCB !important;
+    background: rgba(25, 201, 181, .09) !important;
+    border: 1px solid rgba(25, 201, 181, .22) !important;
+    border-radius: 10px !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+}
+
+/* Workspace panel */
+body:not(.light-theme) .lorvya-tools-panel {
+    background: #11191B !important;
+    border-left-color: #29383B !important;
+    color: #E7F0EF !important;
+    padding: 18px 14px !important;
+}
+
+body:not(.light-theme) .lorvya-panel-tabs {
+    background: #151F22 !important;
+    border-color: #29383B !important;
+}
+
+body:not(.light-theme) .lorvya-panel-tab.active,
+body:not(.light-theme) .lorvya-panel-tab[aria-selected="true"] {
+    color: #E9FFFC !important;
+    background: #203633 !important;
+    border-color: #347D78 !important;
+}
+
+body:not(.light-theme) .lorvya-tool-card,
+body:not(.light-theme) .lorvya-current-project {
+    background: #151F22 !important;
+    border-color: #29383B !important;
+    color: #E7F0EF !important;
+    min-width: 0;
+}
+
+body:not(.light-theme) .lorvya-tool-card pre,
+body:not(.light-theme) .lorvya-tool-card code,
+body:not(.light-theme) .lorvya-code-block pre {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-wrap: normal;
+}
+
+/* Project folder and labels */
+body:not(.light-theme) .lorvya-project-folder-icon {
+    color: #42DCCB !important;
+}
+
+body:not(.light-theme) .lorvya-project-title h3 {
+    color: #EAF5F3 !important;
+    overflow-wrap: anywhere;
+}
+
+/* Reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    body:not(.light-theme) .lorvya-action-icon,
+    body:not(.light-theme) .lorvya-profile-button {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* END STEP 21 - FINAL CYAN TEAL OVERRIDES */
+/* ============================================================
+   LORVYA-STEP3-OBSIDIAN-CYAN-FOUNDATION
+
+   Premium Graphite / Obsidian / Cyan Design System
+   CSS-only foundation.
+   Existing HTML, JavaScript and APIs preserved.
+   ============================================================ */
+
+:root {
+    color-scheme: dark;
+
+    /* Core backgrounds */
+    --lv-bg-deep: #101113;
+    --lv-bg: #101113;
+    --lv-surface: #17191C;
+    --lv-surface-2: #202328;
+    --lv-surface-3: #272B31;
+
+    /* Borders */
+    --lv-border: rgba(255, 255, 255, 0.075);
+    --lv-border-hover: rgba(53, 214, 208, 0.32);
+
+    /* Typography */
+    --lv-text: #F4F6F8;
+    --lv-muted: #A0A7B0;
+    --lv-subtle: #737B85;
+
+    /* Brand accent */
+    --lv-accent: #35D6D0;
+    --lv-accent-2: #55E3DD;
+    --lv-accent-soft: rgba(53, 214, 208, 0.10);
+    --lv-accent-glow: rgba(53, 214, 208, 0.13);
+
+    /* Shape */
+    --lv-radius-sm: 8px;
+    --lv-radius-md: 12px;
+    --lv-radius-lg: 16px;
+    --lv-radius-xl: 22px;
+
+    /* Elevation */
+    --lv-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.24);
+
+    --lv-transition:
+        180ms cubic-bezier(.2, .75, .25, 1);
+}
+
+/* GLOBAL FOUNDATION */
+
+html {
+    background: #101113;
+    color-scheme: dark;
+}
+
+body {
+    background: #101113;
+    color: var(--lv-text);
+    font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+    color: #101113;
+    background: rgba(53, 214, 208, 0.72);
+}
+
+/* APPLICATION SURFACES */
+
+.app {
+    background: var(--lv-bg-deep);
+    color: var(--lv-text);
+}
+
+.main {
+    background: var(--lv-bg);
+    color: var(--lv-text);
+    min-width: 0;
+}
+
+.sidebar,
+#lorvyaToolsPanel {
+    background: var(--lv-surface);
+    border-color: var(--lv-border);
+    color: var(--lv-text);
+
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+/* BRAND */
+
+.lorvya-brand,
+.logo,
+.lorvya-brand-copy,
+.lorvya-sidebar-wordmark {
+    color: var(--lv-text);
+}
+
+.lorvya-brand-mark,
+.lorvya-sidebar-emblem {
+    color: var(--lv-accent);
+    transition: var(--lv-transition);
+}
+
+.lorvya-brand-mark:hover,
+.lorvya-sidebar-emblem:hover {
+    filter: drop-shadow(0 0 9px var(--lv-accent-glow));
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    border-right: 1px solid var(--lv-border);
+}
+
+.new-task {
+    background: var(--lv-accent-soft);
+    color: var(--lv-accent-2);
+    border: 1px solid rgba(53, 214, 208, 0.20);
+    border-radius: 12px;
+    transition: var(--lv-transition);
+}
+
+.new-task:hover {
+    background: rgba(53, 214, 208, 0.15);
+    border-color: var(--lv-accent);
+}
+
+.sidebar-nav-item {
+    color: var(--lv-muted);
+    border-radius: 10px;
+    transition: var(--lv-transition);
+}
+
+.sidebar-nav-item:hover {
+    color: var(--lv-text);
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.sidebar-nav-item.active {
+    color: var(--lv-accent-2);
+    background: var(--lv-accent-soft);
+}
+
+.sidebar-nav-item.active svg {
+    color: var(--lv-accent);
+}
+
+.sidebar-section-heading,
+.sidebar-recent-empty {
+    color: var(--lv-subtle);
+}
+
+/* MAIN TOPBAR */
+
+.lorvya-topbar {
+    background: rgba(16, 17, 19, 0.88);
+    border-bottom: 1px solid var(--lv-border);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+/* INPUTS AND COMPOSER */
+
+.composer-shell {
+    background: var(--lv-surface-2);
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius-xl);
+    transition:
+        border-color var(--lv-transition),
+        box-shadow var(--lv-transition);
+}
+
+.composer-shell:focus-within {
+    border-color: var(--lv-border-hover);
+    box-shadow: 0 0 0 3px var(--lv-accent-soft);
+}
+
+#taskInput {
+    color: var(--lv-text);
+}
+
+#taskInput::placeholder {
+    color: var(--lv-subtle);
+}
+
+/* PRIMARY ACCENT ACTIONS */
+
+.composer-action,
+.lorvya-send-button {
+    transition: var(--lv-transition);
+}
+
+.composer-action:hover,
+.lorvya-send-button:hover {
+    filter: brightness(1.08);
+}
+
+/* CARDS */
+
+.suggestion-card,
+.lorvya-current-project,
+.lorvya-panel-code-card {
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius-lg);
+    transition:
+        border-color var(--lv-transition),
+        background var(--lv-transition),
+        transform var(--lv-transition);
+}
+
+.suggestion-card:hover {
+    background: var(--lv-surface-2);
+    border-color: var(--lv-border-hover);
+}
+
+/* WORKSPACE SURFACE
+   Visibility and toggle behaviour are intentionally unchanged. */
+
+#lorvyaToolsPanel {
+    border-left: 1px solid var(--lv-border);
+}
+
+/* ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--lv-accent);
+    outline-offset: 3px;
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* END LORVYA-STEP3-OBSIDIAN-CYAN-FOUNDATION */
+

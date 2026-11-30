@@ -1,0 +1,344 @@
+﻿========== APP CREATOR: TOP 120 LINES ==========
+import fs from "node:fs";
+import path from "node:path";
+import { askGemini } from "../ai/gemini";
+
+export function isAppCreationTask(task: string): boolean {
+  const text = task.toLowerCase();
+  const asksToCreate = /\b(create|build|make|generate|develop)\b/.test(text);
+  const namesAnApp = /\b(app|application|website|web site|webpage|calculator|game|landing page|dashboard|tool)\b/.test(text);
+  return asksToCreate && namesAnApp;
+}
+
+const activeAppBuilds = new Set<string>();
+
+interface GeneratedFile {
+  path: string;
+  content: string;
+}
+
+function stripCodeFences(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^```[a-zA-Z0-9_-]*\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+}
+
+function parseSingleShotBundle(raw: string): GeneratedFile[] {
+  const htmlMatch = raw.match(/===FILE:\s*index\.html===\s*([\s\S]*?)(?====FILE:|$)/i);
+  const cssMatch = raw.match(/===FILE:\s*style\.css===\s*([\s\S]*?)(?====FILE:|$)/i);
+  const jsMatch = raw.match(/===FILE:\s*script\.js===\s*([\s\S]*?)(?====FILE:|$)/i);
+
+  const html = htmlMatch ? stripCodeFences(htmlMatch[1]) : "";
+  const css = cssMatch ? stripCodeFences(cssMatch[1]) : "";
+  const js = jsMatch ? stripCodeFences(jsMatch[1]) : "";
+
+  if (!html || !css || !js) {
+    throw new Error("Single-shot bundle missing one or more required file blocks.");
+  }
+
+  return [
+    { path: "index.html", content: html },
+    { path: "style.css", content: css },
+    { path: "script.js", content: js },
+  ];
+}
+
+function validateAndRepairFiles(files: GeneratedFile[]): GeneratedFile[] {
+  const byPath = new Map(files.map((f) => [f.path, f.content]));
+  let html = byPath.get("index.html") || "";
+  const css = byPath.get("style.css") || "";
+  const js = byPath.get("script.js") || "";
+
+  if (!html.trim()) throw new Error("Validation failed: index.html is empty.");
+  if (!css.trim()) throw new Error("Validation failed: style.css is empty.");
+  if (!js.trim()) throw new Error("Validation failed: script.js is empty.");
+
+  if (!/href=["'](?:\.\/)?style\.css["']/i.test(html)) {
+    html = html.includes("</head>")
+      ? html.replace("</head>", '  <link rel="stylesheet" href="style.css">\n</head>')
+      : `<link rel="stylesheet" href="style.css">\n${html}`;
+  }
+  if (!/src=["'](?:\.\/)?script\.js["']/i.test(html)) {
+    html = html.includes("</body>")
+      ? html.replace("</body>", '  <script src="script.js"></script>\n</body>')
+      : `${html}\n<script src="script.js"></script>`;
+  }
+
+  return [
+    { path: "index.html", content: html },
+    { path: "style.css", content: css },
+    { path: "script.js", content: js },
+  ];
+}
+
+function extractBrandName(task: string): string {
+  const namedMatch = task.match(/\b(?:named|called|for)\s+([A-Z][A-Za-z0-9_-]{2,24})/);
+  if (namedMatch) return namedMatch[1];
+  const capsMatch = task.match(/\b([A-Z]{3,16})\b/);
+  if (capsMatch && !["AI", "SAAS", "FAQ", "CSS", "HTML", "JS"].includes(capsMatch[1])) {
+    return capsMatch[1];
+  }
+  return "NEXORA";
+}
+
+function buildOfflineResilientApp(task: string): GeneratedFile[] {
+  if (/\bcalculator\b/i.test(task)) {
+    return [
+      {
+        path: "index.html",
+        content: `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LORVYA Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="calculator">
+<h1>LORVYA Calculator</h1>
+<output id="display" aria-live="polite">0</output>
+<div class="keys">
+<button data-action="clear">AC</button><button data-action="delete">DEL</button><button data-op="/">/</button><button data-op="*">*</button>
+<button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="-">-</button>
+<button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="+">+</button>
+<button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button data-action="equals">=</button>
+<button data-digit="0" class="zero">0</button><button data-digit=".">.</button>
+</div></main><script src="script.js"></script>
+</body></html>`,
+      },
+      {
+        path: "style.css",
+        content: `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#101426;color:#f5f7ff;font-family:system-ui,sans-serif}.calculator{width:min(100%,360px);padding:24px;border-radius:24px;background:#1b2238;box-shadow:0 20px 60px #0007}h1{font-size:1.4rem}output{display:block;overflow-wrap:anywhere;text-align:right;padding:20px 8px;margin-bottom:16px;border-radius:12px;background:#0c1120;font-size:2rem;min-height:76px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}button{min-height:54px;border:0;border-radius:12px;cursor:pointer;background:#303a57;color:white;font-size:1.1rem}button[data-op],button[data-action=equals]{background:#7549ef}.zero{grid-column:span 2}`,
+      },
+      {
+        path: "script.js",
+        content: `const display=document.querySelector("#display");let current="0",stored=null,operation=null,resetNext=false;function show(){display.textContent=current}function calculate(a,op,b){if(op==="+")return a+b;if(op==="-")return a-b;if(op==="*")return a*b;if(op==="/"){if(b===0)throw Error("Cannot divide by zero");return a/b}return b}document.querySelector(".keys").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.action==="clear"){current="0";stored=null;operation=null;resetNext=false}else if(b.dataset.action==="delete"){current=current.length>1?current.slice(0,-1):"0"}else if(b.dataset.digit!==undefined){const d=b.dataset.digit;if(resetNext){current=d==="."?"0.":d;resetNext=false}else if(d==="."&&current.includes("."))return;else if(current==="0"&&d!==".")current=d;else if(current.length<16)current+=d}else if(b.dataset.op){if(operation&&stored!==null&&!resetNext){try{current=String(calculate(stored,operation,Number(current)))}catch(err){current=err.message;stored=null;operation=null;show();return}}stored=Number(current);operation=b.dataset.op;resetNext=true}else if(b.dataset.action==="equals"&&operation&&stored!==null){try{current=String(calculate(stored,operation,Number(current)))}catch(err){current=err.message}stored=null;operation=null;resetNext=true}show()});`,
+      },
+    ];
+  }
+
+========== GEMINI INTEGRATION ==========
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const DEFAULT_MAX_RETRIES = Number(process.env.GEMINI_MAX_RETRIES || 2);
+const DEFAULT_MAX_TOTAL_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS || 45000);
+const DEFAULT_BASE_DELAY_MS = Number(process.env.GEMINI_RETRY_BASE_MS || 2500);
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+const DEFAULT_FALLBACK_MODELS = (
+  process.env.GEMINI_FALLBACK_MODELS ||
+  "gemini-3.5-flash-lite,gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash"
+)
+  .split(",")
+  .map((m) => m.trim())
+  .filter(Boolean);
+
+const exhaustedModels = new Set<string>();
+let stickyWorkingModel: string | null = null;
+
+export interface AskGeminiOptions {
+  timeoutMs?: number;
+  idleTimeoutMs?: number;
+  maxRetries?: number;
+  model?: string;
+  stage?: string;
+  signal?: AbortSignal;
+}
+
+type ErrorKind =
+  | "cancelled"
+  | "quota_exhausted"
+  | "model_not_found"
+  | "rate_limit"
+  | "timeout"
+  | "provider_5xx"
+  | "network"
+  | "non_retryable";
+
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new Error("Request cancelled by caller."));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new Error("Request cancelled by caller."));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function classifyError(error: unknown, callerAborted: boolean): ErrorKind {
+  if (callerAborted) return "cancelled";
+  const msg = (error instanceof Error ? error.message : String(error ?? "")).toLowerCase();
+  const name = error instanceof Error ? error.name : "";
+
+  if (
+    msg.includes("quota exceeded") ||
+    msg.includes("resource_exhausted") ||
+    msg.includes("free_tier_requests")
+  ) {
+    return "quota_exhausted";
+  }
+  if (msg.includes("404") || msg.includes("not_found") || msg.includes("no longer available")) {
+    return "model_not_found";
+  }
+  if (msg.includes("429") || msg.includes("too many requests") || msg.includes("rate limit")) {
+    return "rate_limit";
+  }
+  if (
+    msg.includes("504") ||
+    msg.includes("deadline_exceeded") ||
+    msg.includes("deadline expired") ||
+    msg.includes("timeout") ||
+    msg.includes("timed out") ||
+    msg.includes("operation was aborted") ||
+    name === "AbortError"
+  ) {
+    return "timeout";
+  }
+  if (msg.includes("503") || msg.includes("502") || msg.includes("500") || msg.includes("unavailable")) {
+    return "provider_5xx";
+  }
+  if (
+    msg.includes("network") ||
+    msg.includes("econnreset") ||
+    msg.includes("fetch failed") ||
+    msg.includes("incomplete json segment") ||
+    msg.includes("unexpected end of json") ||
+    msg.includes("terminated")
+  ) {
+    return "network";
+  }
+  return "non_retryable";
+}
+
+export async function askGemini(
+  prompt: string,
+  options: AskGeminiOptions = {}
+): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured.");
+  }
+
+  const maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
+  const maxTotalTimeoutMs = options.timeoutMs ?? DEFAULT_MAX_TOTAL_TIMEOUT_MS;
+  const primaryModel = options.model ?? DEFAULT_MODEL;
+  const stageLabel = options.stage ? ` [${options.stage}]` : "";
+
+  const baseOrder = [
+    ...(stickyWorkingModel && !exhaustedModels.has(stickyWorkingModel) ? [stickyWorkingModel] : []),
+    primaryModel,
+    ...DEFAULT_FALLBACK_MODELS,
+  ].filter((m, idx, arr) => arr.indexOf(m) === idx);
+
+  const { GoogleGenAI } = await import("@google/genai");
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: { timeout: maxTotalTimeoutMs },
+  });
+
+  let lastError: unknown;
+  const maxPasses = 2;
+
+  for (let pass = 1; pass <= maxPasses; pass++) {
+    const orderedModels = baseOrder.filter((m) => !exhaustedModels.has(m));
+    if (orderedModels.length === 0) {
+      throw new Error("All Gemini Free-Tier models have reached their daily quota limit (429).");
+    }
+
+    let sawTransient = false;
+
+    for (let mIdx = 0; mIdx < orderedModels.length; mIdx++) {
+      const model = orderedModels[mIdx];
+      const hasNextModel = mIdx < orderedModels.length - 1;
+
+      console.log(`\n=== GEMINI AI${stageLabel} (Pass ${pass}/${maxPasses}) ===`);
+      console.log(`Trying ${model} (timeout ${Math.round(maxTotalTimeoutMs / 1000)}s)...`);
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        if (options.signal?.aborted) {
+          throw new Error("Gemini request cancelled before execution.");
+        }
+
+        const controller = new AbortController();
+        const onCallerAbort = () => controller.abort();
+        options.signal?.addEventListener("abort", onCallerAbort, { once: true });
+        const totalTimer = setTimeout(() => controller.abort(), maxTotalTimeoutMs);
+
+        try {
+          const start = Date.now();
+          const response = await ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: { abortSignal: controller.signal },
+          });
+          const text = response.text || "";
+
+          if (!text.trim()) {
+            throw new Error("Gemini returned an empty response.");
+          }
+
+          stickyWorkingModel = model;
+          const sec = ((Date.now() - start) / 1000).toFixed(1);
+          console.log(`SUCCESS${stageLabel} (${model}) in ${sec}s (${text.length} chars).`);
+          return text;
+        } catch (error) {
+          lastError = error;
+          const kind = classifyError(error, Boolean(options.signal?.aborted));
+          console.log(`FAILED${stageLabel} (${model}) attempt ${attempt}/${maxRetries} [${kind}]`);
+
+          if (kind === "cancelled") throw error;
+
+          if (kind === "quota_exhausted" || kind === "model_not_found") {
+            exhaustedModels.add(model);
+            if (stickyWorkingModel === model) stickyWorkingModel = null;
+            if (hasNextModel) {
+              console.log(`Skipping ${model} -> switching immediately to ${orderedModels[mIdx + 1]}...`);
+            }
+            break;
+          }
+
+          if (kind === "provider_5xx" || kind === "timeout" || kind === "rate_limit" || kind === "network") {
+            sawTransient = true;
+          }
+
+          if (attempt >= maxRetries) {
+            if (hasNextModel) {
+              console.log(`Switching to ${orderedModels[mIdx + 1]}...`);
+            }
+            break;
+          }
+
+          const delay = DEFAULT_BASE_DELAY_MS * attempt;
+          console.log(`Waiting ${(delay / 1000).toFixed(1)}s before retry...`);
+          await wait(delay, options.signal);
+        } finally {
+          clearTimeout(totalTimer);
+          options.signal?.removeEventListener("abort", onCallerAbort);
+        }
+      }
+    }
+
+    if (pass < maxPasses && sawTransient) {
+      console.log(`Transient 503/timeout across models. Cooling down 6s before pass ${pass + 1}...`);
+      await wait(6000, options.signal);
+    } else {
+      break;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(`Gemini${stageLabel} request failed across all models.`);
+}

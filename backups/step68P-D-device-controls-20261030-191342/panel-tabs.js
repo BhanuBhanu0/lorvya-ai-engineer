@@ -1,0 +1,366 @@
+"use strict";
+
+(() => {
+    const panel = document.getElementById("lorvyaToolsPanel");
+    const tabList = document.getElementById("lorvyaPanelTabs");
+    if (!panel || !tabList) return;
+
+    const tabs = Array.from(tabList.querySelectorAll("[data-lorvya-panel-tab]"));
+    if (!tabs.length) return;
+
+    let content = document.getElementById("lorvyaPanelTabContent");
+    if (!content) {
+        content = document.createElement("section");
+        content.id = "lorvyaPanelTabContent";
+        content.className = "lorvya-panel-tab-content";
+        content.setAttribute("aria-live", "polite");
+        content.hidden = true;
+        tabList.insertAdjacentElement("afterend", content);
+    }
+
+    const toolsHeading = panel.querySelector(".lorvya-tools-heading");
+    const toolsDescription = panel.querySelector(".lorvya-tools-description");
+    const toolsGrid = panel.querySelector(".lorvya-tools-grid");
+    const projectCard = panel.querySelector(".lorvya-current-project");
+
+    const originalSections = [
+        toolsHeading,
+        toolsDescription,
+        toolsGrid,
+        projectCard
+    ].filter(Boolean);
+
+    /* STEP 45 - LIVE CODE TAB */
+    function renderCodeView() {
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Code";
+        content.appendChild(heading);
+
+        const chatArea = document.getElementById("chat");
+        const blocks = chatArea
+            ? Array.from(chatArea.querySelectorAll(".agent-message .lorvya-code-block"))
+            : [];
+
+        if (!blocks.length) {
+            const message = document.createElement("p");
+            message.textContent = "No code snippets are available in this conversation yet.";
+            content.appendChild(message);
+            return;
+        }
+
+        blocks.forEach((sourceBlock, index) => {
+            const codeElement = sourceBlock.querySelector("pre code");
+            if (!codeElement) return;
+
+            const card = document.createElement("section");
+            card.className = "lorvya-panel-code-card";
+
+            const toolbar = document.createElement("div");
+            toolbar.className = "lorvya-panel-code-toolbar";
+
+            const language = document.createElement("span");
+            language.textContent =
+                sourceBlock.querySelector(".lorvya-code-language")?.textContent?.trim()
+                || "code";
+
+            const copyButton = document.createElement("button");
+            copyButton.type = "button";
+            copyButton.className = "lorvya-panel-code-copy";
+            copyButton.textContent = "Copy";
+            copyButton.setAttribute("aria-label", "Copy code snippet " + (index + 1));
+
+            copyButton.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(codeElement.textContent || "");
+                    copyButton.textContent = "Copied";
+                } catch (error) {
+                    console.error("Code copy failed:", error);
+                    copyButton.textContent = "Copy failed";
+                }
+            });
+
+            const pre = document.createElement("pre");
+            const code = document.createElement("code");
+            code.textContent = codeElement.textContent || "";
+            code.className = codeElement.className;
+            pre.appendChild(code);
+
+            toolbar.append(language, copyButton);
+            card.append(toolbar, pre);
+            content.appendChild(card);
+        });
+    }
+    /* END STEP 45 */
+    /* STEP 40 - LIVE FILES TAB */
+    function renderFilesView() {
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Files";
+        content.appendChild(heading);
+
+        const chatArea = document.getElementById("chat");
+        const names = new Set();
+
+        if (chatArea) {
+            chatArea.querySelectorAll(".agent-message").forEach((message) => {
+                const lines = (message.innerText || "").split(/\r?\n/);
+                let inFileSection = false;
+
+                lines.forEach((line) => {
+                    const clean = line.trim().replace(/^#+\s*/, "").replace(/\*\*/g, "");
+
+                    /* STEP 42 - FILE FORMAT SUPPORT */
+                    const inlineFiles = clean.match(/^Files\s*:\s*(.+)$/i);
+                    if (inlineFiles) {
+                        inlineFiles[1].split(",").forEach((entry) => {
+                            const name = entry.trim().replace(/^["'']|["'']$/g, "");
+                            if (name && name.length <= 240) names.add(name);
+                        });
+                        inFileSection = false;
+                        return;
+                    }
+
+                    if (/^(Generated files|Related files)\s*:?\s*$/i.test(clean)) {
+                        inFileSection = true;
+                        return;
+                    }
+
+                    if (inFileSection && !clean) return;
+
+                    if (inFileSection && /^[-*•]\s+/.test(clean)) {
+                        const name = clean.replace(/^[-*••]\s+/, "").trim();
+                        if (name && name.length <= 240) names.add(name);
+                        return;
+                    }
+
+                    if (inFileSection) inFileSection = false;
+                });
+            });
+        }
+
+        if (!names.size) {
+            const message = document.createElement("p");
+            message.textContent = "No generated files are available in this conversation yet.";
+            content.appendChild(message);
+            return;
+        }
+
+        const list = document.createElement("ul");
+        list.className = "lorvya-generated-files-list";
+
+        names.forEach((name) => {
+            const item = document.createElement("li");
+            item.textContent = name;
+            list.appendChild(item);
+        });
+
+        content.appendChild(list);
+    }
+    /* END STEP 40 */
+    /* STEP 68H - AUTHENTICATED GENERATED APP PREVIEW */
+    let latestPreviewAppId = window.lorvyaLatestGeneratedAppId || null;
+
+    window.addEventListener("lorvya:app-created", (event) => {
+        const id = event.detail?.appId;
+        latestPreviewAppId =
+            /^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(id || "")
+                ? id
+                : null;
+    });
+
+    async function renderPreviewView() {
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Preview";
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "lorvya-preview-toolbar";
+
+        const status = document.createElement("p");
+        status.className = "lorvya-preview-status";
+        status.setAttribute("role", "status");
+
+        const reload = document.createElement("button");
+        reload.type = "button";
+        reload.className = "lorvya-preview-reload";
+        reload.textContent = "Reload preview";
+
+        const frame = document.createElement("iframe");
+        frame.className = "lorvya-preview-frame";
+        frame.title = "Generated application preview";
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.loading = "lazy";
+
+        const emptyState = document.createElement("div");
+        emptyState.className = "lorvya-preview-empty";
+        emptyState.innerHTML = "<div class='lorvya-preview-empty-icon'>◇</div><strong>No preview available</strong><span>Create a web app with LORVYA AI to see it here.</span>";
+
+        toolbar.appendChild(reload);
+        content.append(heading, toolbar, status, emptyState, frame);
+
+        async function loadPreview() {
+            const appId = latestPreviewAppId;
+            if (!appId) {
+                status.textContent = "Waiting for a generated app.";
+                frame.removeAttribute("srcdoc");
+                frame.hidden = true;
+                emptyState.hidden = false;
+                return;
+            }
+
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                status.textContent = "Please sign in again to load your preview.";
+                frame.removeAttribute("srcdoc");
+                frame.hidden = true;
+                emptyState.hidden = false;
+                return;
+            }
+
+            emptyState.hidden = true;
+            frame.hidden = false;
+            reload.disabled = true;
+            status.textContent = "Loading generated app...";
+
+            try {
+                const base = `/api/preview/${encodeURIComponent(appId)}/`;
+                const headers = { Authorization: `Bearer ${token}` };
+
+                const responses = await Promise.all([
+                    fetch(base + "index.html", { headers }),
+                    fetch(base + "style.css", { headers }),
+                    fetch(base + "script.js", { headers })
+                ]);
+
+                const failed = responses.find(response => !response.ok);
+                if (failed) {
+                    throw new Error(`Preview file request failed (${failed.status}).`);
+                }
+
+                const [html, css, js] = await Promise.all(
+                    responses.map(response => response.text())
+                );
+
+                const parsed = new DOMParser().parseFromString(html, "text/html");
+
+                parsed.querySelectorAll("script, link[rel~='stylesheet'], base").forEach(node => node.remove());
+                parsed.querySelectorAll("meta[http-equiv='Content-Security-Policy']").forEach(node => node.remove());
+
+                const policy = document.createElement("meta");
+                policy.httpEquiv = "Content-Security-Policy";
+                policy.content = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'";
+                parsed.head.prepend(policy);
+
+                const styles = document.createElement("style");
+                styles.textContent = css.replace(/<\/style/gi, "<\\/style");
+                parsed.head.appendChild(styles);
+
+                const script = document.createElement("script");
+                script.textContent = js.replace(/<\/script/gi, "<\\/script");
+                parsed.body.appendChild(script);
+
+                frame.srcdoc = "<!DOCTYPE html>\n" + parsed.documentElement.outerHTML;
+                status.textContent = "Preview loaded. Reload whenever you update the generated app.";
+            } catch (error) {
+                frame.removeAttribute("srcdoc");
+                status.textContent = error instanceof Error ? error.message : "Unable to load preview.";
+            } finally {
+                reload.disabled = false;
+            }
+        }
+
+        reload.addEventListener("click", loadPreview);
+        await loadPreview();
+    }
+    /* END STEP 68H */
+    const placeholders = {
+        code: {
+            title: "Code",
+            message: "Code snippets from your conversation can be reviewed here. Send a coding request to LORVYA AI to get started."
+        },
+        preview: {
+            title: "Preview",
+            message: "A live preview is not connected yet. Preview content will appear here when a preview renderer is available."
+        },
+        files: {
+            title: "Files",
+            message: "No generated files are available in this panel yet. File listing will be connected to real task results in a later step."
+        }
+    };
+
+    function selectTab(name) {
+        const isChat = name === "chat";
+
+        tabs.forEach((tab) => {
+            const active = tab.dataset.lorvyaPanelTab === name;
+            tab.classList.toggle("is-active", active);
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+        });
+
+        originalSections.forEach((section) => {
+            section.hidden = !isChat;
+        });
+
+        content.hidden = isChat;
+
+        if (!isChat) {
+            if (name === "preview") {
+                renderPreviewView();
+                return;
+            }
+
+            if (name === "files") {
+                renderFilesView();
+                return;
+            }
+
+            if (name === "code") {
+                renderCodeView();
+                return;
+            }
+
+            const info = placeholders[name];
+            if (!info) return;
+
+            content.replaceChildren();
+
+            const heading = document.createElement("h3");
+            heading.textContent = info.title;
+
+            const message = document.createElement("p");
+            message.textContent = info.message;
+
+            content.append(heading, message);
+        }
+    }
+
+    tabList.addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-lorvya-panel-tab]");
+        if (!tab || !tabList.contains(tab)) return;
+        selectTab(tab.dataset.lorvyaPanelTab);
+    });
+
+    tabList.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const currentIndex = tabs.findIndex((tab) => tab === document.activeElement);
+        if (currentIndex < 0) return;
+
+        event.preventDefault();
+
+        let nextIndex = currentIndex;
+        if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+        if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = tabs.length - 1;
+
+        tabs[nextIndex].focus();
+        selectTab(tabs[nextIndex].dataset.lorvyaPanelTab);
+    });
+
+    selectTab("chat");
+})();

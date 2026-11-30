@@ -1,0 +1,3333 @@
+﻿LORVYA EXTREME SITE OPTIONS AUDIT
+Project: F:\Chrome\files\AI-Software-Engineer
+Created: 2026-11-22T14:50:35.5466588+05:30
+Mode: READ ONLY
+Application source edits: NONE
+Actual .env secrets read: NO
+Git reset/clean/commit: NONE
+
+===========================================================================
+1. PACKAGE CONFIGURATION
+===========================================================================
+Name: ai-software-engineer
+Version: 1.0.0
+Scripts:
+  dev = tsx src/agent/index.ts
+  test = vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" --exclude "workspaces/**"
+  start = tsx src/server/server.ts
+  test:unit = vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" --exclude "workspaces/**"
+Dependency names:
+  @google/genai
+  bcryptjs
+  dotenv
+  express
+  express-rate-limit
+  google-auth-library
+  multer
+Development dependency names:
+  @types/bcryptjs
+  @types/express
+  @types/multer
+  @types/supertest
+  @vitest/coverage-v8
+  supertest
+  tsx
+  typescript
+  vitest
+
+===========================================================================
+2. SOURCE FILE INVENTORY
+===========================================================================
+
+FOLDER: src\web
+src\web\app.js
+src\web\index.html
+src\web\lorvya-ui-refresh.css
+src\web\panel-tabs.js
+src\web\style.css
+src\web\suggestions.js
+
+FOLDER: src\server
+src\server\conversationStore.ts
+src\server\server.ts
+src\server\uploadHandler.ts
+src\server\workspaceManager.ts
+
+FOLDER: src\auth
+src\auth\authMiddleware.ts
+src\auth\authRoutes.ts
+src\auth\authSession.ts
+src\auth\googleAuthRoutes.ts
+src\auth\userStore.ts
+
+FOLDER: src\agent
+src\agent\agent.ts
+src\agent\agentContext.ts
+src\agent\agentLoop.ts
+src\agent\agentMemory.ts
+src\agent\aiFixer.ts
+src\agent\aiPlanner.ts
+src\agent\appCreator.ts
+src\agent\contextBuilder.ts
+src\agent\conversation.ts
+src\agent\decisionEngine.ts
+src\agent\errorRecovery.ts
+src\agent\index.ts
+src\agent\localPlanner.ts
+src\agent\planner.ts
+src\agent\planParser.ts
+src\agent\retryController.ts
+src\agent\task.ts
+src\agent\taskHistory.ts
+src\agent\toolExecutor.ts
+src\agent\toolRegistry.ts
+src\agent\toolSelector.ts
+
+FOLDER: src\tools
+src\tools\codeAnalyzer.ts
+src\tools\commandRunner.ts
+src\tools\fileEditor.ts
+src\tools\fileReader.ts
+src\tools\localProjectTestRunner.ts
+src\tools\projectScanner.ts
+src\tools\testRunner.ts
+
+FOLDER: src\ai
+src\ai\gemini.ts
+src\ai\geminiAnalyzer.ts
+src\ai\geminiDecision.ts
+src\ai\modelManager.ts
+src\ai\webSearch.ts
+
+===========================================================================
+3. HTML CONTROLS, BUTTONS AND NAVIGATION
+===========================================================================
+
+FILE: src\web\index.html
+LINE 34: <button id="newTaskButton" class="new-task">
+  NEXT: + New Task
+LINE 38: <nav class="sidebar-navigation" aria-label="Main navigation">
+  NEXT: <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+LINE 39: <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+  NEXT: <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+LINE 40: <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+  NEXT: <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+LINE 41: <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+  NEXT: <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+LINE 42: <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+  NEXT: <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+LINE 43: <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+  NEXT: <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+LINE 44: <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+  NEXT: <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+LINE 45: <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+  NEXT: </nav>
+LINE 47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+  NEXT: <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+LINE 56: <button
+  NEXT: id="accountButton"
+LINE 90: <button id="upgradePlanButton" class="profile-menu-item">&#9733; Upgrade plan</button>
+  NEXT: <button id="personalizationButton" class="profile-menu-item">&#9881; Personalization</button>
+LINE 91: <button id="personalizationButton" class="profile-menu-item">&#9881; Personalization</button>
+  NEXT: <div class="profile-menu-divider"></div>
+LINE 93: <button id="profileButton" class="profile-menu-item">&#128100; Profile</button>
+  NEXT: <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+LINE 94: <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+  NEXT: <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+LINE 95: <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+  NEXT: <div class="profile-menu-divider"></div>
+LINE 97: <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+  NEXT: </div>
+LINE 110: <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+  NEXT: <div class="lorvya-brand">
+LINE 130: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+  NEXT: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+LINE 131: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  NEXT: <span id="status">Offline</span>
+LINE 137: <section class="recent-projects" aria-label="Recent projects">
+  NEXT: <div class="recent-projects-heading">
+LINE 143: <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+  NEXT: <span class="recent-project-icon">AI</span>
+LINE 147: <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+  NEXT: <span class="recent-project-icon">YT</span>
+LINE 173: <button type="button" class="suggestion-card" data-prompt="Help me plan and build a complete application from my idea.">
+  NEXT: <span class="lorvya-action-icon" aria-hidden="true">&lt;/&gt;</span>
+LINE 179: <button type="button" class="suggestion-card" data-prompt="Help me generate, explain and improve code for my project.">
+  NEXT: <span class="lorvya-action-icon" aria-hidden="true">&#10022;</span>
+LINE 185: <button type="button" class="suggestion-card" data-prompt="Analyze my project, debug errors and help me fix them.">
+  NEXT: <span class="lorvya-action-icon" aria-hidden="true">&#9881;</span>
+LINE 191: <button type="button" class="suggestion-card" data-prompt="Help me prepare my project for deployment.">
+  NEXT: <span class="lorvya-action-icon" aria-hidden="true">&#8599;</span>
+LINE 202: <textarea id="taskInput"
+  NEXT: placeholder="Ask LORVYA AI..."
+LINE 205: aria-label="Message LORVYA AI"></textarea>
+  NEXT: 
+LINE 210: <button id="uploadButton" type="button"
+  NEXT: aria-label="Open attachment and tools menu"
+LINE 211: aria-label="Open attachment and tools menu"
+  NEXT: aria-expanded="false" aria-controls="plusMenu">+</button>
+LINE 214: <button id="plusAttachFiles" type="button">Attach files</button>
+  NEXT: <button id="plusSuggestPrompt" type="button">Suggest a prompt</button>
+LINE 215: <button id="plusSuggestPrompt" type="button">Suggest a prompt</button>
+  NEXT: </div>
+LINE 219: <button class="composer-action" id="composerAttachButton"
+  NEXT: type="button" title="Attach files">
+LINE 225: <button class="composer-action" id="composerToolsButton"
+  NEXT: type="button" title="Open tools menu">
+LINE 231: <button class="composer-action" data-composer-mode="web-search"
+  NEXT: type="button" title="Prepare a web search">
+LINE 237: <button class="composer-action" data-composer-mode="code"
+  NEXT: type="button" title="Prepare a coding request">
+LINE 243: <button class="composer-action" data-composer-mode="image"
+  NEXT: type="button" title="Prepare an image-generation request">
+LINE 250: <button id="sendButton" type="button"
+  NEXT: aria-label="Send message" title="Send message">
+LINE 251: aria-label="Send message" title="Send message">
+  NEXT: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+LINE 256: <input id="fileInput" type="file" multiple hidden
+  NEXT: aria-label="Choose files to upload"/>
+LINE 257: aria-label="Choose files to upload"/>
+  NEXT: <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+LINE 263: <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+  NEXT: <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+LINE 264: <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+  NEXT: <button type="button" class="lorvya-panel-tab is-active" role="tab"
+LINE 265: <button type="button" class="lorvya-panel-tab is-active" role="tab"
+  NEXT: aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">Code</button>
+LINE 267: <button type="button" class="lorvya-panel-tab" role="tab"
+  NEXT: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+LINE 269: <button type="button" class="lorvya-panel-tab" role="tab"
+  NEXT: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+LINE 271: <button type="button" class="lorvya-panel-tab" role="tab"
+  NEXT: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+LINE 285: <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+  NEXT: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 7.7v8.6L12 21.2 3 16.3V7.7Z"/><path d="m3.4 7.9 8.6 5 8.6-5M12 13v8"/></svg>
+LINE 291: <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+  NEXT: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+LINE 297: <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+  NEXT: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l15-8.5Z" fill="currentColor" stroke="none"/></svg>
+LINE 303: <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+  NEXT: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5Z"/><path d="M14.5 3.8v4h4M8 12h8M8 16h6"/></svg>
+LINE 309: <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+  NEXT: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg>
+LINE 315: <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+  NEXT: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3M3.8 10.8h14M10.8 3.6c2 2 2.8 4.4 2.8 7.2s-.8 5.2-2.8 7.2M10.8 3.6C8.8 5.6 8 8 8 10.8s.8 5.2 2.8 7.2"/></svg>
+LINE 344: <button type="button" class="lorvya-project-open" id="lorvyaProjectOpen">Copy Folder Path</button>
+  NEXT: <button type="button" class="lorvya-project-run" id="lorvyaProjectRun">Run Tests</button>
+LINE 345: <button type="button" class="lorvya-project-run" id="lorvyaProjectRun">Run Tests</button>
+  NEXT: </div>
+LINE 347: <div class="lorvya-project-result" id="lorvyaProjectResult" role="status" aria-live="polite" hidden></div>
+  NEXT: </section>
+LINE 355: <button id="closeSettings">&#215;</button>
+  NEXT: </div>
+LINE 373: <button
+  NEXT: id="loginButton"
+LINE 380: <button
+  NEXT: id="signupButton"
+LINE 401: <select id="themeSelect">
+  NEXT: <option value="dark">Dark</option>
+LINE 421: <select id="modelSelect">
+  NEXT: <option value="gemini">Gemini</option>
+LINE 437: <input
+  NEXT: id="autonomousToggle"
+LINE 439: type="checkbox"
+  NEXT: checked
+LINE 458: <input
+  NEXT: id="autoTestsToggle"
+LINE 460: type="checkbox"
+  NEXT: checked
+LINE 479: <input
+  NEXT: id="notificationsToggle"
+LINE 481: type="checkbox"
+  NEXT: checked
+LINE 491: <button
+  NEXT: id="clearChatButton"
+LINE 498: <button
+  NEXT: id="clearDataButton"
+LINE 521: <button
+  NEXT: id="closeProfileModal"
+LINE 566: <button
+  NEXT: id="profileModalLogoutButton"
+LINE 581: <button
+  NEXT: id="closeAccountModal"
+LINE 598: <input
+  NEXT: id="authName"
+LINE 606: <input
+  NEXT: id="authEmail"
+LINE 613: <input
+  NEXT: id="authPassword"
+LINE 620: <button
+  NEXT: id="emailAuthButton"
+LINE 634: aria-label="Continue with Google"
+  NEXT: ></div>
+LINE 637: <button
+  NEXT: id="githubAuthButton"
+LINE 650: <button id="authSwitchButton">
+  NEXT: Sign Up
+LINE 662: <section id="upgradePlanPanel" class="settings-panel upgrade-plan-panel" aria-label="Upgrade plan" aria-hidden="true">
+  NEXT: <div class="settings-header upgrade-pricing-header">
+LINE 668: <button id="closeUpgradePlan" type="button" aria-label="Close upgrade plan">X</button>
+  NEXT: </div>
+LINE 695: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+  NEXT: </article>
+LINE 707: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+  NEXT: </article>
+
+===========================================================================
+4. FRONTEND EVENT HANDLERS AND SETTINGS
+===========================================================================
+
+FILE: src\web\app.js
+
+FILE: src\web\index.html
+
+FILE: src\web\panel-tabs.js
+
+FILE: src\web\suggestions.js
+
+===========================================================================
+5. ACCOUNT, PROFILE AND AUTHENTICATION
+===========================================================================
+
+FILE: src\server\conversationStore.ts
+LINE 27: process.env.AUTH_DATA_DIR ??
+LINE 86: throw new Error("A valid authenticated user ID is required.");
+
+FILE: src\server\server.ts
+LINE 9: import authRoutes from "../auth/authRoutes";
+LINE 10: import googleAuthRoutes from "../auth/googleAuthRoutes";
+LINE 12: requireAuth,
+LINE 13: type AuthenticatedRequest,
+LINE 14: } from "../auth/authMiddleware";
+LINE 43: /* Authentication */
+LINE 44: app.use("/api/auth", authRoutes);
+LINE 45: app.use("/api/auth", googleAuthRoutes);
+LINE 192: "sessions.json",
+LINE 346: /* Authenticated conversation history */
+LINE 347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 350: return res.status(401).json({ success: false, error: "Authentication required." });
+LINE 365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 368: return res.status(401).json({ success: false, error: "Authentication required." });
+LINE 388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 391: return res.status(401).json({ success: false, error: "Authentication required." });
+LINE 449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 452: return res.status(401).json({ success: false, error: "Authentication required." });
+LINE 469: /* Authenticated project file uploads */
+LINE 471: /* Authenticated project test runner */
+LINE 474: requireAuth,
+LINE 476: async (req: AuthenticatedRequest, res) => {
+LINE 481: error: "Authentication required.",
+LINE 528: requireAuth,
+LINE 530: async (req: AuthenticatedRequest, res) => {
+LINE 554: error: "Authentication required.",
+LINE 558: // Always select the workspace using the authenticated user.
+LINE 619: /* Authenticated, workspace-isolated generated-app preview files */
+LINE 622: requireAuth,
+LINE 623: (req: AuthenticatedRequest, res) => {
+LINE 630: res.status(401).json({ error: "Authentication required." });
+
+FILE: src\server\uploadHandler.ts
+LINE 7: requireAuth,
+LINE 8: type AuthenticatedRequest,
+LINE 9: } from "../auth/authMiddleware";
+LINE 98: requireAuth,
+LINE 100: (async (req: AuthenticatedRequest, res) => {
+LINE 107: error: "Authentication required.",
+
+FILE: src\server\workspaceManager.ts
+LINE 15: throw new Error("Invalid authenticated user ID.");
+
+FILE: src\auth\authMiddleware.ts
+LINE 8: getSession
+LINE 9: } from "./authSession";
+LINE 11: export interface AuthenticatedRequest
+LINE 16: export function requireAuth(
+LINE 17: req: AuthenticatedRequest,
+LINE 22: const authorization =
+LINE 23: req.headers.authorization;
+LINE 26: typeof authorization !== "string" ||
+LINE 27: !authorization.startsWith("Bearer ")
+LINE 31: error: "Authentication required."
+LINE 37: const token =
+LINE 38: authorization.slice(7).trim();
+LINE 40: if (!token) {
+LINE 43: error: "Authentication required."
+LINE 49: const session =
+LINE 50: getSession(token);
+LINE 52: if (!session) {
+LINE 55: error: "Invalid or expired session."
+LINE 62: session.userId;
+
+FILE: src\auth\authRoutes.ts
+LINE 15: createSession,
+LINE 16: deleteSession
+LINE 17: } from "./authSession";
+LINE 20: requireAuth,
+LINE 21: AuthenticatedRequest
+LINE 22: } from "./authMiddleware";
+LINE 35: const loginRateLimit = rateLimit({
+LINE 119: : "Unable to create account.";
+LINE 130: /* Login */
+LINE 133: "/login",
+LINE 134: loginRateLimit,
+LINE 182: const token =
+LINE 183: createSession(user.id);
+LINE 187: token,
+LINE 208: /* Current authenticated user */
+LINE 212: requireAuth,
+LINE 214: req: AuthenticatedRequest,
+LINE 225: "Authentication required."
+LINE 255: /* Logout */
+LINE 258: "/logout",
+LINE 259: requireAuth,
+LINE 261: req: AuthenticatedRequest,
+LINE 265: const authorization =
+LINE 266: req.headers.authorization;
+LINE 269: typeof authorization !== "string" ||
+LINE 270: !authorization.startsWith("Bearer ")
+LINE 275: "Authentication required."
+LINE 279: const token =
+LINE 280: authorization.slice(7).trim();
+LINE 282: deleteSession(token);
+
+FILE: src\auth\authSession.ts
+LINE 5: interface Session {
+LINE 6: token: string;
+LINE 14: process.env.AUTH_DATA_DIR ??
+LINE 19: function getSessionsFile(): string {
+LINE 20: return path.join(getDataDirectory(), "sessions.json");
+LINE 23: const SESSION_DURATION_MS =
+LINE 27: function ensureSessionFile(): void {
+LINE 35: if (!fs.existsSync(getSessionsFile())) {
+LINE 37: getSessionsFile(),
+LINE 45: function readSessions(): Session[] {
+LINE 47: ensureSessionFile();
+LINE 51: getSessionsFile(),
+LINE 57: ) as Session[];
+LINE 61: function writeSessions(
+LINE 62: sessions: Session[]
+LINE 65: ensureSessionFile();
+LINE 68: getSessionsFile(),
+LINE 70: sessions,
+LINE 79: function removeExpiredSessions(
+LINE 80: sessions: Session[]
+LINE 81: ): Session[] {
+LINE 85: return sessions.filter(
+LINE 86: (session: Session) =>
+LINE 88: session.expiresAt
+LINE 94: export function createSession(
+LINE 98: const sessions =
+LINE 99: removeExpiredSessions(
+LINE 100: readSessions()
+LINE 103: const token =
+LINE 114: SESSION_DURATION_MS
+LINE 117: const session: Session = {
+LINE 118: token,
+LINE 126: sessions.push(session);
+LINE 128: writeSessions(sessions);
+LINE 130: return token;
+LINE 134: export function getSession(
+LINE 135: token: string
+LINE 136: ): Session | undefined {
+LINE 138: const sessions =
+LINE 139: readSessions();
+LINE 141: const validSessions =
+LINE 142: removeExpiredSessions(
+LINE 143: sessions
+LINE 147: validSessions.length !==
+LINE 148: sessions.length
+LINE 150: writeSessions(
+LINE 151: validSessions
+LINE 155: return validSessions.find(
+LINE 156: (session: Session) =>
+LINE 157: session.token === token
+LINE 162: export function deleteSession(
+LINE 163: token: string
+LINE 166: const sessions =
+LINE 167: readSessions();
+LINE 169: const remainingSessions =
+LINE 170: sessions.filter(
+LINE 171: (session: Session) =>
+LINE 172: session.token !== token
+LINE 175: writeSessions(
+LINE 176: removeExpiredSessions(
+LINE 177: remainingSessions
+
+FILE: src\auth\googleAuthRoutes.ts
+LINE 4: import { OAuth2Client } from "google-auth-library";
+LINE 12: import { createSession } from "./authSession";
+LINE 15: const googleClient = new OAuth2Client();
+LINE 17: router.get("/google/config", (_req, res) => {
+LINE 18: const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+LINE 23: error: "Google authentication is not configured yet."
+LINE 34: router.post("/google", async (req, res) => {
+LINE 36: const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+LINE 42: error: "Google authentication is not configured."
+LINE 53: error: "A valid Google credential is required."
+LINE 57: const ticket = await googleClient.verifyIdToken({
+LINE 58: idToken: credential,
+LINE 72: error: "Google account verification failed."
+LINE 96: // the same account at the same time.
+LINE 100: throw new Error("Google account creation failed.");
+LINE 105: const token = createSession(user.id);
+LINE 110: token,
+LINE 121: "Google authentication failed:",
+LINE 127: error: "Google sign-in could not be verified. Please try again."
+
+FILE: src\auth\userStore.ts
+LINE 15: process.env.AUTH_DATA_DIR ??
+LINE 88: "An account with this email already exists."
+
+===========================================================================
+6. WORKSPACE, PROJECTS, PREVIEW, FILES AND TOOLS
+===========================================================================
+
+FILE: src\web\app.js
+LINE 49: /* Profile menu */
+LINE 50: const profileMenu = document.getElementById("profileMenu");
+LINE 51: const profileMenuAvatar = document.getElementById("profileMenuAvatar");
+LINE 52: const profileMenuName = document.getElementById("profileMenuName");
+LINE 53: const profileMenuEmail = document.getElementById("profileMenuEmail");
+LINE 54: const profileButton = document.getElementById("profileButton");
+LINE 55: const profileSettingsButton = document.getElementById("profileSettingsButton");
+LINE 56: const profileLogoutButton = document.getElementById("profileLogoutButton");
+LINE 57: const profileMenuPlan = document.getElementById("profileMenuPlan");
+LINE 62: /* Profile modal */
+LINE 63: const profileModal = document.getElementById("profileModal");
+LINE 64: const closeProfileModal = document.getElementById("closeProfileModal");
+LINE 65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+LINE 66: const profileModalName = document.getElementById("profileModalName");
+LINE 67: const profileModalEmail = document.getElementById("profileModalEmail");
+LINE 68: const profileDetailName = document.getElementById("profileDetailName");
+LINE 69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+LINE 70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+LINE 71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+LINE 72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+LINE 80: function closeProfileMenu() {
+LINE 81: profileMenu?.classList.remove("open");
+LINE 100: function openProfileModal() {
+LINE 101: updateProfileModal();
+LINE 102: profileModal?.classList.add("open");
+LINE 105: function closeProfileModalPanel() {
+LINE 106: profileModal?.classList.remove("open");
+LINE 210: : "message agent-message";
+LINE 219: group.appendChild(createUserToolbar());
+LINE 223: message.after(createResponseToolbar());
+LINE 224: const toolbar = message.nextElementSibling;
+LINE 225: if (toolbar?.classList.contains("response-toolbar")) {
+LINE 226: toolbar.dataset.originalTask = window.lorvyaCurrentTask || "";
+LINE 233: function createUserToolbar() {
+LINE 234: const toolbar = document.createElement("div");
+LINE 235: toolbar.className = "response-toolbar user-response-toolbar";
+LINE 236: toolbar.setAttribute("aria-label", "Message actions");
+LINE 261: button.dataset.tooltip = item.label;
+LINE 267: toolbar.appendChild(button);
+LINE 270: return toolbar;
+LINE 272: function createResponseToolbar() {
+LINE 273: const toolbar = document.createElement("div");
+LINE 274: toolbar.className = "response-toolbar";
+LINE 275: toolbar.setAttribute("aria-label", "Response actions");
+LINE 283: { label: "Regenerate", action: "regenerate", path: '<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/>' },
+LINE 293: button.dataset.tooltip = item.label;
+LINE 311: toolbar.appendChild(button);
+LINE 314: return toolbar;
+LINE 348: '<div class="lorvya-code-toolbar">' +
+LINE 428: const button = event.target.closest(".user-response-toolbar .response-action");
+LINE 431: const toolbar = button.closest(".user-response-toolbar");
+LINE 432: const message = toolbar?.previousElementSibling;
+LINE 433: if (!toolbar || !message?.classList.contains("user-message")) return;
+LINE 440: button.dataset.tooltip = "Copied";
+LINE 447: button.dataset.tooltip = "Copied to clipboard";
+LINE 456: button.dataset.tooltip = "Edit in composer";
+LINE 469: const toolbar = button.closest(".response-toolbar");
+LINE 470: const message = toolbar?.previousElementSibling;
+LINE 471: if (!toolbar || !message?.classList.contains("agent-message")) return;
+LINE 477: let note = toolbar.querySelector(".response-feedback");
+LINE 482: toolbar.appendChild(note);
+LINE 492: toolbar.querySelectorAll('[data-action="like"], [data-action="dislike"]')
+LINE 528: } else if (action === "regenerate") {
+LINE 529: const question = toolbar.dataset.originalTask;
+LINE 535: feedback("Regenerate is unavailable");
+LINE 541: let menu = toolbar.querySelector(".response-more-menu");
+LINE 561: toolbar.appendChild(menu);
+LINE 587: test, or work on your project.
+LINE 645: updateProfileMenu();
+LINE 646: updateProfileModal();
+LINE 751: message.role === "user" ? "user" : "agent"
+LINE 768: window.lorvyaLatestGeneratedAppId = restoredMatch ? restoredMatch[1] : null;
+LINE 770: detail: { appId: window.lorvyaLatestGeneratedAppId }
+LINE 787: const recentProjects = document.querySelector(".recent-projects");
+LINE 788: if (recentProjects) recentProjects.hidden = true;
+LINE 854: function formatAgentResult(result) {
+LINE 860: if (!trimmed) return "The agent returned an empty response.";
+LINE 866: return formatAgentResult(parsed);
+LINE 878: ? "The agent did not return a response."
+LINE 895: const codeKeys = ["code", "generatedCode", "sourceCode"];
+LINE 910: const fileKeys = ["generatedFiles", "discoveredFiles", "files"];
+LINE 911: let files = [];
+LINE 913: for (const key of fileKeys) {
+LINE 915: files = value[key];
+LINE 930: const fileNames = files.map((file) => {
+LINE 931: if (typeof file === "string") {
+LINE 932: return file.split(/[\\/]/).pop() || file;
+LINE 935: if (file && typeof file === "object") {
+LINE 936: const name = file.name || file.filename ||
+LINE 937: file.fileName || file.path;
+LINE 947: if (fileNames.length) {
+LINE 949: "**" + (value.generatedFiles ? "Generated files" : "Related files") +
+LINE 950: "**\n" + fileNames.map((name) => "- " + name).join("\n")
+LINE 956: return "The agent returned task metadata, but no final answer was provided. Please retry the task or check the agent response.";
+LINE 964: if (fileInput?.files?.length) {
+LINE 965: await uploadSelectedFiles();
+LINE 976: "agent"
+LINE 1010: const response = await fetch("/api/agent", {
+LINE 1032: updateProfileMenu();
+LINE 1033: updateProfileModal();
+LINE 1037: "agent"
+LINE 1049: const result = formatAgentResult(data.result);
+LINE 1050: addMessage(result, "agent");
+LINE 1051: const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+LINE 1052: if (previewMatch) {
+LINE 1053: window.lorvyaLatestGeneratedAppId = previewMatch[1];
+LINE 1055: detail: { appId: previewMatch[1] }
+LINE 1071: const latestAppId = previewMatch
+LINE 1072: ? previewMatch[1]
+LINE 1075: window.lorvyaLatestGeneratedAppId = latestAppId;
+LINE 1077: if (!previewMatch) {
+LINE 1102: "agent"
+LINE 1316: function updateProfileMenu() {
+LINE 1317: if (!profileMenu) return;
+LINE 1318: if (profileMenuPlan) profileMenuPlan.textContent = "Free plan";
+LINE 1323: if (profileMenuAvatar) profileMenuAvatar.textContent = "Ã°Å¸â€˜Â¤";
+LINE 1324: if (profileMenuName) profileMenuName.textContent = "Guest User";
+LINE 1325: if (profileMenuEmail) profileMenuEmail.textContent = "Not signed in";
+LINE 1331: if (profileMenuAvatar) {
+LINE 1332: profileMenuAvatar.textContent = getUserInitials(userName);
+LINE 1335: if (profileMenuName) {
+LINE 1336: profileMenuName.textContent = userName;
+LINE 1339: if (profileMenuEmail) {
+LINE 1340: profileMenuEmail.textContent =
+LINE 1345: function updateProfileModal() {
+LINE 1346: if (!profileModal) return;
+LINE 1351: if (profileModalAvatar) profileModalAvatar.textContent = "Ã°Å¸â€˜Â¤";
+LINE 1352: if (profileModalName) profileModalName.textContent = "Guest User";
+LINE 1353: if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+LINE 1354: if (profileDetailName) profileDetailName.textContent = "Guest User";
+LINE 1355: if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+LINE 1356: if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+LINE 1357: if (profileDetailCreated) profileDetailCreated.textContent = "Ã¢â‚¬â€";
+LINE 1359: if (profileModalLogoutButton) {
+LINE 1360: profileModalLogoutButton.style.display = "none";
+LINE 1369: if (profileModalAvatar) {
+LINE 1370: profileModalAvatar.textContent = getUserInitials(userName);
+LINE 1373: if (profileModalName) profileModalName.textContent = userName;
+LINE 1374: if (profileModalEmail) profileModalEmail.textContent = userEmail;
+LINE 1375: if (profileDetailName) profileDetailName.textContent = userName;
+LINE 1376: if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+LINE 1377: if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+LINE 1379: if (profileDetailCreated) {
+LINE 1380: profileDetailCreated.textContent =
+LINE 1384: if (profileModalLogoutButton) {
+LINE 1385: profileModalLogoutButton.style.display = "block";
+LINE 1398: updateProfileMenu();
+LINE 1399: updateProfileModal();
+LINE 1434: updateProfileMenu();
+LINE 1435: updateProfileModal();
+LINE 1504: updateProfileMenu();
+LINE 1505: updateProfileModal();
+LINE 1557: closeProfileMenu();
+LINE 1558: closeProfileModalPanel();
+LINE 1561: updateProfileMenu();
+LINE 1562: updateProfileModal();
+LINE 1642: updateProfileMenu();
+LINE 1643: updateProfileModal();
+LINE 1726: updateProfileMenu();
+LINE 1728: profileMenu?.classList.toggle("open");
+LINE 1732: closeProfileMenu();
+LINE 1735: profileMenu?.addEventListener("click", (event) => {
+LINE 1753: closeProfileMenu();
+LINE 1764: closeProfileMenu();
+LINE 1770: closeProfileMenu();
+LINE 1771: window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+LINE 1773: profileButton?.addEventListener("click", () => {
+LINE 1774: closeProfileMenu();
+LINE 1775: openProfileModal();
+LINE 1778: profileSettingsButton?.addEventListener("click", () => {
+LINE 1779: closeProfileMenu();
+LINE 1783: profileLogoutButton?.addEventListener("click", async () => {
+LINE 1784: closeProfileMenu();
+LINE 1788: /* Profile modal */
+LINE 1789: closeProfileModal?.addEventListener(
+LINE 1791: closeProfileModalPanel
+LINE 1794: profileModal?.addEventListener("click", (event) => {
+LINE 1795: if (event.target === profileModal) {
+LINE 1796: closeProfileModalPanel();
+LINE 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+LINE 1843: const uploadButton = document.getElementById("uploadButton");
+LINE 1844: const fileInput = document.getElementById("fileInput");
+LINE 1845: const selectedFilesDisplay = document.getElementById("selectedFiles");
+LINE 1847: function displaySelectedFiles() {
+LINE 1848: if (!fileInput || !selectedFilesDisplay) return;
+LINE 1850: const files = Array.from(fileInput.files || []);
+LINE 1851: selectedFilesDisplay.textContent = files.map(file => file.name).join(", ");
+LINE 1852: if (uploadButton) {
+LINE 1853: uploadButton.setAttribute("aria-label", files.length
+LINE 1854: ? "Open menu; " + files.length + (files.length === 1 ? " file selected" : " files selected")
+LINE 1855: : "Open attachment and tools menu");
+LINE 1856: uploadButton.title = "Add files or tools";
+LINE 1860: async function uploadSelectedFiles() {
+LINE 1861: const files = Array.from(fileInput?.files || []);
+LINE 1862: if (!files.length) {
+LINE 1863: fileInput?.click();
+LINE 1867: if (files.length > 10 || files.some(file => file.size > 5 * 1024 * 1024)) {
+LINE 1868: addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+LINE 1874: addMessage("Please log in before uploading files.", "agent");
+LINE 1881: files.forEach(file => formData.append("files", file));
+LINE 1883: if (uploadButton) {
+LINE 1884: uploadButton.disabled = true;
+LINE 1885: uploadButton.textContent = "+";
+LINE 1889: const response = await fetch("/api/upload", {
+LINE 1900: updateProfileMenu();
+LINE 1901: updateProfileModal();
+LINE 1902: addMessage("Your session has expired. Please log in again.", "agent");
+LINE 1909: throw new Error(data.error || "Upload failed.");
+LINE 1912: addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+LINE 1913: fileInput.value = "";
+LINE 1914: displaySelectedFiles();
+LINE 1916: addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+LINE 1918: if (uploadButton) {
+LINE 1919: uploadButton.disabled = false;
+LINE 1920: uploadButton.textContent = "+";
+LINE 1927: fileInput?.addEventListener("change", displaySelectedFiles);
+LINE 1945: const recentProjects = document.querySelector(".recent-projects");
+LINE 1980: if (recentProjects) recentProjects.hidden = false;
+LINE 1985: if (recentProjects) recentProjects.hidden = true;
+LINE 1996: "This section is not connected yet. Your existing chat and project features remain available from Home."
+LINE 2009: closeProfileModalPanel();
+LINE 2010: closeProfileMenu();
+LINE 2019: updateProfileMenu();
+LINE 2020: updateProfileModal();
+LINE 2030: const profileMenu = document.getElementById("profileMenu");
+LINE 2040: profileMenu?.classList.remove("open");
+LINE 2061: profileMenu?.classList.add("open");
+LINE 2062: if (typeof updateProfileMenu === "function") updateProfileMenu();
+LINE 2104: const plusButton = document.getElementById("uploadButton");
+LINE 2106: const attachOption = document.getElementById("plusAttachFiles");
+LINE 2108: const picker = document.getElementById("fileInput");
+LINE 2139: promptBox.value = "Help me plan the next steps for my project.";
+LINE 2166: document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => document.querySelector(".lorvya-current-project")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+LINE 2177: document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+LINE 2180: // STEP 243V - Create Project shortcut
+LINE 2181: document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+LINE 2184: input.value = "Help me create a new software project. First ask me for the project name, purpose, preferred technology, and required features. Then propose a safe implementation plan before making changes.";
+LINE 2193: input.value = "Analyze my software project. Review its architecture, identify potential bugs and security risks, and recommend improvements. Explain findings clearly before suggesting code changes.";
+LINE 2198: // STEP 243BC - Run Tests API integration
+LINE 2199: document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+LINE 2206: addMessage("Please log in before running project tests.", "agent");
+LINE 2212: if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+LINE 2218: addMessage("Running project tests in the sandbox. Please wait...", "agent");
+LINE 2221: const response = await fetch("/api/tools/run-tests", {
+LINE 2238: addMessage("Your session has expired. Please log in again before running tests.", "agent");
+LINE 2246: `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+LINE 2247: "agent"
+LINE 2254: addMessage("The server returned an invalid test result.", "agent");
+LINE 2260: `Project tests ${passed ? "completed successfully" : "finished with failures"}.`,
+LINE 2271: addMessage(output, "agent");
+LINE 2277: "agent"
+LINE 2288: input.value = "Explain my LORVYA AI codebase step by step. Start with the main application flow, describe the important files and their responsibilities, and explain technical terms clearly. Do not modify files.";
+LINE 2293: // STEP 243Z - Generate Image shortcut
+LINE 2294: document.getElementById("lorvyaGenerateImageButton")?.addEventListener("click", () => {
+LINE 2302: // STEP 243AA - Web Search shortcut
+LINE 2303: document.getElementById("lorvyaWebSearchButton")?.addEventListener("click", () => {
+LINE 2306: input.value = "Help me research a topic using web search. Ask me what I want to investigate, then identify reliable sources, summarize the findings, and include source links. Do not invent search results.";
+LINE 2315: if (!root || root.dataset.toolbarReady === "true") return;
+LINE 2316: root.dataset.toolbarReady = "true";
+LINE 2319: const picker = document.getElementById("fileInput");
+LINE 2320: const plus = document.getElementById("uploadButton");
+LINE 2323: const tools = document.getElementById("composerToolsButton");
+LINE 2330: tools?.addEventListener("click", () => {
+LINE 2357: "web-search": "Describe what you want to search for...",
+LINE 2359: "image": "Describe the image you want to generate..."
+LINE 2370: // STEP 244W - Current Project Integration
+LINE 2372: const initializeCurrentProject = () => {
+LINE 2373: const card = document.getElementById("lorvyaCurrentProject");
+LINE 2378: const name = document.getElementById("lorvyaProjectName");
+LINE 2379: const projectPath = document.getElementById("lorvyaProjectPath");
+LINE 2380: const files = document.getElementById("lorvyaProjectFiles");
+LINE 2381: const tests = document.getElementById("lorvyaProjectTests");
+LINE 2382: const status = document.getElementById("lorvyaProjectStatus");
+LINE 2383: const live = document.getElementById("lorvyaProjectLive");
+LINE 2384: const openButton = document.getElementById("lorvyaProjectOpen");
+LINE 2385: const runButton = document.getElementById("lorvyaProjectRun");
+LINE 2386: const resultBox = document.getElementById("lorvyaProjectResult");
+LINE 2396: const loadProject = async () => {
+LINE 2398: const response = await fetch("/api/local-project", {
+LINE 2404: if (!response.ok) throw new Error("Local project information is unavailable.");
+LINE 2407: if (!data.success) throw new Error(data.error || "Project information unavailable.");
+LINE 2410: name.textContent = data.name || "Local Project";
+LINE 2411: projectPath.textContent = currentPath;
+LINE 2412: projectPath.title = currentPath;
+LINE 2413: files.textContent = Number(data.fileCount).toLocaleString();
+LINE 2414: tests.textContent = Number(data.testFileCount).toLocaleString();
+LINE 2423: name.textContent = "Project unavailable";
+LINE 2424: projectPath.textContent = error.message;
+LINE 2436: showResult("Project folder path copied to clipboard.", "success");
+LINE 2449: showResult("Running local project unit tests. Please wait...", "running");
+LINE 2452: const response = await fetch("/api/local-project/run-tests", {
+LINE 2478: showResult(error.message || "Could not run local project tests.", "error");
+LINE 2481: runButton.textContent = "Run Tests";
+LINE 2485: loadProject();
+LINE 2489: document.addEventListener("DOMContentLoaded", initializeCurrentProject, { once: true });
+LINE 2491: initializeCurrentProject();
+LINE 2499: LORVYA-WORKSPACE-TOGGLE-STEP2
+LINE 2500: Toggle the existing workspace without replacing its handlers.
+LINE 2504: if (window.__lorvyaWorkspaceToggleStep2) return;
+LINE 2505: window.__lorvyaWorkspaceToggleStep2 = true;
+LINE 2507: const workspaceButtonSelector = [
+LINE 2508: ".lorvya-workspace-button",
+LINE 2509: '[aria-label="Workspace"]'
+LINE 2517: const isWorkspaceButton =
+LINE 2518: button.matches(workspaceButtonSelector) ||
+LINE 2519: /^Workspace\b/i.test(
+LINE 2523: if (!isWorkspaceButton) return;
+LINE 2526: document.body.classList.toggle("lv-workspace-open");
+LINE 2531: isOpen ? "Close workspace" : "Open workspace"
+LINE 2538: if (document.body.classList.contains("lv-workspace-open")) {
+LINE 2539: document.body.classList.remove("lv-workspace-open");
+LINE 2542: ".lorvya-workspace-button, [aria-label='Workspace']"
+LINE 2550: /* END LORVYA-WORKSPACE-TOGGLE-STEP2 */
+LINE 2641: const workspace = document.querySelector("#lorvyaToolsPanel");
+LINE 2655: const workspaceWidth =
+LINE 2656: workspace && getComputedStyle(workspace).display !== "none"
+LINE 2657: ? workspace.getBoundingClientRect().width
+LINE 2660: const reserved = workspaceWidth > 0 ? workspaceWidth + 420 : 420;
+
+FILE: src\web\index.html
+LINE 41: <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+LINE 43: <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+LINE 79: <!-- PROFILE MENU -->
+LINE 80: <div id="profileMenu" class="profile-menu">
+LINE 81: <div class="profile-menu-user">
+LINE 82: <div id="profileMenuAvatar" class="profile-menu-avatar">&#128100;</div>
+LINE 83: <div class="profile-menu-user-info">
+LINE 84: <strong id="profileMenuName">Guest User</strong>
+LINE 85: <span id="profileMenuEmail">Not signed in</span>
+LINE 86: <span id="profileMenuPlan" class="profile-menu-plan">Free plan</span>
+LINE 89: <div class="profile-menu-divider"></div>
+LINE 90: <button id="upgradePlanButton" class="profile-menu-item">&#9733; Upgrade plan</button>
+LINE 91: <button id="personalizationButton" class="profile-menu-item">&#9881; Personalization</button>
+LINE 92: <div class="profile-menu-divider"></div>
+LINE 93: <button id="profileButton" class="profile-menu-item">&#128100; Profile</button>
+LINE 94: <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+LINE 95: <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+LINE 96: <div class="profile-menu-divider"></div>
+LINE 97: <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+LINE 131: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+LINE 137: <section class="recent-projects" aria-label="Recent projects">
+LINE 138: <div class="recent-projects-heading">
+LINE 139: <h2>Recent projects</h2>
+LINE 142: <div class="recent-projects-grid">
+LINE 143: <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+LINE 144: <span class="recent-project-icon">AI</span>
+LINE 145: <span><strong>LORVYA AI Projects</strong><small>Plan, build, and improve software</small></span>
+LINE 147: <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+LINE 148: <span class="recent-project-icon">YT</span>
+LINE 179: <button type="button" class="suggestion-card" data-prompt="Help me generate, explain and improve code for my project.">
+LINE 182: <span>Generate, explain and improve code</span>
+LINE 185: <button type="button" class="suggestion-card" data-prompt="Analyze my project, debug errors and help me fix them.">
+LINE 191: <button type="button" class="suggestion-card" data-prompt="Help me prepare my project for deployment.">
+LINE 194: <span>Get your project live with guidance</span>
+LINE 207: <div class="composer-toolbar">
+LINE 210: <button id="uploadButton" type="button"
+LINE 211: aria-label="Open attachment and tools menu"
+LINE 214: <button id="plusAttachFiles" type="button">Attach files</button>
+LINE 220: type="button" title="Attach files">
+LINE 225: <button class="composer-action" id="composerToolsButton"
+LINE 226: type="button" title="Open tools menu">
+LINE 228: <span>Tools</span>
+LINE 231: <button class="composer-action" data-composer-mode="web-search"
+LINE 232: type="button" title="Prepare a web search">
+LINE 234: <span>Web search</span>
+LINE 256: <input id="fileInput" type="file" multiple hidden
+LINE 257: aria-label="Choose files to upload"/>
+LINE 258: <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+LINE 262: <!-- LORVYA TOOLS PANEL: STEP 243M -->
+LINE 263: <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+LINE 264: <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+LINE 268: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+LINE 270: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+LINE 274: <div class="lorvya-tools-heading">
+LINE 276: <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+LINE 277: <h2>Workspace</h2>
+LINE 279: <span class="lorvya-tools-status">PREVIEW</span>
+LINE 282: <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+LINE 284: <div class="lorvya-tools-grid">
+LINE 285: <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+LINE 288: <strong>Create Project</strong>
+LINE 289: <small>Start a new workspace</small>
+LINE 291: <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+LINE 297: <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+LINE 300: <strong>Run Tests</strong>
+LINE 301: <small>Check project health</small>
+LINE 303: <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+LINE 309: <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+LINE 312: <strong>Generate Image</strong>
+LINE 315: <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+LINE 318: <strong>Web Search</strong>
+LINE 323: <section class="lorvya-current-project" id="lorvyaCurrentProject">
+LINE 324: <div class="lorvya-project-heading">
+LINE 325: <div class="lorvya-project-title">
+LINE 326: <span class="lorvya-project-dot"></span>
+LINE 327: <h3>Current Project</h3>
+LINE 329: <span class="lorvya-project-live" id="lorvyaProjectLive">Connecting...</span>
+LINE 331: <div class="lorvya-project-identity">
+LINE 332: <div class="lorvya-project-folder-icon" aria-hidden="true">DIR</div>
+LINE 333: <div class="lorvya-project-identity-text">
+LINE 334: <p class="lorvya-project-name" id="lorvyaProjectName">Loading project...</p>
+LINE 335: <p class="lorvya-project-path" id="lorvyaProjectPath">Reading local workspace</p>
+LINE 338: <div class="lorvya-project-stats">
+LINE 339: <div class="lorvya-project-stat"><strong id="lorvyaProjectFiles">&#8212;</strong><span>Files</span></div>
+LINE 340: <div class="lorvya-project-stat"><strong id="lorvyaProjectTests">&#8212;</strong><span>Test files</span></div>
+LINE 341: <div class="lorvya-project-stat"><strong id="lorvyaProjectStatus">&#8212;</strong><span>Status</span></div>
+LINE 343: <div class="lorvya-project-actions">
+LINE 344: <button type="button" class="lorvya-project-open" id="lorvyaProjectOpen">Copy Folder Path</button>
+LINE 345: <button type="button" class="lorvya-project-run" id="lorvyaProjectRun">Run Tests</button>
+LINE 347: <div class="lorvya-project-result" id="lorvyaProjectResult" role="status" aria-live="polite" hidden></div>
+LINE 417: used by the agent.
+LINE 429: <h3>Autonomous Agent</h3>
+LINE 431: Allow the agent to continue
+LINE 445: <!-- PROJECT -->
+LINE 447: <h2>Project</h2>
+LINE 451: <h3>Auto Run Tests</h3>
+LINE 453: Automatically run tests
+LINE 510: <span>Local Agent &#8226; v1.0.0</span>
+LINE 516: <!-- PROFILE MODAL -->
+LINE 517: <div id="profileModal" class="profile-modal">
+LINE 519: <div class="profile-modal-card">
+LINE 522: id="closeProfileModal"
+LINE 523: class="profile-modal-close"
+LINE 526: <div class="profile-modal-header">
+LINE 528: id="profileModalAvatar"
+LINE 529: class="profile-modal-avatar"
+LINE 532: <h2 id="profileModalName">Guest User</h2>
+LINE 533: <p id="profileModalEmail">Not signed in</p>
+LINE 536: <div class="profile-modal-divider"></div>
+LINE 538: <div class="profile-detail">
+LINE 539: <span class="profile-detail-label">Name</span>
+LINE 540: <strong id="profileDetailName">Guest User</strong>
+LINE 543: <div class="profile-detail">
+LINE 544: <span class="profile-detail-label">Email</span>
+LINE 545: <strong id="profileDetailEmail">Not signed in</strong>
+LINE 548: <div class="profile-detail">
+LINE 549: <span class="profile-detail-label">
+LINE 552: <strong id="profileDetailStatus">
+LINE 557: <div class="profile-detail">
+LINE 558: <span class="profile-detail-label">
+LINE 561: <strong id="profileDetailCreated">&#8212;</strong>
+LINE 564: <div class="profile-modal-divider"></div>
+LINE 567: id="profileModalLogoutButton"
+LINE 568: class="profile-modal-logout"
+LINE 692: <li>Planned additional AI tools</li>
+LINE 703: <li>Planned advanced agent features</li>
+
+FILE: src\web\panel-tabs.js
+LINE 4: const panel = document.getElementById("lorvyaToolsPanel");
+LINE 21: const toolsHeading = panel.querySelector(".lorvya-tools-heading");
+LINE 22: const toolsDescription = panel.querySelector(".lorvya-tools-description");
+LINE 23: const toolsGrid = panel.querySelector(".lorvya-tools-grid");
+LINE 24: const projectCard = panel.querySelector(".lorvya-current-project");
+LINE 26: // Keep the current project card visible in every workspace view.
+LINE 27: // Quick Tools content is hidden when a workspace tab is selected.
+LINE 29: toolsHeading,
+LINE 30: toolsDescription,
+LINE 31: toolsGrid
+LINE 44: ? Array.from(chatArea.querySelectorAll(".agent-message .lorvya-code-block"))
+LINE 49: card.className = "lorvya-panel-code-card lorvya-home-code-preview";
+LINE 51: const toolbar = document.createElement("div");
+LINE 52: toolbar.className = "lorvya-panel-code-toolbar";
+LINE 54: const filename = document.createElement("span");
+LINE 55: filename.textContent = "index.html";
+LINE 60: toolbar.append(filename, hint);
+LINE 84: card.append(toolbar, pre);
+LINE 87: note.className = "lorvya-code-preview-note";
+LINE 88: note.textContent = "Your generated code will appear here.";
+LINE 101: const toolbar = document.createElement("div");
+LINE 102: toolbar.className = "lorvya-panel-code-toolbar";
+LINE 131: toolbar.append(language, copyButton);
+LINE 132: card.append(toolbar, pre);
+LINE 137: /* STEP 40 - LIVE FILES TAB */
+LINE 138: function renderFilesView() {
+LINE 142: heading.textContent = "Files";
+LINE 149: chatArea.querySelectorAll(".agent-message").forEach((message) => {
+LINE 151: let inFileSection = false;
+LINE 156: /* STEP 42 - FILE FORMAT SUPPORT */
+LINE 157: const inlineFiles = clean.match(/^Files\s*:\s*(.+)$/i);
+LINE 158: if (inlineFiles) {
+LINE 159: inlineFiles[1].split(",").forEach((entry) => {
+LINE 163: inFileSection = false;
+LINE 167: if (/^(Generated files|Related files)\s*:?\s*$/i.test(clean)) {
+LINE 168: inFileSection = true;
+LINE 172: if (inFileSection && !clean) return;
+LINE 174: if (inFileSection && /^[-*•]\s+/.test(clean)) {
+LINE 180: if (inFileSection) inFileSection = false;
+LINE 187: message.textContent = "No generated files are available in this conversation yet.";
+LINE 193: list.className = "lorvya-generated-files-list";
+LINE 204: /* STEP 68H - AUTHENTICATED GENERATED APP PREVIEW */
+LINE 205: let latestPreviewAppId = window.lorvyaLatestGeneratedAppId || null;
+LINE 209: latestPreviewAppId =
+LINE 215: tab.dataset.lorvyaPanelTab === "preview" &&
+LINE 219: if (activeTab && latestPreviewAppId) {
+LINE 220: renderPreviewView();
+LINE 224: async function renderPreviewView() {
+LINE 228: heading.textContent = "Preview";
+LINE 230: const toolbar = document.createElement("div");
+LINE 231: toolbar.className = "lorvya-preview-toolbar";
+LINE 234: status.className = "lorvya-preview-status";
+LINE 239: reload.className = "lorvya-preview-reload";
+LINE 240: reload.textContent = "Reload preview";
+LINE 242: const frame = document.createElement("iframe");
+LINE 243: frame.className = "lorvya-preview-frame";
+LINE 244: frame.title = "Generated application preview";
+LINE 245: frame.setAttribute("sandbox", "allow-scripts");
+LINE 248: const previewViewport = document.createElement("div");
+LINE 249: previewViewport.className = "lorvya-preview-viewport";
+LINE 252: emptyState.className = "lorvya-preview-empty";
+LINE 253: emptyState.innerHTML = "<div class='lorvya-preview-empty-icon'>◇</div><strong>No preview available</strong><span>Create a web app with LORVYA AI to see it here.</span>";
+LINE 256: devices.className = "lorvya-preview-devices";
+LINE 266: button.className = "lorvya-preview-device";
+LINE 285: const targetWidth = desktop ? previewViewport.clientWidth : Number.parseInt(selectedDevice.width, 10);
+LINE 286: const availableWidth = previewViewport.clientWidth;
+LINE 299: previewViewport.style.height = desktop
+LINE 302: previewViewport.style.overflowX = "hidden";
+LINE 305: const previewResizeObserver = new ResizeObserver(() => {
+LINE 308: previewResizeObserver.observe(previewViewport);
+LINE 313: toolbar.appendChild(reload);
+LINE 314: previewViewport.append(emptyState, frame);
+LINE 315: content.append(heading, devices, toolbar, status, previewViewport);
+LINE 317: async function loadPreview() {
+LINE 318: const appId = latestPreviewAppId;
+LINE 320: status.textContent = "Waiting for a generated app.";
+LINE 329: status.textContent = "Please sign in again to load your preview.";
+LINE 339: status.textContent = "Loading generated app...";
+LINE 342: const base = `/api/preview/${encodeURIComponent(appId)}/`;
+LINE 353: throw new Error(`Preview file request failed (${failed.status}).`);
+LINE 379: status.textContent = "Preview loaded. Reload whenever you update the generated app.";
+LINE 382: status.textContent = error instanceof Error ? error.message : "Unable to load preview.";
+LINE 388: reload.addEventListener("click", loadPreview);
+LINE 389: await loadPreview();
+LINE 392: /* STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+LINE 393: let localWorkspaceMode = false;
+LINE 395: function renderHighlightedPreview(code, source, extension) {
+LINE 461: async function openLocalFilePreview(filePath) {
+LINE 465: header.className = "lorvya-file-preview-header";
+LINE 469: back.className = "lorvya-file-preview-back";
+LINE 470: back.textContent = "← Back to files";
+LINE 471: back.addEventListener("click", renderLocalWorkspace);
+LINE 474: title.textContent = filePath.split("/").pop() || "File preview";
+LINE 477: pathLabel.className = "lorvya-file-preview-path";
+LINE 478: pathLabel.textContent = filePath;
+LINE 481: actions.className = "lorvya-file-preview-actions";
+LINE 484: const extension = filePath.includes(".")
+LINE 485: ? filePath.split(".").pop().toLowerCase()
+LINE 500: copy.className = "lorvya-file-preview-copy";
+LINE 506: wrap.className = "lorvya-file-preview-wrap";
+LINE 519: code.className = "lorvya-file-preview-code";
+LINE 520: code.textContent = "Loading file preview...";
+LINE 527: "/api/local-project/read?path=" + encodeURIComponent(filePath),
+LINE 538: throw new Error(data.error || "Could not load file preview.");
+LINE 543: renderHighlightedPreview(code, data.content, extension);
+LINE 558: : "Could not load file preview.";
+LINE 561: async function renderLocalWorkspace() {
+LINE 565: heading.textContent = "LORVYA AI Workspace";
+LINE 568: description.className = "lorvya-workspace-description";
+LINE 569: description.textContent = "Local development project · Read-only";
+LINE 572: status.className = "lorvya-workspace-status";
+LINE 573: status.textContent = "Loading project files...";
+LINE 578: const response = await fetch("/api/local-project/files", {
+LINE 586: if (!response.ok || !data.success || !Array.isArray(data.files)) {
+LINE 587: throw new Error(data.error || "Could not load project files.");
+LINE 595: title.textContent = data.project || "Local Project";
+LINE 597: const toolbar = document.createElement("div");
+LINE 598: toolbar.className = "lorvya-workspace-toolbar";
+LINE 602: search.className = "lorvya-workspace-search";
+LINE 603: search.placeholder = "Search files and folders...";
+LINE 604: search.setAttribute("aria-label", "Search project files");
+LINE 607: backupLabel.className = "lorvya-workspace-backup-toggle";
+LINE 616: toolbar.append(search, backupLabel);
+LINE 619: count.className = "lorvya-workspace-count";
+LINE 622: tree.className = "lorvya-workspace-tree";
+LINE 624: tree.setAttribute("aria-label", "Local project files");
+LINE 626: content.append(title, toolbar, count, tree);
+LINE 634: || /\.before-workspace-ignore-/i.test(entry.name);
+LINE 637: function fileIcon(name) {
+LINE 652: return icons[extension] || "FILE";
+LINE 657: name: data.project || "Project",
+LINE 700: const visibleEntries = data.files.filter((entry) => {
+LINE 737: details.className = "lorvya-workspace-folder";
+LINE 744: icon.className = "lorvya-workspace-folder-icon";
+LINE 748: label.className = "lorvya-workspace-entry-name";
+LINE 755: children.className = "lorvya-workspace-children";
+LINE 770: row.className = "lorvya-workspace-file";
+LINE 772: row.title = "Preview " + node.path;
+LINE 773: row.dataset.filePath = node.path;
+LINE 776: icon.className = "lorvya-workspace-file-icon";
+LINE 777: icon.textContent = fileIcon(node.name);
+LINE 780: label.className = "lorvya-workspace-entry-name";
+LINE 785: openLocalFilePreview(node.path);
+LINE 801: count.textContent = visibleCount + " visible entries \u00B7 " + data.files.length + " total entries";
+LINE 805: empty.className = "lorvya-workspace-empty";
+LINE 807: ? "No files or folders match your search."
+LINE 808: : "No visible project files.";
+LINE 823: errorHeading.textContent = "Workspace unavailable";
+LINE 828: : "Could not load local project files.";
+LINE 833: retry.addEventListener("click", renderLocalWorkspace);
+LINE 838: /* END STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+LINE 844: preview: {
+LINE 845: title: "Preview",
+LINE 846: message: "A live preview is not connected yet. Preview content will appear here when a preview renderer is available."
+LINE 848: files: {
+LINE 849: title: "Files",
+LINE 850: message: "No generated files are available in this panel yet. File listing will be connected to real task results in a later step."
+LINE 871: if (name === "preview") {
+LINE 872: renderPreviewView();
+LINE 876: if (name === "files") {
+LINE 877: if (localWorkspaceMode) {
+LINE 878: renderLocalWorkspace();
+LINE 881: renderFilesView();
+LINE 905: /* STEP 246H - OPEN LOCAL PROJECT WORKSPACE */
+LINE 906: document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => {
+LINE 907: localWorkspaceMode = true;
+LINE 908: selectTab("files");
+LINE 910: /* END STEP 246H - OPEN LOCAL PROJECT WORKSPACE */
+LINE 914: if (tab.dataset.lorvyaPanelTab === "files") localWorkspaceMode = false;
+
+FILE: src\server\conversationStore.ts
+LINE 35: const file = getStorePath();
+LINE 36: const directory = path.dirname(file);
+LINE 40: if (!fs.existsSync(file)) {
+LINE 41: fs.writeFileSync(file, "[]", {
+LINE 51: const raw = fs.readFileSync(getStorePath(), "utf8");
+LINE 64: const file = getStorePath();
+LINE 65: const temporary = `${file}.${crypto.randomUUID()}.tmp`;
+LINE 68: fs.writeFileSync(
+LINE 73: fs.renameSync(temporary, file);
+
+FILE: src\server\server.ts
+LINE 6: import { runAgent } from "../agent/agent";
+LINE 8: import { runTests } from "../tools/testRunner";
+LINE 15: import { getUserWorkspace } from "./workspaceManager";
+LINE 16: import { scanProject } from "../tools/projectScanner";
+LINE 17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+LINE 18: import { uploadHandler } from "./uploadHandler";
+LINE 40: res.sendFile(path.join(webPath, "index.html"));
+LINE 56: /* Local development project information Ã¢â‚¬â€ loopback only */
+LINE 57: app.get("/api/local-project", (req, res) => {
+LINE 70: error: "Local project information is available only on this computer.",
+LINE 75: const projectPath = path.resolve(process.cwd());
+LINE 76: const packageFile = path.join(projectPath, "package.json");
+LINE 77: const testsPath = path.join(projectPath, "tests");
+LINE 79: const files = scanProject(projectPath).filter(
+LINE 80: (item) => item.type === "file",
+LINE 83: const testFiles = fs.existsSync(testsPath)
+LINE 84: ? fs.readdirSync(testsPath, { withFileTypes: true }).filter(
+LINE 86: entry.isFile() &&
+LINE 95: name: path.basename(projectPath),
+LINE 96: path: projectPath,
+LINE 97: fileCount: files,
+LINE 98: testFileCount: testFiles,
+LINE 99: status: fs.existsSync(packageFile) ? "Ready" : "Setup needed",
+LINE 104: error: "Could not read local project information.",
+LINE 108: /* Local development project file listing â€” loopback only */
+LINE 109: app.get("/api/local-project/files", (req, res) => {
+LINE 122: error: "Local project files are available only on this computer.",
+LINE 127: const projectPath = path.resolve(process.cwd());
+LINE 128: const files = scanProject(projectPath).map((item) => ({
+LINE 130: path: path.relative(projectPath, item.path).split(path.sep).join("/"),
+LINE 138: project: path.basename(projectPath),
+LINE 139: files,
+LINE 144: error: "Could not read local project files.",
+LINE 148: /* Local development project read-only file preview â€” loopback only */
+LINE 149: app.get("/api/local-project/read", (req, res) => {
+LINE 162: error: "Local project preview is available only on this computer.",
+LINE 172: error: "A relative file path is required.",
+LINE 184: error: "Invalid project file path.",
+LINE 193: ".agent-history.json",
+LINE 194: ".agent-memory.json",
+LINE 207: error: "This file is not available for preview.",
+LINE 211: const projectRoot = fs.realpathSync(path.resolve(process.cwd()));
+LINE 212: const targetPath = path.resolve(projectRoot, ...parts);
+LINE 213: const relativePath = path.relative(projectRoot, targetPath);
+LINE 223: error: "File path is outside the local project.",
+LINE 227: let currentPath = projectRoot;
+LINE 235: error: "File not found.",
+LINE 244: error: "Symbolic links cannot be previewed.",
+LINE 251: if (!stats.isFile()) {
+LINE 254: error: "Only regular files can be previewed.",
+LINE 258: const MAX_PREVIEW_BYTES = 256 * 1024;
+LINE 260: if (stats.size > MAX_PREVIEW_BYTES) {
+LINE 263: error: "File is too large for preview (maximum 256 KB).",
+LINE 267: const buffer = fs.readFileSync(targetPath);
+LINE 272: error: "Binary files cannot be previewed as text.",
+LINE 289: error: "Could not read the requested project file.",
+LINE 293: /* Local development project test runner â€” loopback only */
+LINE 294: app.post("/api/local-project/run-tests", async (req, res) => {
+LINE 307: error: "Local project actions are available only on this computer.",
+LINE 312: const result = await runLocalProjectTests();
+LINE 318: error: "Could not run local project tests.",
+LINE 322: /* Agent request rate limiter */
+LINE 323: const agentRateLimit = rateLimit({
+LINE 330: error: "Too many agent requests. Please try again later.",
+LINE 334: /* Upload request rate limiter */
+LINE 335: const uploadRateLimit = rateLimit({
+LINE 342: error: "Too many upload requests. Please try again later.",
+LINE 469: /* Authenticated project file uploads */
+LINE 470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+LINE 471: /* Authenticated project test runner */
+LINE 473: "/api/tools/run-tests",
+LINE 475: agentRateLimit,
+LINE 485: const projectPath = getUserWorkspace(req.userId);
+LINE 486: const packageFile = path.join(projectPath, "package.json");
+LINE 489: !fs.existsSync(projectPath) ||
+LINE 490: !fs.statSync(projectPath).isDirectory() ||
+LINE 491: !fs.existsSync(packageFile) ||
+LINE 492: !fs.statSync(packageFile).isFile()
+LINE 496: error: "No project package.json found in your workspace. Upload or create a project first.",
+LINE 500: const rawResult = await runTests(projectPath);
+LINE 515: "Project test request failed:",
+LINE 520: error: "Could not run project tests.",
+LINE 525: /* AI Agent */
+LINE 527: "/api/agent",
+LINE 529: agentRateLimit,
+LINE 558: // Always select the workspace using the authenticated user.
+LINE 559: // Never trust a project path supplied by the browser.
+LINE 560: const projectPath = getUserWorkspace(req.userId);
+LINE 588: const result = await runAgent(
+LINE 592: projectPath,
+LINE 604: "Agent request failed:",
+LINE 612: error: "The agent could not complete the request.",
+LINE 619: /* Authenticated, workspace-isolated generated-app preview files */
+LINE 621: "/api/preview/:appId/:filename",
+LINE 627: const filename = String(req.params.filename ?? "");
+LINE 645: if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+LINE 646: res.status(400).json({ error: "Unsupported preview filename." });
+LINE 650: const workspace = getUserWorkspace(userId);
+LINE 651: const workspaceReal = fs.realpathSync(workspace);
+LINE 652: const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+LINE 654: if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+LINE 655: res.status(404).json({ error: "Generated app not found." });
+LINE 659: const generatedReal = fs.realpathSync(generatedRoot);
+LINE 660: if (path.dirname(generatedReal) !== workspaceReal) {
+LINE 661: res.status(403).json({ error: "Preview path rejected." });
+LINE 665: const appDirectory = path.resolve(generatedReal, appId);
+LINE 666: if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+LINE 667: res.status(404).json({ error: "Generated app not found." });
+LINE 673: res.status(403).json({ error: "Preview path rejected." });
+LINE 678: if (path.dirname(appReal) !== generatedReal) {
+LINE 679: res.status(403).json({ error: "Preview path rejected." });
+LINE 683: const filePath = path.resolve(appReal, filename);
+LINE 684: if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+LINE 685: res.status(404).json({ error: "Preview file not found." });
+LINE 689: const fileStats = fs.lstatSync(filePath);
+LINE 690: if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+LINE 691: res.status(403).json({ error: "Preview file rejected." });
+LINE 695: const fileReal = fs.realpathSync(filePath);
+LINE 696: if (path.dirname(fileReal) !== appReal) {
+LINE 697: res.status(403).json({ error: "Preview file rejected." });
+LINE 704: res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+LINE 706: res.status(404).json({ error: "Preview file unavailable." });
+LINE 712: // Start the server only when this file is run directly.
+LINE 713: const entryFile = process.argv[1]
+LINE 717: const currentFile = path.resolve(__filename);
+LINE 719: if (entryFile === currentFile) {
+
+FILE: src\server\uploadHandler.ts
+LINE 10: import { getUserWorkspace } from "./workspaceManager";
+LINE 12: const MAX_FILE_SIZE = 5 * 1024 * 1024;
+LINE 13: const MAX_FILES = 10;
+LINE 24: const parseUploads = multer({
+LINE 27: fileSize: MAX_FILE_SIZE,
+LINE 28: files: MAX_FILES,
+LINE 30: parts: MAX_FILES,
+LINE 32: fileFilter: (_req, file, callback) => {
+LINE 33: const basename = path.basename(file.originalname.replace(/\\/g, "/"));
+LINE 42: callback(new Error("This file type is not allowed."));
+LINE 48: }).array("files", MAX_FILES);
+LINE 50: function safeFilename(originalName: string): string {
+LINE 66: throw new Error("Invalid filename.");
+LINE 72: const uploadMiddleware: RequestHandler = (req, res, next) => {
+LINE 73: parseUploads(req, res, (error) => {
+LINE 77: ? error.code === "LIMIT_FILE_SIZE"
+LINE 78: ? "Each file must be 5 MB or smaller."
+LINE 79: : error.code === "LIMIT_FILE_COUNT"
+LINE 80: ? "You can upload at most 10 files at a time."
+LINE 81: : "The upload limits were exceeded."
+LINE 84: : "Upload failed.";
+LINE 97: export const uploadHandler = [
+LINE 99: uploadMiddleware,
+LINE 111: const files = req.files;
+LINE 113: if (!Array.isArray(files) || files.length === 0) {
+LINE 116: error: "Select at least one file to upload.",
+LINE 120: const workspace = path.resolve(getUserWorkspace(req.userId));
+LINE 125: for (const file of files) {
+LINE 126: const originalName = safeFilename(file.originalname);
+LINE 134: const destination = path.resolve(workspace, candidate);
+LINE 137: if (path.dirname(destination) !== workspace) {
+LINE 138: throw new Error("Invalid filename.");
+LINE 146: throw new Error("Upload destination is a symbolic link.");
+LINE 152: error.message === "Upload destination is a symbolic link."
+LINE 178: for (let i = 0; i < files.length; i++) {
+LINE 179: // Exclusive creation prevents overwriting an existing file.
+LINE 180: fs.writeFileSync(destinations[i], files[i].buffer, { flag: "wx" });
+LINE 186: files: names,
+LINE 189: // Roll back only files created by this request.
+LINE 194: // Preserve the original failure; do not delete unrelated files.
+LINE 199: "File upload failed:",
+LINE 205: error.message === "Upload destination is a symbolic link."
+LINE 213: ? "Upload destination is not allowed."
+LINE 214: : "The files could not be uploaded.",
+
+FILE: src\server\workspaceManager.ts
+LINE 5: const workspaceRoot = path.resolve(
+LINE 6: process.env.WORKSPACE_ROOT ??
+LINE 7: path.join(process.cwd(), "workspaces")
+LINE 19: export function getUserWorkspace(userId: string): string {
+LINE 22: fs.mkdirSync(workspaceRoot, {
+LINE 26: const resolvedRoot = fs.realpathSync(workspaceRoot);
+LINE 27: const workspacePath = path.resolve(resolvedRoot, userId);
+LINE 30: path.dirname(workspacePath) !== resolvedRoot ||
+LINE 31: workspacePath === resolvedRoot
+LINE 33: throw new Error("Invalid workspace path.");
+LINE 36: if (fs.existsSync(workspacePath)) {
+LINE 37: const stats = fs.lstatSync(workspacePath);
+LINE 40: throw new Error("Workspace must be a real directory.");
+LINE 43: const actualPath = fs.realpathSync(workspacePath);
+LINE 46: throw new Error("Workspace path is outside the workspace root.");
+LINE 49: fs.mkdirSync(workspacePath);
+LINE 52: return workspacePath;
+
+FILE: src\auth\authSession.ts
+LINE 19: function getSessionsFile(): string {
+LINE 27: function ensureSessionFile(): void {
+LINE 35: if (!fs.existsSync(getSessionsFile())) {
+LINE 36: fs.writeFileSync(
+LINE 37: getSessionsFile(),
+LINE 47: ensureSessionFile();
+LINE 50: fs.readFileSync(
+LINE 51: getSessionsFile(),
+LINE 65: ensureSessionFile();
+LINE 67: fs.writeFileSync(
+LINE 68: getSessionsFile(),
+
+FILE: src\auth\googleAuthRoutes.ts
+LINE 81: const generatedPassword =
+LINE 92: generatedPassword
+
+FILE: src\auth\userStore.ts
+LINE 20: function getUsersFile(): string {
+LINE 24: function ensureUserFile(): void {
+LINE 31: if (!fs.existsSync(getUsersFile())) {
+LINE 32: fs.writeFileSync(
+LINE 33: getUsersFile(),
+LINE 41: ensureUserFile();
+LINE 44: fs.readFileSync(
+LINE 45: getUsersFile(),
+LINE 55: ensureUserFile();
+LINE 57: fs.writeFileSync(
+LINE 58: getUsersFile(),
+
+FILE: src\agent\agent.ts
+LINE 4: AgentContext,
+LINE 5: createAgentContext
+LINE 6: } from "./agentContext";
+LINE 11: import { executeTool } from "./toolExecutor";
+LINE 16: function chooseTargetFile(
+LINE 17: context: AgentContext,
+LINE 20: const sourceFiles =
+LINE 21: context.discoveredFiles.filter(
+LINE 22: (file) =>
+LINE 23: /\.(ts|tsx|js|jsx)$/.test(file) &&
+LINE 24: !file.includes("node_modules") &&
+LINE 25: !file.includes("dist")
+LINE 28: if (sourceFiles.length === 0) {
+LINE 37: * relevant project file.
+LINE 41: file: string;
+LINE 49: file: "src/tools/codeAnalyzer.ts"
+LINE 57: file: "src/agent/decisionEngine.ts"
+LINE 61: "tool executor",
+LINE 62: "toolexecutor",
+LINE 63: "tool execution"
+LINE 65: file: "src/agent/toolExecutor.ts"
+LINE 69: "agent",
+LINE 70: "agent loop",
+LINE 71: "run agent"
+LINE 73: file: "src/agent/agent.ts"
+LINE 78: const taskMatchesFile =
+LINE 84: if (!taskMatchesFile) {
+LINE 88: const matchingFile =
+LINE 89: sourceFiles.find(
+LINE 90: (file) =>
+LINE 91: file === match.file ||
+LINE 92: file.endsWith(`/${match.file}`) ||
+LINE 93: file.endsWith(
+LINE 94: `\\${match.file.replace(/\//g, "\\")}`
+LINE 98: if (matchingFile) {
+LINE 99: return matchingFile;
+LINE 104: * If no task-specific file is found,
+LINE 105: * use sensible project-file preferences.
+LINE 107: const preferredFiles = [
+LINE 108: "src/agent/agent.ts",
+LINE 109: "src/agent/decisionEngine.ts",
+LINE 110: "src/agent/toolExecutor.ts",
+LINE 111: "src/tools/codeAnalyzer.ts"
+LINE 114: for (const preferred of preferredFiles) {
+LINE 116: sourceFiles.find(
+LINE 117: (file) =>
+LINE 118: file === preferred ||
+LINE 119: file.endsWith(`/${preferred}`) ||
+LINE 120: file.endsWith(
+LINE 130: return sourceFiles[0];
+LINE 138: /\b(write|show|give|provide|generate|explain)\b.{0,100}\b(function|snippet|code example|code sample)\b/.test(text) &&
+LINE 139: !/\b(project|workspace|repository|save|build|implement|modify|edit|file|application|app)\b/.test(text);
+LINE 144: /\b(edit|modify|change|create|delete|rename)\b.{0,45}\b(file|folder|function|class|module|code|project|script)\b/,
+LINE 145: /\b(code|coding|programming|typescript|javascript|python|npm|git|terminal|repository|workspace)\b/,
+LINE 146: /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+LINE 147: /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+LINE 148: /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution|file)\b/,
+LINE 149: /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+LINE 154: export async function runAgent(
+LINE 156: projectPath: string,
+LINE 161: "Agent task cannot be empty."
+LINE 174: if (!projectPath || !projectPath.trim()) {
+LINE 175: throw new Error("Project path cannot be empty.");
+LINE 177: if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+LINE 178: throw new Error("Project path must be an existing directory.");
+LINE 181: return await createWebApp(task, projectPath);
+LINE 183: // General questions use Gemini directly instead of project tools.
+LINE 194: "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+LINE 211: return "I couldn't generate a response right now. Please try again shortly.";
+LINE 215: if (!projectPath || projectPath.trim().length === 0) {
+LINE 217: "Project path cannot be empty."
+LINE 221: if (!fs.existsSync(projectPath)) {
+LINE 223: `Project path does not exist: ${projectPath}`
+LINE 227: if (!fs.statSync(projectPath).isDirectory()) {
+LINE 229: "Project path must be a directory."
+LINE 240: console.log("\nCreating Agent Context...");
+LINE 242: const context: AgentContext =
+LINE 243: createAgentContext(
+LINE 245: projectPath
+LINE 248: console.log("Agent Context created.");
+LINE 250: console.log("\n=== LOCAL AGENT DECISION ===");
+LINE 268: `Tool: ${localDecision.tool}`
+LINE 272: * Store local decision in agent memory.
+LINE 275: `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+LINE 279: `Local agent selected ${localDecision.tool} for the initial task analysis.`
+LINE 283: * Initial project scan.
+LINE 286: localDecision.tool ===
+LINE 287: "projectScanner"
+LINE 290: "\n=== INITIAL PROJECT SCAN ==="
+LINE 295: await executeTool(
+LINE 296: "projectScanner",
+LINE 297: projectPath,
+LINE 303: "\n=== PROJECT SCAN RESULT ==="
+LINE 309: const discoveredFiles =
+LINE 314: discoveredFiles
+LINE 317: context.discoveredFiles =
+LINE 318: discoveredFiles
+LINE 328: `Project scanner discovered ${context.discoveredFiles.length} files and directories.`
+LINE 333: "Could not parse project scan result."
+LINE 337: "Project scanner result could not be parsed."
+LINE 341: context.toolHistory.push(
+LINE 342: "projectScanner"
+LINE 345: context.selectedTools.push(
+LINE 346: "projectScanner"
+LINE 350: `Discovered files stored: ${context.discoveredFiles.length}`
+LINE 354: `Tool history entries: ${context.toolHistory.length}`
+LINE 358: "\nInitial project scan failed."
+LINE 365: `Initial project scan failed: ${error.message}`
+LINE 369: "Initial project scan failed before file discovery completed."
+LINE 373: "Initial project scan failed with an unknown error."
+LINE 380: "\n=== GEMINI PROJECT ANALYSIS ==="
+LINE 399: "Gemini project analysis completed successfully."
+LINE 419: "Agent continued using the local fallback after Gemini analysis failed."
+LINE 447: `Tool: ${finalDecision.tool}`
+LINE 451: * Store final decision in agent memory.
+LINE 454: `Final decision: ${finalDecision.decision} -> ${finalDecision.tool}`
+LINE 458: `Final decision selected ${finalDecision.tool} as the next tool.`
+LINE 462: * Return discovered files directly
+LINE 463: * when the user asks for the project files.
+LINE 469: context.discoveredFiles.length > 0 &&
+LINE 471: lowerTask.includes("what files") ||
+LINE 472: lowerTask.includes("files are in") ||
+LINE 473: lowerTask.includes("project files")
+LINE 477: "\n=== AGENT ANSWER ==="
+LINE 482: context.discoveredFiles,
+LINE 490: "Returned the discovered project files directly to the user."
+LINE 494: "\n=== AGENT LOOP COMPLETE ==="
+LINE 501: "\n=== TOOL EXECUTION ==="
+LINE 504: let toolResult = "";
+LINE 508: * Select the target source file
+LINE 511: const targetFile =
+LINE 512: chooseTargetFile(
+LINE 517: if (targetFile) {
+LINE 519: `Selected target file: ${targetFile}`
+LINE 522: context.currentFilePath =
+LINE 523: targetFile;
+LINE 526: `Selected ${targetFile} as the target file for tool execution.`
+LINE 530: "No suitable source file was found."
+LINE 534: "No suitable source file was found for the requested task."
+LINE 538: toolResult =
+LINE 539: await executeTool(
+LINE 540: finalDecision.tool,
+LINE 541: projectPath,
+LINE 542: targetFile,
+LINE 547: "\n=== TOOL RESULT ==="
+LINE 550: console.log(toolResult);
+LINE 552: context.toolHistory.push(
+LINE 553: finalDecision.tool
+LINE 556: context.selectedTools.push(
+LINE 557: finalDecision.tool
+LINE 561: `Tool ${finalDecision.tool} executed successfully.`
+LINE 565: `\nDiscovered files stored: ${context.discoveredFiles.length}`
+LINE 569: `Tool history entries: ${context.toolHistory.length}`
+LINE 573: "\nTool execution failed."
+LINE 580: `Tool execution error: ${error.message}`
+LINE 584: `Tool execution failed for ${finalDecision.tool}: ${error.message}`
+LINE 588: `Tool ${finalDecision.tool} failed during execution.`
+LINE 592: "Tool execution failed with an unknown error."
+LINE 596: `Tool execution failed for ${finalDecision.tool} with an unknown error.`
+LINE 600: `Tool ${finalDecision.tool} failed with an unknown error.`
+LINE 604: toolResult =
+LINE 605: "Tool execution failed.";
+LINE 609: "\n=== AGENT LOOP COMPLETE ==="
+LINE 612: return toolResult;
+
+FILE: src\agent\agentContext.ts
+LINE 1: export interface AgentContext {
+LINE 3: projectPath: string;
+LINE 5: discoveredFiles: string[];
+LINE 7: currentFilePath: string;
+LINE 8: currentFileContent: string;
+LINE 14: selectedTools: string[];
+LINE 15: toolHistory: string[];
+LINE 30: export function createAgentContext(
+LINE 32: projectPath: string
+LINE 33: ): AgentContext {
+LINE 36: projectPath,
+LINE 38: discoveredFiles: [],
+LINE 40: currentFilePath: "",
+LINE 41: currentFileContent: "",
+LINE 47: selectedTools: [],
+LINE 48: toolHistory: [],
+
+FILE: src\agent\agentLoop.ts
+LINE 1: import { AgentContext } from "./agentContext";
+LINE 3: import { executeTool } from "./toolExecutor";
+LINE 11: loadAgentMemory,
+LINE 12: saveAgentMemory
+LINE 13: } from "./agentMemory";
+LINE 20: export async function runAgentLoop(
+LINE 21: context: AgentContext,
+LINE 30: context.projectPath,
+LINE 39: console.log("          AGENT LOOP");
+LINE 43: // LOAD PREVIOUS AGENT MEMORY
+LINE 47: loadAgentMemory(context.projectPath);
+LINE 73: "Previous agent memory loaded successfully."
+LINE 77: "\n=== AGENT MEMORY LOADED ==="
+LINE 106: // CREATE AGENT PLAN
+LINE 128: console.log("\n=== AGENT PLAN ===");
+LINE 146: // AGENT LOOP
+LINE 175: `\n=== AGENT STEP ${step} ===`
+LINE 200: `Plan step ${context.currentPlanStep}: ${decision.decision} -> ${decision.tool}`
+LINE 216: `Tool: ${decision.tool}`
+LINE 224: decision.tool === "none"
+LINE 232: saveAgentMemory(context);
+LINE 235: "\n=== AGENT MEMORY SAVED ==="
+LINE 239: "\n=== AGENT LOOP COMPLETE ==="
+LINE 245: const selectedTool =
+LINE 246: decision.tool;
+LINE 249: // TOOL SELECTION
+LINE 253: "\n=== TOOL SELECTION ==="
+LINE 257: `Selected Tool: ${selectedTool}`
+LINE 261: // TOOL EXECUTION
+LINE 270: "\n=== TOOL EXECUTION ==="
+LINE 274: await executeTool(
+LINE 275: selectedTool,
+LINE 276: context.projectPath,
+LINE 277: decision.targetFile,
+LINE 281: // Record tool history only after
+LINE 283: context.toolHistory.push(
+LINE 284: selectedTool
+LINE 287: context.selectedTools.push(
+LINE 288: selectedTool
+LINE 292: "\n=== TOOL RESULT ==="
+LINE 298: `Plan step ${context.currentPlanStep}: ${selectedTool} returned a result.`
+LINE 302: // PROJECT SCANNER
+LINE 306: selectedTool === "projectScanner"
+LINE 311: const files =
+LINE 315: Array.isArray(files)
+LINE 318: context.discoveredFiles =
+LINE 319: files.filter(
+LINE 321: file
+LINE 322: ): file is string =>
+LINE 323: typeof file === "string"
+LINE 327: `Project scanner discovered ${context.discoveredFiles.length} project items.`
+LINE 331: `\nAgent Context updated with ${
+LINE 332: context.discoveredFiles.length
+LINE 340: "Project scanner returned data that could not be parsed."
+LINE 344: "Could not parse project scanner result."
+LINE 354: selectedTool === "testRunner"
+LINE 376: "\nTest result stored in Agent Context."
+LINE 387: context.toolHistory.filter(
+LINE 388: (tool) =>
+LINE 389: tool === "testRunner"
+LINE 418: recovery.recommendedTool
+LINE 422: `Recommended Tool: ${
+LINE 423: recovery.recommendedTool
+LINE 486: "Agent stopped after reaching the maximum retry attempts."
+LINE 489: saveAgentMemory(context);
+LINE 492: "\n=== AGENT MEMORY SAVED ==="
+LINE 500: "Agent stopped after reaching the maximum retry attempts."
+LINE 561: // SAVE AGENT MEMORY
+LINE 564: saveAgentMemory(context);
+LINE 567: "\n=== AGENT MEMORY SAVED ==="
+LINE 575: "\n=== UPDATED AGENT CONTEXT ==="
+LINE 593: `Discovered Files: ${
+LINE 594: context.discoveredFiles.length
+LINE 599: `Tool History: ${
+LINE 600: context.toolHistory.join(", ")
+LINE 605: `Selected Tools: ${
+LINE 606: context.selectedTools.join(", ")
+LINE 639: selectedTool === "report"
+LINE 647: saveAgentMemory(context);
+LINE 650: "\n=== AGENT MEMORY SAVED ==="
+LINE 654: "\n=== AGENT LOOP COMPLETE ==="
+LINE 669: selectedTool !== "testRunner"
+LINE 677: saveAgentMemory(context);
+LINE 680: "\n=== AGENT MEMORY SAVED ==="
+LINE 684: "\n=== AGENT LOOP COMPLETE ==="
+LINE 691: `\nAgent will continue to step ${
+LINE 699: "\nTool execution failed."
+LINE 707: `Tool execution error: ${error.message}`
+LINE 711: `Tool execution failed for ${selectedTool}: ${error.message}`
+LINE 715: `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+LINE 725: "Tool execution error: Unknown error"
+LINE 729: `Tool execution failed for ${selectedTool}: unknown error`
+LINE 733: `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+LINE 741: "Tool execution failed."
+LINE 744: saveAgentMemory(context);
+LINE 747: "\n=== AGENT MEMORY SAVED ==="
+LINE 750: return "Tool execution failed.";
+LINE 759: "Agent reached the maximum autonomous step limit."
+LINE 763: `Agent reached the maximum number of steps (${MAX_AUTONOMOUS_STEPS}) without completing the task.`;
+LINE 770: saveAgentMemory(context);
+LINE 773: "\n=== AGENT MEMORY SAVED ==="
+LINE 777: "\n=== AGENT LOOP STOPPED ==="
+
+FILE: src\agent\agentMemory.ts
+LINE 3: import { AgentContext } from "./agentContext";
+LINE 5: const MEMORY_FILE = ".agent-memory.json";
+LINE 7: export function saveAgentMemory(
+LINE 8: context: AgentContext
+LINE 12: context.projectPath,
+LINE 13: MEMORY_FILE
+LINE 23: fs.writeFileSync(
+LINE 30: export function loadAgentMemory(
+LINE 31: projectPath: string
+LINE 32: ): Partial<AgentContext> {
+LINE 35: projectPath,
+LINE 36: MEMORY_FILE
+LINE 45: fs.readFileSync(
+
+FILE: src\agent\aiFixer.ts
+LINE 2: import { AgentContext } from "./agentContext";
+LINE 6: filePath: string;
+LINE 10: function normalizePath(filePath: string): string {
+LINE 11: return filePath.split("\\").join("/");
+LINE 14: function isSafeFilePath(
+LINE 15: projectPath: string,
+LINE 16: filePath: string
+LINE 18: const resolvedProjectPath = path.resolve(
+LINE 19: projectPath
+LINE 22: const resolvedFilePath = path.resolve(
+LINE 23: projectPath,
+LINE 24: filePath
+LINE 28: resolvedFilePath === resolvedProjectPath ||
+LINE 29: resolvedFilePath.startsWith(
+LINE 30: resolvedProjectPath + path.sep
+LINE 36: context: AgentContext
+LINE 172: export function generateLocalFix(
+LINE 173: context: AgentContext
+LINE 177: "Generating a controlled recovery fix from the current agent context..."
+LINE 181: context.currentFilePath
+LINE 185: !isSafeFilePath(
+LINE 186: context.projectPath,
+LINE 191: "AI Fixer refused to modify a file outside the project directory."
+LINE 206: "tests/project.test.ts"
+LINE 212: filePath: "tests/project.test.ts",
+LINE 226: context.currentFileContent
+LINE 233: filePath: normalizedPath,
+LINE 240: context.currentFileContent
+LINE 247: filePath: normalizedPath,
+LINE 254: context.currentFileContent
+LINE 261: filePath: normalizedPath,
+LINE 268: context.currentFileContent
+LINE 275: filePath: normalizedPath,
+LINE 283: ? "Failure information was extracted from the latest test result, but no automatic local fix is available for this file yet."
+LINE 284: : "No automatic local fix is available for this file yet.",
+LINE 285: filePath: normalizedPath,
+LINE 286: fixedCode: context.currentFileContent,
+
+FILE: src\agent\aiPlanner.ts
+LINE 2: import { AgentTask } from "./task";
+LINE 5: task: AgentTask
+
+FILE: src\agent\appCreator.ts
+LINE 8: /\b(create|build|make|generate|develop)\b/.test(text);
+LINE 15: interface GeneratedFile {
+LINE 20: function parseGeneratedFiles(response: string): GeneratedFile[] {
+LINE 30: throw new Error("Gemini did not return valid JSON for the app files.");
+LINE 36: !("files" in parsed) ||
+LINE 37: !Array.isArray((parsed as { files: unknown }).files)
+LINE 39: throw new Error('Gemini response must contain a "files" array.');
+LINE 42: const files = (parsed as { files: unknown[] }).files;
+LINE 46: for (const item of files) {
+LINE 48: throw new Error("Gemini returned an invalid file entry.");
+LINE 58: throw new Error("Only unique index.html, style.css, and script.js files are allowed.");
+LINE 66: throw new Error(`Gemini omitted the required file: ${required}`);
+LINE 70: return files as GeneratedFile[];
+LINE 75: projectPath: string,
+LINE 77: const projectRoot = path.resolve(projectPath);
+LINE 79: if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+LINE 80: throw new Error("The selected project directory does not exist.");
+LINE 89: '{"files":[{"path":"index.html","content":"..."},{"path":"style.css","content":"..."},{"path":"script.js","content":"..."}]}',
+LINE 90: "Include all three files. Use plain HTML, CSS, and browser JavaScript.",
+LINE 92: "Do not use markdown fences, explanations, additional filenames, or external dependencies.",
+LINE 96: let files: GeneratedFile[];
+LINE 99: files = parseGeneratedFiles(response);
+LINE 103: /\b(create|build|make|generate|develop)\b/i.test(task);
+LINE 107: files = [
+LINE 159: const outputRoot = path.resolve(projectRoot, "generated-apps");
+LINE 161: outputRoot === projectRoot ||
+LINE 162: !outputRoot.startsWith(projectRoot + path.sep)
+LINE 164: throw new Error("Generated app directory failed the safety check.");
+LINE 173: throw new Error("Generated app path failed the safety check.");
+LINE 179: for (const file of files) {
+LINE 180: const destination = path.resolve(appDirectory, file.path);
+LINE 182: throw new Error("Generated file path failed the safety check.");
+LINE 185: fs.writeFileSync(destination, file.content, {
+LINE 189: written.push(file.path);
+LINE 195: `Files: ${written.join(", ")}`,
+LINE 196: "Open index.html in a browser to preview the app.",
+
+FILE: src\agent\contextBuilder.ts
+LINE 1: import { AgentContext } from "./agentContext";
+LINE 3: export function buildAgentContext(
+LINE 4: context: AgentContext
+LINE 7: console.log("Preparing Agent Context for AI models...");
+LINE 9: const discoveredFiles =
+LINE 10: context.discoveredFiles.length > 0
+LINE 11: ? context.discoveredFiles.join("\n")
+LINE 12: : "No project files discovered yet.";
+LINE 14: const currentFile =
+LINE 15: context.currentFilePath ||
+LINE 16: "No current file selected.";
+LINE 18: const currentFileContent =
+LINE 19: context.currentFileContent ||
+LINE 20: "No file content available.";
+LINE 37: const selectedTools =
+LINE 38: context.selectedTools.length > 0
+LINE 39: ? context.selectedTools.join(", ")
+LINE 40: : "No tools selected yet.";
+LINE 42: const toolHistory =
+LINE 43: context.toolHistory.length > 0
+LINE 44: ? context.toolHistory.join(", ")
+LINE 45: : "No tool history yet.";
+LINE 73: PROJECT PATH:
+LINE 74: ${context.projectPath}
+LINE 82: DISCOVERED FILES:
+LINE 83: ${discoveredFiles}
+LINE 85: CURRENT FILE:
+LINE 86: ${currentFile}
+LINE 88: CURRENT FILE CONTENT:
+LINE 89: ${currentFileContent}
+LINE 100: TOOLS USED:
+LINE 101: ${selectedTools}
+LINE 103: TOOL HISTORY:
+LINE 104: ${toolHistory}
+LINE 115: === END AGENT CONTEXT ===
+LINE 118: console.log("Agent Context prepared successfully.");
+
+FILE: src\agent\conversation.ts
+LINE 23: return "I'm LORVYA, your AI software engineering assistant. I can help inspect code, analyze projects, run tests, and assist with software development.";
+LINE 31: return "I can inspect project files, explain code, investigate bugs, help edit files, and run supported tests. Tell me what you want to accomplish.";
+
+FILE: src\agent\decisionEngine.ts
+LINE 1: import { AgentContext } from "./agentContext";
+LINE 9: tool:
+LINE 10: | "projectScanner"
+LINE 12: | "fileReader"
+LINE 13: | "fileEditor"
+LINE 14: | "commandRunner"
+LINE 19: targetFile?: string;
+LINE 23: context: AgentContext
+LINE 26: const completedTools =
+LINE 27: new Set(context.toolHistory);
+LINE 45: completedTools.has("projectScanner") &&
+LINE 46: completedTools.has("codeAnalyzer") &&
+LINE 47: !completedTools.has("fileEditor")
+LINE 52: "The request explicitly prohibits modifications. Inspection and analysis are complete, so no editing tool will be selected.",
+LINE 53: nextAction: "Generate the final report without modifying files.",
+LINE 54: tool: "report",
+LINE 60: const failureFile =
+LINE 61: extractFailureFile(context);
+LINE 79: context.toolHistory.at(-1) === "fileEditor" &&
+LINE 80: Boolean(context.currentFileContent)
+LINE 96: tool: "testRunner",
+LINE 98: targetFile:
+LINE 99: context.currentFilePath,
+LINE 108: recovery.recommendedTool === "fileReader" &&
+LINE 109: completedTools.has("fileReader") &&
+LINE 110: completedTools.has("codeAnalyzer") &&
+LINE 111: !completedTools.has("fileEditor")
+LINE 114: const recoveryFailureFile =
+LINE 115: extractFailureFile(context) ||
+LINE 116: context.currentFilePath;
+LINE 119: recoveryFailureFile
+LINE 133: `Edit ${recoveryFailureFile} to apply the recovery fix.`,
+LINE 135: tool: "fileEditor",
+LINE 137: targetFile:
+LINE 138: recoveryFailureFile,
+LINE 144: recovery.recommendedTool === "fileReader"
+LINE 147: const recoveryFailureFile =
+LINE 148: failureFile ||
+LINE 149: context.currentFilePath;
+LINE 152: recoveryFailureFile
+LINE 168: tool: "fileReader",
+LINE 170: targetFile:
+LINE 171: recoveryFailureFile,
+LINE 177: recovery.recommendedTool === "codeAnalyzer"
+LINE 193: tool: "codeAnalyzer",
+LINE 195: targetFile:
+LINE 196: context.currentFilePath,
+LINE 201: recovery.recommendedTool === "report"
+LINE 206: "Stop recovery and generate the final report.",
+LINE 217: tool: "report",
+LINE 224: // PLAN STEP 1: INSPECT PROJECT
+LINE 229: context.discoveredFiles.length === 0 &&
+LINE 230: !completedTools.has("projectScanner")
+LINE 235: "Inspect the project structure.",
+LINE 239: "The current plan requires the project structure to be inspected first.",
+LINE 244: "Scan the project and discover its files.",
+LINE 246: tool: "projectScanner",
+LINE 255: context.discoveredFiles.length === 0 &&
+LINE 256: !completedTools.has("projectScanner")
+LINE 261: "Inspect the project structure.",
+LINE 265: "The project has not been scanned yet.",
+LINE 270: "Scan the project and discover its files.",
+LINE 272: tool: "projectScanner",
+LINE 277: // PLAN STEP 2: READ RELEVANT FILE
+LINE 282: context.discoveredFiles.length > 0 &&
+LINE 283: !completedTools.has("fileReader")
+LINE 286: const targetFile =
+LINE 287: chooseRelevantFile(context);
+LINE 291: "Read a relevant project file.",
+LINE 295: "The current plan requires the relevant source files to be inspected.",
+LINE 300: targetFile
+LINE 301: ? `Read ${targetFile}.`
+LINE 302: : "Read a relevant source file.",
+LINE 304: tool: "fileReader",
+LINE 306: targetFile,
+LINE 315: context.discoveredFiles.length > 0 &&
+LINE 316: !completedTools.has("fileReader")
+LINE 319: const targetFile =
+LINE 320: chooseRelevantFile(context);
+LINE 324: "Read a relevant project file.",
+LINE 328: "The project structure is known, so the next step is to inspect source code.",
+LINE 333: targetFile
+LINE 334: ? `Read ${targetFile}.`
+LINE 335: : "Read a relevant source file.",
+LINE 337: tool: "fileReader",
+LINE 339: targetFile,
+LINE 349: !completedTools.has("codeAnalyzer")
+LINE 352: const targetFile =
+LINE 353: failureFile ||
+LINE 354: chooseSourceFile(context);
+LINE 367: targetFile
+LINE 368: ? `Analyze ${targetFile}.`
+LINE 371: tool: "codeAnalyzer",
+LINE 373: targetFile,
+LINE 389: !completedTools.has("codeAnalyzer")
+LINE 392: const targetFile =
+LINE 393: chooseSourceFile(context);
+LINE 406: targetFile
+LINE 407: ? `Analyze ${targetFile}.`
+LINE 410: tool: "codeAnalyzer",
+LINE 412: targetFile,
+LINE 423: completedTools.has("codeAnalyzer") &&
+LINE 424: !completedTools.has("fileEditor")
+LINE 427: const targetFile =
+LINE 428: failureFile ||
+LINE 429: chooseSourceFile(context);
+LINE 442: targetFile
+LINE 443: ? `Edit ${targetFile}.`
+LINE 446: tool: "fileEditor",
+LINE 448: targetFile,
+LINE 457: completedTools.has("codeAnalyzer") &&
+LINE 458: !completedTools.has("fileEditor") &&
+LINE 466: const targetFile =
+LINE 467: failureFile ||
+LINE 468: chooseSourceFile(context);
+LINE 481: targetFile
+LINE 482: ? `Edit ${targetFile}.`
+LINE 485: tool: "fileEditor",
+LINE 487: targetFile,
+LINE 492: // PLAN STEP 5: RUN TESTS
+LINE 498: !completedTools.has("testRunner")
+LINE 503: "Run the project's tests.",
+LINE 507: "The current plan requires the project changes to be verified.",
+LINE 514: tool: "testRunner",
+LINE 543: !completedTools.has("report")
+LINE 548: "Tests passed. Generate the final report.",
+LINE 557: "Generate the final agent report.",
+LINE 559: tool: "report",
+LINE 566: context.toolHistory.filter(
+LINE 567: (tool) =>
+LINE 568: tool === "testRunner"
+LINE 582: "The previous test run failed and the agent has made a recovery attempt.",
+LINE 589: tool: "testRunner",
+LINE 594: !completedTools.has("report")
+LINE 599: "Stop retrying and generate the final report.",
+LINE 608: "Generate the final agent report.",
+LINE 610: tool: "report",
+LINE 622: context.discoveredFiles.length > 0 &&
+LINE 624: !completedTools.has("testRunner")
+LINE 629: "Run the project's tests.",
+LINE 633: "The project has been inspected and should now be verified.",
+LINE 640: tool: "testRunner",
+LINE 650: context.discoveredFiles.length > 0 &&
+LINE 651: !completedTools.has("report")
+LINE 656: "Generate the final project report.",
+LINE 665: "Generate the final report.",
+LINE 667: tool: "report",
+LINE 676: context.discoveredFiles.length > 0 &&
+LINE 677: !completedTools.has("report")
+LINE 682: "Generate the final project report.",
+LINE 686: "The required agent work has been completed.",
+LINE 691: "Generate the final report.",
+LINE 693: tool: "report",
+LINE 703: "Finish the agent task.",
+LINE 707: "No further tool action is required.",
+LINE 714: tool: "none",
+LINE 719: // AGENT MEMORY
+LINE 723: context: AgentContext
+LINE 792: return `${baseReasoning} Agent memory: ${memorySignal}`;
+LINE 811: /\bno\s+(?:file\s+)?(?:changes|editing|modifications)\b/.test(normalized)
+LINE 815: context: AgentContext
+LINE 819: context.toolHistory;
+LINE 822: !history.includes("projectScanner")
+LINE 829: !history.includes("fileReader")
+LINE 850: !history.includes("fileEditor")
+LINE 898: // RELEVANT FILE SELECTION
+LINE 901: function chooseRelevantFile(
+LINE 902: context: AgentContext
+LINE 905: const files =
+LINE 906: context.discoveredFiles;
+LINE 909: files.find((file) =>
+LINE 910: file.endsWith(
+LINE 911: "src/agent/agent.ts"
+LINE 915: files.find((file) =>
+LINE 916: file.endsWith(
+LINE 917: "src/agent/agentLoop.ts"
+LINE 921: files.find((file) =>
+LINE 922: file.endsWith(
+LINE 923: "src/agent/decisionEngine.ts"
+LINE 929: context.projectPath,
+LINE 936: // SOURCE FILE SELECTION
+LINE 939: function chooseSourceFile(
+LINE 940: context: AgentContext
+LINE 944: context.currentFilePath
+LINE 947: return context.currentFilePath;
+LINE 950: const files =
+LINE 951: context.discoveredFiles;
+LINE 954: files.find(
+LINE 955: (file) =>
+LINE 956: file.endsWith(
+LINE 957: "src/agent/agent.ts"
+LINE 961: files.find(
+LINE 962: (file) =>
+LINE 963: file.endsWith(
+LINE 964: "src/agent/agentLoop.ts"
+LINE 968: files.find(
+LINE 969: (file) =>
+LINE 970: file.endsWith(
+LINE 971: "src/agent/decisionEngine.ts"
+LINE 977: context.projectPath,
+LINE 984: // FAILURE FILE EXTRACTION
+LINE 987: function extractFailureFile(
+LINE 988: context: AgentContext
+LINE 1030: projectPath: string,
+LINE 1031: filePath: string
+LINE 1034: const normalizedProject =
+LINE 1035: projectPath.replace(
+LINE 1040: const normalizedFile =
+LINE 1041: filePath.replace(
+LINE 1047: normalizedFile.startsWith(
+LINE 1048: normalizedProject + "/"
+LINE 1052: return normalizedFile.substring(
+LINE 1053: normalizedProject.length + 1
+LINE 1057: return normalizedFile;
+
+FILE: src\agent\errorRecovery.ts
+LINE 1: import { AgentContext } from "./agentContext";
+LINE 7: recommendedTool: string;
+LINE 19: context: AgentContext
+LINE 22: console.log("Checking agent results for failures...");
+LINE 31: recommendedTool: "codeAnalyzer",
+LINE 50: recommendedTool: "fileReader",
+LINE 62: recommendedTool: "report",
+LINE 78: recommendedTool: "fileReader",
+
+FILE: src\agent\index.ts
+LINE 4: createAgentContext
+LINE 5: } from "./agentContext";
+LINE 8: runAgentLoop
+LINE 9: } from "./agentLoop";
+LINE 24: const projectPath = process.cwd();
+LINE 43: "Analyze this project and report its structure.";
+LINE 45: console.log("\nProject Path:");
+LINE 46: console.log(projectPath);
+LINE 57: const agentTask =
+LINE 61: console.log(`Goal: ${agentTask.goal}`);
+LINE 70: createLocalPlan(agentTask);
+LINE 72: console.log("\n=== AGENT PLAN ===");
+LINE 82: * CREATE AGENT CONTEXT
+LINE 86: console.log("\nCreating Agent Context...");
+LINE 89: createAgentContext(
+LINE 91: projectPath
+LINE 94: console.log("Agent Context created.");
+LINE 98: * so future agent steps can use it.
+LINE 114: * RUN AGENT LOOP
+LINE 120: await runAgentLoop(context);
+LINE 123: console.log("        FINAL AGENT RESULT");
+LINE 131: "\nAgent execution failed."
+
+FILE: src\agent\localPlanner.ts
+LINE 1: import { AgentTask } from "./task";
+LINE 5: task: AgentTask
+LINE 13: description: "Inspect the project structure.",
+LINE 17: description: "Read the relevant source files.",
+LINE 29: description: "Run tests and check for errors.",
+
+FILE: src\agent\planner.ts
+LINE 1: import { AgentTask } from "./task";
+LINE 8: export function createPlan(task: AgentTask): PlanStep[] {
+LINE 12: description: "Inspect the project structure.",
+LINE 16: description: "Read the relevant source files.",
+LINE 28: description: "Run tests and check for errors.",
+
+FILE: src\agent\planParser.ts
+LINE 38: "Could not parse the AI-generated plan."
+
+FILE: src\agent\retryController.ts
+LINE 1: import { AgentContext } from "./agentContext";
+LINE 23: context: AgentContext,
+
+FILE: src\agent\task.ts
+LINE 1: export interface AgentTask {
+LINE 6: export function createTask(goal: string): AgentTask {
+
+FILE: src\agent\taskHistory.ts
+LINE 12: const HISTORY_FILE = ".agent-history.json";
+LINE 15: projectPath: string,
+LINE 20: projectPath,
+LINE 21: HISTORY_FILE
+LINE 29: fs.readFileSync(
+LINE 43: fs.writeFileSync(
+LINE 51: projectPath: string
+LINE 55: projectPath,
+LINE 56: HISTORY_FILE
+LINE 65: fs.readFileSync(
+LINE 77: projectPath: string,
+LINE 84: projectPath,
+
+FILE: src\agent\toolExecutor.ts
+LINE 2: import { scanProject } from "../tools/projectScanner";
+LINE 3: import { readFile } from "../tools/fileReader";
+LINE 4: import { writeFile } from "../tools/fileEditor";
+LINE 5: import { runCommand } from "../tools/commandRunner";
+LINE 6: import { analyzeCodeFile } from "../tools/codeAnalyzer";
+LINE 7: import { runTests } from "../tools/testRunner";
+LINE 8: import { AgentContext } from "./agentContext";
+LINE 9: import { generateLocalFix } from "./aiFixer";
+LINE 11: function getSafeProjectPath(
+LINE 12: projectPath: string,
+LINE 13: targetFile: string
+LINE 15: const fullPath = path.isAbsolute(targetFile)
+LINE 16: ? targetFile
+LINE 17: : path.join(projectPath, targetFile);
+LINE 19: const resolvedProjectPath = path.resolve(projectPath);
+LINE 20: const resolvedFilePath = path.resolve(fullPath);
+LINE 23: resolvedFilePath !== resolvedProjectPath &&
+LINE 24: !resolvedFilePath.startsWith(
+LINE 25: resolvedProjectPath + path.sep
+LINE 29: "File access outside the project directory is not allowed."
+LINE 33: return resolvedFilePath;
+LINE 36: export async function executeTool(
+LINE 37: tool: string,
+LINE 38: projectPath: string,
+LINE 39: targetFile?: string,
+LINE 40: context?: AgentContext
+LINE 42: switch (tool) {
+LINE 43: case "projectScanner": {
+LINE 44: console.log("\n=== PROJECT SCANNER ===");
+LINE 46: const result = await scanProject(projectPath);
+LINE 51: case "fileReader": {
+LINE 52: console.log("\n=== FILE READER ===");
+LINE 54: const fileToRead =
+LINE 55: targetFile || "package.json";
+LINE 57: const safePath = getSafeProjectPath(
+LINE 58: projectPath,
+LINE 59: fileToRead
+LINE 62: return await readFile(
+LINE 63: projectPath,
+LINE 71: const fileToAnalyze =
+LINE 72: targetFile || "src/agent/agent.ts";
+LINE 75: getSafeProjectPath(
+LINE 76: projectPath,
+LINE 77: fileToAnalyze
+LINE 81: await analyzeCodeFile(fullPath);
+LINE 90: case "fileEditor": {
+LINE 91: console.log("\n=== FILE EDITOR ===");
+LINE 95: "Agent context is required for file editing."
+LINE 99: if (!context.currentFilePath) {
+LINE 101: "No target file is available for editing."
+LINE 105: const safeCurrentFilePath =
+LINE 106: getSafeProjectPath(
+LINE 107: projectPath,
+LINE 108: context.currentFilePath
+LINE 111: context.currentFileContent =
+LINE 112: await readFile(
+LINE 113: projectPath,
+LINE 114: safeCurrentFilePath
+LINE 118: generateLocalFix(context);
+LINE 121: getSafeProjectPath(
+LINE 122: projectPath,
+LINE 123: fix.filePath
+LINE 127: writeFile(
+LINE 128: projectPath,
+LINE 137: context.currentFilePath =
+LINE 140: context.currentFileContent =
+LINE 144: `File Editor successfully updated: ${safeFixPath}`
+LINE 150: case "commandRunner": {
+LINE 160: projectPath
+LINE 170: await runTests(projectPath);
+LINE 187: return "No agent context available.";
+LINE 193: discoveredFiles:
+LINE 194: context.discoveredFiles,
+LINE 195: currentFile:
+LINE 196: context.currentFilePath,
+LINE 197: selectedTools:
+LINE 198: context.selectedTools,
+LINE 199: toolHistory:
+LINE 200: context.toolHistory,
+LINE 226: `Unknown tool: ${tool}`
+
+FILE: src\agent\toolRegistry.ts
+LINE 1: export interface AgentTool {
+LINE 6: export const toolRegistry: AgentTool[] = [
+LINE 8: name: "projectScanner",
+LINE 9: description: "Scans the project and lists files and folders.",
+LINE 12: name: "fileReader",
+LINE 13: description: "Reads the contents of a file.",
+LINE 20: name: "fileEditor",
+LINE 21: description: "Writes or modifies a file inside the project directory.",
+LINE 24: name: "commandRunner",
+LINE 25: description: "Runs a shell command inside the project directory.",
+LINE 29: description: "Runs the project's test suite.",
+LINE 33: description: "Generates a final report from the agent context.",
+
+FILE: src\agent\toolSelector.ts
+LINE 1: import { AgentContext } from "./agentContext";
+LINE 3: export type SelectedTool =
+LINE 4: | "projectScanner"
+LINE 6: | "fileReader"
+LINE 7: | "fileEditor"
+LINE 8: | "commandRunner"
+LINE 12: export function selectToolForStep(
+LINE 13: context: AgentContext
+LINE 14: ): SelectedTool {
+LINE 18: const completedTools =
+LINE 19: new Set(context.toolHistory);
+LINE 22: // 1. PROJECT DISCOVERY
+LINE 26: context.discoveredFiles.length === 0 &&
+LINE 27: !completedTools.has("projectScanner")
+LINE 29: return "projectScanner";
+LINE 41: request.includes("what files") ||
+LINE 42: request.includes("files are in")
+LINE 45: !completedTools.has("report")
+LINE 65: !completedTools.has("codeAnalyzer")
+LINE 72: // 4. FILE READING
+LINE 76: request.includes("read file") ||
+LINE 77: request.includes("inspect file") ||
+LINE 78: request.includes("open file") ||
+LINE 79: request.includes("find file")
+LINE 82: !completedTools.has("fileReader")
+LINE 84: return "fileReader";
+LINE 93: request.includes("run test") ||
+LINE 94: request.includes("run tests") ||
+LINE 95: request.includes("test the project") ||
+LINE 100: !completedTools.has("commandRunner")
+LINE 102: return "commandRunner";
+LINE 107: // 6. FILE EDITING
+LINE 111: request.includes("write file") ||
+LINE 112: request.includes("create file") ||
+LINE 113: request.includes("edit file") ||
+LINE 114: request.includes("modify file") ||
+LINE 118: !completedTools.has("fileEditor")
+LINE 120: return "fileEditor";
+LINE 130: !completedTools.has("codeAnalyzer")
+LINE 136: // 8. NO MORE TOOLS
+
+FILE: src\tools\codeAnalyzer.ts
+LINE 4: file: string;
+LINE 19: filePath: string = "unknown"
+LINE 61: file: filePath,
+LINE 75: export function analyzeCodeFile(
+LINE 76: filePath: string
+LINE 78: const content = fs.readFileSync(
+LINE 79: filePath,
+LINE 85: filePath
+
+FILE: src\tools\commandRunner.ts
+LINE 2: import { execFile } from "node:child_process";
+LINE 13: "npm run test",
+LINE 14: "npm run test:unit",
+LINE 18: function getWorkspaceRoot(): string {
+LINE 20: process.env.WORKSPACE_ROOT ??
+LINE 21: path.join(process.cwd(), "workspaces");
+LINE 28: function validateProjectPath(projectPath: string): string {
+LINE 29: if (typeof projectPath !== "string" || projectPath.trim() === "") {
+LINE 30: throw new Error("Project path must be a valid directory.");
+LINE 33: const workspaceRoot = getWorkspaceRoot();
+LINE 34: const resolvedPath = path.resolve(projectPath);
+LINE 36: // Reject the workspace root itself and paths outside it.
+LINE 37: const relativePath = path.relative(workspaceRoot, resolvedPath);
+LINE 46: "Project path must be inside an approved user workspace.",
+LINE 51: throw new Error("Project directory does not exist.");
+LINE 55: let currentPath = workspaceRoot;
+LINE 65: throw new Error("Project directory does not exist.");
+LINE 70: "Symbolic links are not allowed in workspace paths.",
+LINE 76: throw new Error("Project path must be a directory.");
+LINE 79: // Confirm the resolved directory remains inside the workspace.
+LINE 81: const actualRelative = path.relative(workspaceRoot, actualPath);
+LINE 90: "Project path resolves outside the workspace root.",
+LINE 103: case "npm run test":
+LINE 106: case "npm run test:unit":
+LINE 119: projectPath: string,
+LINE 129: let safeProjectPath: string;
+LINE 133: safeProjectPath = validateProjectPath(projectPath);
+LINE 137: "npm run test",
+LINE 138: "npm run test:unit",
+LINE 143: !fs.existsSync(path.join(safeProjectPath, "package.json"))
+LINE 146: "No package.json found in the project workspace. Upload or create a project before running tests.",
+LINE 179: // Mount only the approved project workspace.
+LINE 181: `type=bind,source=${safeProjectPath},target=/workspace,readonly`,
+LINE 183: "/workspace",
+LINE 189: execFile(
+
+FILE: src\tools\fileEditor.ts
+LINE 15: function getWorkspaceRoot(): string {
+LINE 17: process.env.WORKSPACE_ROOT ??
+LINE 18: path.join(process.cwd(), "workspaces");
+LINE 25: export function writeFile(
+LINE 26: projectPath: string,
+LINE 27: targetFile: string,
+LINE 31: typeof projectPath !== "string" ||
+LINE 32: projectPath.trim() === "" ||
+LINE 33: typeof targetFile !== "string" ||
+LINE 34: targetFile.trim() === "" ||
+LINE 37: throw new Error("Invalid file editing arguments.");
+LINE 40: const workspaceRoot = getWorkspaceRoot();
+LINE 41: const project = path.resolve(projectPath);
+LINE 43: // The project must be inside the approved workspace.
+LINE 44: if (!isPathInside(workspaceRoot, project)) {
+LINE 46: "Project path must be inside an approved user workspace.",
+LINE 50: if (!fs.existsSync(project)) {
+LINE 51: throw new Error("Project directory does not exist.");
+LINE 54: // Reject symbolic links in the project path.
+LINE 55: const relativeProject = path.relative(workspaceRoot, project);
+LINE 56: let current = workspaceRoot;
+LINE 58: for (const part of relativeProject.split(path.sep)) {
+LINE 69: const realProject = fs.realpathSync(project);
+LINE 71: if (!isPathInside(workspaceRoot, realProject)) {
+LINE 72: throw new Error("Project path resolves outside the workspace.");
+LINE 75: if (!fs.statSync(realProject).isDirectory()) {
+LINE 76: throw new Error("Project path must be a directory.");
+LINE 79: // Resolve and validate the destination file.
+LINE 80: const destination = path.resolve(realProject, targetFile);
+LINE 82: if (!isPathInside(realProject, destination)) {
+LINE 84: "File editing outside the project directory is not allowed.",
+LINE 88: const relativeFile = path.relative(realProject, destination);
+LINE 89: const parts = relativeFile.split(path.sep);
+LINE 90: current = realProject;
+LINE 116: if (i === parts.length - 1 && !stats.isFile()) {
+LINE 117: throw new Error("Target must be a regular file.");
+LINE 122: const finalPath = path.resolve(realProject, relativeFile);
+LINE 124: if (!isPathInside(realProject, finalPath)) {
+LINE 126: "File editing outside the project directory is not allowed.",
+LINE 130: fs.writeFileSync(finalPath, content, {
+LINE 135: return `File successfully written: ${finalPath}`;
+
+FILE: src\tools\fileReader.ts
+LINE 15: function getApprovedWorkspaceRoot(): string {
+LINE 17: process.env.WORKSPACE_ROOT ??
+LINE 18: path.join(process.cwd(), "workspaces");
+LINE 25: export async function readFile(
+LINE 26: projectPath: string,
+LINE 27: targetFile: string,
+LINE 30: typeof projectPath !== "string" ||
+LINE 31: projectPath.trim() === "" ||
+LINE 32: typeof targetFile !== "string" ||
+LINE 33: targetFile.trim() === ""
+LINE 35: throw new Error("Invalid file reading arguments.");
+LINE 38: const workspaceRoot = getApprovedWorkspaceRoot();
+LINE 39: const project = path.resolve(projectPath);
+LINE 41: if (!isPathInside(workspaceRoot, project)) {
+LINE 43: "Project path must be inside an approved user workspace.",
+LINE 47: if (!fs.existsSync(project)) {
+LINE 48: throw new Error("Project directory does not exist.");
+LINE 51: // Reject symbolic links in the project path.
+LINE 52: const relativeProject = path.relative(workspaceRoot, project);
+LINE 53: let current = workspaceRoot;
+LINE 55: for (const part of relativeProject.split(path.sep)) {
+LINE 66: const realProject = fs.realpathSync(project);
+LINE 68: if (!isPathInside(workspaceRoot, realProject)) {
+LINE 69: throw new Error("Project path resolves outside the workspace.");
+LINE 72: if (!fs.statSync(realProject).isDirectory()) {
+LINE 73: throw new Error("Project path must be a directory.");
+LINE 76: const filePath = path.resolve(realProject, targetFile);
+LINE 78: if (!isPathInside(realProject, filePath)) {
+LINE 80: "File reading outside the project directory is not allowed.",
+LINE 85: const relativeFile = path.relative(realProject, filePath);
+LINE 86: const parts = relativeFile.split(path.sep);
+LINE 87: current = realProject;
+LINE 93: throw new Error("File does not exist.");
+LINE 106: if (i === parts.length - 1 && !stats.isFile()) {
+LINE 107: throw new Error("Target must be a regular file.");
+LINE 111: return fs.promises.readFile(filePath, "utf8");
+
+FILE: src\tools\localProjectTestRunner.ts
+LINE 1: import { execFile } from "node:child_process";
+LINE 5: export interface LocalProjectTestResult {
+LINE 16: export function runLocalProjectTests(): Promise<LocalProjectTestResult> {
+LINE 18: const projectPath = path.resolve(process.cwd());
+LINE 19: const packageFile = path.join(projectPath, "package.json");
+LINE 23: !fs.existsSync(packageFile) ||
+LINE 24: !fs.statSync(packageFile).isFile() ||
+LINE 31: command: "npm run test:unit",
+LINE 34: stderr: "Local project or npm CLI could not be verified.",
+LINE 39: execFile(
+LINE 43: cwd: projectPath,
+LINE 52: command: "npm run test:unit",
+
+FILE: src\tools\projectScanner.ts
+LINE 5: export interface ProjectFile {
+LINE 8: type: "file" | "directory";
+LINE 21: const IGNORED_FILES = new Set([
+LINE 22: ".agent-history.json",
+LINE 23: ".agent-memory.json",
+LINE 24: "agent-output.txt",
+LINE 30: // Exclude environment files and common secret files.
+LINE 39: if (IGNORED_FILES.has(name)) {
+LINE 43: // Exclude private keys and certificate files.
+LINE 55: export function scanProject(projectPath: string): ProjectFile[] {
+LINE 56: const resolvedProjectPath = path.resolve(projectPath);
+LINE 58: if (!fs.existsSync(resolvedProjectPath)) {
+LINE 60: `Project path does not exist: ${resolvedProjectPath}`
+LINE 64: if (!fs.statSync(resolvedProjectPath).isDirectory()) {
+LINE 65: throw new Error("Project path must be a directory.");
+LINE 68: const results: ProjectFile[] = [];
+LINE 72: withFileTypes: true,
+LINE 102: } else if (entry.isFile()) {
+LINE 106: type: "file",
+LINE 112: scan(resolvedProjectPath);
+
+FILE: src\tools\testRunner.ts
+LINE 2: import { runCommand } from "./commandRunner";
+LINE 12: export async function runTests(
+LINE 13: projectPath: string,
+LINE 15: const command = "npm run test:unit";
+LINE 18: console.log(`Project: ${projectPath}`);
+LINE 19: console.log(`Running in Docker sandbox: ${command}\n`);
+LINE 24: const stdout = await runCommand(command, projectPath);
+
+FILE: src\ai\gemini.ts
+LINE 96: await ai.models.generateContent({
+
+FILE: src\ai\geminiAnalyzer.ts
+LINE 12: "Sending Agent Context to Gemini..."
+LINE 18: Your job is to analyze the current Agent Context and recommend the
+LINE 19: MOST APPROPRIATE NEXT ACTION for the software-engineering agent.
+LINE 21: You must NOT modify files yourself.
+LINE 23: Analyze the project carefully and determine what the agent should do next.
+LINE 27: 1. SCAN_PROJECT
+LINE 28: Use when the project structure has not been discovered.
+LINE 30: 2. READ_FILE
+LINE 31: Use when an important project file needs to be inspected.
+LINE 36: 4. RUN_TESTS
+LINE 37: Use when the project should be tested.
+LINE 45: 7. GENERATE_REPORT
+LINE 46: Use when enough information has been collected and the project
+LINE 56: - Do not recommend SCAN_PROJECT if project files are already discovered.
+LINE 57: - Do not recommend READ_FILE repeatedly if the relevant file has already
+LINE 62: - If the project has been inspected and analyzed, recommend RUN_TESTS
+LINE 65: GENERATE_REPORT.
+LINE 76: SCAN_PROJECT
+LINE 77: READ_FILE
+LINE 79: RUN_TESTS
+LINE 82: GENERATE_REPORT
+LINE 91: The project structure and configuration have already been inspected.
+LINE 95: PROJECT ANALYSIS
+LINE 100: - Current project purpose
+LINE 106: Do not modify any files.
+LINE 109: AGENT CONTEXT
+LINE 115: END AGENT CONTEXT
+LINE 151: "RUN_TESTS\n\nGemini analysis failed. Verify the current project state by running the tests."
+LINE 156: "RUN_TESTS\n\nGemini analysis failed. Verify the current project state by running the tests."
+
+FILE: src\ai\geminiDecision.ts
+LINE 1: import { AgentContext } from "../agent/agentContext";
+LINE 2: import { AIDecision } from "../agent/decisionEngine";
+LINE 5: context: AgentContext,
+LINE 14: "Converting Gemini analysis into an Agent decision..."
+LINE 27: nextAction: "Return the collected project results.",
+LINE 28: tool: "report"
+LINE 34: // 1. SCAN PROJECT
+LINE 38: analysisText.includes("scan_project") ||
+LINE 39: analysisText.includes("scan project") ||
+LINE 40: analysisText.includes("scan the project")
+LINE 45: "Inspect the project.",
+LINE 48: "Gemini determined that the project structure needs to be discovered.",
+LINE 51: "Scan the project structure.",
+LINE 53: tool:
+LINE 54: "projectScanner"
+LINE 78: const fileToRead =
+LINE 79: chooseFailureFile(context);
+LINE 83: "Investigate the project failure.",
+LINE 86: "Gemini detected a test or project failure that requires investigation.",
+LINE 89: `Read ${fileToRead} and investigate the failure.`,
+LINE 91: tool:
+LINE 92: "fileReader",
+LINE 94: targetFile:
+LINE 95: fileToRead
+LINE 101: // 3. READ FILE
+LINE 105: analysisText.includes("read_file") ||
+LINE 106: analysisText.includes("read file") ||
+LINE 107: analysisText.includes("read the file") ||
+LINE 109: analysisText.includes("inspect the file") ||
+LINE 110: analysisText.includes("open the file")
+LINE 113: const fileToRead =
+LINE 114: chooseRelevantFile(context);
+LINE 118: "Read the relevant project file.",
+LINE 121: `Gemini determined that more information is needed from ${fileToRead}.`,
+LINE 124: `Read ${fileToRead}.`,
+LINE 126: tool:
+LINE 127: "fileReader",
+LINE 129: targetFile:
+LINE 130: fileToRead
+LINE 166: const fileToAnalyze =
+LINE 167: chooseSourceFile(context);
+LINE 171: "Analyze the project code.",
+LINE 177: `Analyze ${fileToAnalyze}.`,
+LINE 179: tool:
+LINE 182: targetFile:
+LINE 183: fileToAnalyze
+LINE 189: // 5. RUN TESTS
+LINE 194: "run_tests"
+LINE 197: "run tests"
+LINE 200: "run test"
+LINE 209: "Run the project tests.",
+LINE 212: "Gemini determined that the project should be tested before continuing.",
+LINE 215: "Run the project's test suite.",
+LINE 217: tool:
+LINE 244: "Run a project command.",
+LINE 250: "Execute the required project command.",
+LINE 252: tool:
+LINE 253: "commandRunner"
+LINE 259: // 7. GENERATE REPORT
+LINE 264: "generate_report"
+LINE 267: "generate report"
+LINE 273: "project report"
+LINE 276: "summarize the project"
+LINE 282: "Generate the project report.",
+LINE 285: "Gemini determined that enough project information has been collected.",
+LINE 288: "Generate the final project report.",
+LINE 290: tool:
+LINE 317: "Return the collected project results.",
+LINE 319: tool:
+LINE 330: context.discoveredFiles.length === 0
+LINE 335: "Inspect the project.",
+LINE 338: "No project files have been discovered yet.",
+LINE 341: "Scan the project structure.",
+LINE 343: tool:
+LINE 344: "projectScanner"
+LINE 368: const failureFile =
+LINE 369: chooseFailureFile(context);
+LINE 379: `Read ${failureFile} and investigate the failure.`,
+LINE 381: tool:
+LINE 382: "fileReader",
+LINE 384: targetFile:
+LINE 385: failureFile
+LINE 395: const fileToRead =
+LINE 396: chooseRelevantFile(context);
+LINE 400: "Read the project files.",
+LINE 403: `Gemini did not provide a recognized action, so the agent will inspect ${fileToRead}.`,
+LINE 406: `Read ${fileToRead}.`,
+LINE 408: tool:
+LINE 409: "fileReader",
+LINE 411: targetFile:
+LINE 412: fileToRead
+LINE 418: // CHOOSE CONFIGURATION FILE
+LINE 421: function chooseRelevantFile(
+LINE 422: context: AgentContext
+LINE 425: const preferredFiles = [
+LINE 432: const preferred of preferredFiles
+LINE 436: context.discoveredFiles.find(
+LINE 437: (file) =>
+LINE 438: file.endsWith(
+LINE 441: file.endsWith(
+LINE 444: file === preferred
+LINE 450: * Return a project-relative path.
+LINE 452: * of the project path on Windows.
+LINE 463: // CHOOSE FAILURE FILE
+LINE 466: function chooseFailureFile(
+LINE 467: context: AgentContext
+LINE 471: * If a file was already being analyzed,
+LINE 472: * investigate that file first.
+LINE 475: context.currentFilePath
+LINE 479: context.currentFilePath,
+LINE 480: context.projectPath
+LINE 486: * Prefer the agent's main files when
+LINE 489: const preferredFiles = [
+LINE 490: "src/agent/agent.ts",
+LINE 491: "src/agent/agentLoop.ts",
+LINE 492: "src/agent/decisionEngine.ts",
+LINE 493: "src/agent/toolExecutor.ts",
+LINE 494: "src/tools/testRunner.ts"
+LINE 498: const preferred of preferredFiles
+LINE 502: context.discoveredFiles.find(
+LINE 503: (file) =>
+LINE 504: file.endsWith(
+LINE 510: file.endsWith(preferred)
+LINE 519: return chooseRelevantFile(
+LINE 526: // CHOOSE SOURCE CODE FILE
+LINE 529: function chooseSourceFile(
+LINE 530: context: AgentContext
+LINE 533: const preferredSourceFiles = [
+LINE 534: "src/agent/agent.ts",
+LINE 535: "src/agent/agentLoop.ts",
+LINE 536: "src/agent/decisionEngine.ts",
+LINE 537: "src/agent/toolExecutor.ts",
+LINE 538: "src/tools/codeAnalyzer.ts",
+LINE 539: "src/tools/testRunner.ts",
+LINE 546: const preferred of preferredSourceFiles
+LINE 550: context.discoveredFiles.find(
+LINE 551: (file) =>
+LINE 552: file.endsWith(
+LINE 558: file.endsWith(preferred)
+LINE 569: * Find any TypeScript source file.
+LINE 571: const sourceFile =
+LINE 572: context.discoveredFiles.find(
+LINE 573: (file) =>
+LINE 574: file.endsWith(".ts") &&
+LINE 575: !file.includes("tests") &&
+LINE 576: !file.includes("node_modules") &&
+LINE 577: !file.includes("dist")
+LINE 580: if (sourceFile) {
+LINE 583: sourceFile,
+LINE 584: context.projectPath
+LINE 589: return "src/agent/agent.ts";
+LINE 598: filePath: string,
+LINE 599: projectPath: string
+LINE 602: const normalizedFile =
+LINE 603: filePath
+LINE 607: const normalizedProject =
+LINE 608: projectPath
+LINE 614: normalizedFile
+LINE 617: `${normalizedProject.toLowerCase()}\\`
+LINE 621: return normalizedFile.slice(
+LINE 622: normalizedProject.length + 1
+LINE 626: return filePath;
+
+FILE: src\ai\modelManager.ts
+LINE 1: import { createLocalPlan } from "../agent/localPlanner";
+LINE 2: import { createAIPlan } from "../agent/aiPlanner";
+LINE 3: import { parsePlan } from "../agent/planParser";
+LINE 4: import { AgentTask } from "../agent/task";
+LINE 5: import { PlanStep } from "../agent/planner";
+LINE 13: task: AgentTask
+
+FILE: src\ai\webSearch.ts
+LINE 5: export interface WebSearchResult {
+LINE 12: export async function searchWeb(query: string): Promise<WebSearchResult[]> {
+LINE 40: throw new Error(`Web search failed with HTTP ${response.status}.`);
+LINE 51: throw new Error("Web search returned an unexpected response.");
+
+===========================================================================
+7. SERVER ROUTES AND AGENT CONFIGURATION
+===========================================================================
+
+FILE: src\server\conversationStore.ts
+LINE 84: !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)
+
+FILE: src\server\server.ts
+LINE 8: import { runTests } from "../tools/testRunner";
+LINE 14: } from "../auth/authMiddleware";
+LINE 17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+LINE 33: app.use(express.json({ limit: "1mb" }));
+LINE 37: app.use(express.static(webPath));
+LINE 39: app.get("/", (_req, res) => {
+LINE 48: app.get("/api/health", (_req, res) => {
+LINE 57: app.get("/api/local-project", (req, res) => {
+LINE 77: const testsPath = path.join(projectPath, "tests");
+LINE 83: const testFiles = fs.existsSync(testsPath)
+LINE 84: ? fs.readdirSync(testsPath, { withFileTypes: true }).filter(
+LINE 87: /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/i.test(entry.name),
+LINE 98: testFileCount: testFiles,
+LINE 109: app.get("/api/local-project/files", (req, res) => {
+LINE 149: app.get("/api/local-project/read", (req, res) => {
+LINE 200: /\.(pem|key|p12|pfx)$/i.test(part) ||
+LINE 293: /* Local development project test runner â€” loopback only */
+LINE 294: app.post("/api/local-project/run-tests", async (req, res) => {
+LINE 312: const result = await runLocalProjectTests();
+LINE 318: error: "Could not run local project tests.",
+LINE 347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+LINE 470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+LINE 471: /* Authenticated project test runner */
+LINE 472: app.post(
+LINE 473: "/api/tools/run-tests",
+LINE 500: const rawResult = await runTests(projectPath);
+LINE 508: error: "The test runner returned an invalid response.",
+LINE 515: "Project test request failed:",
+LINE 520: error: "Could not run project tests.",
+LINE 526: app.post(
+LINE 620: app.get(
+LINE 634: if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+
+FILE: src\server\uploadHandler.ts
+LINE 9: } from "../auth/authMiddleware";
+LINE 64: /^[. ]+$/.test(cleaned)
+LINE 72: const uploadMiddleware: RequestHandler = (req, res, next) => {
+LINE 99: uploadMiddleware,
+
+FILE: src\server\workspaceManager.ts
+LINE 13: !/^[a-f0-9-]{36}$/i.test(userId)
+
+FILE: src\auth\authRoutes.ts
+LINE 22: } from "./authMiddleware";
+LINE 26: const router = express.Router();
+LINE 32: skip: () => process.env.NODE_ENV === "test"
+LINE 40: skip: () => process.env.NODE_ENV === "test"
+LINE 46: router.post(
+LINE 132: router.post(
+LINE 210: router.get(
+LINE 257: router.post(
+
+FILE: src\auth\googleAuthRoutes.ts
+LINE 17: router.get("/google/config", (_req, res) => {
+LINE 34: router.post("/google", async (req, res) => {
+
+FILE: src\agent\agent.ts
+LINE 8: import { makeDecision } from "./decisionEngine";
+LINE 9: import { analyzeWithGemini } from "../ai/geminiAnalyzer";
+LINE 10: import { createDecisionFromGemini } from "../ai/geminiDecision";
+LINE 11: import { executeTool } from "./toolExecutor";
+LINE 13: import { askGemini } from "../ai/gemini";
+LINE 23: /\.(ts|tsx|js|jsx)$/.test(file) &&
+LINE 53: "decision engine",
+LINE 54: "decisionengine",
+LINE 55: "decision"
+LINE 57: file: "src/agent/decisionEngine.ts"
+LINE 109: "src/agent/decisionEngine.ts",
+LINE 138: /\b(write|show|give|provide|generate|explain)\b.{0,100}\b(function|snippet|code example|code sample)\b/.test(text) &&
+LINE 139: !/\b(project|workspace|repository|save|build|implement|modify|edit|file|application|app)\b/.test(text);
+LINE 146: /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+LINE 147: /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+LINE 152: return engineeringPatterns.some((pattern) => pattern.test(text));
+LINE 183: // General questions use Gemini directly instead of project tools.
+LINE 188: return await askGemini(
+LINE 197: "Treat the latest user message as the current request.",
+LINE 202: "Latest user message:",
+LINE 250: console.log("\n=== LOCAL AGENT DECISION ===");
+LINE 252: const localDecision =
+LINE 253: makeDecision(context);
+LINE 256: `Decision: ${localDecision.decision}`
+LINE 260: `Reasoning: ${localDecision.reasoning}`
+LINE 264: `Next Action: ${localDecision.nextAction}`
+LINE 268: `Tool: ${localDecision.tool}`
+LINE 272: * Store local decision in agent memory.
+LINE 274: context.decisionsMade.push(
+LINE 275: `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+LINE 279: `Local agent selected ${localDecision.tool} for the initial task analysis.`
+LINE 286: localDecision.tool ===
+LINE 295: await executeTool(
+LINE 380: "\n=== GEMINI PROJECT ANALYSIS ==="
+LINE 383: let geminiAnalysis = "";
+LINE 393: geminiAnalysis =
+LINE 394: await analyzeWithGemini(
+LINE 399: "Gemini project analysis completed successfully."
+LINE 403: "\nGemini analysis was unavailable."
+LINE 410: `Gemini analysis unavailable: ${error.message}`
+LINE 414: "Gemini analysis was unavailable due to an unknown error."
+LINE 419: "Agent continued using the local fallback after Gemini analysis failed."
+LINE 424: "\n=== FINAL AI DECISION ==="
+LINE 427: const finalDecision =
+LINE 428: createDecisionFromGemini(
+LINE 430: geminiAnalysis ||
+LINE 431: "Gemini analysis was unavailable for this run."
+LINE 435: `Decision: ${finalDecision.decision}`
+LINE 439: `Reasoning: ${finalDecision.reasoning}`
+LINE 443: `Next Action: ${finalDecision.nextAction}`
+LINE 447: `Tool: ${finalDecision.tool}`
+LINE 451: * Store final decision in agent memory.
+LINE 453: context.decisionsMade.push(
+LINE 454: `Final decision: ${finalDecision.decision} -> ${finalDecision.tool}`
+LINE 458: `Final decision selected ${finalDecision.tool} as the next tool.`
+LINE 539: await executeTool(
+LINE 540: finalDecision.tool,
+LINE 553: finalDecision.tool
+LINE 557: finalDecision.tool
+LINE 561: `Tool ${finalDecision.tool} executed successfully.`
+LINE 579: context.testResults.push(
+LINE 584: `Tool execution failed for ${finalDecision.tool}: ${error.message}`
+LINE 588: `Tool ${finalDecision.tool} failed during execution.`
+LINE 591: context.testResults.push(
+LINE 596: `Tool execution failed for ${finalDecision.tool} with an unknown error.`
+LINE 600: `Tool ${finalDecision.tool} failed with an unknown error.`
+
+FILE: src\agent\agentContext.ts
+LINE 11: testResults: string[];
+LINE 18: decisionsMade: string[];
+LINE 23: // Current step being executed
+LINE 44: testResults: [],
+LINE 51: decisionsMade: [],
+
+FILE: src\agent\agentLoop.ts
+LINE 2: import { makeDecision } from "./decisionEngine";
+LINE 3: import { executeTool } from "./toolExecutor";
+LINE 9: import { askAI } from "../ai/modelManager";
+LINE 18: const MAX_AUTONOMOUS_STEPS = 10;
+LINE 22: model: "gemini" | "local" = "local"
+LINE 51: previousMemory.decisionsMade ||
+LINE 60: context.decisionsMade.push(
+LINE 61: ...(previousMemory.decisionsMade ?? [])
+LINE 87: `Previous decisions: ${
+LINE 88: previousMemory.decisionsMade?.length ?? 0
+LINE 114: model,
+LINE 151: step <= MAX_AUTONOMOUS_STEPS;
+LINE 193: // MAKE DECISION
+LINE 196: const decision =
+LINE 197: makeDecision(context);
+LINE 199: context.decisionsMade.push(
+LINE 200: `Plan step ${context.currentPlanStep}: ${decision.decision} -> ${decision.tool}`
+LINE 204: `Decision: ${decision.decision}`
+LINE 208: `Reasoning: ${decision.reasoning}`
+LINE 212: `Next Action: ${decision.nextAction}`
+LINE 216: `Tool: ${decision.tool}`
+LINE 224: decision.tool === "none"
+LINE 229: decision.reasoning
+LINE 242: return decision.reasoning;
+LINE 246: decision.tool;
+LINE 265: let testFailed = false;
+LINE 274: await executeTool(
+LINE 277: decision.targetFile,
+LINE 350: // TEST RUNNER
+LINE 354: selectedTool === "testRunner"
+LINE 357: testFailed =
+LINE 362: if (testFailed) {
+LINE 365: `Plan step ${context.currentPlanStep}: testRunner reported a failure.`
+LINE 371: `Plan step ${context.currentPlanStep}: testRunner completed successfully.`
+LINE 376: "\nTest result stored in Agent Context."
+LINE 380: `Total Test Results: ${
+LINE 381: context.testResults.length
+LINE 386: `Total Test Runs: ${
+LINE 389: tool === "testRunner"
+LINE 402: "\n=== RECOVERY DECISION ==="
+LINE 444: const retryDecision =
+LINE 451: retryDecision.attempt;
+LINE 454: retryDecision.maxAttempts;
+LINE 457: retryDecision.shouldRetry;
+LINE 460: retryDecision.reason;
+LINE 467: retryDecision.reason
+LINE 472: retryDecision.shouldRetry
+LINE 477: !retryDecision.shouldRetry
+LINE 519: "Tests passed successfully."
+LINE 528: if (!testFailed) {
+LINE 556: } NOT completed because the test failed.`
+LINE 611: `Test Results: ${
+LINE 612: context.testResults.length
+LINE 623: `Decisions Made: ${
+LINE 624: context.decisionsMade.length
+LINE 669: selectedTool !== "testRunner"
+LINE 706: context.testResults.push(
+LINE 724: context.testResults.push(
+LINE 759: "Agent reached the maximum autonomous step limit."
+LINE 763: `Agent reached the maximum number of steps (${MAX_AUTONOMOUS_STEPS}) without completing the task.`;
+LINE 781: "Maximum autonomous steps reached."
+
+FILE: src\agent\agentMemory.ts
+LINE 18: decisionsMade: context.decisionsMade,
+
+FILE: src\agent\aiFixer.ts
+LINE 38: if (context.testResults.length === 0) {
+LINE 42: const latestResult =
+LINE 43: context.testResults[
+LINE 44: context.testResults.length - 1
+LINE 49: latestResult
+LINE 64: return latestResult;
+LINE 200: "Failure information extracted from the latest test result."
+LINE 206: "tests/project.test.ts"
+LINE 211: "The controlled recovery test expects the actual value to equal the expected value.",
+LINE 212: filePath: "tests/project.test.ts",
+LINE 214: 'import { describe, expect, test } from "vitest";\n\n' +
+LINE 232: "Detected a numeric test expectation where the expected value differed from the actual value and aligned the expected value with the actual value.",
+LINE 246: "Detected a direct numeric test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
+LINE 260: "Detected a direct string test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
+LINE 274: "Detected a direct boolean test expectation where the expected value differed from the actual value and aligned the expectation with the actual value.",
+LINE 283: ? "Failure information was extracted from the latest test result, but no automatic local fix is available for this file yet."
+
+FILE: src\agent\aiPlanner.ts
+LINE 1: import { askGemini } from "../ai/gemini";
+LINE 8: console.log("Asking Gemini to create a plan...");
+LINE 28: const plan = await askGemini(prompt);
+LINE 30: console.log("Gemini created the plan.");
+
+FILE: src\agent\appCreator.ts
+LINE 3: import { askGemini } from "../ai/gemini";
+LINE 8: /\b(create|build|make|generate|develop)\b/.test(text);
+LINE 10: /\b(app|application|website|web site|webpage|calculator|game)\b/.test(text);
+LINE 30: throw new Error("Gemini did not return valid JSON for the app files.");
+LINE 39: throw new Error('Gemini response must contain a "files" array.');
+LINE 48: throw new Error("Gemini returned an invalid file entry.");
+LINE 66: throw new Error(`Gemini omitted the required file: ${required}`);
+LINE 98: const response = await askGemini(prompt);
+LINE 102: /\bcalculator\b/i.test(task) &&
+LINE 103: /\b(create|build|make|generate|develop)\b/i.test(task);
+LINE 106: console.warn("Gemini failed; using built-in calculator fallback.");
+
+FILE: src\agent\contextBuilder.ts
+LINE 7: console.log("Preparing Agent Context for AI models...");
+LINE 32: const testResults =
+LINE 33: context.testResults.length > 0
+LINE 34: ? context.testResults.join("\n")
+LINE 35: : "No test results available yet.";
+LINE 52: const decisionsMade =
+LINE 53: context.decisionsMade.length > 0
+LINE 54: ? context.decisionsMade.join("\n")
+LINE 55: : "No decisions recorded yet.";
+LINE 97: TEST RESULTS:
+LINE 98: ${testResults}
+LINE 109: DECISIONS MADE:
+LINE 110: ${decisionsMade}
+
+FILE: src\agent\conversation.ts
+LINE 23: return "I'm LORVYA, your AI software engineering assistant. I can help inspect code, analyze projects, run tests, and assist with software development.";
+LINE 31: return "I can inspect project files, explain code, investigate bugs, help edit files, and run supported tests. Tell me what you want to accomplish.";
+
+FILE: src\agent\decisionEngine.ts
+LINE 4: export interface AIDecision {
+LINE 5: decision: string;
+LINE 15: | "testRunner"
+LINE 22: export function makeDecision(
+LINE 24: ): AIDecision {
+LINE 50: decision: "Report read-only analysis findings.",
+LINE 64: context.testResults.length > 0
+LINE 84: decision:
+LINE 89: "A recovery code change was just applied. Run the tests again to verify the fix.",
+LINE 94: "Run the test suite again.",
+LINE 96: tool: "testRunner",
+LINE 123: decision:
+LINE 156: decision:
+LINE 157: "Recover from the test failure.",
+LINE 181: decision:
+LINE 205: decision:
+LINE 234: decision:
+LINE 260: decision:
+LINE 290: decision:
+LINE 323: decision:
+LINE 357: decision:
+LINE 396: decision:
+LINE 432: decision:
+LINE 471: decision:
+LINE 492: // PLAN STEP 5: RUN TESTS
+LINE 497: context.testResults.length === 0 &&
+LINE 498: !completedTools.has("testRunner")
+LINE 502: decision:
+LINE 503: "Run the project's tests.",
+LINE 512: "Run the test suite.",
+LINE 514: tool: "testRunner",
+LINE 519: // TEST RESULTS
+LINE 523: context.testResults.length > 0
+LINE 526: const latestResult =
+LINE 527: context.testResults[
+LINE 528: context.testResults.length - 1
+LINE 531: const testResult =
+LINE 532: parseTestResult(latestResult);
+LINE 535: testResult
+LINE 539: testResult.success
+LINE 547: decision:
+LINE 548: "Tests passed. Generate the final report.",
+LINE 552: "The latest test run completed successfully.",
+LINE 565: const testRuns =
+LINE 568: tool === "testRunner"
+LINE 572: testRuns > 0 &&
+LINE 573: testRuns < 2
+LINE 577: decision:
+LINE 578: "Run the tests again after the recovery attempt.",
+LINE 582: "The previous test run failed and the agent has made a recovery attempt.",
+LINE 587: "Run the test suite again.",
+LINE 589: tool: "testRunner",
+LINE 598: decision:
+LINE 603: "The maximum controlled test retry count has been reached.",
+LINE 623: context.testResults.length === 0 &&
+LINE 624: !completedTools.has("testRunner")
+LINE 628: decision:
+LINE 629: "Run the project's tests.",
+LINE 638: "Run the test suite.",
+LINE 640: tool: "testRunner",
+LINE 655: decision:
+LINE 681: decision:
+LINE 702: decision:
+LINE 732: const latestObservation =
+LINE 738: `Latest observation: ${latestObservation}`
+LINE 743: context.decisionsMade.length > 0
+LINE 746: const latestDecision =
+LINE 747: context.decisionsMade[
+LINE 748: context.decisionsMade.length - 1
+LINE 752: `Previous decision: ${latestDecision}`
+LINE 760: const latestIssue =
+LINE 766: `Known issue: ${latestIssue}`
+LINE 807: /\bdo not\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+LINE 808: /\bdon't\s+(?:modify|change|edit|write|alter|update)\b/.test(normalized) ||
+LINE 809: /\bwithout\s+(?:modifying|changing|editing|writing)\b/.test(normalized) ||
+LINE 810: /\bread[- ]only\b/.test(normalized) ||
+LINE 811: /\bno\s+(?:file\s+)?(?:changes|editing|modifications)\b/.test(normalized)
+LINE 857: !history.includes("testRunner")
+LINE 874: // TEST RESULT PARSER
+LINE 877: function parseTestResult(
+LINE 923: "src/agent/decisionEngine.ts"
+LINE 971: "src/agent/decisionEngine.ts"
+LINE 992: context.testResults.length === 0
+LINE 997: const latestResult =
+LINE 998: context.testResults[
+LINE 999: context.testResults.length - 1
+LINE 1003: latestResult.match(
+LINE 1004: /((?:tests|src)[\\/][A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)*\.ts)(?::\d+(?::\d+)?)?/m
+
+FILE: src\agent\errorRecovery.ts
+LINE 3: export interface RecoveryDecision {
+LINE 10: interface TestRunResult {
+LINE 20: ): RecoveryDecision {
+LINE 24: if (context.testResults.length === 0) {
+LINE 25: console.log("No test results available.");
+LINE 35: const latestResult =
+LINE 36: context.testResults[
+LINE 37: context.testResults.length - 1
+LINE 40: let parsedResult: TestRunResult;
+LINE 43: parsedResult = JSON.parse(latestResult);
+LINE 47: errorMessage: latestResult,
+LINE 49: "Investigate the invalid test result.",
+LINE 55: console.log("No test failure detected.");
+LINE 61: "Tests passed. Continue toward completing the task.",
+LINE 66: console.log("Test failure detected.");
+LINE 75: "The test command failed without output.",
+LINE 77: "Investigate the test failure and identify the source of the problem.",
+
+FILE: src\agent\localPlanner.ts
+LINE 8: console.log("Creating a temporary plan without using Gemini...");
+LINE 29: description: "Run tests and check for errors.",
+
+FILE: src\agent\planner.ts
+LINE 28: description: "Run tests and check for errors.",
+
+FILE: src\agent\toolExecutor.ts
+LINE 7: import { runTests } from "../tools/testRunner";
+LINE 36: export async function executeTool(
+LINE 164: case "testRunner": {
+LINE 166: "\n=== TEST RUNNER ==="
+LINE 170: await runTests(projectPath);
+LINE 173: context.testResults.push(
+LINE 203: testResults:
+LINE 204: context.testResults,
+LINE 207: decisionsMade:
+LINE 208: context.decisionsMade,
+
+FILE: src\agent\toolRegistry.ts
+LINE 28: name: "testRunner",
+LINE 29: description: "Runs the project's test suite.",
+
+FILE: src\agent\toolSelector.ts
+LINE 89: // 5. TEST / COMMAND EXECUTION
+LINE 93: request.includes("run test") ||
+LINE 94: request.includes("run tests") ||
+LINE 95: request.includes("test the project") ||
+LINE 97: request.includes("execute command")
+
+FILE: src\tools\commandRunner.ts
+LINE 12: "npm test",
+LINE 13: "npm run test",
+LINE 14: "npm run test:unit",
+LINE 102: case "npm test":
+LINE 103: case "npm run test":
+LINE 104: return ["npm", "run", "test"];
+LINE 106: case "npm run test:unit":
+LINE 107: return ["npm", "run", "test:unit"];
+LINE 135: const testCommands = new Set([
+LINE 136: "npm test",
+LINE 137: "npm run test",
+LINE 138: "npm run test:unit",
+LINE 142: testCommands.has(normalizedCommand) &&
+LINE 146: "No package.json found in the project workspace. Upload or create a project before running tests.",
+
+FILE: src\tools\localProjectTestRunner.ts
+LINE 5: export interface LocalProjectTestResult {
+LINE 16: export function runLocalProjectTests(): Promise<LocalProjectTestResult> {
+LINE 31: command: "npm run test:unit",
+LINE 41: [npmCli, "run", "test:unit"],
+LINE 52: command: "npm run test:unit",
+
+FILE: src\tools\projectScanner.ts
+LINE 45: /\.(pem|key|p12|pfx)$/i.test(name) ||
+
+FILE: src\tools\testRunner.ts
+LINE 4: export interface TestRunResult {
+LINE 12: export async function runTests(
+LINE 15: const command = "npm run test:unit";
+LINE 17: console.log("\n=== TEST RUNNER ===");
+LINE 21: let result: TestRunResult;
+LINE 37: : "An unknown error occurred while running tests.";
+LINE 48: console.log(`Test Runner completed. Success: ${result.success}`);
+
+FILE: src\ai\gemini.ts
+LINE 60: export async function askGemini(
+LINE 63: console.log("\n=== GEMINI AI ===");
+LINE 64: console.log("Sending request to Gemini...");
+LINE 66: const apiKey = process.env.GEMINI_API_KEY;
+LINE 70: "GEMINI_API_KEY is not configured."
+LINE 92: `Gemini attempt ${attempt}/${MAX_RETRIES}...`
+LINE 96: await ai.models.generateContent({
+LINE 97: model: "gemini-3.6-flash",
+LINE 105: "Gemini returned an empty response."
+LINE 110: "Gemini response received."
+LINE 116: `Gemini attempt ${attempt} failed.`
+LINE 140: "Gemini request failed after all retry attempts."
+LINE 144: "Gemini request failed permanently."
+
+FILE: src\ai\geminiAnalyzer.ts
+LINE 1: import { askGemini } from "./gemini";
+LINE 3: export async function analyzeWithGemini(
+LINE 8: "\n=== GEMINI CODE ANALYZER ==="
+LINE 12: "Sending Agent Context to Gemini..."
+LINE 16: You are the intelligence engine of an autonomous AI Software Engineer.
+LINE 36: 4. RUN_TESTS
+LINE 37: Use when the project should be tested.
+LINE 40: Use when tests or commands have produced errors or failures.
+LINE 53: IMPORTANT DECISION RULES
+LINE 59: - If test results show failure or error, prioritize INVESTIGATE_FAILURE.
+LINE 62: - If the project has been inspected and analyzed, recommend RUN_TESTS
+LINE 64: - After successful tests and sufficient analysis, recommend
+LINE 79: RUN_TESTS
+LINE 103: - Testing observations
+LINE 122: await askGemini(
+LINE 127: "\n=== GEMINI ANALYSIS RECEIVED ==="
+LINE 139: "\n=== GEMINI ANALYSIS FAILED ==="
+LINE 151: "RUN_TESTS\n\nGemini analysis failed. Verify the current project state by running the tests."
+LINE 156: "RUN_TESTS\n\nGemini analysis failed. Verify the current project state by running the tests."
+
+FILE: src\ai\geminiDecision.ts
+LINE 2: import { AIDecision } from "../agent/decisionEngine";
+LINE 4: export function createDecisionFromGemini(
+LINE 7: ): AIDecision {
+LINE 10: "\n=== GEMINI DECISION PROCESSOR ==="
+LINE 14: "Converting Gemini analysis into an Agent decision..."
+LINE 25: decision: "Finish the task.",
+LINE 26: reasoning: "Gemini determined that the requested task is complete.",
+LINE 44: decision:
+LINE 48: "Gemini determined that the project structure needs to be discovered.",
+LINE 71: "test failure"
+LINE 74: "test failed"
+LINE 82: decision:
+LINE 86: "Gemini detected a test or project failure that requires investigation.",
+LINE 117: decision:
+LINE 121: `Gemini determined that more information is needed from ${fileToRead}.`,
+LINE 170: decision:
+LINE 174: "Gemini determined that deeper source-code analysis is required.",
+LINE 189: // 5. RUN TESTS
+LINE 194: "run_tests"
+LINE 197: "run tests"
+LINE 200: "run test"
+LINE 203: "execute tests"
+LINE 208: decision:
+LINE 209: "Run the project tests.",
+LINE 212: "Gemini determined that the project should be tested before continuing.",
+LINE 215: "Run the project's test suite.",
+LINE 218: "testRunner"
+LINE 235: "execute the command"
+LINE 238: "execute command"
+LINE 243: decision:
+LINE 247: "Gemini determined that command execution is required.",
+LINE 250: "Execute the required project command.",
+LINE 281: decision:
+LINE 285: "Gemini determined that enough project information has been collected.",
+LINE 310: decision:
+LINE 314: "Gemini determined that the requested task is complete.",
+LINE 334: decision:
+LINE 350: // 10. TEST FAILURE FALLBACK
+LINE 354: context.testResults.length > 0
+LINE 357: const latestResult =
+LINE 358: context.testResults[
+LINE 359: context.testResults.length - 1
+LINE 363: latestResult.includes("failed") ||
+LINE 364: latestResult.includes("error") ||
+LINE 365: latestResult.includes("failure")
+LINE 372: decision:
+LINE 373: "Investigate the latest failure.",
+LINE 376: "The latest test or command result contains an error or failure.",
+LINE 399: decision:
+LINE 403: `Gemini did not provide a recognized action, so the agent will inspect ${fileToRead}.`,
+LINE 492: "src/agent/decisionEngine.ts",
+LINE 494: "src/tools/testRunner.ts"
+LINE 536: "src/agent/decisionEngine.ts",
+LINE 539: "src/tools/testRunner.ts",
+LINE 540: "src/ai/gemini.ts",
+LINE 541: "src/ai/geminiAnalyzer.ts",
+LINE 542: "src/ai/geminiDecision.ts"
+LINE 575: !file.includes("tests") &&
+
+FILE: src\ai\modelManager.ts
+LINE 7: export type AIModel =
+LINE 8: | "gemini"
+LINE 12: model: AIModel,
+LINE 15: console.log("\n=== AI MODEL MANAGER ===");
+LINE 16: console.log(`Selected AI model: ${model}`);
+LINE 18: if (model === "gemini") {
+LINE 20: "Using Gemini AI planner."
+
+===========================================================================
+8. SAFE ENVIRONMENT CONFIGURATION
+===========================================================================
+Actual .env file: NOT OPENED.
+API keys and secret values: NOT READ.
+
+===========================================================================
+9. HTML ID INVENTORY
+===========================================================================
+
+FILE: src\web\index.html
+  newTaskButton
+  recentChatsEmpty
+  recentChatsList
+  accountButton
+  sidebarAccountName
+  sidebarAccountEmail
+  profileMenu
+  profileMenuAvatar
+  profileMenuName
+  profileMenuEmail
+  profileMenuPlan
+  upgradePlanButton
+  personalizationButton
+  profileButton
+  profileSettingsButton
+  helpMenuButton
+  profileLogoutButton
+  mobileSidebarOverlay
+  mobileMenuToggle
+  lorvyaNotificationsButton
+  lorvyaProfileButton
+  status
+  chat
+  taskInput
+  uploadButton
+  plusMenu
+  plusAttachFiles
+  plusSuggestPrompt
+  composerAttachButton
+  composerToolsButton
+  sendButton
+  fileInput
+  selectedFiles
+  lorvyaToolsPanel
+  lorvyaPanelTabs
+  lorvyaCreateProjectButton
+  lorvyaAnalyzeCodeButton
+  lorvyaRunTestsButton
+  lorvyaExplainCodeButton
+  lorvyaGenerateImageButton
+  lorvyaWebSearchButton
+  lorvyaCurrentProject
+  lorvyaProjectLive
+  lorvyaProjectName
+  lorvyaProjectPath
+  lorvyaProjectFiles
+  lorvyaProjectTests
+  lorvyaProjectStatus
+  lorvyaProjectOpen
+  lorvyaProjectRun
+  lorvyaProjectResult
+  settingsPanel
+  closeSettings
+  accountName
+  accountEmail
+  loginButton
+  signupButton
+  themeSelect
+  modelSelect
+  autonomousToggle
+  autoTestsToggle
+  notificationsToggle
+  clearChatButton
+  clearDataButton
+  profileModal
+  closeProfileModal
+  profileModalAvatar
+  profileModalName
+  profileModalEmail
+  profileDetailName
+  profileDetailEmail
+  profileDetailStatus
+  profileDetailCreated
+  profileModalLogoutButton
+  accountModal
+  closeAccountModal
+  authTitle
+  authSubtitle
+  authName
+  authEmail
+  authPassword
+  emailAuthButton
+  googleAuthButton
+  githubAuthButton
+  authSwitchText
+  authSwitchButton
+  upgradePlanPanel
+  closeUpgradePlan
+
+===========================================================================
+10. GIT STATUS - READ ONLY
+===========================================================================
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/gemini.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? AI-Software-Engineer'
+?? LORVYA-CHAT-SAVE-DIAGNOSTIC.txt
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-RECOVERY-INSPECTION-20261027-195451.txt
+?? LORVYA-STEP20G-ROUTING-20261027-195530.txt
+?? LORVYA-STEP20K-CREATION-PATH-20261027-200309.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? LORVYA_AUTH_BACKEND_DEEP_AUDIT.txt
+?? LORVYA_EXTREME_FULL_AUDIT_20261122-140848.txt
+?? LORVYA_PHASE2_SETTINGS_DEEP_AUDIT_20261122-141236.txt
+?? LORVYA_PHASE3B_INSPECTION_20261122-115807.txt
+?? LORVYA_PHASE3_AUDIT_20261122-115336.txt
+?? LORVYA_PHASE4A_WORKSPACE_AUDIT_20261122-120343.txt
+?? LORVYA_STEP11B_CHAT_TRANSITION_INSPECTION.txt
+?? LORVYA_STEP11C_SOURCE_INSPECTION.txt
+?? LORVYA_STEP11F_LAYOUT.txt
+?? LORVYA_STEP2A_PREFLIGHT.ps1
+?? LORVYA_STEP2_DEEP_SOURCE_20261115-195439.txt
+?? LORVYA_STEP68F_PREVIEW_MODULE_AUDIT_20261122-120557.txt
+?? LORVYA_STEP68G_PREVIEW_PREFLIGHT_20261122-120857.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121007.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121013.txt
+?? LORVYA_STEP68I_PREVIEW_FILES_20261122-121123.txt
+?? LORVYA_UI_ERROR_AUDIT_20261117-210110.txt
+?? LORVYA_ULTRAFLASH_INSPECTION_20261115-195324.txt
+?? LORVYA_VALIDATION_20261122-141316.txt
+?? STEP23-CREATION-WORKFLOW-AUDIT-20261028-201313.txt
+?? backups/
+?? logs/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? reports/
+?? scripts/
+?? src/agent/appCreator.ts
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/auth/googleAuthRoutes.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/tools/localProjectTestRunner.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/lorvya-ui-refresh.css
+?? src/web/panel-tabs.js
+?? src/web/style.css.bak-before-right-panel-fix-20261113-062031
+?? src/web/suggestions.js
+?? step117-details.txt
+?? step68-preview-integration.ps1
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+?? vitest-full-report-249V.txt
+?? vitest.config.ts
+
+===========================================================================
+11. AUDIT SAFETY SUMMARY
+===========================================================================
+Application source files edited: NO
+Application source files deleted: NO
+Backups deleted: NO
+Actual .env opened: NO
+Git reset: NO
+Git clean: NO
+Git commit: NO
+Folders recursively inspected: src folders only
+node_modules intentionally excluded from source inventory.

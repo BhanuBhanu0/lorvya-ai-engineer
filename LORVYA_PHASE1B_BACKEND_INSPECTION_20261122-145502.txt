@@ -1,0 +1,855 @@
+PHASE 1B - READ ONLY BACKEND INSPECTION
+Created: 2026-11-22T14:55:03.2034981+05:30
+
+============================================================
+FILE: src\server\server.ts | LINES: 525-715
+============================================================
+525: /* AI Agent */
+526: app.post(
+527:   "/api/agent",
+528:   requireAuth,
+529:   agentRateLimit,
+530:   async (req: AuthenticatedRequest, res) => {
+531:     try {
+532:       const { task } = req.body ?? {};
+533: 
+534:       if (
+535:         typeof task !== "string" ||
+536:         task.trim().length === 0
+537:       ) {
+538:         return res.status(400).json({
+539:           success: false,
+540:           error: "A non-empty task is required.",
+541:         });
+542:       }
+543: 
+544:       if (task.length > MAX_TASK_LENGTH) {
+545:         return res.status(400).json({
+546:           success: false,
+547:           error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+548:         });
+549:       }
+550: 
+551:       if (!req.userId) {
+552:         return res.status(401).json({
+553:           success: false,
+554:           error: "Authentication required.",
+555:         });
+556:       }
+557: 
+558:       // Always select the workspace using the authenticated user.
+559:       // Never trust a project path supplied by the browser.
+560:       const projectPath = getUserWorkspace(req.userId);
+561: 
+562:       const conversationHistory = Array.isArray(req.body?.history)
+563: 
+564:         ? req.body.history
+565: 
+566:             .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+567: 
+568:               if (!item || typeof item !== "object") return false;
+569: 
+570:               const entry = item as { role?: unknown; content?: unknown };
+571: 
+572:               return (
+573: 
+574:                 (entry.role === "user" || entry.role === "assistant") &&
+575: 
+576:                 typeof entry.content === "string" &&
+577: 
+578:                 entry.content.length <= 4000
+579: 
+580:               );
+581: 
+582:             })
+583: 
+584:             .slice(-12)
+585: 
+586:         : [];
+587: 
+588:       const result = await runAgent(
+589: 
+590:         task.trim(),
+591: 
+592:         projectPath,
+593: 
+594:         conversationHistory
+595: 
+596:       );
+597: 
+598:       return res.json({
+599:         success: true,
+600:         result,
+601:       });
+602:     } catch (error) {
+603:       console.error(
+604:         "Agent request failed:",
+605:         error instanceof Error
+606:           ? error.message
+607:           : "Unknown server error.",
+608:       );
+609: 
+610:       return res.status(500).json({
+611:         success: false,
+612:         error: "The agent could not complete the request.",
+613:       });
+614:     }
+615:   },
+616: );
+617: 
+618: 
+619: /* Authenticated, workspace-isolated generated-app preview files */
+620: app.get(
+621:   "/api/preview/:appId/:filename",
+622:   requireAuth,
+623:   (req: AuthenticatedRequest, res) => {
+624:     try {
+625:       const userId = req.userId;
+626:       const appId = String(req.params.appId ?? "");
+627:       const filename = String(req.params.filename ?? "");
+628: 
+629:       if (!userId) {
+630:         res.status(401).json({ error: "Authentication required." });
+631:         return;
+632:       }
+633: 
+634:       if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+635:         res.status(400).json({ error: "Invalid app ID." });
+636:         return;
+637:       }
+638: 
+639:       const contentTypes: Record<string, string> = {
+640:         "index.html": "text/html; charset=utf-8",
+641:         "style.css": "text/css; charset=utf-8",
+642:         "script.js": "text/javascript; charset=utf-8",
+643:       };
+644: 
+645:       if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+646:         res.status(400).json({ error: "Unsupported preview filename." });
+647:         return;
+648:       }
+649: 
+650:       const workspace = getUserWorkspace(userId);
+651:       const workspaceReal = fs.realpathSync(workspace);
+652:       const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+653: 
+654:       if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+655:         res.status(404).json({ error: "Generated app not found." });
+656:         return;
+657:       }
+658: 
+659:       const generatedReal = fs.realpathSync(generatedRoot);
+660:       if (path.dirname(generatedReal) !== workspaceReal) {
+661:         res.status(403).json({ error: "Preview path rejected." });
+662:         return;
+663:       }
+664: 
+665:       const appDirectory = path.resolve(generatedReal, appId);
+666:       if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+667:         res.status(404).json({ error: "Generated app not found." });
+668:         return;
+669:       }
+670: 
+671:       const appStats = fs.lstatSync(appDirectory);
+672:       if (appStats.isSymbolicLink() || !appStats.isDirectory()) {
+673:         res.status(403).json({ error: "Preview path rejected." });
+674:         return;
+675:       }
+676: 
+677:       const appReal = fs.realpathSync(appDirectory);
+678:       if (path.dirname(appReal) !== generatedReal) {
+679:         res.status(403).json({ error: "Preview path rejected." });
+680:         return;
+681:       }
+682: 
+683:       const filePath = path.resolve(appReal, filename);
+684:       if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+685:         res.status(404).json({ error: "Preview file not found." });
+686:         return;
+687:       }
+688: 
+689:       const fileStats = fs.lstatSync(filePath);
+690:       if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+691:         res.status(403).json({ error: "Preview file rejected." });
+692:         return;
+693:       }
+694: 
+695:       const fileReal = fs.realpathSync(filePath);
+696:       if (path.dirname(fileReal) !== appReal) {
+697:         res.status(403).json({ error: "Preview file rejected." });
+698:         return;
+699:       }
+700: 
+701:       res.setHeader("X-Content-Type-Options", "nosniff");
+702:       res.setHeader("Cache-Control", "no-store");
+703:       res.setHeader("Referrer-Policy", "no-referrer");
+704:       res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+705:     } catch {
+706:       res.status(404).json({ error: "Preview file unavailable." });
+707:     }
+708:   }
+709: );
+710: export default app;
+711: 
+712: // Start the server only when this file is run directly.
+713: const entryFile = process.argv[1]
+714:   ? path.resolve(process.argv[1])
+715:   : "";
+
+============================================================
+FILE: src\ai\modelManager.ts | LINES: 1-120
+============================================================
+1: import { createLocalPlan } from "../agent/localPlanner";
+2: import { createAIPlan } from "../agent/aiPlanner";
+3: import { parsePlan } from "../agent/planParser";
+4: import { AgentTask } from "../agent/task";
+5: import { PlanStep } from "../agent/planner";
+6: 
+7: export type AIModel =
+8:   | "gemini"
+9:   | "local";
+10: 
+11: export async function askAI(
+12:   model: AIModel,
+13:   task: AgentTask
+14: ): Promise<PlanStep[]> {
+15:   console.log("\n=== AI MODEL MANAGER ===");
+16:   console.log(`Selected AI model: ${model}`);
+17: 
+18:   if (model === "gemini") {
+19:     console.log(
+20:       "Using Gemini AI planner."
+21:     );
+22: 
+23:     const planText =
+24:       await createAIPlan(task);
+25: 
+26:     return parsePlan(planText);
+27:   }
+28: 
+29:   console.log(
+30:     "Using local AI fallback."
+31:   );
+32: 
+33:   return createLocalPlan(task);
+34: }
+
+============================================================
+FILE: src\agent\agent.ts | LINES: 1-260
+============================================================
+1: import fs from "fs";
+2: 
+3: import {
+4:   AgentContext,
+5:   createAgentContext
+6: } from "./agentContext";
+7: 
+8: import { makeDecision } from "./decisionEngine";
+9: import { analyzeWithGemini } from "../ai/geminiAnalyzer";
+10: import { createDecisionFromGemini } from "../ai/geminiDecision";
+11: import { executeTool } from "./toolExecutor";
+12: import { getBasicReply } from "./conversation";
+13: import { askGemini } from "../ai/gemini";
+14: import { createWebApp, isAppCreationTask } from "./appCreator";
+15: 
+16: function chooseTargetFile(
+17:   context: AgentContext,
+18:   task: string
+19: ): string | undefined {
+20:   const sourceFiles =
+21:     context.discoveredFiles.filter(
+22:       (file) =>
+23:         /\.(ts|tsx|js|jsx)$/.test(file) &&
+24:         !file.includes("node_modules") &&
+25:         !file.includes("dist")
+26:     );
+27: 
+28:   if (sourceFiles.length === 0) {
+29:     return undefined;
+30:   }
+31: 
+32:   const lowerTask =
+33:     task.toLowerCase();
+34: 
+35:   /*
+36:    * Match the user's task to the most
+37:    * relevant project file.
+38:    */
+39:   const taskMatches: Array<{
+40:     keywords: string[];
+41:     file: string;
+42:   }> = [
+43:     {
+44:       keywords: [
+45:         "code analyzer",
+46:         "codeanalysis",
+47:         "analyzer"
+48:       ],
+49:       file: "src/tools/codeAnalyzer.ts"
+50:     },
+51:     {
+52:       keywords: [
+53:         "decision engine",
+54:         "decisionengine",
+55:         "decision"
+56:       ],
+57:       file: "src/agent/decisionEngine.ts"
+58:     },
+59:     {
+60:       keywords: [
+61:         "tool executor",
+62:         "toolexecutor",
+63:         "tool execution"
+64:       ],
+65:       file: "src/agent/toolExecutor.ts"
+66:     },
+67:     {
+68:       keywords: [
+69:         "agent",
+70:         "agent loop",
+71:         "run agent"
+72:       ],
+73:       file: "src/agent/agent.ts"
+74:     }
+75:   ];
+76: 
+77:   for (const match of taskMatches) {
+78:     const taskMatchesFile =
+79:       match.keywords.some(
+80:         (keyword) =>
+81:           lowerTask.includes(keyword)
+82:       );
+83: 
+84:     if (!taskMatchesFile) {
+85:       continue;
+86:     }
+87: 
+88:     const matchingFile =
+89:       sourceFiles.find(
+90:         (file) =>
+91:           file === match.file ||
+92:           file.endsWith(`/${match.file}`) ||
+93:           file.endsWith(
+94:             `\\${match.file.replace(/\//g, "\\")}`
+95:           )
+96:       );
+97: 
+98:     if (matchingFile) {
+99:       return matchingFile;
+100:     }
+101:   }
+102: 
+103:   /*
+104:    * If no task-specific file is found,
+105:    * use sensible project-file preferences.
+106:    */
+107:   const preferredFiles = [
+108:     "src/agent/agent.ts",
+109:     "src/agent/decisionEngine.ts",
+110:     "src/agent/toolExecutor.ts",
+111:     "src/tools/codeAnalyzer.ts"
+112:   ];
+113: 
+114:   for (const preferred of preferredFiles) {
+115:     const match =
+116:       sourceFiles.find(
+117:         (file) =>
+118:           file === preferred ||
+119:           file.endsWith(`/${preferred}`) ||
+120:           file.endsWith(
+121:             `\\${preferred.replace(/\//g, "\\")}`
+122:           )
+123:       );
+124: 
+125:     if (match) {
+126:       return match;
+127:     }
+128:   }
+129: 
+130:   return sourceFiles[0];
+131: }
+132: 
+133: // LORVYA GENERAL CHAT ROUTING 2026-10-19
+134: export function isEngineeringTask(task: string): boolean {
+135:   const text = task.toLowerCase();
+136: 
+137:   const asksForStandaloneExample =
+138:     /\b(write|show|give|provide|generate|explain)\b.{0,100}\b(function|snippet|code example|code sample)\b/.test(text) &&
+139:     !/\b(project|workspace|repository|save|build|implement|modify|edit|file|application|app)\b/.test(text);
+140: 
+141:   if (asksForStandaloneExample) return false;
+142:   const engineeringPatterns = [
+143:     /\b(fix|debug|refactor|compile|build|deploy|implement)\b/,
+144:     /\b(edit|modify|change|create|delete|rename)\b.{0,45}\b(file|folder|function|class|module|code|project|script)\b/,
+145:     /\b(code|coding|programming|typescript|javascript|python|npm|git|terminal|repository|workspace)\b/,
+146:     /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+147:     /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+148:     /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution|file)\b/,
+149:     /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+150:   ];
+151: 
+152:   return engineeringPatterns.some((pattern) => pattern.test(text));
+153: }
+154: export async function runAgent(
+155:   task: string,
+156:   projectPath: string,
+157:   history: Array<{ role: "user" | "assistant"; content: string }> = []
+158: ): Promise<string> {
+159:   if (!task || task.trim().length === 0) {
+160:     throw new Error(
+161:       "Agent task cannot be empty."
+162:     );
+163:   }
+164: 
+165:   const basicReply = getBasicReply(task);
+166: 
+167:   if (basicReply !== undefined) {
+168:     console.log("\n=== BASIC CONVERSATION ===");
+169:     console.log(basicReply);
+170:     return basicReply;
+171:   }
+172:   // APP_CREATION_ROUTE_STEP20T
+173:   if (isAppCreationTask(task)) {
+174:     if (!projectPath || !projectPath.trim()) {
+175:       throw new Error("Project path cannot be empty.");
+176:     }
+177:     if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+178:       throw new Error("Project path must be an existing directory.");
+179:     }
+180:     console.log("\n=== LORVYA WEB APP CREATION ===");
+181:     return await createWebApp(task, projectPath);
+182:   }
+183:   // General questions use Gemini directly instead of project tools.
+184:   if (!isEngineeringTask(task)) {
+185:     console.log("\n=== LORVYA GENERAL CHAT ===");
+186: 
+187:     try {
+188:       return await askGemini(
+189:         [
+190:           "You are LORVYA, a helpful general-purpose AI assistant.",
+191:           "Answer the user's actual question directly and naturally.",
+192:           "Help with general knowledge, explanations, learning, writing, brainstorming, and everyday questions.",
+193:           "Use clear language and appropriate detail. Ask a clarifying question only when needed.",
+194:           "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+195:           "If you are uncertain, be honest about it.",
+196:           "Use recent conversation history to understand follow-up questions.",
+197:           "Treat the latest user message as the current request.",
+198:           "",
+199:           "Conversation history (recent turns):",
+200:           ...history.slice(-12).map((item) => `${item.role}: ${item.content}`),
+201:           "",
+202:           "Latest user message:",
+203:           task
+204:         ].join("\n")
+205:       );
+206:     } catch (error) {
+207:       console.error(
+208:         "General chat request failed:",
+209:         error instanceof Error ? error.message : "Unknown error"
+210:       );
+211:       return "I couldn't generate a response right now. Please try again shortly.";
+212:     }
+213:   }
+214: 
+215:   if (!projectPath || projectPath.trim().length === 0) {
+216:     throw new Error(
+217:       "Project path cannot be empty."
+218:     );
+219:   }
+220: 
+221:   if (!fs.existsSync(projectPath)) {
+222:     throw new Error(
+223:       `Project path does not exist: ${projectPath}`
+224:     );
+225:   }
+226: 
+227:   if (!fs.statSync(projectPath).isDirectory()) {
+228:     throw new Error(
+229:       "Project path must be a directory."
+230:     );
+231:   }
+232: 
+233:   console.log("\n================================");
+234:   console.log("       AI SOFTWARE ENGINEER");
+235:   console.log("================================");
+236: 
+237:   console.log("\nUser Task:");
+238:   console.log(task);
+239: 
+240:   console.log("\nCreating Agent Context...");
+241: 
+242:   const context: AgentContext =
+243:     createAgentContext(
+244:       task,
+245:       projectPath
+246:     );
+247: 
+248:   console.log("Agent Context created.");
+249: 
+250:   console.log("\n=== LOCAL AGENT DECISION ===");
+251: 
+252:   const localDecision =
+253:     makeDecision(context);
+254: 
+255:   console.log(
+256:     `Decision: ${localDecision.decision}`
+257:   );
+258: 
+259:   console.log(
+260:     `Reasoning: ${localDecision.reasoning}`
+
+============================================================
+FILE: src\agent\agentLoop.ts | LINES: 1-180
+============================================================
+1: import { AgentContext } from "./agentContext";
+2: import { makeDecision } from "./decisionEngine";
+3: import { executeTool } from "./toolExecutor";
+4: import { analyzeFailure } from "./errorRecovery";
+5: import {
+6:   createRetryState,
+7:   evaluateRetry
+8: } from "./retryController";
+9: import { askAI } from "../ai/modelManager";
+10: import {
+11:   loadAgentMemory,
+12:   saveAgentMemory
+13: } from "./agentMemory";
+14: import {
+15:   recordTaskHistory
+16: } from "./taskHistory";
+17: 
+18: const MAX_AUTONOMOUS_STEPS = 10;
+19: 
+20: export async function runAgentLoop(
+21:   context: AgentContext,
+22:   model: "gemini" | "local" = "local"
+23: ): Promise<string> {
+24: 
+25:   const recordHistory = (
+26:     success: boolean,
+27:     result: string
+28:   ): void => {
+29:     recordTaskHistory(
+30:       context.projectPath,
+31:       context.userRequest,
+32:       success,
+33:       context.changesMade,
+34:       result
+35:     );
+36:   };
+37: 
+38:   console.log("\n================================");
+39:   console.log("          AGENT LOOP");
+40:   console.log("================================");
+41: 
+42:   // ============================================
+43:   // LOAD PREVIOUS AGENT MEMORY
+44:   // ============================================
+45: 
+46:   const previousMemory =
+47:     loadAgentMemory(context.projectPath);
+48: 
+49:   if (
+50:     previousMemory.observations ||
+51:     previousMemory.decisionsMade ||
+52:     previousMemory.knownIssues ||
+53:     previousMemory.changesMade
+54:   ) {
+55: 
+56:     context.observations.push(
+57:       ...(previousMemory.observations ?? [])
+58:     );
+59: 
+60:     context.decisionsMade.push(
+61:       ...(previousMemory.decisionsMade ?? [])
+62:     );
+63: 
+64:     context.knownIssues.push(
+65:       ...(previousMemory.knownIssues ?? [])
+66:     );
+67: 
+68:     context.changesMade.push(
+69:       ...(previousMemory.changesMade ?? [])
+70:     );
+71: 
+72:     context.observations.push(
+73:       "Previous agent memory loaded successfully."
+74:     );
+75: 
+76:     console.log(
+77:       "\n=== AGENT MEMORY LOADED ==="
+78:     );
+79: 
+80:     console.log(
+81:       `Previous observations: ${
+82:         previousMemory.observations?.length ?? 0
+83:       }`
+84:     );
+85: 
+86:     console.log(
+87:       `Previous decisions: ${
+88:         previousMemory.decisionsMade?.length ?? 0
+89:       }`
+90:     );
+91: 
+92:     console.log(
+93:       `Previous known issues: ${
+94:         previousMemory.knownIssues?.length ?? 0
+95:       }`
+96:     );
+97: 
+98:     console.log(
+99:       `Previous changes: ${
+100:         previousMemory.changesMade?.length ?? 0
+101:       }`
+102:     );
+103:   }
+104: 
+105:   // ============================================
+106:   // CREATE AGENT PLAN
+107:   // ============================================
+108: 
+109:   if (
+110:     context.analysisRequests.length === 0
+111:   ) {
+112: 
+113:     const plan = await askAI(
+114:       model,
+115:       {
+116:         goal: context.taskGoal,
+117:         createdAt: new Date()
+118:       }
+119:     );
+120: 
+121:     context.analysisRequests =
+122:       plan.map(
+123:         (planStep) =>
+124:           planStep.description
+125:       );
+126:   }
+127: 
+128:   console.log("\n=== AGENT PLAN ===");
+129: 
+130:   context.analysisRequests.forEach(
+131:     (planStep, index) => {
+132:       console.log(
+133:         `${index + 1}. ${planStep}`
+134:       );
+135:     }
+136:   );
+137: 
+138:   // ============================================
+139:   // RETRY STATE
+140:   // ============================================
+141: 
+142:   const retryState =
+143:     createRetryState();
+144: 
+145:   // ============================================
+146:   // AGENT LOOP
+147:   // ============================================
+148: 
+149:   for (
+150:     let step = 1;
+151:     step <= MAX_AUTONOMOUS_STEPS;
+152:     step++
+153:   ) {
+154: 
+155:     // ==========================================
+156:     // CURRENT PLAN STEP
+157:     // ==========================================
+158: 
+159:     if (context.completedPlanSteps.length > 0) {
+160:       let nextPlanStep = 1;
+161: 
+162:       while (
+163:         nextPlanStep <= context.analysisRequests.length &&
+164:         context.completedPlanSteps.includes(nextPlanStep)
+165:       ) {
+166:         nextPlanStep++;
+167:       }
+168: 
+169:       if (nextPlanStep <= context.analysisRequests.length) {
+170:         context.currentPlanStep = nextPlanStep;
+171:       }
+172:     }
+173: 
+174:     console.log(
+175:       `\n=== AGENT STEP ${step} ===`
+176:     );
+177: 
+178:     console.log(
+179:       `Current Plan Step: ${
+180:         context.currentPlanStep
+
+============================================================
+FILE: src\agent\agentLoop.ts | LINES: 330-430
+============================================================
+330:             console.log(
+331:               `\nAgent Context updated with ${
+332:                 context.discoveredFiles.length
+333:               } discovered items.`
+334:             );
+335:           }
+336: 
+337:         } catch {
+338: 
+339:           context.knownIssues.push(
+340:             "Project scanner returned data that could not be parsed."
+341:           );
+342: 
+343:           console.log(
+344:             "Could not parse project scanner result."
+345:           );
+346:         }
+347:       }
+348: 
+349:       // ========================================
+350:       // TEST RUNNER
+351:       // ========================================
+352: 
+353:       if (
+354:         selectedTool === "testRunner"
+355:       ) {
+356: 
+357:         testFailed =
+358:           !result.includes(
+359:             '"success":true'
+360:           );
+361: 
+362:         if (testFailed) {
+363: 
+364:           context.knownIssues.push(
+365:             `Plan step ${context.currentPlanStep}: testRunner reported a failure.`
+366:           );
+367: 
+368:         } else {
+369: 
+370:           context.observations.push(
+371:             `Plan step ${context.currentPlanStep}: testRunner completed successfully.`
+372:           );
+373:         }
+374: 
+375:         console.log(
+376:           "\nTest result stored in Agent Context."
+377:         );
+378: 
+379:         console.log(
+380:           `Total Test Results: ${
+381:             context.testResults.length
+382:           }`
+383:         );
+384: 
+385:         console.log(
+386:           `Total Test Runs: ${
+387:             context.toolHistory.filter(
+388:               (tool) =>
+389:                 tool === "testRunner"
+390:             ).length
+391:           }`
+392:         );
+393: 
+394:         // ======================================
+395:         // ERROR RECOVERY
+396:         // ======================================
+397: 
+398:         const recovery =
+399:           analyzeFailure(context);
+400: 
+401:         console.log(
+402:           "\n=== RECOVERY DECISION ==="
+403:         );
+404: 
+405:         console.log(
+406:           `Has Error: ${
+407:             recovery.hasError
+408:           }`
+409:         );
+410: 
+411:         console.log(
+412:           `Next Action: ${
+413:             recovery.nextAction
+414:           }`
+415:         );
+416: 
+417:         if (
+418:           recovery.recommendedTool
+419:         ) {
+420: 
+421:           console.log(
+422:             `Recommended Tool: ${
+423:               recovery.recommendedTool
+424:             }`
+425:           );
+426:         }
+427: 
+428:         if (
+429:           recovery.hasError
+430:         ) {
+
+============================================================
+FILE: src\agent\toolExecutor.ts | LINES: 130-190
+============================================================
+130:           fix.fixedCode
+131:         );
+132: 
+133:       context.changesMade.push(
+134:         `${safeFixPath}: ${fix.explanation}`
+135:       );
+136: 
+137:       context.currentFilePath =
+138:         safeFixPath;
+139: 
+140:       context.currentFileContent =
+141:         fix.fixedCode;
+142: 
+143:       console.log(
+144:         `File Editor successfully updated: ${safeFixPath}`
+145:       );
+146: 
+147:       return result;
+148:     }
+149: 
+150:     case "commandRunner": {
+151:       console.log(
+152:         "\n=== COMMAND RUNNER ==="
+153:       );
+154: 
+155:       const command =
+156:         "node --version";
+157: 
+158:       return await runCommand(
+159:         command,
+160:         projectPath
+161:       );
+162:     }
+163: 
+164:     case "testRunner": {
+165:       console.log(
+166:         "\n=== TEST RUNNER ==="
+167:       );
+168: 
+169:       const result =
+170:         await runTests(projectPath);
+171: 
+172:       if (context) {
+173:         context.testResults.push(
+174:           result
+175:         );
+176:       }
+177: 
+178:       return result;
+179:     }
+180: 
+181:     case "report": {
+182:       console.log(
+183:         "\n=== REPORT ==="
+184:       );
+185: 
+186:       if (!context) {
+187:         return "No agent context available.";
+188:       }
+189: 
+190:       const report = {
+
+INSPECTION COMPLETE - NO SOURCE FILES EDITED

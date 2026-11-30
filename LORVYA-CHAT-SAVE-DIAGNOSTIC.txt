@@ -1,0 +1,363 @@
+ LORVYA AI - CHAT PERSISTENCE DIAGNOSTIC
+
+===== SAVE FUNCTION =====
+async function saveCurrentConversation() {
+    const auth = getStoredAuth();
+    if (!auth?.token) return;
+
+    const messages = Array.isArray(window.lorvyaFullConversationMessages)
+        ? window.lorvyaFullConversationMessages
+        : [];
+
+    if (!messages.length) return;
+
+    const payload = {
+        messages: messages.map((message) => ({
+            role: message.role,
+            content: message.content
+        }))
+    };
+
+    if (window.lorvyaCurrentConversationId) {
+        payload.id = window.lorvyaCurrentConversationId;
+    }
+
+    try {
+        const response = await fetch("/api/conversations", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.token}`
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.conversation?.id) {
+            throw new Error(data.error || "Conversation could not be saved.");
+        }
+
+        window.lorvyaCurrentConversationId = data.conversation.id;
+        await loadRecentConversations();
+    } catch (error) {
+        console.error("Conversation save failed:", error);
+    }
+}
+/* END STEP 226 */
+/* =========================================================
+   SEND TASK TO BACKEND
+   ========================================================= */
+
+window.lorvyaConversationHistory = window.lorvyaConversationHistory || [];
+window.lorvyaFullConversationMessages = window.lorvyaFullConversationMessages || [];
+
+/* LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+function formatAgentResult(result) {
+    let value = result;
+
+    if (typeof value === "string") {
+        const trimmed = value.trim();
+
+        if (!trimmed) return "The agent returned an empty response.";
+
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed && typeof parsed === "object") {
+                    return formatAgentResult(parsed);
+                }
+            } catch {
+                // Ordinary text that resembles JSON should remain readable.
+            }
+        }
+
+        return value;
+    }
+
+    if (!value || typeof value !== "object") {
+
+
+===== CONVERSATION LOAD AND RESTORE =====
+
+/* STEP 224 - Initial Recent Chats refresh */
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadRecentConversations, { once: true });
+} else {
+    loadRecentConversations();
+}
+/* END STEP 224 */
+/* STEP 221 - Recent Chats loader */
+window.lorvyaCurrentConversationId = window.lorvyaCurrentConversationId || null;
+
+async function loadRecentConversations() {
+    const list = document.getElementById("recentChatsList");
+    const empty = document.getElementById("recentChatsEmpty");
+    const auth = getStoredAuth();
+
+    if (!list || !empty) return;
+
+    list.replaceChildren();
+
+    if (!auth?.token) {
+        empty.textContent = "Log in to see your saved conversations.";
+        empty.hidden = false;
+        return;
+    }
+
+    empty.textContent = "Loading conversations...";
+    empty.hidden = false;
+
+    try {
+        const response = await fetch("/api/conversations", {
+            headers: { Authorization: `Bearer ${auth.token}` }
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("authUser");
+                window.lorvyaCurrentConversationId = null;
+                window.lorvyaConversationHistory = [];
+                window.lorvyaFullConversationMessages = [];
+                empty.textContent = "Your session has expired. Please log in again.";
+                empty.hidden = false;
+                document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+                    item.classList.remove("active");
+                    item.removeAttribute("aria-current");
+                });
+                updateAccountUI();
+                updateProfileMenu();
+                updateProfileModal();
+                return;
+            }
+            throw new Error("Could not load saved conversations.");
+        }
+
+        const data = await response.json();
+        const conversations = Array.isArray(data.conversations)
+            ? data.conversations
+            : Array.isArray(data)
+                ? data
+                : [];
+
+        list.replaceChildren();
+
+        if (!conversations.length) {
+            empty.textContent = "No saved conversations yet.";
+            empty.hidden = false;
+            return;
+        }
+
+        empty.hidden = true;
+
+        conversations.forEach((conversation) => {
+            if (!conversation || typeof conversation.id !== "string") return;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "sidebar-recent-item";
+            button.dataset.conversationId = conversation.id;
+            const active = conversation.id === window.lorvyaCurrentConversationId;
+            button.classList.toggle("active", active);
+            if (active) button.setAttribute("aria-current", "page");
+            button.textContent =
+                typeof conversation.title === "string" && conversation.title.trim()
+                    ? conversation.title
+                    : "Untitled conversation";
+            button.addEventListener("click", () => {
+                if (typeof window.lorvyaOpenConversation !== "function") {
+                    window.alert("Diagnostic: Conversation-opening function is unavailable.");
+                    return;
+                }
+                if (!getStoredAuth()?.token) {
+                    window.alert("Diagnostic: Authentication token is unavailable. Please log in again.");
+                    return;
+                }
+                window.lorvyaOpenConversation(conversation.id);
+            });
+            list.appendChild(button);
+        });
+
+        if (!list.children.length) {
+            empty.textContent = "No saved conversations yet.";
+            empty.hidden = false;
+        }
+    } catch (error) {
+        console.error("Recent Chats loading failed:", error);
+        empty.textContent = "Could not load conversations. Try again later.";
+        empty.hidden = false;
+    }
+}
+/* END STEP 221 */
+/* STEP 222 - Open a saved conversation */
+window.lorvyaOpenConversation = async function (conversationId) {
+    const auth = getStoredAuth();
+
+    if (!auth?.token || typeof conversationId !== "string" || !conversationId) {
+        return;
+    }
+
+    const chatPanel = document.getElementById("chat");
+    if (!chatPanel) return;
+
+    try {
+        const response = await fetch(
+            `/api/conversations/${encodeURIComponent(conversationId)}`,
+            { headers: { Authorization: `Bearer ${auth.token}` } }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                response.status === 404
+                    ? "This conversation was not found."
+                    : "Could not open this conversation."
+            );
+        }
+
+        const data = await response.json();
+        const conversation = data.conversation || data;
+
+        if (!Array.isArray(conversation.messages)) {
+            throw new Error("The conversation data is invalid.");
+        }
+
+        const messages = conversation.messages.filter((message) =>
+            message &&
+            (message.role === "user" || message.role === "assistant") &&
+            typeof message.content === "string"
+        );
+
+        chatPanel.replaceChildren();
+
+        messages.forEach((message) => {
+            addMessage(
+                message.content,
+                message.role === "user" ? "user" : "agent"
+            );
+        });
+
+        window.lorvyaCurrentConversationId = conversation.id || conversationId;
+        document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+            const active = item.dataset.conversationId === window.lorvyaCurrentConversationId;
+            item.classList.toggle("active", active);
+            if (active) item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
+        });
+        window.lorvyaFullConversationMessages = messages.map((message) => ({
+            role: message.role,
+            content: message.content
+        }));
+        const restoredText = messages.map(message => message.content).join("\n");
+        const restoredMatch = restoredText.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+        window.lorvyaLatestGeneratedAppId = restoredMatch ? restoredMatch[1] : null;
+        window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+            detail: { appId: window.lorvyaLatestGeneratedAppId }
+        }));
+
+        window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+            role: message.role,
+            content: message.content
+        }));
+
+
+===== BACKEND CONVERSATION ROUTES =====
+
+  src\server\server.ts:17:import { uploadHandler } from "./uploadHandler";
+  src\server\server.ts:18:import {
+  src\server\server.ts:19:  listConversations,
+  src\server\server.ts:20:  getConversation,
+> src\server\server.ts:21:  saveConversation,
+  src\server\server.ts:22:  deleteConversation,
+  src\server\server.ts:23:  type ConversationMessage,
+  src\server\server.ts:24:} from "./conversationStore";
+  src\server\server.ts:25:
+  src\server\server.ts:26:const app = express();
+  src\server\server.ts:27:
+  src\server\server.ts:28:const MAX_TASK_LENGTH = 10_000;
+  src\server\server.ts:29:
+  src\server\server.ts:30:app.disable("x-powered-by");
+  src\server\server.ts:31:
+  src\server\server.ts:341:  },
+  src\server\server.ts:342:});
+  src\server\server.ts:343:
+  src\server\server.ts:344:/* Authenticated conversation history */
+> src\server\server.ts:345:app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  src\server\server.ts:346:  try {
+  src\server\server.ts:347:    if (!req.userId) {
+  src\server\server.ts:348:      return res.status(401).json({ success: false, error: "Authentication required." });
+  src\server\server.ts:349:    }
+  src\server\server.ts:350:
+  src\server\server.ts:351:    const conversations = listConversations(req.userId).map(
+  src\server\server.ts:352:      ({ id, title, createdAt, updatedAt, messages }) => ({
+  src\server\server.ts:353:        id, title, createdAt, updatedAt, messageCount: messages.length,
+  src\server\server.ts:354:      })
+  src\server\server.ts:355:    );
+  src\server\server.ts:359:    return res.status(500).json({ success: false, error: "Could not load conversations." });
+  src\server\server.ts:360:  }
+  src\server\server.ts:361:});
+  src\server\server.ts:362:
+> src\server\server.ts:363:app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  src\server\server.ts:364:  try {
+  src\server\server.ts:365:    if (!req.userId) {
+  src\server\server.ts:366:      return res.status(401).json({ success: false, error: "Authentication required." });
+  src\server\server.ts:367:    }
+  src\server\server.ts:368:    const conversationId = req.params.id;
+  src\server\server.ts:369:    if (typeof conversationId !== "string") {
+  src\server\server.ts:370:      return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+  src\server\server.ts:371:    }
+  src\server\server.ts:372:
+  src\server\server.ts:373:    const conversation = getConversation(req.userId, conversationId);
+  src\server\server.ts:382:    return res.status(500).json({ success: false, error: "Could not load conversation." });
+  src\server\server.ts:383:  }
+  src\server\server.ts:384:});
+  src\server\server.ts:385:
+> src\server\server.ts:386:app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  src\server\server.ts:387:  try {
+  src\server\server.ts:388:    if (!req.userId) {
+  src\server\server.ts:389:      return res.status(401).json({ success: false, error: "Authentication required." });
+  src\server\server.ts:390:    }
+  src\server\server.ts:391:
+  src\server\server.ts:392:    const body = req.body ?? {};
+  src\server\server.ts:393:    if (
+  src\server\server.ts:394:      !Array.isArray(body.messages) ||
+  src\server\server.ts:395:      body.messages.length > 200 ||
+  src\server\server.ts:396:      body.messages.some((item: unknown) => {
+  src\server\server.ts:420:      content: item.content,
+  src\server\server.ts:421:      createdAt: item.createdAt ?? new Date().toISOString(),
+  src\server\server.ts:422:    }));
+  src\server\server.ts:423:
+> src\server\server.ts:424:    const conversation = saveConversation(req.userId, {
+  src\server\server.ts:425:      id: body.id,
+  src\server\server.ts:426:      title: body.title,
+  src\server\server.ts:427:      messages,
+  src\server\server.ts:428:    });
+  src\server\server.ts:429:
+  src\server\server.ts:430:    const { id, title, createdAt, updatedAt } = conversation;
+  src\server\server.ts:431:    return res.status(body.id ? 200 : 201).json({
+  src\server\server.ts:432:      success: true,
+  src\server\server.ts:433:      conversation: { id, title, createdAt, updatedAt, messages: conversation.messages },
+  src\server\server.ts:434:    });
+  src\server\server.ts:443:    return res.status(500).json({ success: false, error: "Could not save conversation." });
+  src\server\server.ts:444:  }
+  src\server\server.ts:445:});
+  src\server\server.ts:446:
+> src\server\server.ts:447:app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  src\server\server.ts:448:  try {
+  src\server\server.ts:449:    if (!req.userId) {
+  src\server\server.ts:450:      return res.status(401).json({ success: false, error: "Authentication required." });
+  src\server\server.ts:451:    }
+  src\server\server.ts:452:    const conversationId = req.params.id;
+  src\server\server.ts:453:    if (typeof conversationId !== "string") {
+  src\server\server.ts:454:      return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+  src\server\server.ts:455:    }
+  src\server\server.ts:456:
+  src\server\server.ts:457:    const deleted = deleteConversation(req.userId, conversationId);
+
+
+
+
+===== STORAGE FILES =====
+F:\Chrome\files\AI-Software-Engineer\src\agent\conversation.ts
+F:\Chrome\files\AI-Software-Engineer\src\server\conversationStore.ts
+

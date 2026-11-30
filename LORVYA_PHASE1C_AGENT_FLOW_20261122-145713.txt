@@ -1,0 +1,701 @@
+PHASE 1C - READ ONLY AGENT FLOW INSPECTION
+
+========================================
+FILE: src\agent\agent.ts
+========================================
+250:   console.log("\n=== LOCAL AGENT DECISION ===");
+251: 
+252:   const localDecision =
+253:     makeDecision(context);
+254: 
+255:   console.log(
+256:     `Decision: ${localDecision.decision}`
+257:   );
+258: 
+259:   console.log(
+260:     `Reasoning: ${localDecision.reasoning}`
+261:   );
+262: 
+263:   console.log(
+264:     `Next Action: ${localDecision.nextAction}`
+265:   );
+266: 
+267:   console.log(
+268:     `Tool: ${localDecision.tool}`
+269:   );
+270: 
+271:   /*
+272:    * Store local decision in agent memory.
+273:    */
+274:   context.decisionsMade.push(
+275:     `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+276:   );
+277: 
+278:   context.observations.push(
+279:     `Local agent selected ${localDecision.tool} for the initial task analysis.`
+280:   );
+281: 
+282:   /*
+283:    * Initial project scan.
+284:    */
+285:   if (
+286:     localDecision.tool ===
+287:     "projectScanner"
+288:   ) {
+289:     console.log(
+290:       "\n=== INITIAL PROJECT SCAN ==="
+291:     );
+292: 
+293:     try {
+294:       const scanResult =
+295:         await executeTool(
+296:           "projectScanner",
+297:           projectPath,
+298:           undefined,
+299:           context
+300:         );
+301: 
+302:       console.log(
+303:         "\n=== PROJECT SCAN RESULT ==="
+304:       );
+305: 
+306:       console.log(scanResult);
+307: 
+308:       try {
+309:         const discoveredFiles =
+310:           JSON.parse(scanResult);
+311: 
+312:         if (
+313:           Array.isArray(
+314:             discoveredFiles
+315:           )
+316:         ) {
+317:           context.discoveredFiles =
+318:             discoveredFiles
+319:               .map(
+320:                 (item: {
+321:                   path?: string;
+322:                 }) =>
+323:                   item.path || ""
+324:               )
+325:               .filter(Boolean);
+326: 
+327:           context.observations.push(
+328:             `Project scanner discovered ${context.discoveredFiles.length} files and directories.`
+329:           );
+330:         }
+331:       } catch {
+332:         console.log(
+333:           "Could not parse project scan result."
+334:         );
+335: 
+336:         context.knownIssues.push(
+337:           "Project scanner result could not be parsed."
+338:         );
+339:       }
+340: 
+341:       context.toolHistory.push(
+342:         "projectScanner"
+343:       );
+344: 
+345:       context.selectedTools.push(
+346:         "projectScanner"
+347:       );
+348: 
+349:       console.log(
+350:         `Discovered files stored: ${context.discoveredFiles.length}`
+351:       );
+352: 
+353:       console.log(
+354:         `Tool history entries: ${context.toolHistory.length}`
+355:       );
+356:     } catch (error) {
+357:       console.log(
+358:         "\nInitial project scan failed."
+359:       );
+360: 
+361:       if (error instanceof Error) {
+362:         console.log(error.message);
+363: 
+364:         context.knownIssues.push(
+365:           `Initial project scan failed: ${error.message}`
+366:         );
+367: 
+368:         context.observations.push(
+369:           "Initial project scan failed before file discovery completed."
+370:         );
+371:       } else {
+372:         context.knownIssues.push(
+373:           "Initial project scan failed with an unknown error."
+374:         );
+375:       }
+376:     }
+377:   }
+378: 
+379:   console.log(
+380:     "\n=== GEMINI PROJECT ANALYSIS ==="
+381:   );
+382: 
+383:   let geminiAnalysis = "";
+384: 
+385:   try {
+386:     const contextText =
+387:       JSON.stringify(
+388:         context,
+389:         null,
+390:         2
+391:       );
+392: 
+393:     geminiAnalysis =
+394:       await analyzeWithGemini(
+395:         contextText
+396:       );
+397: 
+398:     context.observations.push(
+399:       "Gemini project analysis completed successfully."
+400:     );
+401:   } catch (error) {
+402:     console.log(
+403:       "\nGemini analysis was unavailable."
+404:     );
+405: 
+406:     if (error instanceof Error) {
+407:       console.log(error.message);
+408: 
+409:       context.knownIssues.push(
+410:         `Gemini analysis unavailable: ${error.message}`
+411:       );
+412:     } else {
+413:       context.knownIssues.push(
+414:         "Gemini analysis was unavailable due to an unknown error."
+415:       );
+416:     }
+417: 
+418:     context.observations.push(
+419:       "Agent continued using the local fallback after Gemini analysis failed."
+420:     );
+421:   }
+422: 
+423:   console.log(
+424:     "\n=== FINAL AI DECISION ==="
+425:   );
+426: 
+427:   const finalDecision =
+428:     createDecisionFromGemini(
+429:       context,
+430:       geminiAnalysis ||
+431:         "Gemini analysis was unavailable for this run."
+432:     );
+433: 
+434:   console.log(
+435:     `Decision: ${finalDecision.decision}`
+436:   );
+437: 
+438:   console.log(
+439:     `Reasoning: ${finalDecision.reasoning}`
+440:   );
+441: 
+442:   console.log(
+443:     `Next Action: ${finalDecision.nextAction}`
+444:   );
+445: 
+446:   console.log(
+447:     `Tool: ${finalDecision.tool}`
+448:   );
+449: 
+450:   /*
+451:    * Store final decision in agent memory.
+452:    */
+453:   context.decisionsMade.push(
+454:     `Final decision: ${finalDecision.decision} -> ${finalDecision.tool}`
+455:   );
+456: 
+457:   context.observations.push(
+458:     `Final decision selected ${finalDecision.tool} as the next tool.`
+459:   );
+460: 
+461:   /*
+462:    * Return discovered files directly
+463:    * when the user asks for the project files.
+464:    */
+465:   const lowerTask =
+466:     task.toLowerCase();
+467: 
+468:   if (
+469:     context.discoveredFiles.length > 0 &&
+470:     (
+471:       lowerTask.includes("what files") ||
+472:       lowerTask.includes("files are in") ||
+473:       lowerTask.includes("project files")
+474:     )
+475:   ) {
+476:     console.log(
+477:       "\n=== AGENT ANSWER ==="
+478:     );
+479: 
+480:     const result =
+481:       JSON.stringify(
+482:         context.discoveredFiles,
+483:         null,
+484:         2
+485:       );
+486: 
+487:     console.log(result);
+488: 
+489:     context.observations.push(
+490:       "Returned the discovered project files directly to the user."
+491:     );
+492: 
+493:     console.log(
+494:       "\n=== AGENT LOOP COMPLETE ==="
+495:     );
+496: 
+497:     return result;
+498:   }
+499: 
+500:   console.log(
+501:     "\n=== TOOL EXECUTION ==="
+502:   );
+503: 
+504:   let toolResult = "";
+505: 
+506:   try {
+507:     /*
+508:      * Select the target source file
+509:      * according to the user's task.
+510:      */
+511:     const targetFile =
+512:       chooseTargetFile(
+513:         context,
+514:         task
+515:       );
+516: 
+517:     if (targetFile) {
+518:       console.log(
+519:         `Selected target file: ${targetFile}`
+520:       );
+
+========================================
+FILE: src\agent\agent.ts
+========================================
+520:       );
+521: 
+522:       context.currentFilePath =
+523:         targetFile;
+524: 
+525:       context.observations.push(
+526:         `Selected ${targetFile} as the target file for tool execution.`
+527:       );
+528:     } else {
+529:       console.log(
+530:         "No suitable source file was found."
+531:       );
+532: 
+533:       context.knownIssues.push(
+534:         "No suitable source file was found for the requested task."
+535:       );
+536:     }
+537: 
+538:     toolResult =
+539:       await executeTool(
+540:         finalDecision.tool,
+541:         projectPath,
+542:         targetFile,
+543:         context
+544:       );
+545: 
+546:     console.log(
+547:       "\n=== TOOL RESULT ==="
+548:     );
+549: 
+550:     console.log(toolResult);
+551: 
+552:     context.toolHistory.push(
+553:       finalDecision.tool
+554:     );
+555: 
+556:     context.selectedTools.push(
+557:       finalDecision.tool
+558:     );
+559: 
+560:     context.observations.push(
+561:       `Tool ${finalDecision.tool} executed successfully.`
+562:     );
+563: 
+564:     console.log(
+565:       `\nDiscovered files stored: ${context.discoveredFiles.length}`
+566:     );
+567: 
+568:     console.log(
+569:       `Tool history entries: ${context.toolHistory.length}`
+570:     );
+571:   } catch (error) {
+572:     console.log(
+573:       "\nTool execution failed."
+574:     );
+575: 
+576:     if (error instanceof Error) {
+577:       console.log(error.message);
+578: 
+579:       context.testResults.push(
+580:         `Tool execution error: ${error.message}`
+581:       );
+582: 
+583:       context.knownIssues.push(
+584:         `Tool execution failed for ${finalDecision.tool}: ${error.message}`
+585:       );
+586: 
+587:       context.observations.push(
+588:         `Tool ${finalDecision.tool} failed during execution.`
+589:       );
+590:     } else {
+591:       context.testResults.push(
+592:         "Tool execution failed with an unknown error."
+593:       );
+594: 
+595:       context.knownIssues.push(
+596:         `Tool execution failed for ${finalDecision.tool} with an unknown error.`
+597:       );
+598: 
+599:       context.observations.push(
+600:         `Tool ${finalDecision.tool} failed with an unknown error.`
+601:       );
+602:     }
+603: 
+604:     toolResult =
+605:       "Tool execution failed.";
+606:   }
+607: 
+608:   console.log(
+609:     "\n=== AGENT LOOP COMPLETE ==="
+610:   );
+611: 
+612:   return toolResult;
+613: }
+614: 
+
+========================================
+FILE: src\agent\agentLoop.ts
+========================================
+180:         context.currentPlanStep
+181:       }`
+182:     );
+183: 
+184:     console.log(
+185:       `Plan: ${
+186:         context.analysisRequests[
+187:           context.currentPlanStep - 1
+188:         ]
+189:       }`
+190:     );
+191: 
+192:     // ==========================================
+193:     // MAKE DECISION
+194:     // ==========================================
+195: 
+196:     const decision =
+197:       makeDecision(context);
+198: 
+199:     context.decisionsMade.push(
+200:       `Plan step ${context.currentPlanStep}: ${decision.decision} -> ${decision.tool}`
+201:     );
+202: 
+203:     console.log(
+204:       `Decision: ${decision.decision}`
+205:     );
+206: 
+207:     console.log(
+208:       `Reasoning: ${decision.reasoning}`
+209:     );
+210: 
+211:     console.log(
+212:       `Next Action: ${decision.nextAction}`
+213:     );
+214: 
+215:     console.log(
+216:       `Tool: ${decision.tool}`
+217:     );
+218: 
+219:     // ==========================================
+220:     // FINISH
+221:     // ==========================================
+222: 
+223:     if (
+224:       decision.tool === "none"
+225:     ) {
+226: 
+227:       recordHistory(
+228:         true,
+229:         decision.reasoning
+230:       );
+231: 
+232:       saveAgentMemory(context);
+233: 
+234:       console.log(
+235:         "\n=== AGENT MEMORY SAVED ==="
+236:       );
+237: 
+238:       console.log(
+239:         "\n=== AGENT LOOP COMPLETE ==="
+240:       );
+241: 
+242:       return decision.reasoning;
+243:     }
+244: 
+245:     const selectedTool =
+246:       decision.tool;
+247: 
+248:     // ==========================================
+249:     // TOOL SELECTION
+250:     // ==========================================
+251: 
+252:     console.log(
+253:       "\n=== TOOL SELECTION ==="
+254:     );
+255: 
+256:     console.log(
+257:       `Selected Tool: ${selectedTool}`
+258:     );
+259: 
+260:     // ==========================================
+261:     // TOOL EXECUTION
+262:     // ==========================================
+263: 
+264:     let result: string;
+265:     let testFailed = false;
+266: 
+267:     try {
+268: 
+269:       console.log(
+270:         "\n=== TOOL EXECUTION ==="
+271:       );
+272: 
+273:       result =
+274:         await executeTool(
+275:           selectedTool,
+276:           context.projectPath,
+277:           decision.targetFile,
+278:           context
+279:         );
+280: 
+281:       // Record tool history only after
+282:       // successful execution.
+283:       context.toolHistory.push(
+284:         selectedTool
+285:       );
+286: 
+287:       context.selectedTools.push(
+288:         selectedTool
+289:       );
+290: 
+291:       console.log(
+292:         "\n=== TOOL RESULT ==="
+293:       );
+294: 
+295:       console.log(result);
+296: 
+297:       context.observations.push(
+298:         `Plan step ${context.currentPlanStep}: ${selectedTool} returned a result.`
+299:       );
+300: 
+301:       // ========================================
+302:       // PROJECT SCANNER
+303:       // ========================================
+304: 
+305:       if (
+306:         selectedTool === "projectScanner"
+307:       ) {
+308: 
+309:         try {
+310: 
+311:           const files =
+312:             JSON.parse(result);
+313: 
+314:           if (
+315:             Array.isArray(files)
+316:           ) {
+317: 
+318:             context.discoveredFiles =
+319:               files.filter(
+320:                 (
+321:                   file
+322:                 ): file is string =>
+323:                   typeof file === "string"
+324:               );
+325: 
+326:             context.observations.push(
+327:               `Project scanner discovered ${context.discoveredFiles.length} project items.`
+328:             );
+329: 
+330:             console.log(
+
+========================================
+FILE: tests\server.test.ts
+========================================
+1: 
+2: import { afterEach, describe, expect, it, vi } from "vitest";
+3: import request from "supertest";
+4: 
+5: vi.mock("../src/agent/agent", () => ({
+6:   runAgent: vi.fn().mockResolvedValue("Agent test result"),
+7: }));
+8: 
+9: vi.mock("../src/server/workspaceManager", () => ({
+10:   getUserWorkspace: vi.fn((userId: string) =>
+11:     `C:/test-workspaces/${userId}`
+12:   ),
+13: }));
+14: 
+15: import app from "../src/server/server";
+16: import { runAgent } from "../src/agent/agent";
+17: import { getUserWorkspace } from "../src/server/workspaceManager";
+18: import { createSession, deleteSession } from "../src/auth/authSession";
+19: 
+20: describe("Real API server", () => {
+21:   const tokens: string[] = [];
+22: 
+23:   afterEach(() => {
+24:     vi.clearAllMocks();
+25: 
+26:     for (const token of tokens.splice(0)) {
+27:       deleteSession(token);
+28:     }
+29:   });
+30: 
+31:   it("returns a healthy status", async () => {
+32:     const response = await request(app).get("/api/health");
+33: 
+34:     expect(response.status).toBe(200);
+35:     expect(response.body.status).toBe("ok");
+36:   });
+37: 
+38:   it("rejects an unauthenticated agent request", async () => {
+39:     const response = await request(app)
+40:       .post("/api/agent")
+41:       .send({ task: "Analyze the project." });
+42: 
+43:     expect(response.status).toBe(401);
+44:     expect(runAgent).not.toHaveBeenCalled();
+45:   });
+46: 
+47:   it("rejects an invalid session token", async () => {
+48:     const response = await request(app)
+49:       .post("/api/agent")
+50:       .set("Authorization", "Bearer invalid-token")
+51:       .send({ task: "Analyze the project." });
+52: 
+53:     expect(response.status).toBe(401);
+54:     expect(runAgent).not.toHaveBeenCalled();
+55:   });
+56: 
+57:   it("rejects an empty task for an authenticated user", async () => {
+58:     const userId = "11111111-1111-4111-8111-111111111111";
+59:     const token = createSession(userId);
+60:     tokens.push(token);
+61: 
+62:     const response = await request(app)
+63:       .post("/api/agent")
+64:       .set("Authorization", `Bearer ${token}`)
+65:       .send({ task: "   " });
+66: 
+67:     expect(response.status).toBe(400);
+68:     expect(runAgent).not.toHaveBeenCalled();
+69:   });
+70: 
+71:   it("uses the authenticated user's workspace, not a client-supplied path", async () => {
+72:     const userId = "22222222-2222-4222-8222-222222222222";
+73:     const token = createSession(userId);
+74:     tokens.push(token);
+75: 
+76:     const response = await request(app)
+77:       .post("/api/agent")
+78:       .set("Authorization", `Bearer ${token}`)
+79:       .send({
+80:         task: "Analyze the project.",
+81:         projectPath: "C:/another-users-private-files",
+82:       });
+83: 
+84:     expect(response.status).toBe(200);
+85:     expect(getUserWorkspace).toHaveBeenCalledWith(userId);
+86:     expect(runAgent).toHaveBeenCalledWith(
+87:       "Analyze the project.",
+88:       `C:/test-workspaces/${userId}`,
+89:       []
+90:     );
+91:   });
+92: 
+93:   it("assigns separate workspaces to different authenticated users", async () => {
+94:     const userA = "33333333-3333-4333-8333-333333333333";
+95:     const userB = "44444444-4444-4444-8444-444444444444";
+96: 
+97:     const tokenA = createSession(userA);
+98:     const tokenB = createSession(userB);
+99:     tokens.push(tokenA, tokenB);
+100: 
+101:     await request(app)
+102:       .post("/api/agent")
+103:       .set("Authorization", `Bearer ${tokenA}`)
+104:       .send({ task: "Analyze project A." });
+105: 
+106:     await request(app)
+107:       .post("/api/agent")
+108:       .set("Authorization", `Bearer ${tokenB}`)
+109:       .send({ task: "Analyze project B." });
+110: 
+111:     expect(getUserWorkspace).toHaveBeenNthCalledWith(1, userA);
+112:     expect(getUserWorkspace).toHaveBeenNthCalledWith(2, userB);
+113:   });
+114: 
+115:   it("rejects an unauthenticated preview request", async () => {
+116:     const response = await request(app)
+117:       .get("/api/preview/app-2026-10-28T13-58-54-975Z/index.html");
+118: 
+119:     expect(response.status).toBe(401);
+120:   });
+121: });
+
+========================================
+FILE: tests\agent-routing.test.ts
+========================================
+1: import { describe, it, expect } from "vitest";
+2: import { isEngineeringTask } from "../src/agent/agent";
+3: import { isAppCreationTask } from "../src/agent/appCreator";
+4: 
+5: describe("LORVYA task routing", () => {
+6:   it("routes project inspection requests to engineering", () => {
+7:     expect(
+8:       isEngineeringTask(
+9:         "Inspect the recent conversation history implementation, identify why LORVYA may forget earlier messages, and report findings. Do not modify files yet.",
+10:       ),
+11:     ).toBe(true);
+12:   });
+13: 
+14:   it("routes codebase reviews to engineering", () => {
+15:     expect(
+16:       isEngineeringTask(
+17:         "Review the repository and report your findings without changing files.",
+18:       ),
+19:     ).toBe(true);
+20:   });
+21: 
+22:   it("routes standalone function examples to general chat", () => {
+23:     expect(
+24:       isEngineeringTask(
+25:         'Write a JavaScript function named greet that returns "Hello from LORVYA AI". Show the code in a fenced JavaScript code block.',
+26:       ),
+27:     ).toBe(false);
+28:   });
+29: 
+30:   it("routes calculator app requests to engineering", () => {
+31:     const task = "Create a simple calculator app using HTML, CSS and JavaScript.";
+32:     expect(isEngineeringTask(task)).toBe(true);
+33:     expect(isAppCreationTask(task)).toBe(true);
+34:   });
+35: 
+36:   it("does not classify general questions as engineering tasks", () => {
+37:     expect(isEngineeringTask("What is the capital of Japan?")).toBe(false);
+38:     expect(isAppCreationTask("What is the capital of Japan?")).toBe(false);
+39:   });
+40: });
+
+PHASE 1C COMPLETE - NO SOURCE FILES EDITED

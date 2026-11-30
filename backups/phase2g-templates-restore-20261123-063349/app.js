@@ -1,0 +1,3292 @@
+
+"use strict";
+
+/* =========================================================
+   LORVYA Ã¢â‚¬â€ PREMIUM FRONTEND
+   ========================================================= */
+
+/* DOM elements */
+const chat = document.getElementById("chat");
+const taskInput = document.getElementById("taskInput");
+const sendButton = document.getElementById("sendButton");
+const status = document.getElementById("status");
+const newTaskButton = document.getElementById("newTaskButton");
+
+/* Settings */
+const settingsButton = document.getElementById("settingsButton");
+const settingsPanel = document.getElementById("settingsPanel");
+const closeSettings = document.getElementById("closeSettings");
+const themeSelect = document.getElementById("themeSelect");
+const modelSelect = document.getElementById("modelSelect");
+const notificationsToggle = document.getElementById("notificationsToggle");
+const autonomousToggle = document.getElementById("autonomousToggle");
+const autoTestsToggle = document.getElementById("autoTestsToggle");
+const clearChatButton = document.getElementById("clearChatButton");
+const clearDataButton = document.getElementById("clearDataButton");
+
+/* Account */
+const accountButton = document.getElementById("accountButton");
+const accountModal = document.getElementById("accountModal");
+const closeAccountModal = document.getElementById("closeAccountModal");
+const loginButton = document.getElementById("loginButton");
+const signupButton = document.getElementById("signupButton");
+const authTitle = document.getElementById("authTitle");
+const authSubtitle = document.getElementById("authSubtitle");
+const authName = document.getElementById("authName");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const emailAuthButton = document.getElementById("emailAuthButton");
+const googleAuthButton = document.getElementById("googleAuthButton");
+const githubAuthButton = document.getElementById("githubAuthButton");
+const authSwitchText = document.getElementById("authSwitchText");
+const authSwitchButton = document.getElementById("authSwitchButton");
+const accountName = document.getElementById("accountName");
+const accountEmail = document.getElementById("accountEmail");
+const sidebarAccountName = document.getElementById("sidebarAccountName");
+const sidebarAccountEmail = document.getElementById("sidebarAccountEmail");
+const sidebarAccountIcon = document.querySelector(".account-button-icon");
+
+/* Profile menu */
+const profileMenu = document.getElementById("profileMenu");
+const profileMenuAvatar = document.getElementById("profileMenuAvatar");
+const profileMenuName = document.getElementById("profileMenuName");
+const profileMenuEmail = document.getElementById("profileMenuEmail");
+const profileButton = document.getElementById("profileButton");
+const profileSettingsButton = document.getElementById("profileSettingsButton");
+const profileLogoutButton = document.getElementById("profileLogoutButton");
+const profileMenuPlan = document.getElementById("profileMenuPlan");
+const upgradePlanButton = document.getElementById("upgradePlanButton");
+const personalizationButton = document.getElementById("personalizationButton");
+const helpMenuButton = document.getElementById("helpMenuButton");
+
+/* Profile modal */
+const profileModal = document.getElementById("profileModal");
+const closeProfileModal = document.getElementById("closeProfileModal");
+const profileModalAvatar = document.getElementById("profileModalAvatar");
+const profileModalName = document.getElementById("profileModalName");
+const profileModalEmail = document.getElementById("profileModalEmail");
+const profileDetailName = document.getElementById("profileDetailName");
+const profileDetailEmail = document.getElementById("profileDetailEmail");
+const profileDetailStatus = document.getElementById("profileDetailStatus");
+const profileDetailCreated = document.getElementById("profileDetailCreated");
+const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+
+let authMode = "login";
+
+/* =========================================================
+   SMALL UTILITIES
+   ========================================================= */
+
+function closeProfileMenu() {
+    profileMenu?.classList.remove("open");
+}
+
+function openSettings() {
+    settingsPanel?.classList.add("open");
+}
+
+function closeSettingsPanel() {
+    settingsPanel?.classList.remove("open");
+}
+
+function openAccountModal() {
+    accountModal?.classList.add("open");
+}
+
+function closeAccountModalPanel() {
+    accountModal?.classList.remove("open");
+}
+
+function openProfileModal() {
+    updateProfileModal();
+    profileModal?.classList.add("open");
+}
+
+function closeProfileModalPanel() {
+    profileModal?.classList.remove("open");
+}
+
+function getStoredAuth() {
+    const token = localStorage.getItem("authToken");
+    const user = localStorage.getItem("authUser");
+
+    if (!token || !user) return null;
+
+    try {
+        return { token, user: JSON.parse(user) };
+    } catch {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("authUser");
+        return null;
+    }
+}
+
+function getUserInitials(name) {
+    const cleanName = typeof name === "string" ? name.trim() : "";
+
+    if (!cleanName) return "Ã°Å¸â€˜Â¤";
+
+    const parts = cleanName.split(/\s+/).filter(Boolean);
+
+    if (parts.length === 1) {
+        return parts[0].slice(0, 2).toUpperCase();
+    }
+
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function formatMemberSince(createdAt) {
+    if (!createdAt) return "Ã¢â‚¬â€";
+
+    const date = new Date(createdAt);
+
+    if (Number.isNaN(date.getTime())) return "Ã¢â‚¬â€";
+
+    return date.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+}
+
+/* =========================================================
+   SERVER STATUS
+   ========================================================= */
+
+async function checkServer() {
+    try {
+        const response = await fetch("/api/health");
+
+        if (!response.ok) {
+            throw new Error("Server unavailable");
+        }
+
+        if (status) {
+            status.textContent = "Online";
+            status.classList.remove("offline");
+            status.classList.add("online");
+        }
+    } catch {
+        if (status) {
+            status.textContent = "Offline";
+            status.classList.remove("online");
+            status.classList.add("offline");
+        }
+    }
+}
+
+/* =========================================================
+   CHAT
+   ========================================================= */
+
+function addMessage(text, type) {
+    if (!chat) return;
+
+    // LORVYA-CHAT-TRANSITION-STEP11G
+    // Switch from welcome mode to conversation mode on first user message.
+    if (type === "user") {
+        const main = chat.closest(".main");
+
+        if (main && !main.classList.contains("lv-chat-active")) {
+            main.classList.add("lv-chat-active");
+
+            const homeElements = chat.querySelectorAll(
+                ".lorvya-home-welcome, .lorvya-home-actions"
+            );
+
+            homeElements.forEach((element) => {
+                element.classList.add("lv-home-exit");
+            });
+
+            window.setTimeout(() => {
+                homeElements.forEach((element) => element.remove());
+            }, 280);
+        }
+    }
+
+    const message = document.createElement("div");
+    message.className = type === "user"
+        ? "message user-message"
+        : "message agent-message";
+
+    message.innerHTML = renderBasicMarkdown(text);
+    message.setAttribute("role", "article");
+    message.classList.add("message-enter");
+    if (type === "user") {
+        const group = document.createElement("div");
+        group.className = "user-message-group";
+        group.appendChild(message);
+        group.appendChild(createUserToolbar());
+        chat.appendChild(group);
+    } else {
+        chat.appendChild(message);
+        message.after(createResponseToolbar());
+        const toolbar = message.nextElementSibling;
+        if (toolbar?.classList.contains("response-toolbar")) {
+            toolbar.dataset.originalTask = window.lorvyaCurrentTask || "";
+        }
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function createUserToolbar() {
+    const toolbar = document.createElement("div");
+    toolbar.className = "response-toolbar user-response-toolbar";
+    toolbar.setAttribute("aria-label", "Message actions");
+
+    const actions = [
+        {
+            label: "Copy message",
+            action: "user-copy",
+            path: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'
+        },
+        {
+            label: "Share message",
+            action: "user-share",
+            path: '<path d="M12 16V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'
+        },
+        {
+            label: "Edit message",
+            action: "user-edit",
+            path: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>'
+        }
+    ];
+
+    for (const item of actions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "response-action";
+        button.dataset.action = item.action;
+        button.dataset.tooltip = item.label;
+        button.setAttribute("aria-label", item.label);
+        button.title = item.label;
+        button.innerHTML =
+            '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            item.path + '</svg>';
+        toolbar.appendChild(button);
+    }
+
+    return toolbar;
+}
+function createResponseToolbar() {
+    const toolbar = document.createElement("div");
+    toolbar.className = "response-toolbar";
+    toolbar.setAttribute("aria-label", "Response actions");
+
+    const actions = [
+        { label: "Copy", action: "copy", path: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>' },
+        { label: "Like", action: "like", path: '<path d="M7 10v11H3V10h4Z"/><path d="M7 10 12 3a3 3 0 0 1 2 3v3h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>' },
+        { label: "Dislike", action: "dislike", path: '<path d="M7 14V3H3v11h4Z"/><path d="M7 14 12 21a3 3 0 0 0 2-3v-3h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7"/>' },
+        { label: "Share", action: "share", path: '<path d="M12 16V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>' },
+        { label: "Read aloud", action: "read aloud", path: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a5 5 0 0 1 0 6"/><path d="M18 5a10 10 0 0 1 0 14"/>' },
+        { label: "Regenerate", action: "regenerate", path: '<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/>' },
+        { label: "More", action: "more", path: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>' }
+    ];
+
+    for (const item of actions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "response-action";
+        button.dataset.action = item.action;
+        button.setAttribute("aria-label", item.label);
+        button.dataset.tooltip = item.label;
+
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("width", "19");
+        svg.setAttribute("height", "19");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.7");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+
+        const group = document.createElementNS(ns, "g");
+        group.innerHTML = item.path;
+        svg.appendChild(group);
+        button.appendChild(svg);
+        toolbar.appendChild(button);
+    }
+
+    return toolbar;
+}
+function renderBasicMarkdown(text) {
+    const escapeHtml = (value) => String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const lines = String(text).replace(/\r\n/g, "\n").split("\n");
+    const output = [];
+    let inList = false;
+    let inCodeBlock = false;
+    let codeLanguage = "";
+    let codeLines = [];
+
+    const inline = (value) => escapeHtml(value)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+
+    const closeList = () => {
+        if (inList) {
+            output.push("</ul>");
+            inList = false;
+        }
+    };
+
+    const renderCodeBlock = () => {
+        const language = escapeHtml(codeLanguage || "code");
+        const code = escapeHtml(codeLines.join("\n"));
+        output.push(
+            '<div class="lorvya-code-block">' +
+                '<div class="lorvya-code-toolbar">' +
+                    '<span class="lorvya-code-language">' + language + '</span>' +
+                    '<button type="button" class="lorvya-code-copy" ' +
+                        'aria-label="Copy code">Copy code</button>' +
+                '</div>' +
+                '<pre><code>' + code + '</code></pre>' +
+            '</div>'
+        );
+    };
+
+    for (const line of lines) {
+        if (inCodeBlock) {
+            if (/^\s{0,3}```\s*$/.test(line)) {
+                renderCodeBlock();
+                inCodeBlock = false;
+                codeLanguage = "";
+                codeLines = [];
+            } else {
+                codeLines.push(line);
+            }
+            continue;
+        }
+
+        const fence = line.match(/^\s{0,3}```([^\`]*)$/);
+        if (fence) {
+            closeList();
+            inCodeBlock = true;
+            codeLanguage = fence[1].trim().slice(0, 40);
+            codeLines = [];
+            continue;
+        }
+
+        const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
+        const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
+        const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+
+        if (bullet || numbered) {
+            if (!inList) {
+                output.push("<ul>");
+                inList = true;
+            }
+            output.push("<li>" + inline((bullet || numbered)[1]) + "</li>");
+        } else {
+            closeList();
+
+            if (heading) {
+                const level = heading[1].length;
+                output.push("<h" + level + ">" + inline(heading[2]) + "</h" + level + ">");
+            } else if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
+                output.push("<hr>");
+            } else if (line.trim()) {
+                output.push("<p>" + inline(line) + "</p>");
+            }
+        }
+    }
+
+    if (inCodeBlock) renderCodeBlock();
+    closeList();
+    return output.join("\n");
+}
+chat?.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest(".lorvya-code-copy");
+    if (!button || !chat.contains(button)) return;
+
+    const code = button.closest(".lorvya-code-block")?.querySelector("pre code");
+    if (!code) return;
+
+    try {
+        await navigator.clipboard.writeText(code.textContent || "");
+        button.textContent = "Copied";
+        button.setAttribute("aria-label", "Code copied");
+    } catch (error) {
+        console.error("Code copy failed:", error);
+        button.textContent = "Copy failed";
+    }
+});
+chat?.addEventListener("click", async (event) => {
+    const button = event.target.closest(".user-response-toolbar .response-action");
+    if (!button || !chat.contains(button)) return;
+
+    const toolbar = button.closest(".user-response-toolbar");
+    const message = toolbar?.previousElementSibling;
+    if (!toolbar || !message?.classList.contains("user-message")) return;
+
+    const text = message.textContent.trim();
+
+    try {
+        if (button.dataset.action === "user-copy") {
+            await navigator.clipboard.writeText(text);
+            button.dataset.tooltip = "Copied";
+            button.title = "Copied";
+        } else if (button.dataset.action === "user-share") {
+            if (navigator.share) {
+                await navigator.share({ title: "LORVYA AI message", text });
+            } else {
+                await navigator.clipboard.writeText(text);
+                button.dataset.tooltip = "Copied to clipboard";
+                button.title = "Copied to clipboard";
+            }
+        } else if (button.dataset.action === "user-edit") {
+            if (!taskInput) return;
+            taskInput.value = text;
+            taskInput.focus();
+            taskInput.setSelectionRange(text.length, text.length);
+            taskInput.dispatchEvent(new Event("input", { bubbles: true }));
+            button.dataset.tooltip = "Edit in composer";
+            button.title = "Edit in composer, then send";
+        }
+    } catch (error) {
+        if (error?.name !== "AbortError") {
+            console.error("Message action failed:", error);
+        }
+    }
+});
+chat?.addEventListener("click", async (event) => {
+    const button = event.target.closest(".response-action");
+    if (!button || !chat.contains(button)) return;
+
+    const toolbar = button.closest(".response-toolbar");
+    const message = toolbar?.previousElementSibling;
+    if (!toolbar || !message?.classList.contains("agent-message")) return;
+
+    const answer = message.textContent.trim();
+    const action = button.dataset.action;
+
+    const feedback = (text) => {
+        let note = toolbar.querySelector(".response-feedback");
+        if (!note) {
+            note = document.createElement("span");
+            note.className = "response-feedback";
+            note.setAttribute("role", "status");
+            toolbar.appendChild(note);
+        }
+        note.textContent = text;
+    };
+
+    try {
+        if (action === "copy") {
+            await navigator.clipboard.writeText(answer);
+            feedback("Copied");
+        } else if (action === "like" || action === "dislike") {
+            toolbar.querySelectorAll('[data-action="like"], [data-action="dislike"]')
+                .forEach((item) => {
+                    item.setAttribute("aria-pressed", String(item === button));
+                });
+            feedback(action === "like" ? "Feedback: liked" : "Feedback: disliked");
+        } else if (action === "share") {
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: "LORVYA AI response", text: answer });
+                    feedback("Shared");
+                } else {
+                    await navigator.clipboard.writeText(answer);
+                    feedback("Copied to clipboard");
+                }
+            } catch (error) {
+                if (error && error.name === "AbortError") {
+                    feedback("Share cancelled");
+                } else {
+                    try {
+                        await navigator.clipboard.writeText(answer);
+                        feedback("Copied to clipboard");
+                    } catch (clipboardError) {
+                        feedback("Unable to share or copy this response");
+                    }
+                }
+            }
+        } else if (action === "read aloud") {
+            if (!("speechSynthesis" in window)) {
+                feedback("Read aloud is unavailable in this browser");
+            } else if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                feedback("Reading stopped");
+            } else {
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
+                feedback("Reading aloud");
+            }
+        } else if (action === "regenerate") {
+            const question = toolbar.dataset.originalTask;
+            if (!question) {
+                feedback("Original question unavailable");
+                return;
+            }
+            if (typeof sendTask !== "function" || !taskInput) {
+                feedback("Regenerate is unavailable");
+                return;
+            }
+            taskInput.value = question;
+            await sendTask();
+        } else if (action === "more") {
+            let menu = toolbar.querySelector(".response-more-menu");
+            if (menu) {
+                menu.remove();
+            } else {
+                menu = document.createElement("div");
+                menu.className = "response-more-menu";
+                const copyButton = document.createElement("button");
+                copyButton.type = "button";
+                copyButton.className = "response-more-item";
+                copyButton.textContent = "Copy response";
+                copyButton.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(answer);
+                        feedback("Copied");
+                    } catch {
+                        feedback("Clipboard access was denied");
+                    }
+                    menu.remove();
+                });
+                menu.appendChild(copyButton);
+                toolbar.appendChild(menu);
+            }
+        }
+    } catch (error) {
+        feedback(error instanceof Error ? error.message : "Action failed");
+    }
+});
+function clearChat() {
+    window.lorvyaCurrentConversationId = null;
+    window.lorvyaConversationHistory = [];
+    window.lorvyaFullConversationMessages = [];
+    document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+        item.classList.remove("active");
+        item.removeAttribute("aria-current");
+    });
+    if (!chat) return;
+
+    // LORVYA-CHAT-TRANSITION-STEP11G
+    // Restore home mode when starting a new task.
+    chat.closest(".main")?.classList.remove("lv-chat-active");
+
+    chat.innerHTML = `
+        <div class="welcome lorvya-home-welcome">
+            <h2>What can I help you build?</h2>
+            <p>
+                Ask the LORVYA to analyze, inspect,
+                test, or work on your project.
+            </p>
+        </div>
+    `;
+
+    if (taskInput) {
+        taskInput.value = "";
+        taskInput.focus();
+    }
+}
+
+/* STEP 224 - Initial Recent Chats refresh */
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadRecentConversations, { once: true });
+} else {
+    loadRecentConversations();
+}
+/* END STEP 224 */
+/* STEP 221 - Recent Chats loader */
+window.lorvyaCurrentConversationId = window.lorvyaCurrentConversationId || null;
+
+async function loadRecentConversations() {
+    const list = document.getElementById("recentChatsList");
+    const empty = document.getElementById("recentChatsEmpty");
+    const auth = getStoredAuth();
+
+    if (!list || !empty) return;
+
+    list.replaceChildren();
+
+    if (!auth?.token) {
+        empty.textContent = "Log in to see your saved conversations.";
+        empty.hidden = false;
+        return;
+    }
+
+    empty.textContent = "Loading conversations...";
+    empty.hidden = false;
+
+    try {
+        const response = await fetch("/api/conversations", {
+            headers: { Authorization: `Bearer ${auth.token}` }
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("authUser");
+                window.lorvyaCurrentConversationId = null;
+                window.lorvyaConversationHistory = [];
+                window.lorvyaFullConversationMessages = [];
+                empty.textContent = "Your session has expired. Please log in again.";
+                empty.hidden = false;
+                document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+                    item.classList.remove("active");
+                    item.removeAttribute("aria-current");
+                });
+                updateAccountUI();
+                updateProfileMenu();
+                updateProfileModal();
+                return;
+            }
+            throw new Error("Could not load saved conversations.");
+        }
+
+        const data = await response.json();
+        const conversations = Array.isArray(data.conversations)
+            ? data.conversations
+            : Array.isArray(data)
+                ? data
+                : [];
+
+        list.replaceChildren();
+
+        if (!conversations.length) {
+            empty.textContent = "No saved conversations yet.";
+            empty.hidden = false;
+            return;
+        }
+
+        empty.hidden = true;
+
+        conversations.forEach((conversation) => {
+            if (!conversation || typeof conversation.id !== "string") return;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "sidebar-recent-item";
+            button.dataset.conversationId = conversation.id;
+            const active = conversation.id === window.lorvyaCurrentConversationId;
+            button.classList.toggle("active", active);
+            if (active) button.setAttribute("aria-current", "page");
+            button.textContent =
+                typeof conversation.title === "string" && conversation.title.trim()
+                    ? conversation.title
+                    : "Untitled conversation";
+            button.addEventListener("click", () => {
+                if (typeof window.lorvyaOpenConversation !== "function") {
+                    window.alert("Diagnostic: Conversation-opening function is unavailable.");
+                    return;
+                }
+                if (!getStoredAuth()?.token) {
+                    window.alert("Diagnostic: Authentication token is unavailable. Please log in again.");
+                    return;
+                }
+                window.lorvyaOpenConversation(conversation.id);
+            });
+            list.appendChild(button);
+        });
+
+        if (!list.children.length) {
+            empty.textContent = "No saved conversations yet.";
+            empty.hidden = false;
+        }
+    } catch (error) {
+        console.error("Recent Chats loading failed:", error);
+        empty.textContent = "Could not load conversations. Try again later.";
+        empty.hidden = false;
+    }
+}
+/* END STEP 221 */
+/* STEP 222 - Open a saved conversation */
+window.lorvyaOpenConversation = async function (conversationId) {
+    const auth = getStoredAuth();
+
+    if (!auth?.token || typeof conversationId !== "string" || !conversationId) {
+        return;
+    }
+
+    const chatPanel = document.getElementById("chat");
+    if (!chatPanel) return;
+
+    try {
+        const response = await fetch(
+            `/api/conversations/${encodeURIComponent(conversationId)}`,
+            { headers: { Authorization: `Bearer ${auth.token}` } }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                response.status === 404
+                    ? "This conversation was not found."
+                    : "Could not open this conversation."
+            );
+        }
+
+        const data = await response.json();
+        const conversation = data.conversation || data;
+
+        if (!Array.isArray(conversation.messages)) {
+            throw new Error("The conversation data is invalid.");
+        }
+
+        const messages = conversation.messages.filter((message) =>
+            message &&
+            (message.role === "user" || message.role === "assistant") &&
+            typeof message.content === "string"
+        );
+
+        chatPanel.replaceChildren();
+
+        messages.forEach((message) => {
+            addMessage(
+                message.content,
+                message.role === "user" ? "user" : "agent"
+            );
+        });
+
+        window.lorvyaCurrentConversationId = conversation.id || conversationId;
+        document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+            const active = item.dataset.conversationId === window.lorvyaCurrentConversationId;
+            item.classList.toggle("active", active);
+            if (active) item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
+        });
+        window.lorvyaFullConversationMessages = messages.map((message) => ({
+            role: message.role,
+            content: message.content
+        }));
+        const restoredText = messages.map(message => message.content).join("\n");
+        const restoredMatch = restoredText.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+        window.lorvyaLatestGeneratedAppId = restoredMatch ? restoredMatch[1] : null;
+        window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+            detail: { appId: window.lorvyaLatestGeneratedAppId }
+        }));
+
+        window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+            role: message.role,
+            content: message.content
+        }));
+
+        document.getElementById("navigationNotice")?.remove();
+
+        document.querySelectorAll(".sidebar-nav-item").forEach((button) => {
+            const active = button.dataset.navPage === "Chats";
+            button.classList.toggle("active", active);
+            if (active) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+        });
+
+        const recentProjects = document.querySelector(".recent-projects");
+        if (recentProjects) recentProjects.hidden = true;
+
+        chatPanel.hidden = false;
+    } catch (error) {
+        console.error("Opening conversation failed:", error);
+        window.alert(
+            error instanceof Error
+                ? error.message
+                : "Could not open this conversation."
+        );
+    }
+};
+/* END STEP 222 */
+/* STEP 226 - Persist the current conversation */
+async function saveCurrentConversation() {
+    const auth = getStoredAuth();
+    if (!auth?.token) return;
+
+    const messages = Array.isArray(window.lorvyaFullConversationMessages)
+        ? window.lorvyaFullConversationMessages
+        : [];
+
+    if (!messages.length) return;
+
+    const payload = {
+        messages: messages.map((message) => ({
+            role: message.role,
+            content: message.content
+        }))
+    };
+
+    if (window.lorvyaCurrentConversationId) {
+        payload.id = window.lorvyaCurrentConversationId;
+    }
+
+    try {
+        const response = await fetch("/api/conversations", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.token}`
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.conversation?.id) {
+            throw new Error(data.error || "Conversation could not be saved.");
+        }
+
+        window.lorvyaCurrentConversationId = data.conversation.id;
+        await loadRecentConversations();
+    } catch (error) {
+        console.error("Conversation save failed:", error);
+    }
+}
+/* END STEP 226 */
+/* =========================================================
+   SEND TASK TO BACKEND
+   ========================================================= */
+
+window.lorvyaConversationHistory = window.lorvyaConversationHistory || [];
+window.lorvyaFullConversationMessages = window.lorvyaFullConversationMessages || [];
+
+/* LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+function formatAgentResult(result) {
+    let value = result;
+
+    if (typeof value === "string") {
+        const trimmed = value.trim();
+
+        if (!trimmed) return "The agent returned an empty response.";
+
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed && typeof parsed === "object") {
+                    return formatAgentResult(parsed);
+                }
+            } catch {
+                // Ordinary text that resembles JSON should remain readable.
+            }
+        }
+
+        return value;
+    }
+
+    if (!value || typeof value !== "object") {
+        return value == null
+            ? "The agent did not return a response."
+            : String(value);
+    }
+
+    const textKeys = [
+        "answer", "finalAnswer", "response", "message",
+        "content", "output", "explanation", "summary", "text"
+    ];
+
+    let answer = "";
+    for (const key of textKeys) {
+        if (typeof value[key] === "string" && value[key].trim()) {
+            answer = value[key].trim();
+            break;
+        }
+    }
+
+    const codeKeys = ["code", "generatedCode", "sourceCode"];
+    let code = "";
+    for (const key of codeKeys) {
+        if (typeof value[key] === "string" && value[key].trim()) {
+            code = value[key].trim();
+            break;
+        }
+    }
+
+    const language =
+        typeof value.language === "string" &&
+        /^[a-zA-Z0-9_+#.-]{1,30}$/.test(value.language)
+            ? value.language
+            : "";
+
+    const fileKeys = ["generatedFiles", "discoveredFiles", "files"];
+    let files = [];
+
+    for (const key of fileKeys) {
+        if (Array.isArray(value[key]) && value[key].length) {
+            files = value[key];
+            break;
+        }
+    }
+
+    const sections = [];
+
+    if (answer) sections.push(answer);
+
+    if (code) {
+        sections.push(
+            "```" + language + "\n" + code + "\n```"
+        );
+    }
+
+    const fileNames = files.map((file) => {
+        if (typeof file === "string") {
+            return file.split(/[\\/]/).pop() || file;
+        }
+
+        if (file && typeof file === "object") {
+            const name = file.name || file.filename ||
+                file.fileName || file.path;
+
+            if (typeof name === "string" && name.trim()) {
+                return name.split(/[\\/]/).pop() || name;
+            }
+        }
+
+        return "";
+    }).filter(Boolean);
+
+    if (fileNames.length) {
+        sections.push(
+            "**" + (value.generatedFiles ? "Generated files" : "Related files") +
+            "**\n" + fileNames.map((name) => "- " + name).join("\n")
+        );
+    }
+
+    if (sections.length) return sections.join("\n\n");
+
+    return "The agent returned task metadata, but no final answer was provided. Please retry the task or check the agent response.";
+}
+/* END LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+
+async function sendTask() {
+    const task = taskInput?.value.trim();
+
+    if (!task) {
+        if (fileInput?.files?.length) {
+            await uploadSelectedFiles();
+        } else {
+            taskInput?.focus();
+        }
+        return;
+    }
+    const auth = getStoredAuth();
+
+    if (!auth?.token) {
+        addMessage(
+            "Please log in before using the LORVYA.",
+            "agent"
+        );
+
+        setAuthMode("login");
+        openAccountModal();
+        return;
+    }
+
+    const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+
+    window.lorvyaCurrentTask = task;
+    addMessage(task, "user");
+
+    if (taskInput) taskInput.value = "";
+
+    if (sendButton) {
+        sendButton.disabled = true;
+        sendButton.setAttribute("aria-label", "Sending message");
+        sendButton.classList.add("is-loading");
+    }
+
+    const startedAt = Date.now();
+    let requestSucceeded = false;
+    const activity = document.createElement("div");
+    activity.className = "task-activity";
+    activity.textContent = "WorkingÃ¢â‚¬Â¦";
+    if (chat) chat.appendChild(activity);
+
+    const activityTimer = window.setInterval(() => {
+        const seconds = Math.floor((Date.now() - startedAt) / 1000);
+        activity.textContent = `WorkingÃ¢â‚¬Â¦ ${seconds}s`;
+    }, 1000);
+
+    try {
+        const response = await fetch("/api/agent", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.token}`
+            },
+            body: JSON.stringify({ task, history: conversationHistory })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+
+            addMessage(
+                "Your session has expired. Please log in again.",
+                "agent"
+            );
+
+            setAuthMode("login");
+            openAccountModal();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed.");
+        }
+
+        const result = formatAgentResult(data.result);
+        addMessage(result, "agent");
+        const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+        if (previewMatch) {
+            window.lorvyaLatestGeneratedAppId = previewMatch[1];
+            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+                detail: { appId: previewMatch[1] }
+            }));
+        }
+        window.lorvyaFullConversationMessages.push(
+            { role: "user", content: task },
+            { role: "assistant", content: result }
+        );
+
+        const conversationText = window.lorvyaFullConversationMessages
+            .map((message) => message.content)
+            .join("\n");
+
+        const restoredMatch = conversationText.match(
+            /Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i
+        );
+
+        const latestAppId = previewMatch
+            ? previewMatch[1]
+            : (restoredMatch ? restoredMatch[1] : null);
+
+        window.lorvyaLatestGeneratedAppId = latestAppId;
+
+        if (!previewMatch) {
+            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+                detail: { appId: latestAppId }
+            }));
+        }
+
+        window.lorvyaConversationHistory =
+            window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+                role: message.role,
+                content: message.content
+            }));
+
+        await saveCurrentConversation();
+        requestSucceeded = true;
+
+        if (notificationsToggle?.checked) {
+            showNotification("Task completed");
+        }
+    } catch (error) {
+        addMessage(
+            `Error: ${
+                error instanceof Error
+                    ? error.message
+                    : "An unexpected error occurred."
+            }`,
+            "agent"
+        );
+    } finally {
+        approvalController.abort();
+        window.clearInterval(activityTimer);
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        activity.textContent = requestSucceeded
+            ? `Completed in ${elapsed}s`
+            : `Request ended in ${elapsed}s`;
+        if (sendButton) {
+            sendButton.disabled = false;
+            sendButton.setAttribute("aria-label", "Send message");
+            sendButton.classList.remove("is-loading");
+        }
+
+        taskInput?.focus();
+    }
+}
+
+/* =========================================================
+   NOTIFICATIONS
+   ========================================================= */
+
+function showNotification(message) {
+    if (
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ) {
+        new Notification("LORVYA", {
+            body: message
+        });
+    }
+}
+
+/* =========================================================
+   THEME AND SETTINGS
+   ========================================================= */
+
+function applyTheme(theme) {
+    document.body.classList.toggle("light-theme", theme === "light");
+    localStorage.setItem("theme", theme);
+}
+
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+    if (savedNotifications !== null && notificationsToggle) {
+        notificationsToggle.checked = savedNotifications === "true";
+    }
+
+    if (savedAutonomous !== null && autonomousToggle) {
+        autonomousToggle.checked = savedAutonomous === "true";
+    }
+
+    if (savedAutoTests !== null && autoTestsToggle) {
+        autoTestsToggle.checked = savedAutoTests === "true";
+    }
+}
+
+/* Settings events */
+settingsButton?.addEventListener("click", openSettings);
+closeSettings?.addEventListener("click", closeSettingsPanel);
+
+themeSelect?.addEventListener("change", () => {
+    applyTheme(themeSelect.value);
+});
+
+modelSelect?.addEventListener("change", () => {
+    localStorage.setItem("model", modelSelect.value);
+});
+
+notificationsToggle?.addEventListener("change", () => {
+    localStorage.setItem("notifications", notificationsToggle.checked);
+
+    if (
+        notificationsToggle.checked &&
+        "Notification" in window &&
+        Notification.permission === "default"
+    ) {
+        Notification.requestPermission();
+    }
+});
+
+autonomousToggle?.addEventListener("change", () => {
+    localStorage.setItem("autonomous", autonomousToggle.checked);
+});
+
+autoTestsToggle?.addEventListener("change", () => {
+    localStorage.setItem("autoTests", autoTestsToggle.checked);
+});
+
+clearChatButton?.addEventListener("click", clearChat);
+
+clearDataButton?.addEventListener("click", () => {
+    const confirmed = window.confirm(
+        "Reset LORVYA preferences? Your account and conversations will be preserved."
+    );
+
+    if (!confirmed) return;
+
+    const preferenceKeys = [
+        "theme",
+        "model",
+        "notifications",
+        "autonomous",
+        "autoTests"
+    ];
+
+    preferenceKeys.forEach((key) => {
+        localStorage.removeItem(key);
+    });
+
+    location.reload();
+});
+
+/* =========================================================
+   LOGIN AND SIGNUP UI
+   ========================================================= */
+
+function setAuthMode(mode) {
+    authMode = mode;
+
+    if (mode === "signup") {
+        if (authTitle) authTitle.textContent = "Create your account";
+
+        if (authSubtitle) {
+            authSubtitle.textContent =
+                "Create an account for your LORVYA.";
+        }
+
+        if (authName) authName.style.display = "block";
+
+        if (emailAuthButton) {
+            emailAuthButton.textContent = "Create Account";
+        }
+
+        if (authSwitchText) {
+            authSwitchText.textContent = "Already have an account?";
+        }
+
+        if (authSwitchButton) {
+            authSwitchButton.textContent = "Log In";
+        }
+    } else {
+        if (authTitle) authTitle.textContent = "Welcome back";
+
+        if (authSubtitle) {
+            authSubtitle.textContent =
+                "Sign in to your LORVYA account.";
+        }
+
+        if (authName) authName.style.display = "none";
+
+        if (emailAuthButton) {
+            emailAuthButton.textContent = "Log In";
+        }
+
+        if (authSwitchText) {
+            authSwitchText.textContent = "Don't have an account?";
+        }
+
+        if (authSwitchButton) {
+            authSwitchButton.textContent = "Sign Up";
+        }
+    }
+}
+
+/* =========================================================
+   ACCOUNT UI
+   ========================================================= */
+
+function updateAccountUI() {
+    const auth = getStoredAuth();
+
+    if (!auth) {
+        if (accountName) accountName.textContent = "Guest User";
+        if (accountEmail) accountEmail.textContent = "Not signed in";
+        if (sidebarAccountName) sidebarAccountName.textContent = "Account";
+
+        if (sidebarAccountEmail) {
+            sidebarAccountEmail.textContent = "Not signed in";
+        }
+
+        if (sidebarAccountIcon) sidebarAccountIcon.textContent = "Ã°Å¸â€˜Â¤";
+        if (loginButton) loginButton.textContent = "Log In";
+        if (signupButton) signupButton.style.display = "block";
+
+        return;
+    }
+
+    const userName = auth.user?.name || "User";
+    const userEmail = auth.user?.email || "Signed in";
+
+    if (accountName) accountName.textContent = userName;
+    if (accountEmail) accountEmail.textContent = userEmail;
+    if (sidebarAccountName) sidebarAccountName.textContent = userName;
+    if (sidebarAccountEmail) sidebarAccountEmail.textContent = userEmail;
+
+    if (sidebarAccountIcon) {
+        sidebarAccountIcon.textContent = getUserInitials(userName);
+    }
+
+    if (loginButton) loginButton.textContent = "Log Out";
+    if (signupButton) signupButton.style.display = "none";
+}
+
+function updateProfileMenu() {
+    if (!profileMenu) return;
+    if (profileMenuPlan) profileMenuPlan.textContent = "Free plan";
+
+    const auth = getStoredAuth();
+
+    if (!auth) {
+        if (profileMenuAvatar) profileMenuAvatar.textContent = "Ã°Å¸â€˜Â¤";
+        if (profileMenuName) profileMenuName.textContent = "Guest User";
+        if (profileMenuEmail) profileMenuEmail.textContent = "Not signed in";
+        return;
+    }
+
+    const userName = auth.user?.name || "User";
+
+    if (profileMenuAvatar) {
+        profileMenuAvatar.textContent = getUserInitials(userName);
+    }
+
+    if (profileMenuName) {
+        profileMenuName.textContent = userName;
+    }
+
+    if (profileMenuEmail) {
+        profileMenuEmail.textContent =
+            auth.user?.email || "Signed in";
+    }
+}
+
+function updateProfileModal() {
+    if (!profileModal) return;
+
+    const auth = getStoredAuth();
+
+    if (!auth) {
+        if (profileModalAvatar) profileModalAvatar.textContent = "Ã°Å¸â€˜Â¤";
+        if (profileModalName) profileModalName.textContent = "Guest User";
+        if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+        if (profileDetailName) profileDetailName.textContent = "Guest User";
+        if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+        if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+        if (profileDetailCreated) profileDetailCreated.textContent = "Ã¢â‚¬â€";
+
+        if (profileModalLogoutButton) {
+            profileModalLogoutButton.style.display = "none";
+        }
+
+        return;
+    }
+
+    const userName = auth.user?.name || "User";
+    const userEmail = auth.user?.email || "Signed in";
+
+    if (profileModalAvatar) {
+        profileModalAvatar.textContent = getUserInitials(userName);
+    }
+
+    if (profileModalName) profileModalName.textContent = userName;
+    if (profileModalEmail) profileModalEmail.textContent = userEmail;
+    if (profileDetailName) profileDetailName.textContent = userName;
+    if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+    if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+
+    if (profileDetailCreated) {
+        profileDetailCreated.textContent =
+            formatMemberSince(auth.user?.createdAt);
+    }
+
+    if (profileModalLogoutButton) {
+        profileModalLogoutButton.style.display = "block";
+    }
+}
+
+/* =========================================================
+   BACKEND SESSION VALIDATION
+   ========================================================= */
+
+async function validateSession() {
+    const auth = getStoredAuth();
+
+    if (!auth?.token) {
+        updateAccountUI();
+        updateProfileMenu();
+        updateProfileModal();
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/auth/me", {
+            headers: {
+                Authorization: `Bearer ${auth.token}`
+            }
+        });
+
+        if (!response.ok) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+        } else {
+            const data = await response.json();
+
+            if (data.success && data.user) {
+                localStorage.setItem(
+                    "authUser",
+                    JSON.stringify(data.user)
+                );
+            } else {
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("authUser");
+            }
+        }
+    } catch (error) {
+        console.error(
+            "Unable to validate authentication session:",
+            error
+        );
+    }
+
+    updateAccountUI();
+    updateProfileMenu();
+    updateProfileModal();
+}
+
+/* =========================================================
+   EMAIL AUTHENTICATION
+   ========================================================= */
+
+async function handleEmailAuth() {
+    const email = authEmail?.value.trim();
+    const password = authPassword?.value;
+    const name = authName?.value.trim();
+
+    if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+    }
+
+    if (authMode === "signup" && !name) {
+        alert("Please enter your name.");
+        return;
+    }
+
+    if (emailAuthButton) {
+        emailAuthButton.disabled = true;
+        emailAuthButton.textContent =
+            authMode === "signup" ? "Creating..." : "Signing in...";
+    }
+
+    try {
+        const endpoint =
+            authMode === "signup"
+                ? "/api/auth/signup"
+                : "/api/auth/login";
+
+        const body =
+            authMode === "signup"
+                ? { name, email, password }
+                : { email, password };
+
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Authentication failed.");
+        }
+
+        if (authMode === "signup") {
+            if (authEmail) authEmail.value = email;
+            if (authPassword) authPassword.value = "";
+            if (authName) authName.value = "";
+
+            setAuthMode("login");
+
+            alert("Account created successfully. Please log in.");
+            return;
+        }
+
+        localStorage.setItem("authToken", data.token);
+        localStorage.setItem("authUser", JSON.stringify(data.user));
+
+        closeAccountModalPanel();
+        updateAccountUI();
+        updateProfileMenu();
+        updateProfileModal();
+        loadRecentConversations();
+
+        if (authEmail) authEmail.value = "";
+        if (authPassword) authPassword.value = "";
+        if (authName) authName.value = "";
+    } catch (error) {
+        alert(
+            error instanceof Error
+                ? error.message
+                : "Authentication failed."
+        );
+    } finally {
+        if (emailAuthButton) {
+            emailAuthButton.disabled = false;
+            emailAuthButton.textContent =
+                authMode === "signup" ? "Create Account" : "Log In";
+        }
+    }
+}
+
+/* =========================================================
+   LOGOUT AND SOCIAL AUTH
+   ========================================================= */
+
+async function logout() {
+    const auth = getStoredAuth();
+
+    if (auth?.token) {
+        try {
+            await fetch("/api/auth/logout", {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${auth.token}`
+                }
+            });
+        } catch (error) {
+            console.error("Logout request failed:", error);
+        }
+    }
+
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("authUser");
+    window.lorvyaCurrentConversationId = null;
+    window.lorvyaConversationHistory = [];
+    window.lorvyaFullConversationMessages = [];
+    document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+        item.classList.remove("active");
+        item.removeAttribute("aria-current");
+    });
+    loadRecentConversations();
+
+    closeProfileMenu();
+    closeProfileModalPanel();
+
+    updateAccountUI();
+    updateProfileMenu();
+    updateProfileModal();
+}
+
+let googleSignInInitialized = false;
+
+function loadGoogleIdentityServices() {
+    if (window.google?.accounts?.id) {
+        return Promise.resolve();
+    }
+
+    return new Promise((resolve, reject) => {
+        let script = document.querySelector(
+            'script[data-google-identity-services]'
+        );
+
+        const timeout = window.setTimeout(() => {
+            reject(new Error("Google sign-in took too long to load."));
+        }, 15000);
+
+        const finish = (error) => {
+            window.clearTimeout(timeout);
+
+            if (error) {
+                reject(error);
+            } else if (window.google?.accounts?.id) {
+                resolve();
+            } else {
+                reject(new Error("Google sign-in could not be initialized."));
+            }
+        };
+
+        if (script) {
+            script.addEventListener("load", () => finish(), { once: true });
+            script.addEventListener(
+                "error",
+                () => finish(new Error("Could not load Google sign-in.")),
+                { once: true }
+            );
+            return;
+        }
+
+        script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.defer = true;
+        script.dataset.googleIdentityServices = "true";
+        script.onload = () => finish();
+        script.onerror = () =>
+            finish(new Error("Could not load Google sign-in."));
+
+        document.head.appendChild(script);
+    });
+}
+
+async function completeGoogleAuthentication(response) {
+    if (!response?.credential) {
+        throw new Error("Google did not return a valid sign-in credential.");
+    }
+
+    const result = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            credential: response.credential
+        })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok || !data.success || !data.token || !data.user) {
+        throw new Error(data.error || "Google sign-in failed.");
+    }
+
+    localStorage.setItem("authToken", data.token);
+    localStorage.setItem("authUser", JSON.stringify(data.user));
+
+    closeAccountModalPanel();
+    updateAccountUI();
+    updateProfileMenu();
+    updateProfileModal();
+    loadRecentConversations();
+}
+
+async function initializeGoogleSignIn() {
+    if (!googleAuthButton || googleSignInInitialized) {
+        return;
+    }
+
+    try {
+        const configResponse = await fetch("/api/auth/google/config", {
+            cache: "no-store"
+        });
+
+        const config = await configResponse.json();
+
+        if (!configResponse.ok || !config.success || !config.clientId) {
+            throw new Error(
+                config.error || "Google sign-in is not configured."
+            );
+        }
+
+        await loadGoogleIdentityServices();
+
+        window.google.accounts.id.initialize({
+            client_id: config.clientId,
+            callback: async (credentialResponse) => {
+                try {
+                    await completeGoogleAuthentication(credentialResponse);
+                } catch (error) {
+                    console.error("Google sign-in error:", error);
+                    alert(
+                        error instanceof Error
+                            ? error.message
+                            : "Google sign-in failed. Please try again."
+                    );
+                }
+            }
+        });
+
+        const buttonWidth = Math.min(
+            400,
+            Math.max(200, googleAuthButton.clientWidth || 320)
+        );
+
+        window.google.accounts.id.renderButton(googleAuthButton, {
+            type: "standard",
+            theme: "outline",
+            size: "large",
+            text: "continue_with",
+            shape: "rectangular",
+            logo_alignment: "left",
+            width: buttonWidth
+        });
+
+        googleSignInInitialized = true;
+    } catch (error) {
+        console.error("Google sign-in initialization error:", error);
+
+        googleAuthButton.textContent = "Google sign-in unavailable";
+        googleAuthButton.setAttribute("aria-disabled", "true");
+        googleAuthButton.title =
+            error instanceof Error ? error.message : "Google sign-in unavailable.";
+    }
+}
+
+function handleSocialAuth(provider) {
+    alert(
+        `${provider} authentication will be connected after OAuth is configured.`
+    );
+}
+
+initializeGoogleSignIn();
+
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+
+/* Account menu */
+accountButton?.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    updateAccountUI();
+    updateProfileMenu();
+
+    profileMenu?.classList.toggle("open");
+});
+
+document.addEventListener("click", () => {
+    closeProfileMenu();
+});
+
+profileMenu?.addEventListener("click", (event) => {
+    event.stopPropagation();
+});
+
+const upgradePlanPanel = document.getElementById("upgradePlanPanel");
+const closeUpgradePlan = document.getElementById("closeUpgradePlan");
+
+function openUpgradePlanPanel() {
+    upgradePlanPanel?.classList.add("open");
+    upgradePlanPanel?.setAttribute("aria-hidden", "false");
+}
+
+function closeUpgradePlanPanel() {
+    upgradePlanPanel?.classList.remove("open");
+    upgradePlanPanel?.setAttribute("aria-hidden", "true");
+}
+
+upgradePlanButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openUpgradePlanPanel();
+});
+
+closeUpgradePlan?.addEventListener("click", closeUpgradePlanPanel);
+
+upgradePlanPanel?.addEventListener("click", (event) => {
+    if (event.target === upgradePlanPanel) closeUpgradePlanPanel();
+});
+
+personalizationButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openSettings();
+    themeSelect?.focus();
+});
+
+helpMenuButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+});
+profileButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openProfileModal();
+});
+
+profileSettingsButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openSettings();
+});
+
+profileLogoutButton?.addEventListener("click", async () => {
+    closeProfileMenu();
+    await logout();
+});
+
+/* Profile modal */
+closeProfileModal?.addEventListener(
+    "click",
+    closeProfileModalPanel
+);
+
+profileModal?.addEventListener("click", (event) => {
+    if (event.target === profileModal) {
+        closeProfileModalPanel();
+    }
+});
+
+profileModalLogoutButton?.addEventListener("click", async () => {
+    await logout();
+});
+
+/* Account modal */
+closeAccountModal?.addEventListener(
+    "click",
+    closeAccountModalPanel
+);
+
+loginButton?.addEventListener("click", async () => {
+    if (getStoredAuth()) {
+        await logout();
+        return;
+    }
+
+    setAuthMode("login");
+    openAccountModal();
+});
+
+signupButton?.addEventListener("click", () => {
+    setAuthMode("signup");
+    openAccountModal();
+});
+
+emailAuthButton?.addEventListener("click", handleEmailAuth);
+
+
+
+githubAuthButton?.addEventListener("click", () => {
+    handleSocialAuth("GitHub");
+});
+
+authSwitchButton?.addEventListener("click", () => {
+    setAuthMode(authMode === "login" ? "signup" : "login");
+});
+
+accountModal?.addEventListener("click", (event) => {
+    if (event.target === accountModal) {
+        closeAccountModalPanel();
+    }
+});
+
+const uploadButton = document.getElementById("uploadButton");
+const fileInput = document.getElementById("fileInput");
+const selectedFilesDisplay = document.getElementById("selectedFiles");
+
+function displaySelectedFiles() {
+    if (!fileInput || !selectedFilesDisplay) return;
+
+    const files = Array.from(fileInput.files || []);
+    selectedFilesDisplay.textContent = files.map(file => file.name).join(", ");
+    if (uploadButton) {
+        uploadButton.setAttribute("aria-label", files.length
+            ? "Open menu; " + files.length + (files.length === 1 ? " file selected" : " files selected")
+            : "Open attachment and tools menu");
+        uploadButton.title = "Add files or tools";
+    }
+}
+
+async function uploadSelectedFiles() {
+    const files = Array.from(fileInput?.files || []);
+    if (!files.length) {
+        fileInput?.click();
+        return;
+    }
+
+    if (files.length > 10 || files.some(file => file.size > 5 * 1024 * 1024)) {
+        addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+        return;
+    }
+
+    const auth = getStoredAuth();
+    if (!auth?.token) {
+        addMessage("Please log in before uploading files.", "agent");
+        setAuthMode("login");
+        openAccountModal();
+        return;
+    }
+
+    const formData = new FormData();
+    files.forEach(file => formData.append("files", file));
+
+    if (uploadButton) {
+        uploadButton.disabled = true;
+        uploadButton.textContent = "+";
+    }
+
+    try {
+        const response = await fetch("/api/upload", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + auth.token },
+            body: formData
+        });
+        const data = await response.json();
+
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+            addMessage("Your session has expired. Please log in again.", "agent");
+            setAuthMode("login");
+            openAccountModal();
+            return;
+        }
+
+        if (!response.ok || data.success !== true) {
+            throw new Error(data.error || "Upload failed.");
+        }
+
+        addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+        fileInput.value = "";
+        displaySelectedFiles();
+    } catch (error) {
+        addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+    } finally {
+        if (uploadButton) {
+            uploadButton.disabled = false;
+            uploadButton.textContent = "+";
+        }
+    }
+}
+
+/* STEP 176: Plus click is handled by the menu. */
+
+fileInput?.addEventListener("change", displaySelectedFiles);
+
+/* Main controls */
+sendButton?.addEventListener("click", sendTask);
+
+taskInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendTask();
+    }
+});
+
+newTaskButton?.addEventListener("click", clearChat);
+
+// STEP 187 - Sidebar Navigation Actions (PHASE 1 CONNECTED)
+(() => {
+ const buttons=[...document.querySelectorAll(".sidebar-nav-item")];
+ const chat=document.getElementById("chat");
+ const recent=document.querySelector(".recent-projects");
+ if(!buttons.length||!chat)return;
+ let page=document.getElementById("lorvyaNavigationPage");
+ if(!page){page=document.createElement("section");page.id="lorvyaNavigationPage";page.className="lorvya-navigation-page";page.hidden=true;page.setAttribute("aria-live","polite");chat.parentElement?.insertBefore(page,chat);}
+ const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
+ const note=(root,msg)=>{const n=el("p","lorvya-nav-notice",msg);n.setAttribute("role","status");root.append(n);return n;};
+ const action=(root,label,fn)=>{const b=el("button","lorvya-nav-action",label);b.type="button";b.addEventListener("click",fn);root.append(b);return b;};
+ const begin=(title,sub)=>{page.replaceChildren();const h=el("header","lorvya-nav-page-header");h.append(el("h2","",title),el("p","",sub));page.append(h);page.hidden=false;chat.hidden=true;if(recent)recent.hidden=true;return page;};
+ const active=b=>buttons.forEach(x=>{const yes=x===b;x.classList.toggle("active",yes);if(yes)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});
+ const home=()=>{page.hidden=true;chat.hidden=false;if(recent)recent.hidden=false;document.getElementById("navigationNotice")?.remove();};
+ const chats=()=>{page.hidden=true;chat.hidden=false;if(recent)recent.hidden=true;document.getElementById("navigationNotice")?.remove();if(typeof loadRecentConversations==="function")loadRecentConversations();};
+ async function projects(){
+  const root=begin("Projects","Your local development workspace.");const status=note(root,"Loading project information...");
+  try{
+   const r=await fetch("/api/local-project",{cache:"no-store",credentials:"same-origin"});const d=await r.json();status.remove();
+   if(!r.ok||!d.success){note(root,d.error||"Project information unavailable.");return;}
+   const card=el("article","lorvya-nav-card");card.append(el("h3","",d.name||"Local project"),el("p","","Status: "+(d.status||"Unknown")),el("p","","Files: "+(d.fileCount??"—")),el("p","","Test files: "+(d.testFileCount??"—")),el("code","lorvya-nav-path",d.path||""));action(card,"Refresh",()=>projects());root.append(card);
+   root.append(el("h3","lorvya-nav-section-title","Workspace files"));
+   const fr=await fetch("/api/local-project/files",{cache:"no-store",credentials:"same-origin"});const fd=await fr.json();
+   if(!fr.ok||!fd.success){note(root,fd.error||"Could not load files.");return;}
+   const ul=el("ul","lorvya-nav-file-list");const files=Array.isArray(fd.files)?fd.files:[];
+   if(!files.length)ul.append(el("li","","No files returned."));
+   files.slice(0,100).forEach(f=>ul.append(el("li","",typeof f==="string"?f:(f.path||f.name||"Workspace item"))));root.append(ul);
+   if(files.length>100)note(root,"Showing first 100 files.");
+  }catch(e){status.textContent="Project loading failed: "+(e.message||"Network error");}
+ }
+ function usePrompt(name,prompt){home();const input=document.getElementById("taskInput");if(input){input.value=prompt;input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));}const n=el("p","navigation-notice",name+" prompt added. Review it and press Send.");chat.prepend(n);}
+ function templates(){
+  const root=begin("Templates","Choose a starter brief. Review it before sending to the agent.");
+  const items=[["Portfolio website","Create a responsive personal portfolio with Home, About, Projects, Skills and Contact sections."],["Business landing page","Create a responsive business landing page with hero, services, benefits, testimonials and contact."],["AI SaaS dashboard","Create an accessible AI SaaS dashboard with sidebar, overview cards, activity and settings."],["Quiz application","Create an interactive quiz app with multiple choice questions, score tracking and restart."],["Product showcase","Create a responsive product showcase with product cards, features and calls to action."]];
+  const grid=el("div","lorvya-nav-card-grid");items.forEach(([name,prompt])=>{const c=el("article","lorvya-nav-card");c.append(el("h3","",name),el("p","",prompt));action(c,"Use template",()=>usePrompt(name,prompt));grid.append(c);});root.append(grid);
+ }
+ function tools(){
+  const root=begin("Tools","Tools currently supported by your workspace backend.");
+  const card=el("article","lorvya-nav-card");card.append(el("h3","","Project tests"),el("p","","Runs the existing authenticated test runner in your user workspace."));
+  const output=el("pre","lorvya-nav-output","Test results will appear here.");
+  const run=action(card,"Run project tests",async()=>{let token="";try{token=(localStorage.getItem("authToken")||"").replace(/^["']|["']$/g,"");}catch{}if(!token){output.textContent="Please sign in first.";return;}run.disabled=true;output.textContent="Running tests...";try{const r=await fetch("/api/tools/run-tests",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}"});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Test request failed ("+r.status+")");output.textContent=typeof d.result==="string"?d.result:JSON.stringify(d.result,null,2);}catch(e){output.textContent=e.message||"Test run failed.";}finally{run.disabled=false;}});
+  card.append(output);root.append(card);
+  const workspace=el("article","lorvya-nav-card");workspace.append(el("h3","","Code, Preview and Files"),el("p","","Open the existing workspace panel to use its Code, Preview, Files and Chat tabs."));action(workspace,"Open workspace",()=>{document.querySelector('[data-lorvya-panel-tab="code"]')?.click();document.getElementById("lorvyaToolsPanel")?.scrollIntoView({behavior:"smooth"});});root.append(workspace);
+ }
+ function explore(){
+  const root=begin("Explore","Ideas you can start building with LORVYA.");
+  const items=[["AI study assistant","Build an AI study assistant with subject selection, study planner, notes and quiz mode."],["Expense tracker","Build an expense tracker with transactions, categories, monthly totals and charts."],["Task manager","Build a task manager with add, edit, complete, delete, filters and local persistence."],["Video tools dashboard","Build a video creator dashboard with project cards, upload area, editing options and export settings."]];
+  const grid=el("div","lorvya-nav-card-grid");items.forEach(([name,prompt])=>{const c=el("article","lorvya-nav-card");c.append(el("h3","",name),el("p","",prompt));action(c,"Start idea",()=>usePrompt(name,prompt));grid.append(c);});root.append(grid);
+ }
+ function settings(){
+  page.hidden=true;chat.hidden=false;if(recent)recent.hidden=true;
+  const candidates=[document.getElementById("settingsButton"),document.querySelector('[data-action="settings"]'),document.querySelector('[aria-controls="settingsPanel"]')].filter(Boolean);
+  if(candidates[0]){candidates[0].click();return;}
+  const panel=document.getElementById("settingsPanel");if(panel){panel.hidden=false;panel.classList.add("open","active");panel.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  const root=begin("Settings","Your existing settings remain unchanged.");note(root,"Open Settings from your account/profile menu. The current settings panel could not be located automatically.");
+ }
+ buttons.forEach(b=>b.addEventListener("click",()=>{active(b);switch(b.dataset.navPage){case"Home":home();break;case"Chats":chats();break;case"Projects":void projects();break;case"Templates":templates();break;case"Tools":tools();break;case"Explore":explore();break;case"Settings":settings();break;default:home();}}));
+})();
+// END STEP 187
+
+/* Close open panels with Escape */
+document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+
+    closeSettingsPanel();
+    closeAccountModalPanel();
+    closeProfileModalPanel();
+    closeProfileMenu();
+});
+
+/* =========================================================
+   STARTUP
+   ========================================================= */
+
+loadSettings();
+updateAccountUI();
+updateProfileMenu();
+updateProfileModal();
+setAuthMode("login");
+checkServer();
+validateSession();
+
+// STEP 129 - Mobile drawer visibility and account menu fix
+(() => {
+    const toggle = document.getElementById("mobileMenuToggle");
+    const overlay = document.getElementById("mobileSidebarOverlay");
+    const sidebar = document.querySelector(".sidebar");
+    const profileMenu = document.getElementById("profileMenu");
+
+    if (!toggle || !overlay || !sidebar) return;
+
+    const mobile = () => window.matchMedia("(max-width: 700px)").matches;
+
+    const closeDrawer = () => {
+        document.body.classList.remove("mobile-sidebar-open");
+        sidebar.style.setProperty("transform", "translateX(-105%)", "important");
+        overlay.style.setProperty("display", "none", "important");
+        profileMenu?.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open navigation");
+    };
+
+    const openDrawer = () => {
+        document.body.classList.add("mobile-sidebar-open");
+        sidebar.style.setProperty("position", "fixed", "important");
+        sidebar.style.setProperty("left", "0", "important");
+        sidebar.style.setProperty("top", "0", "important");
+        sidebar.style.setProperty("bottom", "0", "important");
+        sidebar.style.setProperty("height", "100dvh", "important");
+        sidebar.style.setProperty("width", "min(285px, 85vw)", "important");
+        sidebar.style.setProperty("z-index", "5002", "important");
+        sidebar.style.setProperty("visibility", "visible", "important");
+        sidebar.style.setProperty("opacity", "1", "important");
+        sidebar.style.setProperty("transform", "translateX(0)", "important");
+        overlay.style.setProperty("position", "fixed", "important");
+        overlay.style.setProperty("inset", "0", "important");
+        overlay.style.setProperty("z-index", "5001", "important");
+        overlay.style.setProperty("display", "block", "important");
+        profileMenu?.classList.add("open");
+        if (typeof updateProfileMenu === "function") updateProfileMenu();
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Close navigation");
+    };
+
+    toggle.addEventListener("click", () => {
+        if (!mobile()) return;
+        if (document.body.classList.contains("mobile-sidebar-open")) {
+            closeDrawer();
+        } else {
+            openDrawer();
+        }
+    });
+
+    overlay.addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeDrawer();
+    });
+
+    window.addEventListener("resize", () => {
+        if (!mobile()) {
+            closeDrawer();
+            sidebar.style.removeProperty("transform");
+            sidebar.style.removeProperty("position");
+            sidebar.style.removeProperty("left");
+            sidebar.style.removeProperty("top");
+            sidebar.style.removeProperty("bottom");
+            sidebar.style.removeProperty("height");
+            sidebar.style.removeProperty("width");
+            sidebar.style.removeProperty("z-index");
+            sidebar.style.removeProperty("visibility");
+            sidebar.style.removeProperty("opacity");
+            overlay.style.removeProperty("position");
+            overlay.style.removeProperty("inset");
+            overlay.style.removeProperty("z-index");
+            overlay.style.removeProperty("display");
+        }
+    });
+})();
+// STEP 169 - Plus menu
+(() => {
+    const plusButton = document.getElementById("uploadButton");
+    const plusMenu = document.getElementById("plusMenu");
+    const attachOption = document.getElementById("plusAttachFiles");
+    const suggestOption = document.getElementById("plusSuggestPrompt");
+    const picker = document.getElementById("fileInput");
+    const promptBox = document.getElementById("taskInput");
+
+    if (!plusButton || !plusMenu || !attachOption || !suggestOption || !picker || !promptBox) return;
+
+    const closeMenu = () => {
+        plusMenu.hidden = true;
+        plusButton.setAttribute("aria-expanded", "false");
+    };
+
+    plusButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        plusMenu.hidden = !plusMenu.hidden;
+        plusButton.setAttribute("aria-expanded", String(!plusMenu.hidden));
+    });
+
+    plusMenu.addEventListener("click", (event) => event.stopPropagation());
+
+    document.addEventListener("click", closeMenu);
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenu();
+    });
+
+    attachOption.addEventListener("click", () => {
+        closeMenu();
+        picker.click();
+    });
+
+    suggestOption.addEventListener("click", () => {
+        closeMenu();
+        if (!promptBox.value.trim()) {
+            promptBox.value = "Help me plan the next steps for my project.";
+        }
+        promptBox.focus();
+        promptBox.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+})();
+/* STEP 189 - Clean Navigation Views */
+(() => {
+    const originalWelcome = document.querySelector("#chat .welcome");
+    const originalSuggestions = document.querySelector("#chat .suggestions");
+    const navButtons = document.querySelectorAll(".sidebar-nav-item");
+
+    navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const home = button.dataset.navPage === "Home";
+
+            if (originalWelcome) originalWelcome.hidden = !home;
+            if (originalSuggestions) originalSuggestions.hidden = !home;
+
+            const notice = document.getElementById("navigationNotice");
+            if (notice && home) notice.remove();
+        });
+    });
+})();
+/* END STEP 189 */
+// STEP 243T - Header shortcuts
+document.getElementById("lorvyaSearchButton")?.addEventListener("click", () => document.getElementById("taskInput")?.focus());
+document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => document.querySelector(".lorvya-current-project")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+document.getElementById("lorvyaThemeButton")?.addEventListener("click", () => {
+    const selector = document.getElementById("themeSelect");
+    if (!selector) return;
+    selector.value = selector.value === "dark" ? "light" : "dark";
+    selector.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+    openSettings();
+    document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+
+
+// STEP 243V - Create Project shortcut
+document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+    const input = document.getElementById("taskInput");
+    if (!input) return;
+    input.value = "Help me create a new software project. First ask me for the project name, purpose, preferred technology, and required features. Then propose a safe implementation plan before making changes.";
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+// STEP 243W - Analyze Code shortcut
+document.getElementById("lorvyaAnalyzeCodeButton")?.addEventListener("click", () => {
+    const input = document.getElementById("taskInput");
+    if (!input) return;
+    input.value = "Analyze my software project. Review its architecture, identify potential bugs and security risks, and recommend improvements. Explain findings clearly before suggesting code changes.";
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+// STEP 243BC - Run Tests API integration
+document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+
+    const auth = getStoredAuth();
+
+    if (!auth?.token) {
+        addMessage("Please log in before running project tests.", "agent");
+        setAuthMode("login");
+        openAccountModal();
+        return;
+    }
+
+    if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+        return;
+    }
+
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    addMessage("Running project tests in the sandbox. Please wait...", "agent");
+
+    try {
+        const response = await fetch("/api/tools/run-tests", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${auth.token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+        });
+
+        let data;
+        try {
+            data = await response.json();
+        } catch {
+            data = {};
+        }
+
+        if (response.status === 401) {
+            addMessage("Your session has expired. Please log in again before running tests.", "agent");
+            setAuthMode("login");
+            openAccountModal();
+            return;
+        }
+
+        if (!response.ok || !data?.success) {
+            addMessage(
+                `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+                "agent"
+            );
+            return;
+        }
+
+        const result = data.result;
+        if (!result || typeof result !== "object") {
+            addMessage("The server returned an invalid test result.", "agent");
+            return;
+        }
+
+        const passed = result.success === true;
+        const output = [
+            `Project tests ${passed ? "completed successfully" : "finished with failures"}.`,
+            `Command: ${result.command || "Not reported"}`,
+            `Exit code: ${result.exitCode ?? "Not reported"}`,
+            "",
+            "Standard output:",
+            String(result.stdout || "(no output)"),
+            "",
+            "Errors:",
+            String(result.stderr || "(none reported)")
+        ].join("\n");
+
+        addMessage(output, "agent");
+    } catch (error) {
+        addMessage(
+            `Unable to contact the test service: ${
+                error instanceof Error ? error.message : "Unknown network error."
+            }`,
+            "agent"
+        );
+    } finally {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+    }
+});
+// STEP 243Y - Explain Code shortcut
+document.getElementById("lorvyaExplainCodeButton")?.addEventListener("click", () => {
+    const input = document.getElementById("taskInput");
+    if (!input) return;
+    input.value = "Explain my LORVYA AI codebase step by step. Start with the main application flow, describe the important files and their responsibilities, and explain technical terms clearly. Do not modify files.";
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+// STEP 243Z - Generate Image shortcut
+document.getElementById("lorvyaGenerateImageButton")?.addEventListener("click", () => {
+    const input = document.getElementById("taskInput");
+    if (!input) return;
+    input.value = "Help me create an image. Ask me for the subject, visual style, aspect ratio, and any text to include. Then prepare a detailed image-generation prompt.";
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+// STEP 243AA - Web Search shortcut
+document.getElementById("lorvyaWebSearchButton")?.addEventListener("click", () => {
+    const input = document.getElementById("taskInput");
+    if (!input) return;
+    input.value = "Help me research a topic using web search. Ask me what I want to investigate, then identify reliable sources, summarize the findings, and include source links. Do not invent search results.";
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+
+/* LORVYA-ULTRAFLASH-COMPOSER-STEP19B */
+(() => {
+    const root = document.querySelector(".composer-shell");
+    if (!root || root.dataset.toolbarReady === "true") return;
+    root.dataset.toolbarReady = "true";
+
+    const input = document.getElementById("taskInput");
+    const picker = document.getElementById("fileInput");
+    const plus = document.getElementById("uploadButton");
+    const menu = document.getElementById("plusMenu");
+    const attach = document.getElementById("composerAttachButton");
+    const tools = document.getElementById("composerToolsButton");
+    const modeButtons = Array.from(
+        root.querySelectorAll("[data-composer-mode]")
+    );
+
+    attach?.addEventListener("click", () => picker?.click());
+
+    tools?.addEventListener("click", () => {
+        if (!menu || !plus) return;
+        menu.hidden = !menu.hidden;
+        plus.setAttribute("aria-expanded", String(!menu.hidden));
+    });
+
+    modeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const mode = button.dataset.composerMode;
+            const wasActive = button.classList.contains("is-active");
+
+            modeButtons.forEach((item) => {
+                item.classList.remove("is-active");
+                item.setAttribute("aria-pressed", "false");
+            });
+
+            if (wasActive) {
+                root.dataset.composerMode = "";
+                if (input) input.placeholder = "Ask LORVYA AI...";
+                return;
+            }
+
+            button.classList.add("is-active");
+            button.setAttribute("aria-pressed", "true");
+            root.dataset.composerMode = mode;
+
+            const placeholders = {
+                "web-search": "Describe what you want to search for...",
+                "code": "Describe the code you want to create or change...",
+                "image": "Describe the image you want to generate..."
+            };
+
+            if (input) {
+                input.placeholder = placeholders[mode] || "Ask LORVYA AI...";
+                input.focus();
+            }
+        });
+    });
+})();
+
+// STEP 244W - Current Project Integration
+(() => {
+    const initializeCurrentProject = () => {
+        const card = document.getElementById("lorvyaCurrentProject");
+        if (!card || card.dataset.initialized === "true") return;
+
+        card.dataset.initialized = "true";
+
+        const name = document.getElementById("lorvyaProjectName");
+        const projectPath = document.getElementById("lorvyaProjectPath");
+        const files = document.getElementById("lorvyaProjectFiles");
+        const tests = document.getElementById("lorvyaProjectTests");
+        const status = document.getElementById("lorvyaProjectStatus");
+        const live = document.getElementById("lorvyaProjectLive");
+        const openButton = document.getElementById("lorvyaProjectOpen");
+        const runButton = document.getElementById("lorvyaProjectRun");
+        const resultBox = document.getElementById("lorvyaProjectResult");
+
+        let currentPath = "";
+
+        const showResult = (message, type) => {
+            resultBox.hidden = false;
+            resultBox.textContent = message;
+            resultBox.dataset.state = type;
+        };
+
+        const loadProject = async () => {
+            try {
+                const response = await fetch("/api/local-project", {
+                    method: "GET",
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) throw new Error("Local project information is unavailable.");
+
+                const data = await response.json();
+                if (!data.success) throw new Error(data.error || "Project information unavailable.");
+
+                currentPath = data.path || "";
+                name.textContent = data.name || "Local Project";
+                projectPath.textContent = currentPath;
+                projectPath.title = currentPath;
+                files.textContent = Number(data.fileCount).toLocaleString();
+                tests.textContent = Number(data.testFileCount).toLocaleString();
+                status.textContent = data.status || "Unknown";
+                live.textContent = "Local";
+                live.dataset.state = data.status === "Ready" ? "ready" : "warning";
+                openButton.disabled = !currentPath;
+                runButton.disabled = data.status !== "Ready";
+            } catch (error) {
+                live.textContent = "Unavailable";
+                live.dataset.state = "error";
+                name.textContent = "Project unavailable";
+                projectPath.textContent = error.message;
+                status.textContent = "Offline";
+                openButton.disabled = true;
+                runButton.disabled = true;
+            }
+        };
+
+        openButton.addEventListener("click", async () => {
+            if (!currentPath) return;
+
+            try {
+                await navigator.clipboard.writeText(currentPath);
+                showResult("Project folder path copied to clipboard.", "success");
+                openButton.textContent = "Path Copied";
+                window.setTimeout(() => {
+                    openButton.textContent = "Copy Folder Path";
+                }, 1800);
+            } catch (error) {
+                showResult("Clipboard access was denied. Select and copy the path shown above.", "error");
+            }
+        });
+
+        runButton.addEventListener("click", async () => {
+            runButton.disabled = true;
+            runButton.textContent = "Running...";
+            showResult("Running local project unit tests. Please wait...", "running");
+
+            try {
+                const response = await fetch("/api/local-project/run-tests", {
+                    method: "POST",
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || "The test request failed.");
+                }
+
+                const testResult = data.result;
+                if (testResult.success) {
+                    showResult(
+                        "Tests passed.\n" + (testResult.stdout || "Test command completed successfully."),
+                        "success"
+                    );
+                } else {
+                    showResult(
+                        "Tests failed (exit code " + testResult.exitCode + ").\n" +
+                        (testResult.stderr || testResult.stdout || "No test output was returned."),
+                        "error"
+                    );
+                }
+            } catch (error) {
+                showResult(error.message || "Could not run local project tests.", "error");
+            } finally {
+                runButton.disabled = false;
+                runButton.textContent = "Run Tests";
+            }
+        });
+
+        loadProject();
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeCurrentProject, { once: true });
+    } else {
+        initializeCurrentProject();
+    }
+})();
+// END STEP 244W
+/* END LORVYA-ULTRAFLASH-COMPOSER-STEP19B */
+
+
+/* ============================================================
+   LORVYA-WORKSPACE-TOGGLE-STEP2
+   Toggle the existing workspace without replacing its handlers.
+   ============================================================ */
+
+(() => {
+    if (window.__lorvyaWorkspaceToggleStep2) return;
+    window.__lorvyaWorkspaceToggleStep2 = true;
+
+    const workspaceButtonSelector = [
+        ".lorvya-workspace-button",
+        '[aria-label="Workspace"]'
+    ].join(",");
+
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+
+        if (!button) return;
+
+        const isWorkspaceButton =
+            button.matches(workspaceButtonSelector) ||
+            /^Workspace\b/i.test(
+                (button.textContent || "").trim()
+            );
+
+        if (!isWorkspaceButton) return;
+
+        const isOpen =
+            document.body.classList.toggle("lv-workspace-open");
+
+        button.setAttribute("aria-expanded", String(isOpen));
+        button.setAttribute(
+            "title",
+            isOpen ? "Close workspace" : "Open workspace"
+        );
+    }, true);
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+
+        if (document.body.classList.contains("lv-workspace-open")) {
+            document.body.classList.remove("lv-workspace-open");
+
+            const button = document.querySelector(
+                ".lorvya-workspace-button, [aria-label='Workspace']"
+            );
+
+            button?.setAttribute("aria-expanded", "false");
+        }
+    });
+})();
+
+/* END LORVYA-WORKSPACE-TOGGLE-STEP2 */
+
+/* ============================================================
+   LORVYA-SIDEBAR-CONTROL-STEP4
+   Desktop collapse control; mobile drawer untouched.
+   ============================================================ */
+
+(() => {
+    if (window.__lorvyaSidebarControlStep4) return;
+    window.__lorvyaSidebarControlStep4 = true;
+
+    const sidebar = document.querySelector(".sidebar");
+    const topbar = document.querySelector(".lorvya-topbar");
+    const brand = document.querySelector(".lorvya-brand");
+
+    if (!sidebar || !topbar || !brand) return;
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "lv-sidebar-toggle";
+    toggle.setAttribute("aria-label", "Collapse sidebar");
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.title = "Collapse sidebar";
+
+    toggle.innerHTML = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <path d="M9 4v16"></path>
+            <path d="m6 10 2 2-2 2"></path>
+        </svg>
+    `;
+
+    brand.parentNode.insertBefore(toggle, brand);
+
+    const updateToggle = () => {
+        const collapsed = document.body.classList.contains("lv-sidebar-collapsed");
+
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+        toggle.setAttribute(
+            "aria-label",
+            collapsed ? "Expand sidebar" : "Collapse sidebar"
+        );
+        toggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    };
+
+    toggle.addEventListener("click", () => {
+        if (window.matchMedia("(max-width: 700px)").matches) return;
+
+        document.body.classList.toggle("lv-sidebar-collapsed");
+        updateToggle();
+    });
+
+    sidebar.querySelectorAll(".sidebar-nav-item").forEach((button) => {
+        const label = (button.textContent || "").trim();
+        if (label) button.title = label;
+    });
+
+    const newTask = sidebar.querySelector(".new-task");
+    if (newTask) newTask.title = "New Task";
+
+    const account = sidebar.querySelector("#accountButton");
+    if (account) account.title = "Account";
+
+    updateToggle();
+
+    window.addEventListener("resize", () => {
+        if (window.matchMedia("(max-width: 700px)").matches) {
+            document.body.classList.remove("lv-sidebar-collapsed");
+        }
+        updateToggle();
+    });
+})();
+
+/* END LORVYA-SIDEBAR-CONTROL-STEP4 */
+
+/* ================================================================
+   LORVYA-RESIZABLE-SIDEBAR-STEP8C-JS
+   Desktop mouse and keyboard sidebar resizing.
+   ================================================================ */
+
+(() => {
+    if (window.__lorvyaResizableSidebarStep8C) return;
+    window.__lorvyaResizableSidebarStep8C = true;
+
+    const DEFAULT_WIDTH = 215;
+    const MIN_WIDTH = 180;
+    const ABSOLUTE_MAX_WIDTH = 600;
+    const STORAGE_KEY = "lorvya.sidebar.width.v1";
+
+    const app = document.querySelector(".app");
+    const sidebar = document.querySelector(".sidebar");
+    const workspace = document.querySelector("#lorvyaToolsPanel");
+
+    if (!app || !sidebar) {
+        console.warn("[LORVYA] Sidebar resize: app or sidebar not found.");
+        return;
+    }
+
+    let currentWidth = DEFAULT_WIDTH;
+    let dragging = false;
+
+    const isDesktop = () => window.innerWidth >= 851;
+
+    function getMaximumWidth() {
+        const appWidth = app.getBoundingClientRect().width;
+        const workspaceWidth =
+            workspace && getComputedStyle(workspace).display !== "none"
+                ? workspace.getBoundingClientRect().width
+                : 0;
+
+        const reserved = workspaceWidth > 0 ? workspaceWidth + 420 : 420;
+        return Math.max(
+            MIN_WIDTH,
+            Math.min(ABSOLUTE_MAX_WIDTH, appWidth - reserved)
+        );
+    }
+
+    function clampWidth(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return DEFAULT_WIDTH;
+
+        return Math.round(
+            Math.max(MIN_WIDTH, Math.min(getMaximumWidth(), number))
+        );
+    }
+
+    function applyWidth(value) {
+        currentWidth = clampWidth(value);
+        app.style.setProperty("--lv-sidebar-width", `${currentWidth}px`);
+        return currentWidth;
+    }
+
+    function saveWidth() {
+        try {
+            localStorage.setItem(STORAGE_KEY, String(currentWidth));
+        } catch (error) {
+            console.warn("[LORVYA] Could not save sidebar width.", error);
+        }
+    }
+
+    function readSavedWidth() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return saved === null ? DEFAULT_WIDTH : clampWidth(saved);
+        } catch {
+            return DEFAULT_WIDTH;
+        }
+    }
+
+    let handle = document.querySelector(".lv-sidebar-resizer");
+
+    if (!handle) {
+        handle = document.createElement("div");
+        handle.className = "lv-sidebar-resizer";
+        handle.setAttribute("role", "separator");
+        handle.setAttribute("aria-label", "Resize sidebar");
+        handle.setAttribute("aria-orientation", "vertical");
+        handle.setAttribute("tabindex", "0");
+        app.appendChild(handle);
+    }
+
+    function syncState() {
+        if (!isDesktop()) {
+            handle.style.display = "none";
+            document.body.classList.remove("lv-sidebar-resizing");
+            handle.classList.remove("is-dragging");
+            dragging = false;
+            return;
+        }
+
+        if (document.body.classList.contains("lv-sidebar-collapsed")) {
+            handle.style.display = "none";
+            return;
+        }
+
+        handle.style.display = "flex";
+        applyWidth(currentWidth);
+        handle.setAttribute("aria-valuemin", String(MIN_WIDTH));
+        handle.setAttribute("aria-valuemax", String(Math.round(getMaximumWidth())));
+        handle.setAttribute("aria-valuenow", String(currentWidth));
+    }
+
+    currentWidth = readSavedWidth();
+    applyWidth(currentWidth);
+    syncState();
+
+    function startDrag(event) {
+        if (!isDesktop() ||
+            document.body.classList.contains("lv-sidebar-collapsed")) {
+            return;
+        }
+
+        event.preventDefault();
+        dragging = true;
+        handle.classList.add("is-dragging");
+        document.body.classList.add("lv-sidebar-resizing");
+
+        if (handle.setPointerCapture && event.pointerId !== undefined) {
+            try {
+                handle.setPointerCapture(event.pointerId);
+            } catch {}
+        }
+    }
+
+    function moveDrag(event) {
+        if (!dragging) return;
+
+        const appRect = app.getBoundingClientRect();
+        applyWidth(event.clientX - appRect.left);
+        syncState();
+    }
+
+    function finishDrag() {
+        if (!dragging) return;
+
+        dragging = false;
+        handle.classList.remove("is-dragging");
+        document.body.classList.remove("lv-sidebar-resizing");
+        saveWidth();
+        syncState();
+    }
+
+    handle.addEventListener("pointerdown", startDrag);
+    window.addEventListener("pointermove", moveDrag);
+    window.addEventListener("pointerup", finishDrag);
+    window.addEventListener("pointercancel", finishDrag);
+    window.addEventListener("blur", finishDrag);
+
+    handle.addEventListener("dblclick", (event) => {
+        event.preventDefault();
+        applyWidth(DEFAULT_WIDTH);
+        saveWidth();
+        syncState();
+    });
+
+    handle.addEventListener("keydown", (event) => {
+        let next = currentWidth;
+
+        if (event.key === "ArrowLeft") next -= 10;
+        else if (event.key === "ArrowRight") next += 10;
+        else if (event.key === "Home") next = MIN_WIDTH;
+        else if (event.key === "End") next = getMaximumWidth();
+        else if (event.key === "Enter") next = DEFAULT_WIDTH;
+        else return;
+
+        event.preventDefault();
+        applyWidth(next);
+        saveWidth();
+        syncState();
+    });
+
+    const observer = new MutationObserver(syncState);
+    observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class"]
+    });
+
+    window.addEventListener("resize", syncState);
+
+    console.info("[LORVYA] Resizable sidebar Step 8C initialized.");
+})();
+
+/* END LORVYA-RESIZABLE-SIDEBAR-STEP8C-JS */
+
+
+
+
+
+/* LORVYA_PHASE2_TOOLS_EXPLORE_BEGIN
+   Additive navigation implementation. Existing page handlers remain intact. */
+(() => {
+    "use strict";
+
+    const navItems = Array.from(document.querySelectorAll(".sidebar-nav-item[data-nav-page]"));
+    const chatPanel = document.getElementById("chat");
+    if (!navItems.length || !chatPanel) return;
+
+    // LORVYA_PHASE2B_MAIN_LAYOUT_FIX
+    const patchId = "lorvyaPhase2Page";
+    const mainRegion = document.querySelector(".app > .main") || document.querySelector(".main");
+    const topbar = mainRegion ? mainRegion.querySelector(":scope > .topbar") : null;
+    let pageNode = document.getElementById(patchId);
+    let savedHiddenStates = null;
+
+    function authToken() {
+        try {
+            if (typeof getStoredAuth === "function") {
+                const auth = getStoredAuth();
+                if (auth && auth.token) return auth.token;
+            }
+        } catch (_) {}
+        try { return localStorage.getItem("authToken") || ""; }
+        catch (_) { return ""; }
+    }
+
+    function make(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function createButton(label, className, handler) {
+        const button = make("button", className || "lorvya-p2-button", label);
+        button.type = "button";
+        button.addEventListener("click", handler);
+        return button;
+    }
+
+    function setPageVisible(visible) {
+        if (!mainRegion) {
+            throw new Error("The main workspace container was not found.");
+        }
+
+        if (visible) {
+            if (!pageNode) {
+                pageNode = make("section", "lorvya-p2-page");
+                pageNode.id = patchId;
+                pageNode.setAttribute("aria-live", "polite");
+                pageNode.setAttribute("aria-label", "LORVYA workspace page");
+            }
+
+            // Render as a direct child of .main, after the persistent topbar.
+            if (!pageNode.isConnected) {
+                if (topbar && topbar.parentElement === mainRegion) {
+                    topbar.insertAdjacentElement("afterend", pageNode);
+                } else {
+                    mainRegion.prepend(pageNode);
+                }
+            }
+
+            if (!savedHiddenStates) {
+                savedHiddenStates = new Map();
+                Array.from(mainRegion.children).forEach((child) => {
+                    if (child === topbar || child === pageNode) return;
+                    savedHiddenStates.set(child, child.hidden);
+                    child.hidden = true;
+                });
+            } else {
+                Array.from(mainRegion.children).forEach((child) => {
+                    if (child !== topbar && child !== pageNode) child.hidden = true;
+                });
+            }
+
+            pageNode.hidden = false;
+            mainRegion.classList.add("lorvya-p2-active");
+        } else {
+            if (pageNode) pageNode.remove();
+
+            if (savedHiddenStates) {
+                savedHiddenStates.forEach((wasHidden, child) => {
+                    if (child && child.isConnected) child.hidden = wasHidden;
+                });
+                savedHiddenStates = null;
+            }
+
+            if (mainRegion) mainRegion.classList.remove("lorvya-p2-active");
+        }
+    }
+    function pageHeader(eyebrow, title, description) {
+        const header = make("header", "lorvya-p2-header");
+        header.append(
+            make("p", "lorvya-p2-eyebrow", eyebrow),
+            make("h2", "lorvya-p2-title", title),
+            make("p", "lorvya-p2-description", description)
+        );
+        return header;
+    }
+
+    function addPromptCard(container, title, description, prompt, icon) {
+        const card = make("article", "lorvya-p2-card");
+        const mark = make("span", "lorvya-p2-icon", icon || "✦");
+        mark.setAttribute("aria-hidden", "true");
+        card.append(mark, make("h3", "lorvya-p2-card-title", title),
+            make("p", "lorvya-p2-card-description", description));
+        card.append(createButton("Use prompt", "lorvya-p2-button", () => {
+            const input = document.getElementById("taskInput");
+            if (!input) {
+                window.alert("The task input was not found. Return to Home and try again.");
+                return;
+            }
+            input.value = prompt;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.focus();
+            const home = navItems.find((item) => item.dataset.navPage === "Home");
+            home?.click();
+        }));
+        container.append(card);
+    }
+
+    function renderExplore() {
+        setPageVisible(true);
+        pageNode.replaceChildren();
+        pageNode.append(pageHeader(
+            "DISCOVER LORVYA",
+            "Explore",
+            "Start with a ready-made idea, then review and send it through your normal LORVYA workflow."
+        ));
+        const grid = make("div", "lorvya-p2-grid");
+        addPromptCard(grid, "Build a web app", "Plan a responsive app with a clean interface.",
+            "Create a responsive web application. First inspect the existing project, propose a plan, and ask for approval before making file changes.", "⌘");
+        addPromptCard(grid, "Debug an issue", "Investigate an error and explain the safest fix.",
+            "Inspect the current project for the issue I describe. Identify the likely cause, explain the proposed fix, and request approval before changing files.", "⌕");
+        addPromptCard(grid, "Review code", "Check code quality, reliability, and security.",
+            "Review the current project for bugs, maintainability, and security risks. Report findings with file references. Do not modify files unless I explicitly approve.", "⌘");
+        addPromptCard(grid, "Create a landing page", "Draft a polished product landing page.",
+            "Plan a modern, responsive product landing page that matches the existing project's design system. Inspect first and request approval before editing files.", "✧");
+        addPromptCard(grid, "Explain a project", "Understand folders, modules, and data flow.",
+            "Explain the architecture of the current project, including its main folders, entry points, important modules, and data flow. Keep the inspection read-only.", "⌂");
+        addPromptCard(grid, "Write tests", "Identify important test cases before implementation.",
+            "Inspect the current project and recommend a prioritized test plan for important user flows, edge cases, and security boundaries. Do not change files yet.", "✓");
+        pageNode.append(grid);
+    }
+
+    async function runProjectTests(button, output) {
+        const token = authToken();
+        if (!token) {
+            output.textContent = "Please log in to run tests. Your existing account and authentication flow are unchanged.";
+            const accountButton = document.getElementById("profileButton") ||
+                document.getElementById("accountButton");
+            accountButton?.click();
+            return;
+        }
+
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        output.textContent = "Running the authenticated project test suite…";
+        try {
+            const response = await fetch("/api/tools/run-tests", {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({})
+            });
+            const data = await response.json().catch(() => ({}));
+            if (response.status === 401) {
+                output.textContent = "Your session has expired. Please log in again.";
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(data.error || ("Request failed with HTTP " + response.status));
+            }
+
+            const printable = JSON.stringify(data, null, 2);
+            output.textContent = printable.length > 12000
+                ? printable.slice(0, 12000) + "\n… output shortened …"
+                : printable;
+            output.classList.toggle("is-success", data.success === true);
+            output.classList.toggle("is-error", data.success === false);
+        } catch (error) {
+            output.textContent = "Test run failed: " +
+                (error instanceof Error ? error.message : "Unknown error");
+            output.classList.add("is-error");
+        } finally {
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+        }
+    }
+
+    function renderTools() {
+        setPageVisible(true);
+        pageNode.replaceChildren();
+        pageNode.append(pageHeader(
+            "WORKSPACE UTILITIES",
+            "Tools",
+            "Run the existing authenticated project test runner, or prepare an AI task for review."
+        ));
+
+        const grid = make("div", "lorvya-p2-grid");
+        const testCard = make("article", "lorvya-p2-card lorvya-p2-test-card");
+        testCard.append(
+            make("span", "lorvya-p2-icon", "✓"),
+            make("h3", "lorvya-p2-card-title", "Run project tests"),
+            make("p", "lorvya-p2-card-description",
+                "Runs the existing server-side test runner in your authenticated workspace.")
+        );
+        const output = make("pre", "lorvya-p2-output", "Tests have not been run yet.");
+        output.setAttribute("aria-live", "polite");
+        const runButton = createButton("Run tests", "lorvya-p2-button lorvya-p2-primary",
+            () => runProjectTests(runButton, output));
+        testCard.append(runButton, output);
+        grid.append(testCard);
+
+        addPromptCard(grid, "Analyze code", "Ask the agent for a read-only code review.",
+            "Analyze the current project for bugs, code quality, and security concerns. Provide findings and suggested fixes without editing files.", "⌕");
+        addPromptCard(grid, "Explain code", "Get a clear explanation of a selected module.",
+            "Explain the architecture and behavior of the relevant code in the current project. Start with read-only inspection and ask me which module if needed.", "i");
+        addPromptCard(grid, "Plan a feature", "Create an implementation plan before edits.",
+            "Help me plan a new feature for this project. Inspect relevant files, list the implementation steps and risks, and wait for my approval before editing.", "✧");
+        pageNode.append(grid);
+    }
+
+    navItems.forEach((button) => {
+        button.addEventListener("click", () => {
+            const page = button.dataset.navPage;
+            if (page === "Tools") {
+                window.setTimeout(renderTools, 0);
+            } else if (page === "Explore") {
+                window.setTimeout(renderExplore, 0);
+            } else if (page === "Home" || page === "Chats") {
+                setPageVisible(false);
+            } else {
+                setPageVisible(false);
+            }
+        });
+    });
+})();
+/* LORVYA_PHASE2_TOOLS_EXPLORE_END */
+
+
+/* LORVYA_PHASE2F_TEMPLATES_PAGE_BEGIN
+   Full-width Templates gallery. Capture-phase routing prevents the older
+   placeholder handler from rendering over this page. */
+(() => {
+    "use strict";
+    if (window.__lorvyaPhase2fTemplatesInstalled) return;
+    window.__lorvyaPhase2fTemplatesInstalled = true;
+
+    const main = document.querySelector(".app > .main") || document.querySelector(".main");
+    if (!main) return;
+
+    const pageId = "lorvyaPhase2fTemplatesPage";
+    let page = document.getElementById(pageId);
+    let hiddenState = null;
+
+    const templates = [
+        {
+            category: "PERSONAL WEBSITE",
+            title: "Portfolio website",
+            description: "Showcase your work, skills, experience and contact details in a polished personal site.",
+            prompt: "Create a responsive personal portfolio website with Home, About, Projects, Skills and Contact sections. Use a modern visual design, accessible components and mobile-friendly layout. First inspect the existing project and propose a plan. Ask for approval before changing files.",
+            icon: "◈"
+        },
+        {
+            category: "BUSINESS",
+            title: "Business landing page",
+            description: "Present your business with a strong hero, services, benefits, testimonials and contact section.",
+            prompt: "Create a responsive business landing page with a compelling hero section, services, benefits, testimonials and contact section. Match the existing project's design system. Inspect first, explain the planned changes and request approval before editing files.",
+            icon: "▤"
+        },
+        {
+            category: "AI & SAAS",
+            title: "AI SaaS dashboard",
+            description: "Build an application dashboard with navigation, overview cards, activity and settings.",
+            prompt: "Create an accessible AI SaaS dashboard with a responsive sidebar, overview metric cards, recent activity, useful empty states and settings. Reuse the project's existing stack and design conventions. Inspect first and request approval before editing files.",
+            icon: "✧"
+        },
+        {
+            category: "EDUCATION",
+            title: "Quiz application",
+            description: "Create an interactive quiz with multiple-choice questions, scoring, progress and restart.",
+            prompt: "Create an interactive quiz application with multiple-choice questions, answer feedback, score tracking, progress indication and a restart option. Make it responsive and accessible. Inspect the existing project and request approval before making file changes.",
+            icon: "✓"
+        },
+        {
+            category: "E-COMMERCE",
+            title: "Product showcase",
+            description: "Display products with attractive cards, feature highlights and clear calls to action.",
+            prompt: "Create a responsive product showcase with product cards, images or tasteful placeholders, feature highlights, category filtering and clear calls to action. Follow the existing project's framework and design system. Inspect first and request approval before editing.",
+            icon: "◇"
+        },
+        {
+            category: "PRODUCTIVITY",
+            title: "Task management app",
+            description: "Organize work with task lists, priorities, status filters and a simple dashboard.",
+            prompt: "Create a responsive task management application with task creation, editable task details, priority labels, status filters and a clear dashboard. Use the existing project stack. Inspect the codebase, propose a safe implementation plan and wait for approval before modifying files.",
+            icon: "☷"
+        },
+        {
+            category: "CONTENT",
+            title: "Creator workspace",
+            description: "Plan content with an idea board, publishing calendar and draft status tracking.",
+            prompt: "Create a creator workspace with an idea board, content calendar, draft status tracking and a clean responsive layout. Inspect the current project, identify reusable components and ask for approval before file changes.",
+            icon: "✎"
+        },
+        {
+            category: "ANALYTICS",
+            title: "Analytics dashboard",
+            description: "Visualize key metrics, trends and recent activity in a clear dashboard.",
+            prompt: "Create an analytics dashboard with KPI cards, trend visualizations, date filters and recent activity. Use realistic sample data only where live data is unavailable, and label it clearly. Inspect first and request approval before editing files.",
+            icon: "▥"
+        },
+        {
+            category: "DEVELOPER TOOLS",
+            title: "API documentation site",
+            description: "Organize API endpoints, request examples, authentication notes and response schemas.",
+            prompt: "Create a developer-friendly API documentation website with navigation, endpoint sections, request and response examples, authentication guidance and search. Inspect the existing project and request approval before making changes.",
+            icon: "</>"
+        }
+    ];
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function restorePage() {
+        if (page && page.isConnected) page.remove();
+        if (hiddenState) {
+            hiddenState.forEach((state, node) => {
+                if (!node || !node.isConnected) return;
+                if (state.value) node.style.setProperty("display", state.value, state.priority);
+                else node.style.removeProperty("display");
+                node.hidden = state.hidden;
+            });
+            hiddenState = null;
+        }
+        main.classList.remove("lorvya-p2-active", "lorvya-templates-active");
+    }
+
+    function showTemplates() {
+        if (!page) {
+            page = el("section", "lorvya-p2-page lorvya-templates-page");
+            page.id = pageId;
+            page.setAttribute("aria-live", "polite");
+            page.setAttribute("aria-label", "Templates gallery");
+        }
+        if (!page.isConnected) {
+            const topbar = main.querySelector(":scope > .topbar");
+            if (topbar) topbar.insertAdjacentElement("afterend", page);
+            else main.prepend(page);
+        }
+
+        if (!hiddenState) {
+            hiddenState = new Map();
+            Array.from(main.children).forEach((child) => {
+                if (child === page || child.classList.contains("topbar")) return;
+                hiddenState.set(child, {
+                    value: child.style.getPropertyValue("display"),
+                    priority: child.style.getPropertyPriority("display"),
+                    hidden: child.hidden
+                });
+                child.style.setProperty("display", "none", "important");
+            });
+        } else {
+            Array.from(main.children).forEach((child) => {
+                if (child !== page && !child.classList.contains("topbar")) {
+                    child.style.setProperty("display", "none", "important");
+                }
+            });
+        }
+
+        main.classList.add("lorvya-p2-active", "lorvya-templates-active");
+        page.replaceChildren();
+
+        const header = el("header", "lorvya-templates-header");
+        const eyebrow = el("p", "lorvya-templates-eyebrow", "START FASTER");
+        const title = el("h1", "lorvya-templates-title", "Templates");
+        const subtitle = el("p", "lorvya-templates-subtitle",
+            "Choose a ready-made starting point. Customize the brief, then review it before sending to LORVYA.");
+        header.append(eyebrow, title, subtitle);
+
+        const toolbar = el("div", "lorvya-templates-toolbar");
+        const searchWrap = el("label", "lorvya-templates-search");
+        searchWrap.append(el("span", "lorvya-templates-search-icon", "⌕"));
+        const search = el("input", "lorvya-templates-search-input");
+        search.type = "search";
+        search.placeholder = "Search templates...";
+        search.setAttribute("aria-label", "Search templates");
+        searchWrap.append(search);
+        const count = el("span", "lorvya-templates-count", templates.length + " templates");
+        toolbar.append(searchWrap, count);
+
+        const grid = el("div", "lorvya-templates-grid");
+        function renderCards(query) {
+            grid.replaceChildren();
+            const normalized = (query || "").trim().toLowerCase();
+            const filtered = templates.filter((item) =>
+                [item.title, item.description, item.category].join(" ").toLowerCase().includes(normalized)
+            );
+            count.textContent = filtered.length + (filtered.length === 1 ? " template" : " templates");
+
+            if (!filtered.length) {
+                const empty = el("div", "lorvya-templates-empty", "No templates match that search.");
+                grid.append(empty);
+                return;
+            }
+
+            filtered.forEach((item) => {
+                const card = el("article", "lorvya-templates-card");
+                const top = el("div", "lorvya-templates-card-top");
+                const icon = el("span", "lorvya-templates-card-icon", item.icon);
+                icon.setAttribute("aria-hidden", "true");
+                top.append(icon, el("span", "lorvya-templates-category", item.category));
+                card.append(top, el("h2", "lorvya-templates-card-title", item.title),
+                    el("p", "lorvya-templates-card-description", item.description));
+
+                const footer = el("div", "lorvya-templates-card-footer");
+                const use = el("button", "lorvya-templates-use", "Use template");
+                use.type = "button";
+                use.addEventListener("click", () => {
+                    const input = document.getElementById("taskInput");
+                    if (!input) {
+                        window.alert("Task input was not found. Please return to Home.");
+                        return;
+                    }
+                    input.value = item.prompt;
+                    input.dispatchEvent(new Event("input", { bubbles: true }));
+                    input.focus();
+                    const homeButton = document.querySelector('.sidebar-nav-item[data-nav-page="Home"]');
+                    if (homeButton) homeButton.click();
+                    else restorePage();
+                });
+                footer.append(use);
+                card.append(footer);
+                grid.append(card);
+            });
+        }
+
+        search.addEventListener("input", () => renderCards(search.value));
+        renderCards("");
+        page.append(header, toolbar, grid);
+    }
+
+    document.addEventListener("click", (event) => {
+        const button = event.target && event.target.closest
+            ? event.target.closest(".sidebar-nav-item[data-nav-page]")
+            : null;
+        if (!button) return;
+        const target = button.dataset.navPage;
+
+        if (target === "Templates") {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            document.querySelectorAll(".sidebar-nav-item[data-nav-page]").forEach((item) => {
+                const active = item === button;
+                item.classList.toggle("active", active);
+                if (active) item.setAttribute("aria-current", "page");
+                else item.removeAttribute("aria-current");
+            });
+            showTemplates();
+            return;
+        }
+
+        if (target === "Home" || target === "Chats") {
+            restorePage();
+        }
+    }, true);
+})();
+/* LORVYA_PHASE2F_TEMPLATES_PAGE_END */

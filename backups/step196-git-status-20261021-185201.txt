@@ -1,0 +1,31 @@
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/planParser.test.ts
+?? backups/
+?? lorvya-menu-diagnostic.js
+?? scripts/
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/server/uploadHandler.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/suggestions.js
+?? step117-details.txt
+?? tests/agent-routing.test.ts
+?? tests/conversation.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts

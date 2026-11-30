@@ -1,0 +1,73 @@
+===== LORVYA CONFIGURATION INVENTORY =====
+Date: 11/22/2026 19:28:19
+Project: F:\Chrome\files\AI-Software-Engineer
+Backup: F:\Chrome\files\AI-Software-Engineer\backups\LORVYA_CONFIG_SPRINT_20261122-192819
+
+===== src\web\index.html =====
+39: <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+40: <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+41: <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+42: <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+43: <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+44: <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+45: <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+297: <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+401: <select id="themeSelect">
+421: <select id="modelSelect">
+438: id="autonomousToggle"
+459: id="autoTestsToggle"
+480: id="notificationsToggle"
+695: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+707: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+
+===== src\web\app.js =====
+19: const themeSelect = document.getElementById("themeSelect");
+20: const modelSelect = document.getElementById("modelSelect");
+21: const notificationsToggle = document.getElementById("notificationsToggle");
+22: const autonomousToggle = document.getElementById("autonomousToggle");
+23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+960: async function sendTask() {
+1092: if (notificationsToggle?.checked) {
+1152: if (themeSelect) themeSelect.value = savedTheme;
+1153: if (modelSelect) modelSelect.value = savedModel;
+1157: if (savedNotifications !== null && notificationsToggle) {
+1158: notificationsToggle.checked = savedNotifications === "true";
+1161: if (savedAutonomous !== null && autonomousToggle) {
+1162: autonomousToggle.checked = savedAutonomous === "true";
+1165: if (savedAutoTests !== null && autoTestsToggle) {
+1166: autoTestsToggle.checked = savedAutoTests === "true";
+1174: themeSelect?.addEventListener("change", () => {
+1175: applyTheme(themeSelect.value);
+1178: modelSelect?.addEventListener("change", () => {
+1179: localStorage.setItem("model", modelSelect.value);
+1182: notificationsToggle?.addEventListener("change", () => {
+1183: localStorage.setItem("notifications", notificationsToggle.checked);
+1186: notificationsToggle.checked &&
+1194: autonomousToggle?.addEventListener("change", () => {
+1195: localStorage.setItem("autonomous", autonomousToggle.checked);
+1198: autoTestsToggle?.addEventListener("change", () => {
+1199: localStorage.setItem("autoTests", autoTestsToggle.checked);
+1767: themeSelect?.focus();
+1772: window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+1997: "This section is not connected yet. Your existing chat and project features remain available from Home."
+2169: const selector = document.getElementById("themeSelect");
+2176: document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+2200: document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+
+===== src\web\panel-tabs.js =====
+846: message: "A live preview is not connected yet. Preview content will appear here when a preview renderer is available."
+
+===== src\server\server.ts =====
+6: import { runAgent } from "../agent/agent";
+8: import { runTests } from "../tools/testRunner";
+17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+312: const result = await runLocalProjectTests();
+500: const rawResult = await runTests(projectPath);
+589: const result = await runAgent(
+
+===== src\agent\agent.ts =====
+154: export async function runAgent(
+
+===== src\ai\gemini.ts =====
+
+===== package.json =====

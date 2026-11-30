@@ -1,0 +1,28 @@
+﻿Project: F:\Chrome\files\AI-Software-Engineer
+Audit time: 2026-10-28 20:13:13
+Mode: READ-ONLY SOURCE AUDIT; no source edits or commits.
+PASS: Generated app directory exists: F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2026-10-28T13-58-54-975Z
+PASS: index.html exists; bytes=1028
+PASS: style.css exists; bytes=777
+PASS: script.js exists; bytes=1421
+PASS: Generated script.js passes Node syntax check.
+PASS: src\agent\appCreator.ts exists; bytes=7906
+PASS: src\server\server.ts exists; bytes=10757
+PASS: src\server\workspaceManager.ts exists; bytes=1310
+PASS: src\web\app.js exists; bytes=73794
+PASS: src\web\index.html exists; bytes=31053
+src\agent\appCreator.ts:12: return asksToCreate && namesAnApp;
+src\agent\appCreator.ts:73: export async function createWebApp(
+src\agent\appCreator.ts:85: "Create a complete, polished, responsive web app for this request:",
+src\agent\appCreator.ts:159: const outputRoot = path.resolve(projectRoot, "generated-apps");
+src\agent\appCreator.ts:167: fs.mkdirSync(outputRoot, { recursive: true });
+src\agent\appCreator.ts:176: fs.mkdirSync(appDirectory, { recursive: false });
+src\agent\appCreator.ts:185: fs.writeFileSync(destination, file.content, {
+src\server\server.ts:257: "/api/agent",
+src\server\workspaceManager.ts:22: fs.mkdirSync(workspaceRoot, {
+src\server\workspaceManager.ts:49: fs.mkdirSync(workspacePath);
+src\web\app.js:956: const response = await fetch("/api/agent", {
+SCRIPT start : tsx src/server/server.ts
+SCRIPT test : vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" --exclude "workspaces/**"
+SCRIPT test:unit : vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" --exclude "workspaces/**"
+Git status displayed above; no Git operations that modify the repository were run.

@@ -1,0 +1,106 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261025192515
+Username: DESKTOP-ABHG9BF\keerthana bhanu
+RunAs User: DESKTOP-ABHG9BF\keerthana bhanu
+Configuration Name: 
+Machine: DESKTOP-ABHG9BF (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "f:\Chrome\Microsoft VS Code\e646868227\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 20488
+PSVersion: 5.1.19041.7802
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.7802
+BuildVersion: 10.0.19041.7802
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is F:\Chrome\files\AI-Software-Engineer\lorvya-ui-functionality-audit-20261025-192515.txt
+
+=== LORVYA AI: FINAL UI FUNCTIONALITY AUDIT ===
+Mode: READ ONLY
+Report: F:\Chrome\files\AI-Software-Engineer\lorvya-ui-functionality-audit-20261025-192515.txt
+
+=== 1. REQUIRED FILES ===
+PASS: src\web\index.html
+PASS: src\web\style.css
+PASS: src\web\app.js
+PASS: src\web\suggestions.js
+PASS: src\server\server.ts
+PASS: src\auth\authMiddleware.ts
+PASS: src\server\uploadHandler.ts
+
+=== 2. UI FEATURE MARKERS ===
+NOT FOUND: profile
+NOT FOUND: logout
+NOT FOUND: authToken
+NOT FOUND: api/agent
+NOT FOUND: api/upload
+NOT FOUND: api/conversations
+NOT FOUND: clipboard
+NOT FOUND: renderBasicMarkdown
+NOT FOUND: lorvya-code-block
+NOT FOUND: suggestion
+
+=== 3. JAVASCRIPT SYNTAX ===
+
+PASS: .\src\web\app.js
+
+PASS: .\src\web\suggestions.js
+
+=== 4. LIVE HTTP ENDPOINTS ===
+HTTP 200: /
+HTTP 200: /api/health
+HTTP 200: /app.js
+HTTP 200: /style.css
+HTTP 200: /suggestions.js
+
+=== 5. RELEVANT ROUTES ===
+
+  src\server\server.ts:33:
+> src\server\server.ts:34:app.use(express.static(webPath));
+  src\server\server.ts:35:
+  src\server\server.ts:36:app.get("/", (_req, res) => {
+  src\server\server.ts:43:/* Health */
+> src\server\server.ts:44:app.get("/api/health", (_req, res) => {
+  src\server\server.ts:45:  res.json({
+  src\server\server.ts:46:    status: "ok",
+  src\server\server.ts:76:/* Authenticated conversation history */
+> src\server\server.ts:77:app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest,
+res) => {
+  src\server\server.ts:78:  try {
+  src\server\server.ts:79:    if (!req.userId) {
+  src\server\server.ts:94:
+> src\server\server.ts:95:app.get("/api/conversations/:id", requireAuth, (req:
+AuthenticatedRequest, res) => {
+  src\server\server.ts:96:  try {
+  src\server\server.ts:97:    if (!req.userId) {
+  src\server\server.ts:117:
+> src\server\server.ts:118:app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest,
+res) => {
+  src\server\server.ts:119:  try {
+  src\server\server.ts:120:    if (!req.userId) {
+  src\server\server.ts:178:
+> src\server\server.ts:179:app.delete("/api/conversations/:id", requireAuth, (req:
+AuthenticatedRequest, res) => {
+  src\server\server.ts:180:  try {
+  src\server\server.ts:181:    if (!req.userId) {
+  src\server\server.ts:199:/* Authenticated project file uploads */
+> src\server\server.ts:200:app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+  src\server\server.ts:201:/* Authenticated project test runner */
+  src\server\server.ts:202:app.post(
+  src\server\server.ts:256:app.post(
+> src\server\server.ts:257:  "/api/agent",
+  src\server\server.ts:258:  requireAuth,
+  src\server\server.ts:259:  agentRateLimit,
+
+=== 6. GIT STATUS — NO CHANGES MADE BY THIS AUDIT ===
+
+
+=== AUDIT COMPLETE ===
+This is a static/HTTP audit, not a full browser interaction test.
+**********************
+Windows PowerShell transcript end
+End time: 20261025192516
+**********************

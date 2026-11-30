@@ -1,0 +1,86 @@
+﻿LORVYA FILE 02 APPLIER REVIEW
+Script: C:\Users\keerthana bhanu\Favorites\Downloads\LORVYA_02_EXTREME_CONFIG_APPLIER.ps1
+Generated: 2026-11-22T15:48:31.0353790+05:30
+Total lines: 80
+
+===== COMPLETE APPLIER SOURCE =====
+# LORVYA AI — FILE 02: GUARDED CONFIGURATION APPLIER
+# Applies ONLY an explicitly prepared patch manifest. It never guesses source code edits.
+# The manifest will be prepared after reviewing File 01's audit report.
+# Never place .env, API keys, credentials, node_modules, .git, or user workspaces in the manifest.
+
+$ErrorActionPreference = "Stop"
+$Project = "F:\Chrome\files\AI-Software-Engineer"
+$Manifest = Join-Path $Project "LORVYA_APPROVED_PATCH_MANIFEST.json"
+$Stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$Log = Join-Path $Project "LORVYA_CONFIG_APPLY_$Stamp.txt"
+
+if (-not (Test-Path -LiteralPath $Project -PathType Container)) { throw "Project folder not found: $Project" }
+if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) {
+    Write-Host "PATCH MANIFEST NOT FOUND." -ForegroundColor Yellow
+    Write-Host "Do not create one manually or guess the code changes."
+    Write-Host "Upload the File 01 audit report to ChatGPT. A project-specific, exact-match manifest must be prepared and reviewed first."
+    Write-Host "Expected manifest path: $Manifest"
+    exit 2
+}
+
+$doc = Get-Content -LiteralPath $Manifest -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($doc.project -ne "LORVYA AI" -or -not $doc.patches) { throw "Invalid or unrecognized patch manifest." }
+
+$forbidden = @('.env','.env.local','.env.production','package-lock.json')
+$resolvedRoot = [IO.Path]::GetFullPath($Project).TrimEnd('\') + '\'
+$validated = @()
+
+foreach ($patch in $doc.patches) {
+    if (-not $patch.file -or $patch.file -match '(^|[\\/])\.\.([\\/]|$)') { throw "Unsafe patch path." }
+    if ($forbidden -contains [IO.Path]::GetFileName($patch.file)) { throw "Forbidden file targeted: $($patch.file)" }
+    $target = [IO.Path]::GetFullPath((Join-Path $Project $patch.file))
+    if (-not $target.StartsWith($resolvedRoot,[StringComparison]::OrdinalIgnoreCase)) { throw "Patch escapes project root." }
+    if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "Target file missing: $($patch.file)" }
+    if ($null -eq $patch.oldText -or $null -eq $patch.newText) { throw "Patch must include oldText and newText." }
+    $content = [IO.File]::ReadAllText($target)
+    $count = ([regex]::Matches($content,[regex]::Escape([string]$patch.oldText))).Count
+    $expected = [int]$patch.expectedMatches
+    if ($count -ne $expected -or $expected -lt 1) {
+        throw "Exact-match guard failed for $($patch.file): expected $expected match(es), found $count. No files have been changed."
+    }
+    $validated += [pscustomobject]@{ File=$patch.file; Target=$target; Old=[string]$patch.oldText; New=[string]$patch.newText; Count=$count }
+}
+
+Write-Host "Validated $($validated.Count) patch(es)." -ForegroundColor Green
+Write-Host "Files to be changed:"
+$validated | Select-Object File,Count | Format-Table -AutoSize
+$confirm = Read-Host "Type APPLY-LORVYA to create backups and apply these exact patches"
+if ($confirm -cne "APPLY-LORVYA") { Write-Host "Cancelled. No changes made."; exit 0 }
+
+$backupRoot = Join-Path $Project "backups\config-$Stamp"
+New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+foreach ($item in $validated) {
+    $backup = Join-Path $backupRoot $item.File
+    $backupDir = Split-Path -Parent $backup
+    New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
+    Copy-Item -LiteralPath $item.Target -Destination $backup
+}
+if ($validated.Count -ne (Get-ChildItem -LiteralPath $backupRoot -File -Recurse).Count) {
+    throw "Backup verification failed. Source edits were not started."
+}
+
+"Started: $(Get-Date -Format o)`r`nBackup: $backupRoot" | Set-Content -LiteralPath $Log -Encoding UTF8
+try {
+    foreach ($item in $validated) {
+        $content = [IO.File]::ReadAllText($item.Target)
+        $updated = $content.Replace($item.Old,$item.New)
+        if ($updated -eq $content) { throw "No effective change for $($item.File)." }
+        [IO.File]::WriteAllText($item.Target,$updated,[Text.UTF8Encoding]::new($false))
+        Add-Content -LiteralPath $Log -Value "APPLIED: $($item.File) | exact matches: $($item.Count)"
+    }
+    Add-Content -LiteralPath $Log -Value "Completed: $(Get-Date -Format o)"
+    Write-Host "PATCHES APPLIED. Backup: $backupRoot" -ForegroundColor Green
+    Write-Host "Log: $Log"
+    Write-Host "Now run File 03."
+} catch {
+    Write-Host "PATCH APPLICATION ERROR: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "Automatic rollback was NOT attempted, to avoid overwriting concurrent user edits."
+    Write-Host "Restore only after reviewing the backup and current Git diff: $backupRoot" -ForegroundColor Yellow
+    throw
+}

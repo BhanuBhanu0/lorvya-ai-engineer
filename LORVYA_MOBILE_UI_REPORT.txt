@@ -1,0 +1,28 @@
+======================================================================
+LORVYA MOBILE UI REPAIR REPORT
+Generated: 2026-11-30 17:05:07
+======================================================================
+
+1. FILES INSPECTED
+- src/web/index.html
+- src/web/lorvya-ui-refresh.css
+- src/web/app.js
+
+2. FILES MODIFIED & CREATED
+- Created: src/web/lorvya-mobile.css (responsive breakpoints <= 1100px for mobile/tablet)
+- Created: src/web/lorvya-mobile.js (hamburger drawer, workspace drawer, VisualViewport keyboard handler)
+- Modified: src/web/index.html (added viewport-fit=cover, linked lorvya-mobile.css and lorvya-mobile.js)
+
+3. MOBILE UI IMPROVEMENTS IMPLEMENTED
+- Android, iPhone & Tablet Support: Breakpoints at <= 1100px convert rigid 3-column desktop grid into a single-column flex shell using 100dvh.
+- Horizontal Overflow Eliminated: Enforced max-width: 100vw and overflow-x: hidden across html, body, .app, messages, and code blocks.
+- Responsive Sidebar & Hamburger Menu: Off-canvas slide-in left drawer (#lvMobileNavBtn) with backdrop dismissal and auto-close on navigation.
+- Workspace / Code / File Explorer Drawer: Off-canvas right drawer (#lvMobileWorkspaceBtn) for mobile access to files and code.
+- Composer & Keyboard Overlap Fix: Sticky bottom composer with safe-area-inset-bottom padding, 16px input font (prevents iOS auto-zoom), and VisualViewport resize listener.
+- Generated App Preview & Modals: Responsive iframe sizing (52vh / min-height 320px) and full-width mobile modals (max-width: calc(100vw - 20px)).
+- Subpages (Explore, Projects, Tools, Templates): Single-column responsive card grids and stacked search/filter toolbars.
+- Theme & Branding Preserved: Existing ChatGPT-inspired dark palette (#121417 / #1A1D21 / #10A37F) and desktop layout (>= 1101px) remain intact.
+
+4. REMAINING MANUAL VERIFICATION
+- Open the deployed URL (or http://localhost:3000) on iPhone Safari, Android Chrome, and Chrome DevTools mobile/tablet emulators (375x812, 390x844, 768x1024) to verify drawer swipe/tap and virtual keyboard behavior.
+======================================================================

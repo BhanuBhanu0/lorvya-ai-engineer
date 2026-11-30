@@ -1,0 +1,49 @@
+﻿
+===== \.app\s*\{ =====
+.app { animation: app-enter 560ms var(--ease-premium) both; }
+.app {   background: var(--lorvya-ui-bg); }
+.app {     min-height: 100vh;   }
+.app {     width: 100%;     min-width: 0;     min-height: 100vh;     overflow: hidden; }
+.app {         min-height: 100vh;         overflow: hidden;     }
+
+===== \.sidebar\s*\{ =====
+.sidebar {         transform: translateX(0) !important;     }
+.sidebar {     background-color: var(--lv-bg);     border-right-color: var(--lv-border); }
+.sidebar {   background: #0d0e14;   border-right: 1px solid var(--lorvya-ui-border); }
+.sidebar {     flex-shrink: 0;   }
+.sidebar {     flex-shrink: 0;     min-width: 0; }
+
+===== \.main\s*\{ =====
+.main {     min-height: 0;     height: 100%; }
+.main {   background:     radial-gradient(ellipse at 50% -10%, rgba(107, 75, 255, 0.075), transparent 48%),     var(--lorvya-ui-bg);   min-width: 0; }
+.main {     flex: 1 1 auto;   }
+.main {     flex: 1 1 auto;     min-width: 0;     min-height: 0;     overflow: hidden; }
+.main {         width: 100%;         flex: 1 1 auto;     }
+
+===== \.lorvya-tools-panel\s*\{ =====
+.lorvya-tools-panel {         width: 252px;         flex-basis: 252px;         padding: 20px 12px;     }
+.lorvya-tools-panel {         display: none;     }
+.lorvya-tools-panel {   background: #0d0e14;   border-left: 1px solid var(--lorvya-ui-border); }
+.lorvya-tools-panel {     flex-shrink: 0;   }
+.lorvya-tools-panel {     flex-shrink: 0;     min-width: 0; }
+
+===== \.lorvya-topbar\s*\{ =====
+.lorvya-topbar { box-sizing:border-box; min-height:60px; padding:8px 18px; gap:16px; background:#11111a; border-bottom:1px solid rgba(255,255,255,.08); }
+.lorvya-topbar { padding-left:10px; padding-right:10px; }
+.lorvya-topbar { flex-wrap:wrap; }
+.lorvya-topbar {   background: rgba(12, 13, 19, 0.94);   border-bottom: 1px solid var(--lorvya-ui-border);   -webkit-backdrop-filter: blur(16px);   backdrop-filter: blur(16px); }
+.lorvya-topbar {     flex-shrink: 0;     min-width: 0;     gap: 12px; }
+
+===== \.chat\s*\{ =====
+.chat {     width: 100%;     padding: 32px 24px 40px;     scroll-behavior: smooth;     scrollbar-color: #505050 transparent; }
+.chat {         padding: 24px 16px;     }
+.chat {         scroll-behavior: auto;     }
+.chat {     min-height: 0;     flex: 1 1 auto;     overflow-y: auto;     padding-bottom: 24px; }
+.chat {     width: 100%;     min-width: 0;     min-height: 0; }
+
+===== \.input-area\s*\{ =====
+.input-area {     position: relative;     flex: 0 0 auto;     width: 100%;     padding: 12px 24px 24px;     background: #212121;     border-top: 0; }
+.input-area {         padding: 10px 12px max(12px, env(safe-area-inset-bottom));     }
+.input-area {     background-color: var(--lv-bg); }
+.input-area {   background: linear-gradient(180deg, rgba(9, 10, 15, 0.78), #090a0f 28%); }
+.input-area {     flex-shrink: 0;     width: 100%;     min-width: 0; }

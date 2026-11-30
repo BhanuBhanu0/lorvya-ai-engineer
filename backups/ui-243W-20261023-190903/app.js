@@ -1,0 +1,1779 @@
+﻿
+"use strict";
+
+/* =========================================================
+   LORVYA â€” PREMIUM FRONTEND
+   ========================================================= */
+
+/* DOM elements */
+const chat = document.getElementById("chat");
+const taskInput = document.getElementById("taskInput");
+const sendButton = document.getElementById("sendButton");
+const status = document.getElementById("status");
+const newTaskButton = document.getElementById("newTaskButton");
+
+/* Settings */
+const settingsButton = document.getElementById("settingsButton");
+const settingsPanel = document.getElementById("settingsPanel");
+const closeSettings = document.getElementById("closeSettings");
+const themeSelect = document.getElementById("themeSelect");
+const modelSelect = document.getElementById("modelSelect");
+const notificationsToggle = document.getElementById("notificationsToggle");
+const autonomousToggle = document.getElementById("autonomousToggle");
+const autoTestsToggle = document.getElementById("autoTestsToggle");
+const clearChatButton = document.getElementById("clearChatButton");
+const clearDataButton = document.getElementById("clearDataButton");
+
+/* Account */
+const accountButton = document.getElementById("accountButton");
+const accountModal = document.getElementById("accountModal");
+const closeAccountModal = document.getElementById("closeAccountModal");
+const loginButton = document.getElementById("loginButton");
+const signupButton = document.getElementById("signupButton");
+const authTitle = document.getElementById("authTitle");
+const authSubtitle = document.getElementById("authSubtitle");
+const authName = document.getElementById("authName");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const emailAuthButton = document.getElementById("emailAuthButton");
+const googleAuthButton = document.getElementById("googleAuthButton");
+const githubAuthButton = document.getElementById("githubAuthButton");
+const authSwitchText = document.getElementById("authSwitchText");
+const authSwitchButton = document.getElementById("authSwitchButton");
+const accountName = document.getElementById("accountName");
+const accountEmail = document.getElementById("accountEmail");
+const sidebarAccountName = document.getElementById("sidebarAccountName");
+const sidebarAccountEmail = document.getElementById("sidebarAccountEmail");
+const sidebarAccountIcon = document.querySelector(".account-button-icon");
+
+/* Profile menu */
+const profileMenu = document.getElementById("profileMenu");
+const profileMenuAvatar = document.getElementById("profileMenuAvatar");
+const profileMenuName = document.getElementById("profileMenuName");
+const profileMenuEmail = document.getElementById("profileMenuEmail");
+const profileButton = document.getElementById("profileButton");
+const profileSettingsButton = document.getElementById("profileSettingsButton");
+const profileLogoutButton = document.getElementById("profileLogoutButton");
+const profileMenuPlan = document.getElementById("profileMenuPlan");
+const upgradePlanButton = document.getElementById("upgradePlanButton");
+const personalizationButton = document.getElementById("personalizationButton");
+const helpMenuButton = document.getElementById("helpMenuButton");
+
+/* Profile modal */
+const profileModal = document.getElementById("profileModal");
+const closeProfileModal = document.getElementById("closeProfileModal");
+const profileModalAvatar = document.getElementById("profileModalAvatar");
+const profileModalName = document.getElementById("profileModalName");
+const profileModalEmail = document.getElementById("profileModalEmail");
+const profileDetailName = document.getElementById("profileDetailName");
+const profileDetailEmail = document.getElementById("profileDetailEmail");
+const profileDetailStatus = document.getElementById("profileDetailStatus");
+const profileDetailCreated = document.getElementById("profileDetailCreated");
+const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+
+let authMode = "login";
+
+/* =========================================================
+   SMALL UTILITIES
+   ========================================================= */
+
+function closeProfileMenu() {
+    profileMenu?.classList.remove("open");
+}
+
+function openSettings() {
+    settingsPanel?.classList.add("open");
+}
+
+function closeSettingsPanel() {
+    settingsPanel?.classList.remove("open");
+}
+
+function openAccountModal() {
+    accountModal?.classList.add("open");
+}
+
+function closeAccountModalPanel() {
+    accountModal?.classList.remove("open");
+}
+
+function openProfileModal() {
+    updateProfileModal();
+    profileModal?.classList.add("open");
+}
+
+function closeProfileModalPanel() {
+    profileModal?.classList.remove("open");
+}
+
+function getStoredAuth() {
+    const token = localStorage.getItem("authToken");
+    const user = localStorage.getItem("authUser");
+
+    if (!token || !user) return null;
+
+    try {
+        return { token, user: JSON.parse(user) };
+    } catch {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("authUser");
+        return null;
+    }
+}
+
+function getUserInitials(name) {
+    const cleanName = typeof name === "string" ? name.trim() : "";
+
+    if (!cleanName) return "ðŸ‘¤";
+
+    const parts = cleanName.split(/\s+/).filter(Boolean);
+
+    if (parts.length === 1) {
+        return parts[0].slice(0, 2).toUpperCase();
+    }
+
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function formatMemberSince(createdAt) {
+    if (!createdAt) return "â€”";
+
+    const date = new Date(createdAt);
+
+    if (Number.isNaN(date.getTime())) return "â€”";
+
+    return date.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+}
+
+/* =========================================================
+   SERVER STATUS
+   ========================================================= */
+
+async function checkServer() {
+    try {
+        const response = await fetch("/api/health");
+
+        if (!response.ok) {
+            throw new Error("Server unavailable");
+        }
+
+        if (status) {
+            status.textContent = "Online";
+            status.classList.remove("offline");
+            status.classList.add("online");
+        }
+    } catch {
+        if (status) {
+            status.textContent = "Offline";
+            status.classList.remove("online");
+            status.classList.add("offline");
+        }
+    }
+}
+
+/* =========================================================
+   CHAT
+   ========================================================= */
+
+function addMessage(text, type) {
+    if (!chat) return;
+
+    const message = document.createElement("div");
+    message.className = type === "user"
+        ? "message user-message"
+        : "message agent-message";
+
+    message.innerHTML = renderBasicMarkdown(text);
+    message.setAttribute("role", "article");
+    message.classList.add("message-enter");
+    if (type === "user") {
+        const group = document.createElement("div");
+        group.className = "user-message-group";
+        group.appendChild(message);
+        group.appendChild(createUserToolbar());
+        chat.appendChild(group);
+    } else {
+        chat.appendChild(message);
+        message.after(createResponseToolbar());
+        const toolbar = message.nextElementSibling;
+        if (toolbar?.classList.contains("response-toolbar")) {
+            toolbar.dataset.originalTask = window.lorvyaCurrentTask || "";
+        }
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function createUserToolbar() {
+    const toolbar = document.createElement("div");
+    toolbar.className = "response-toolbar user-response-toolbar";
+    toolbar.setAttribute("aria-label", "Message actions");
+
+    const actions = [
+        {
+            label: "Copy message",
+            action: "user-copy",
+            path: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'
+        },
+        {
+            label: "Share message",
+            action: "user-share",
+            path: '<path d="M12 16V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'
+        },
+        {
+            label: "Edit message",
+            action: "user-edit",
+            path: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>'
+        }
+    ];
+
+    for (const item of actions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "response-action";
+        button.dataset.action = item.action;
+        button.dataset.tooltip = item.label;
+        button.setAttribute("aria-label", item.label);
+        button.title = item.label;
+        button.innerHTML =
+            '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            item.path + '</svg>';
+        toolbar.appendChild(button);
+    }
+
+    return toolbar;
+}
+function createResponseToolbar() {
+    const toolbar = document.createElement("div");
+    toolbar.className = "response-toolbar";
+    toolbar.setAttribute("aria-label", "Response actions");
+
+    const actions = [
+        { label: "Copy", action: "copy", path: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>' },
+        { label: "Like", action: "like", path: '<path d="M7 10v11H3V10h4Z"/><path d="M7 10 12 3a3 3 0 0 1 2 3v3h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>' },
+        { label: "Dislike", action: "dislike", path: '<path d="M7 14V3H3v11h4Z"/><path d="M7 14 12 21a3 3 0 0 0 2-3v-3h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7"/>' },
+        { label: "Share", action: "share", path: '<path d="M12 16V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>' },
+        { label: "Read aloud", action: "read aloud", path: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a5 5 0 0 1 0 6"/><path d="M18 5a10 10 0 0 1 0 14"/>' },
+        { label: "Regenerate", action: "regenerate", path: '<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/>' },
+        { label: "More", action: "more", path: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>' }
+    ];
+
+    for (const item of actions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "response-action";
+        button.dataset.action = item.action;
+        button.setAttribute("aria-label", item.label);
+        button.dataset.tooltip = item.label;
+
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("width", "19");
+        svg.setAttribute("height", "19");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.7");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+
+        const group = document.createElementNS(ns, "g");
+        group.innerHTML = item.path;
+        svg.appendChild(group);
+        button.appendChild(svg);
+        toolbar.appendChild(button);
+    }
+
+    return toolbar;
+}
+function renderBasicMarkdown(text) {
+    const escapeHtml = (value) => String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const lines = String(text).replace(/\r\n/g, "\n").split("\n");
+    const output = [];
+    let inList = false;
+
+    const inline = (value) => escapeHtml(value)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+
+    for (const line of lines) {
+        const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
+        const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
+        const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+
+        if (bullet || numbered) {
+            if (!inList) {
+                output.push("<ul>");
+                inList = true;
+            }
+            output.push("<li>" + inline((bullet || numbered)[1]) + "</li>");
+        } else {
+            if (inList) {
+                output.push("</ul>");
+                inList = false;
+            }
+
+            if (heading) {
+                const level = heading[1].length;
+                output.push("<h" + level + ">" + inline(heading[2]) + "</h" + level + ">");
+            } else if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
+                output.push("<hr>");
+            } else if (line.trim()) {
+                output.push("<p>" + inline(line) + "</p>");
+            }
+        }
+    }
+
+    if (inList) output.push("</ul>");
+    return output.join("\n");
+}
+chat?.addEventListener("click", async (event) => {
+    const button = event.target.closest(".user-response-toolbar .response-action");
+    if (!button || !chat.contains(button)) return;
+
+    const toolbar = button.closest(".user-response-toolbar");
+    const message = toolbar?.previousElementSibling;
+    if (!toolbar || !message?.classList.contains("user-message")) return;
+
+    const text = message.textContent.trim();
+
+    try {
+        if (button.dataset.action === "user-copy") {
+            await navigator.clipboard.writeText(text);
+            button.dataset.tooltip = "Copied";
+            button.title = "Copied";
+        } else if (button.dataset.action === "user-share") {
+            if (navigator.share) {
+                await navigator.share({ title: "LORVYA AI message", text });
+            } else {
+                await navigator.clipboard.writeText(text);
+                button.dataset.tooltip = "Copied to clipboard";
+                button.title = "Copied to clipboard";
+            }
+        } else if (button.dataset.action === "user-edit") {
+            if (!taskInput) return;
+            taskInput.value = text;
+            taskInput.focus();
+            taskInput.setSelectionRange(text.length, text.length);
+            taskInput.dispatchEvent(new Event("input", { bubbles: true }));
+            button.dataset.tooltip = "Edit in composer";
+            button.title = "Edit in composer, then send";
+        }
+    } catch (error) {
+        if (error?.name !== "AbortError") {
+            console.error("Message action failed:", error);
+        }
+    }
+});
+chat?.addEventListener("click", async (event) => {
+    const button = event.target.closest(".response-action");
+    if (!button || !chat.contains(button)) return;
+
+    const toolbar = button.closest(".response-toolbar");
+    const message = toolbar?.previousElementSibling;
+    if (!toolbar || !message?.classList.contains("agent-message")) return;
+
+    const answer = message.textContent.trim();
+    const action = button.dataset.action;
+
+    const feedback = (text) => {
+        let note = toolbar.querySelector(".response-feedback");
+        if (!note) {
+            note = document.createElement("span");
+            note.className = "response-feedback";
+            note.setAttribute("role", "status");
+            toolbar.appendChild(note);
+        }
+        note.textContent = text;
+    };
+
+    try {
+        if (action === "copy") {
+            await navigator.clipboard.writeText(answer);
+            feedback("Copied");
+        } else if (action === "like" || action === "dislike") {
+            toolbar.querySelectorAll('[data-action="like"], [data-action="dislike"]')
+                .forEach((item) => {
+                    item.setAttribute("aria-pressed", String(item === button));
+                });
+            feedback(action === "like" ? "Feedback: liked" : "Feedback: disliked");
+        } else if (action === "share") {
+            if (navigator.share) {
+                await navigator.share({ title: "LORVYA AI response", text: answer });
+                feedback("Shared");
+            } else {
+                await navigator.clipboard.writeText(answer);
+                feedback("Sharing unavailable; copied instead");
+            }
+        } else if (action === "read aloud") {
+            if (!("speechSynthesis" in window)) {
+                feedback("Read aloud is unavailable in this browser");
+            } else if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                feedback("Reading stopped");
+            } else {
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
+                feedback("Reading aloud");
+            }
+        } else if (action === "regenerate") {
+            const question = toolbar.dataset.originalTask;
+            if (!question) {
+                feedback("Original question unavailable");
+                return;
+            }
+            if (typeof sendTask !== "function" || !taskInput) {
+                feedback("Regenerate is unavailable");
+                return;
+            }
+            taskInput.value = question;
+            await sendTask();
+        } else if (action === "more") {
+            let menu = toolbar.querySelector(".response-more-menu");
+            if (menu) {
+                menu.remove();
+            } else {
+                menu = document.createElement("div");
+                menu.className = "response-more-menu";
+                const copyButton = document.createElement("button");
+                copyButton.type = "button";
+                copyButton.className = "response-more-item";
+                copyButton.textContent = "Copy response";
+                copyButton.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(answer);
+                        feedback("Copied");
+                    } catch {
+                        feedback("Clipboard access was denied");
+                    }
+                    menu.remove();
+                });
+                menu.appendChild(copyButton);
+                toolbar.appendChild(menu);
+            }
+        }
+    } catch (error) {
+        feedback(error instanceof Error ? error.message : "Action failed");
+    }
+});
+function clearChat() {
+    window.lorvyaCurrentConversationId = null;
+    window.lorvyaConversationHistory = [];
+    window.lorvyaFullConversationMessages = [];
+    document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+        item.classList.remove("active");
+        item.removeAttribute("aria-current");
+    });
+    if (!chat) return;
+
+    chat.innerHTML = `
+        <div class="welcome">
+            <h2>What can I help you build?</h2>
+            <p>
+                Ask the LORVYA to analyze, inspect,
+                test, or work on your project.
+            </p>
+        </div>
+    `;
+
+    if (taskInput) {
+        taskInput.value = "";
+        taskInput.focus();
+    }
+}
+
+/* STEP 224 - Initial Recent Chats refresh */
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadRecentConversations, { once: true });
+} else {
+    loadRecentConversations();
+}
+/* END STEP 224 */
+/* STEP 221 - Recent Chats loader */
+window.lorvyaCurrentConversationId = window.lorvyaCurrentConversationId || null;
+
+async function loadRecentConversations() {
+    const list = document.getElementById("recentChatsList");
+    const empty = document.getElementById("recentChatsEmpty");
+    const auth = getStoredAuth();
+
+    if (!list || !empty) return;
+
+    list.replaceChildren();
+
+    if (!auth?.token) {
+        empty.textContent = "Log in to see your saved conversations.";
+        empty.hidden = false;
+        return;
+    }
+
+    empty.textContent = "Loading conversations...";
+    empty.hidden = false;
+
+    try {
+        const response = await fetch("/api/conversations", {
+            headers: { Authorization: `Bearer ${auth.token}` }
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("authUser");
+                window.lorvyaCurrentConversationId = null;
+                window.lorvyaConversationHistory = [];
+                window.lorvyaFullConversationMessages = [];
+                empty.textContent = "Your session has expired. Please log in again.";
+                empty.hidden = false;
+                document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+                    item.classList.remove("active");
+                    item.removeAttribute("aria-current");
+                });
+                updateAccountUI();
+                updateProfileMenu();
+                updateProfileModal();
+                return;
+            }
+            throw new Error("Could not load saved conversations.");
+        }
+
+        const data = await response.json();
+        const conversations = Array.isArray(data.conversations)
+            ? data.conversations
+            : Array.isArray(data)
+                ? data
+                : [];
+
+        list.replaceChildren();
+
+        if (!conversations.length) {
+            empty.textContent = "No saved conversations yet.";
+            empty.hidden = false;
+            return;
+        }
+
+        empty.hidden = true;
+
+        conversations.forEach((conversation) => {
+            if (!conversation || typeof conversation.id !== "string") return;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "sidebar-recent-item";
+            button.dataset.conversationId = conversation.id;
+            const active = conversation.id === window.lorvyaCurrentConversationId;
+            button.classList.toggle("active", active);
+            if (active) button.setAttribute("aria-current", "page");
+            button.textContent =
+                typeof conversation.title === "string" && conversation.title.trim()
+                    ? conversation.title
+                    : "Untitled conversation";
+            button.addEventListener("click", () => {
+                window.lorvyaOpenConversation?.(conversation.id);
+            });
+            list.appendChild(button);
+        });
+
+        if (!list.children.length) {
+            empty.textContent = "No saved conversations yet.";
+            empty.hidden = false;
+        }
+    } catch (error) {
+        console.error("Recent Chats loading failed:", error);
+        empty.textContent = "Could not load conversations. Try again later.";
+        empty.hidden = false;
+    }
+}
+/* END STEP 221 */
+/* STEP 222 - Open a saved conversation */
+window.lorvyaOpenConversation = async function (conversationId) {
+    const auth = getStoredAuth();
+
+    if (!auth?.token || typeof conversationId !== "string" || !conversationId) {
+        return;
+    }
+
+    const chatPanel = document.getElementById("chat");
+    if (!chatPanel) return;
+
+    try {
+        const response = await fetch(
+            `/api/conversations/${encodeURIComponent(conversationId)}`,
+            { headers: { Authorization: `Bearer ${auth.token}` } }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                response.status === 404
+                    ? "This conversation was not found."
+                    : "Could not open this conversation."
+            );
+        }
+
+        const data = await response.json();
+        const conversation = data.conversation || data;
+
+        if (!Array.isArray(conversation.messages)) {
+            throw new Error("The conversation data is invalid.");
+        }
+
+        const messages = conversation.messages.filter((message) =>
+            message &&
+            (message.role === "user" || message.role === "assistant") &&
+            typeof message.content === "string"
+        );
+
+        chatPanel.replaceChildren();
+
+        messages.forEach((message) => {
+            addMessage(
+                message.content,
+                message.role === "user" ? "user" : "agent"
+            );
+        });
+
+        window.lorvyaCurrentConversationId = conversation.id || conversationId;
+        document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+            const active = item.dataset.conversationId === window.lorvyaCurrentConversationId;
+            item.classList.toggle("active", active);
+            if (active) item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
+        });
+        window.lorvyaFullConversationMessages = messages.map((message) => ({
+            role: message.role,
+            content: message.content
+        }));
+        window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+            role: message.role,
+            content: message.content
+        }));
+
+        document.getElementById("navigationNotice")?.remove();
+
+        document.querySelectorAll(".sidebar-nav-item").forEach((button) => {
+            const active = button.dataset.navPage === "Chats";
+            button.classList.toggle("active", active);
+            if (active) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+        });
+
+        const recentProjects = document.querySelector(".recent-projects");
+        if (recentProjects) recentProjects.hidden = true;
+
+        chatPanel.hidden = false;
+    } catch (error) {
+        console.error("Opening conversation failed:", error);
+        window.alert(
+            error instanceof Error
+                ? error.message
+                : "Could not open this conversation."
+        );
+    }
+};
+/* END STEP 222 */
+/* STEP 226 - Persist the current conversation */
+async function saveCurrentConversation() {
+    const auth = getStoredAuth();
+    if (!auth?.token) return;
+
+    const messages = Array.isArray(window.lorvyaFullConversationMessages)
+        ? window.lorvyaFullConversationMessages
+        : [];
+
+    if (!messages.length) return;
+
+    const payload = {
+        messages: messages.map((message) => ({
+            role: message.role,
+            content: message.content
+        }))
+    };
+
+    if (window.lorvyaCurrentConversationId) {
+        payload.id = window.lorvyaCurrentConversationId;
+    }
+
+    try {
+        const response = await fetch("/api/conversations", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.token}`
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.conversation?.id) {
+            throw new Error(data.error || "Conversation could not be saved.");
+        }
+
+        window.lorvyaCurrentConversationId = data.conversation.id;
+        await loadRecentConversations();
+    } catch (error) {
+        console.error("Conversation save failed:", error);
+    }
+}
+/* END STEP 226 */
+/* =========================================================
+   SEND TASK TO BACKEND
+   ========================================================= */
+
+window.lorvyaConversationHistory = window.lorvyaConversationHistory || [];
+window.lorvyaFullConversationMessages = window.lorvyaFullConversationMessages || [];
+
+async function sendTask() {
+    const task = taskInput?.value.trim();
+
+    if (!task) {
+        taskInput?.focus();
+        return;
+    }
+
+    const auth = getStoredAuth();
+
+    if (!auth?.token) {
+        addMessage(
+            "Please log in before using the LORVYA.",
+            "agent"
+        );
+
+        setAuthMode("login");
+        openAccountModal();
+        return;
+    }
+
+    const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+
+    window.lorvyaCurrentTask = task;
+    addMessage(task, "user");
+
+    if (taskInput) taskInput.value = "";
+
+    if (sendButton) {
+        sendButton.disabled = true;
+        sendButton.textContent = "Working...";
+        sendButton.classList.add("is-loading");
+    }
+
+    const startedAt = Date.now();
+    let requestSucceeded = false;
+    const activity = document.createElement("div");
+    activity.className = "task-activity";
+    activity.textContent = "Workingâ€¦";
+    if (chat) chat.appendChild(activity);
+
+    const activityTimer = window.setInterval(() => {
+        const seconds = Math.floor((Date.now() - startedAt) / 1000);
+        activity.textContent = `Workingâ€¦ ${seconds}s`;
+    }, 1000);
+
+    try {
+        const response = await fetch("/api/agent", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${auth.token}`
+            },
+            body: JSON.stringify({ task, history: conversationHistory })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+
+            addMessage(
+                "Your session has expired. Please log in again.",
+                "agent"
+            );
+
+            setAuthMode("login");
+            openAccountModal();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed.");
+        }
+
+        const result =
+            typeof data.result === "string"
+                ? data.result
+                : JSON.stringify(data.result, null, 2);
+
+        addMessage(result, "agent");
+        window.lorvyaFullConversationMessages.push(
+            { role: "user", content: task },
+            { role: "assistant", content: result }
+        );
+        window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+            role: message.role,
+            content: message.content
+        }));
+        await saveCurrentConversation();
+        requestSucceeded = true;
+
+        if (notificationsToggle?.checked) {
+            showNotification("Task completed");
+        }
+    } catch (error) {
+        addMessage(
+            `Error: ${
+                error instanceof Error
+                    ? error.message
+                    : "An unexpected error occurred."
+            }`,
+            "agent"
+        );
+    } finally {
+        window.clearInterval(activityTimer);
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        activity.textContent = requestSucceeded
+            ? `Completed in ${elapsed}s`
+            : `Request ended in ${elapsed}s`;
+        if (sendButton) {
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+            sendButton.classList.remove("is-loading");
+        }
+
+        taskInput?.focus();
+    }
+}
+
+/* =========================================================
+   NOTIFICATIONS
+   ========================================================= */
+
+function showNotification(message) {
+    if (
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ) {
+        new Notification("LORVYA", {
+            body: message
+        });
+    }
+}
+
+/* =========================================================
+   THEME AND SETTINGS
+   ========================================================= */
+
+function applyTheme(theme) {
+    document.body.classList.toggle("light-theme", theme === "light");
+    localStorage.setItem("theme", theme);
+}
+
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+    if (savedNotifications !== null && notificationsToggle) {
+        notificationsToggle.checked = savedNotifications === "true";
+    }
+
+    if (savedAutonomous !== null && autonomousToggle) {
+        autonomousToggle.checked = savedAutonomous === "true";
+    }
+
+    if (savedAutoTests !== null && autoTestsToggle) {
+        autoTestsToggle.checked = savedAutoTests === "true";
+    }
+}
+
+/* Settings events */
+settingsButton?.addEventListener("click", openSettings);
+closeSettings?.addEventListener("click", closeSettingsPanel);
+
+themeSelect?.addEventListener("change", () => {
+    applyTheme(themeSelect.value);
+});
+
+modelSelect?.addEventListener("change", () => {
+    localStorage.setItem("model", modelSelect.value);
+});
+
+notificationsToggle?.addEventListener("change", () => {
+    localStorage.setItem("notifications", notificationsToggle.checked);
+
+    if (
+        notificationsToggle.checked &&
+        "Notification" in window &&
+        Notification.permission === "default"
+    ) {
+        Notification.requestPermission();
+    }
+});
+
+autonomousToggle?.addEventListener("change", () => {
+    localStorage.setItem("autonomous", autonomousToggle.checked);
+});
+
+autoTestsToggle?.addEventListener("change", () => {
+    localStorage.setItem("autoTests", autoTestsToggle.checked);
+});
+
+clearChatButton?.addEventListener("click", clearChat);
+
+clearDataButton?.addEventListener("click", () => {
+    const confirmed = window.confirm(
+        "Clear all locally stored settings?"
+    );
+
+    if (!confirmed) return;
+
+    localStorage.clear();
+    location.reload();
+});
+
+/* =========================================================
+   LOGIN AND SIGNUP UI
+   ========================================================= */
+
+function setAuthMode(mode) {
+    authMode = mode;
+
+    if (mode === "signup") {
+        if (authTitle) authTitle.textContent = "Create your account";
+
+        if (authSubtitle) {
+            authSubtitle.textContent =
+                "Create an account for your LORVYA.";
+        }
+
+        if (authName) authName.style.display = "block";
+
+        if (emailAuthButton) {
+            emailAuthButton.textContent = "Create Account";
+        }
+
+        if (authSwitchText) {
+            authSwitchText.textContent = "Already have an account?";
+        }
+
+        if (authSwitchButton) {
+            authSwitchButton.textContent = "Log In";
+        }
+    } else {
+        if (authTitle) authTitle.textContent = "Welcome back";
+
+        if (authSubtitle) {
+            authSubtitle.textContent =
+                "Sign in to your LORVYA account.";
+        }
+
+        if (authName) authName.style.display = "none";
+
+        if (emailAuthButton) {
+            emailAuthButton.textContent = "Log In";
+        }
+
+        if (authSwitchText) {
+            authSwitchText.textContent = "Don't have an account?";
+        }
+
+        if (authSwitchButton) {
+            authSwitchButton.textContent = "Sign Up";
+        }
+    }
+}
+
+/* =========================================================
+   ACCOUNT UI
+   ========================================================= */
+
+function updateAccountUI() {
+    const auth = getStoredAuth();
+
+    if (!auth) {
+        if (accountName) accountName.textContent = "Guest User";
+        if (accountEmail) accountEmail.textContent = "Not signed in";
+        if (sidebarAccountName) sidebarAccountName.textContent = "Account";
+
+        if (sidebarAccountEmail) {
+            sidebarAccountEmail.textContent = "Not signed in";
+        }
+
+        if (sidebarAccountIcon) sidebarAccountIcon.textContent = "ðŸ‘¤";
+        if (loginButton) loginButton.textContent = "Log In";
+        if (signupButton) signupButton.style.display = "block";
+
+        return;
+    }
+
+    const userName = auth.user?.name || "User";
+    const userEmail = auth.user?.email || "Signed in";
+
+    if (accountName) accountName.textContent = userName;
+    if (accountEmail) accountEmail.textContent = userEmail;
+    if (sidebarAccountName) sidebarAccountName.textContent = userName;
+    if (sidebarAccountEmail) sidebarAccountEmail.textContent = userEmail;
+
+    if (sidebarAccountIcon) {
+        sidebarAccountIcon.textContent = getUserInitials(userName);
+    }
+
+    if (loginButton) loginButton.textContent = "Log Out";
+    if (signupButton) signupButton.style.display = "none";
+}
+
+function updateProfileMenu() {
+    if (!profileMenu) return;
+    if (profileMenuPlan) profileMenuPlan.textContent = "Free plan";
+
+    const auth = getStoredAuth();
+
+    if (!auth) {
+        if (profileMenuAvatar) profileMenuAvatar.textContent = "ðŸ‘¤";
+        if (profileMenuName) profileMenuName.textContent = "Guest User";
+        if (profileMenuEmail) profileMenuEmail.textContent = "Not signed in";
+        return;
+    }
+
+    const userName = auth.user?.name || "User";
+
+    if (profileMenuAvatar) {
+        profileMenuAvatar.textContent = getUserInitials(userName);
+    }
+
+    if (profileMenuName) {
+        profileMenuName.textContent = userName;
+    }
+
+    if (profileMenuEmail) {
+        profileMenuEmail.textContent =
+            auth.user?.email || "Signed in";
+    }
+}
+
+function updateProfileModal() {
+    if (!profileModal) return;
+
+    const auth = getStoredAuth();
+
+    if (!auth) {
+        if (profileModalAvatar) profileModalAvatar.textContent = "ðŸ‘¤";
+        if (profileModalName) profileModalName.textContent = "Guest User";
+        if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+        if (profileDetailName) profileDetailName.textContent = "Guest User";
+        if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+        if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+        if (profileDetailCreated) profileDetailCreated.textContent = "â€”";
+
+        if (profileModalLogoutButton) {
+            profileModalLogoutButton.style.display = "none";
+        }
+
+        return;
+    }
+
+    const userName = auth.user?.name || "User";
+    const userEmail = auth.user?.email || "Signed in";
+
+    if (profileModalAvatar) {
+        profileModalAvatar.textContent = getUserInitials(userName);
+    }
+
+    if (profileModalName) profileModalName.textContent = userName;
+    if (profileModalEmail) profileModalEmail.textContent = userEmail;
+    if (profileDetailName) profileDetailName.textContent = userName;
+    if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+    if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+
+    if (profileDetailCreated) {
+        profileDetailCreated.textContent =
+            formatMemberSince(auth.user?.createdAt);
+    }
+
+    if (profileModalLogoutButton) {
+        profileModalLogoutButton.style.display = "block";
+    }
+}
+
+/* =========================================================
+   BACKEND SESSION VALIDATION
+   ========================================================= */
+
+async function validateSession() {
+    const auth = getStoredAuth();
+
+    if (!auth?.token) {
+        updateAccountUI();
+        updateProfileMenu();
+        updateProfileModal();
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/auth/me", {
+            headers: {
+                Authorization: `Bearer ${auth.token}`
+            }
+        });
+
+        if (!response.ok) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+        } else {
+            const data = await response.json();
+
+            if (data.success && data.user) {
+                localStorage.setItem(
+                    "authUser",
+                    JSON.stringify(data.user)
+                );
+            } else {
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("authUser");
+            }
+        }
+    } catch (error) {
+        console.error(
+            "Unable to validate authentication session:",
+            error
+        );
+    }
+
+    updateAccountUI();
+    updateProfileMenu();
+    updateProfileModal();
+}
+
+/* =========================================================
+   EMAIL AUTHENTICATION
+   ========================================================= */
+
+async function handleEmailAuth() {
+    const email = authEmail?.value.trim();
+    const password = authPassword?.value;
+    const name = authName?.value.trim();
+
+    if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+    }
+
+    if (authMode === "signup" && !name) {
+        alert("Please enter your name.");
+        return;
+    }
+
+    if (emailAuthButton) {
+        emailAuthButton.disabled = true;
+        emailAuthButton.textContent =
+            authMode === "signup" ? "Creating..." : "Signing in...";
+    }
+
+    try {
+        const endpoint =
+            authMode === "signup"
+                ? "/api/auth/signup"
+                : "/api/auth/login";
+
+        const body =
+            authMode === "signup"
+                ? { name, email, password }
+                : { email, password };
+
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Authentication failed.");
+        }
+
+        if (authMode === "signup") {
+            if (authEmail) authEmail.value = email;
+            if (authPassword) authPassword.value = "";
+            if (authName) authName.value = "";
+
+            setAuthMode("login");
+
+            alert("Account created successfully. Please log in.");
+            return;
+        }
+
+        localStorage.setItem("authToken", data.token);
+        localStorage.setItem("authUser", JSON.stringify(data.user));
+
+        closeAccountModalPanel();
+        updateAccountUI();
+        updateProfileMenu();
+        updateProfileModal();
+        loadRecentConversations();
+
+        if (authEmail) authEmail.value = "";
+        if (authPassword) authPassword.value = "";
+        if (authName) authName.value = "";
+    } catch (error) {
+        alert(
+            error instanceof Error
+                ? error.message
+                : "Authentication failed."
+        );
+    } finally {
+        if (emailAuthButton) {
+            emailAuthButton.disabled = false;
+            emailAuthButton.textContent =
+                authMode === "signup" ? "Create Account" : "Log In";
+        }
+    }
+}
+
+/* =========================================================
+   LOGOUT AND SOCIAL AUTH
+   ========================================================= */
+
+async function logout() {
+    const auth = getStoredAuth();
+
+    if (auth?.token) {
+        try {
+            await fetch("/api/auth/logout", {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${auth.token}`
+                }
+            });
+        } catch (error) {
+            console.error("Logout request failed:", error);
+        }
+    }
+
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("authUser");
+    window.lorvyaCurrentConversationId = null;
+    window.lorvyaConversationHistory = [];
+    window.lorvyaFullConversationMessages = [];
+    document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+        item.classList.remove("active");
+        item.removeAttribute("aria-current");
+    });
+    loadRecentConversations();
+
+    closeProfileMenu();
+    closeProfileModalPanel();
+
+    updateAccountUI();
+    updateProfileMenu();
+    updateProfileModal();
+}
+
+function handleSocialAuth(provider) {
+    alert(
+        `${provider} authentication will be connected after OAuth is configured.`
+    );
+}
+
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+
+/* Account menu */
+accountButton?.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    updateAccountUI();
+    updateProfileMenu();
+
+    profileMenu?.classList.toggle("open");
+});
+
+document.addEventListener("click", () => {
+    closeProfileMenu();
+});
+
+profileMenu?.addEventListener("click", (event) => {
+    event.stopPropagation();
+});
+
+const upgradePlanPanel = document.getElementById("upgradePlanPanel");
+const closeUpgradePlan = document.getElementById("closeUpgradePlan");
+
+function openUpgradePlanPanel() {
+    upgradePlanPanel?.classList.add("open");
+    upgradePlanPanel?.setAttribute("aria-hidden", "false");
+}
+
+function closeUpgradePlanPanel() {
+    upgradePlanPanel?.classList.remove("open");
+    upgradePlanPanel?.setAttribute("aria-hidden", "true");
+}
+
+upgradePlanButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openUpgradePlanPanel();
+});
+
+closeUpgradePlan?.addEventListener("click", closeUpgradePlanPanel);
+
+upgradePlanPanel?.addEventListener("click", (event) => {
+    if (event.target === upgradePlanPanel) closeUpgradePlanPanel();
+});
+
+personalizationButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openSettings();
+    themeSelect?.focus();
+});
+
+helpMenuButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    window.alert("LORVYA Help is not configured yet.");
+});
+profileButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openProfileModal();
+});
+
+profileSettingsButton?.addEventListener("click", () => {
+    closeProfileMenu();
+    openSettings();
+});
+
+profileLogoutButton?.addEventListener("click", async () => {
+    closeProfileMenu();
+    await logout();
+});
+
+/* Profile modal */
+closeProfileModal?.addEventListener(
+    "click",
+    closeProfileModalPanel
+);
+
+profileModal?.addEventListener("click", (event) => {
+    if (event.target === profileModal) {
+        closeProfileModalPanel();
+    }
+});
+
+profileModalLogoutButton?.addEventListener("click", async () => {
+    await logout();
+});
+
+/* Account modal */
+closeAccountModal?.addEventListener(
+    "click",
+    closeAccountModalPanel
+);
+
+loginButton?.addEventListener("click", async () => {
+    if (getStoredAuth()) {
+        await logout();
+        return;
+    }
+
+    setAuthMode("login");
+    openAccountModal();
+});
+
+signupButton?.addEventListener("click", () => {
+    setAuthMode("signup");
+    openAccountModal();
+});
+
+emailAuthButton?.addEventListener("click", handleEmailAuth);
+
+googleAuthButton?.addEventListener("click", () => {
+    handleSocialAuth("Google");
+});
+
+githubAuthButton?.addEventListener("click", () => {
+    handleSocialAuth("GitHub");
+});
+
+authSwitchButton?.addEventListener("click", () => {
+    setAuthMode(authMode === "login" ? "signup" : "login");
+});
+
+accountModal?.addEventListener("click", (event) => {
+    if (event.target === accountModal) {
+        closeAccountModalPanel();
+    }
+});
+
+const uploadButton = document.getElementById("uploadButton");
+const fileInput = document.getElementById("fileInput");
+const selectedFilesDisplay = document.getElementById("selectedFiles");
+
+function displaySelectedFiles() {
+    if (!fileInput || !selectedFilesDisplay) return;
+
+    const files = Array.from(fileInput.files || []);
+    selectedFilesDisplay.textContent = files.map(file => file.name).join(", ");
+    if (uploadButton) {
+        uploadButton.setAttribute("aria-label", files.length
+            ? "Open menu; " + files.length + (files.length === 1 ? " file selected" : " files selected")
+            : "Open attachment and tools menu");
+        uploadButton.title = "Add files or tools";
+    }
+}
+
+async function uploadSelectedFiles() {
+    const files = Array.from(fileInput?.files || []);
+    if (!files.length) {
+        fileInput?.click();
+        return;
+    }
+
+    if (files.length > 10 || files.some(file => file.size > 5 * 1024 * 1024)) {
+        addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+        return;
+    }
+
+    const auth = getStoredAuth();
+    if (!auth?.token) {
+        addMessage("Please log in before uploading files.", "agent");
+        setAuthMode("login");
+        openAccountModal();
+        return;
+    }
+
+    const formData = new FormData();
+    files.forEach(file => formData.append("files", file));
+
+    if (uploadButton) {
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Uploading...";
+    }
+
+    try {
+        const response = await fetch("/api/upload", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + auth.token },
+            body: formData
+        });
+        const data = await response.json();
+
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+            addMessage("Your session has expired. Please log in again.", "agent");
+            setAuthMode("login");
+            openAccountModal();
+            return;
+        }
+
+        if (!response.ok || data.success !== true) {
+            throw new Error(data.error || "Upload failed.");
+        }
+
+        addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+        fileInput.value = "";
+        displaySelectedFiles();
+    } catch (error) {
+        addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+    } finally {
+        if (uploadButton) {
+            uploadButton.disabled = false;
+            uploadButton.textContent = "Attach Files";
+        }
+    }
+}
+
+/* STEP 176: Plus click is handled by the menu. */
+
+fileInput?.addEventListener("change", displaySelectedFiles);
+
+/* Main controls */
+sendButton?.addEventListener("click", sendTask);
+
+taskInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendTask();
+    }
+});
+
+newTaskButton?.addEventListener("click", clearChat);
+
+// STEP 187 - Sidebar Navigation Actions
+(() => {
+    const navButtons = document.querySelectorAll(".sidebar-nav-item");
+    const chatPanel = document.getElementById("chat");
+    const recentProjects = document.querySelector(".recent-projects");
+
+    if (!navButtons.length || !chatPanel) return;
+
+    function showNotice(title, message) {
+        let notice = document.getElementById("navigationNotice");
+        if (!notice) {
+            notice = document.createElement("div");
+            notice.id = "navigationNotice";
+            notice.className = "navigation-notice";
+            notice.setAttribute("role", "status");
+            chatPanel.prepend(notice);
+        }
+        notice.replaceChildren();
+
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        const description = document.createElement("p");
+        description.textContent = message;
+
+        notice.append(heading, description);
+    }
+
+    navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const page = button.dataset.navPage;
+            navButtons.forEach((item) => {
+                const active = item === button;
+                item.classList.toggle("active", active);
+                if (active) item.setAttribute("aria-current", "page");
+                else item.removeAttribute("aria-current");
+            });
+
+            if (page === "Home") {
+                document.getElementById("navigationNotice")?.remove();
+                if (recentProjects) recentProjects.hidden = false;
+                chatPanel.hidden = false;
+                return;
+            }
+
+            if (recentProjects) recentProjects.hidden = true;
+            chatPanel.hidden = false;
+
+            if (page === "Chats") {
+                document.getElementById("navigationNotice")?.remove();
+                loadRecentConversations();
+                return;
+            }
+
+            showNotice(
+                page + " â€” Coming soon",
+                "This section is not connected yet. Your existing chat and project features remain available from Home."
+            );
+        });
+    });
+})();
+// END STEP 187
+
+/* Close open panels with Escape */
+document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+
+    closeSettingsPanel();
+    closeAccountModalPanel();
+    closeProfileModalPanel();
+    closeProfileMenu();
+});
+
+/* =========================================================
+   STARTUP
+   ========================================================= */
+
+loadSettings();
+updateAccountUI();
+updateProfileMenu();
+updateProfileModal();
+setAuthMode("login");
+checkServer();
+validateSession();
+
+// STEP 129 - Mobile drawer visibility and account menu fix
+(() => {
+    const toggle = document.getElementById("mobileMenuToggle");
+    const overlay = document.getElementById("mobileSidebarOverlay");
+    const sidebar = document.querySelector(".sidebar");
+    const profileMenu = document.getElementById("profileMenu");
+
+    if (!toggle || !overlay || !sidebar) return;
+
+    const mobile = () => window.matchMedia("(max-width: 700px)").matches;
+
+    const closeDrawer = () => {
+        document.body.classList.remove("mobile-sidebar-open");
+        sidebar.style.setProperty("transform", "translateX(-105%)", "important");
+        overlay.style.setProperty("display", "none", "important");
+        profileMenu?.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open navigation");
+    };
+
+    const openDrawer = () => {
+        document.body.classList.add("mobile-sidebar-open");
+        sidebar.style.setProperty("position", "fixed", "important");
+        sidebar.style.setProperty("left", "0", "important");
+        sidebar.style.setProperty("top", "0", "important");
+        sidebar.style.setProperty("bottom", "0", "important");
+        sidebar.style.setProperty("height", "100dvh", "important");
+        sidebar.style.setProperty("width", "min(285px, 85vw)", "important");
+        sidebar.style.setProperty("z-index", "5002", "important");
+        sidebar.style.setProperty("visibility", "visible", "important");
+        sidebar.style.setProperty("opacity", "1", "important");
+        sidebar.style.setProperty("transform", "translateX(0)", "important");
+        overlay.style.setProperty("position", "fixed", "important");
+        overlay.style.setProperty("inset", "0", "important");
+        overlay.style.setProperty("z-index", "5001", "important");
+        overlay.style.setProperty("display", "block", "important");
+        profileMenu?.classList.add("open");
+        if (typeof updateProfileMenu === "function") updateProfileMenu();
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Close navigation");
+    };
+
+    toggle.addEventListener("click", () => {
+        if (!mobile()) return;
+        if (document.body.classList.contains("mobile-sidebar-open")) {
+            closeDrawer();
+        } else {
+            openDrawer();
+        }
+    });
+
+    overlay.addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeDrawer();
+    });
+
+    window.addEventListener("resize", () => {
+        if (!mobile()) {
+            closeDrawer();
+            sidebar.style.removeProperty("transform");
+            sidebar.style.removeProperty("position");
+            sidebar.style.removeProperty("left");
+            sidebar.style.removeProperty("top");
+            sidebar.style.removeProperty("bottom");
+            sidebar.style.removeProperty("height");
+            sidebar.style.removeProperty("width");
+            sidebar.style.removeProperty("z-index");
+            sidebar.style.removeProperty("visibility");
+            sidebar.style.removeProperty("opacity");
+            overlay.style.removeProperty("position");
+            overlay.style.removeProperty("inset");
+            overlay.style.removeProperty("z-index");
+            overlay.style.removeProperty("display");
+        }
+    });
+})();
+// STEP 169 - Plus menu
+(() => {
+    const plusButton = document.getElementById("uploadButton");
+    const plusMenu = document.getElementById("plusMenu");
+    const attachOption = document.getElementById("plusAttachFiles");
+    const suggestOption = document.getElementById("plusSuggestPrompt");
+    const picker = document.getElementById("fileInput");
+    const promptBox = document.getElementById("taskInput");
+
+    if (!plusButton || !plusMenu || !attachOption || !suggestOption || !picker || !promptBox) return;
+
+    const closeMenu = () => {
+        plusMenu.hidden = true;
+        plusButton.setAttribute("aria-expanded", "false");
+    };
+
+    plusButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        plusMenu.hidden = !plusMenu.hidden;
+        plusButton.setAttribute("aria-expanded", String(!plusMenu.hidden));
+    });
+
+    plusMenu.addEventListener("click", (event) => event.stopPropagation());
+
+    document.addEventListener("click", closeMenu);
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenu();
+    });
+
+    attachOption.addEventListener("click", () => {
+        closeMenu();
+        picker.click();
+    });
+
+    suggestOption.addEventListener("click", () => {
+        closeMenu();
+        if (!promptBox.value.trim()) {
+            promptBox.value = "Help me plan the next steps for my project.";
+        }
+        promptBox.focus();
+        promptBox.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+})();
+/* STEP 189 - Clean Navigation Views */
+(() => {
+    const originalWelcome = document.querySelector("#chat .welcome");
+    const originalSuggestions = document.querySelector("#chat .suggestions");
+    const navButtons = document.querySelectorAll(".sidebar-nav-item");
+
+    navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const home = button.dataset.navPage === "Home";
+
+            if (originalWelcome) originalWelcome.hidden = !home;
+            if (originalSuggestions) originalSuggestions.hidden = !home;
+
+            const notice = document.getElementById("navigationNotice");
+            if (notice && home) notice.remove();
+        });
+    });
+})();
+/* END STEP 189 */
+// STEP 243T - Header shortcuts
+document.getElementById("lorvyaSearchButton")?.addEventListener("click", () => document.getElementById("taskInput")?.focus());
+document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => document.querySelector(".lorvya-current-project")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+document.getElementById("lorvyaThemeButton")?.addEventListener("click", () => {
+    const selector = document.getElementById("themeSelect");
+    if (!selector) return;
+    selector.value = selector.value === "dark" ? "light" : "dark";
+    selector.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+    openSettings();
+    document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => document.getElementById("accountButton")?.click());
+
+
+// STEP 243V - Create Project shortcut
+document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+    const input = document.getElementById("taskInput");
+    if (!input) return;
+    input.value = "Help me create a new software project. First ask me for the project name, purpose, preferred technology, and required features. Then propose a safe implementation plan before making changes.";
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+});

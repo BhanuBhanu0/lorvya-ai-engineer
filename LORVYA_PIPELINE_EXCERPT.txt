@@ -1,0 +1,178 @@
+﻿export async function createWebApp(
+  task: string,
+  projectPath: string,
+  approvalRequest?: (proposal: {
+    title: string;
+    description: string;
+    files: Array<{ path: string; before: string; after: string }>;
+  }) => Promise<boolean>,
+  signal?: AbortSignal
+): Promise<string> {
+  const projectRoot = path.resolve(projectPath);
+
+  if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+    throw new Error("The selected project directory does not exist.");
+  }
+
+  let files: GeneratedFile[];
+  try {
+    if (activeAppBuilds.has(projectRoot)) {
+      throw new Error("A web app build is already in progress for this workspace. Please wait for it to finish.");
+    }
+    activeAppBuilds.add(projectRoot);
+    try {
+      try {
+        files = await buildCustomWebAppWithGemini(task, signal);
+      } catch (primaryErr) {
+        if (signal?.aborted) throw primaryErr;
+        try {
+        files = await buildCustomWebAppWithGemini(task, signal);
+      } catch (primaryErr) {
+        if (signal?.aborted) throw primaryErr;
+        const outcome = await runVerifiedAppPipeline(task, signal);
+      files = outcome.files;
+      }
+      }
+    } finally {
+      activeAppBuilds.delete(projectRoot);
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    console.warn(
+      "Gemini models unavailable or rate-limited; generating resilient local web app bundle:",
+      error instanceof Error ? error.message : String(error)
+    );
+    files = validateAndRepairFiles(buildOfflineResilientApp(task));
+  }
+
+  const outputRoot = path.resolve(projectRoot, "generated-apps");
+  if (outputRoot === projectRoot || !outputRoot.startsWith(projectRoot + path.sep)) {
+    throw new Error("Generated app directory failed the safety check.");
+  }
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const appDirectory = path.resolve(outputRoot, `app-${stamp}`);
+
+  void approvalRequest;
+
+  fs.mkdirSync(outputRoot, { recursive: true });
+  if (!appDirectory.startsWith(outputRoot + path.sep)) {
+    throw new Error("Generated app path failed the safety check.");
+  }
+  fs.mkdirSync(appDirectory, { recursive: false });
+
+  const written: string[] = [];
+  for (const file of files) {
+    const destination = path.resolve(appDirectory, file.path);
+    if (path.dirname(destination) !== appDirectory) {
+      throw new Error("Generated file path failed the safety check.");
+    }
+    fs.writeFileSync(destination, file.content, { encoding: "utf8", flag: "wx" });
+    written.push(file.path);
+  }
+
+  return [
+    "Web app created successfully.",
+    `Location: ${appDirectory}`,
+    `Files: ${written.join(", ")}`,
+    "Open index.html in a browser to preview the app.",
+  ].join("\n");
+}
+
+/* LORVYA_BUILDER_UPGRADE_START */
+async function buildCustomWebAppWithGemini(task: string, signal?: AbortSignal): Promise<GeneratedFile[]> {
+  const prompt = [
+    "You are a senior frontend software engineer building a complete, working, single-page web application.",
+    "Build the EXACT application requested by the userâ€”never return a generic template or placeholder stub.",
+    "Include full HTML structure, rich responsive CSS styling, and complete, bug-free interactive JavaScript with real state management, input handling, filtering/calculations where relevant, and localStorage persistence.",
+    "Return ONLY three exact file sections with no extra prose before or after:",
+    "===FILE: index.html===",
+    "<complete HTML5 document linking style.css and script.js>",
+    "===FILE: style.css===",
+    "<complete CSS styles>",
+    "===FILE: script.js===",
+    "<complete JavaScript logic>",
+    "",
+    "User Request:",
+    task.trim()
+  ].join("\n");
+
+  const raw = await askGemini(prompt, {
+    model: process.env.LORVYA_BUILD_MODEL || "gemini-4-hydrogen",
+    timeoutMs: 90000,
+    idleTimeoutMs: 45000,
+    maxRetries: 2,
+    signal
+  });
+
+  const parsed = parseSingleShotBundle(raw);
+  return validateAndRepairFiles(parsed);
+}
+/* LORVYA_BUILDER_UPGRADE_END */
+
+/* LORVYA_ENGINE_V2_START */
+interface RequirementPlan { goal: string; features: string[]; entities: string[]; persistenceRequired: boolean; }
+interface VerificationReport { ok: boolean; issues: string[]; }
+
+function analyzeRequirementsAndPlan(task: string): RequirementPlan {
+  const lower = task.toLowerCase();
+  const features: string[] = [];
+  if (/\b(crud|create|add|edit|update|delete|remove)\b/.test(lower)) features.push("CRUD create, edit, delete");
+  if (/\b(filter|search|sort|category|categories)\b/.test(lower)) features.push("Filtering, search, categories");
+  if (/\b(budget|goal|savings|analytics|chart|summary|stats|dashboard)\b/.test(lower)) features.push("Metrics, summaries, or analytics");
+  if (/\b(persist|save|localstorage|storage|settings|theme)\b/.test(lower)) features.push("Persistent storage and settings");
+  if (features.length === 0) features.push("Interactive workflows, state, empty/error handling");
+  const entities = /\b(finance|expense|income|budget|transaction|savings)\b/.test(lower)
+    ? ["transactions", "budgets", "goals", "categories"]
+    : /\b(task|todo|habit|planner|project)\b/.test(lower) ? ["tasks", "statuses", "filters"] : ["items", "state"];
+  const persistenceRequired = /\b(persist|save|localstorage|finance|expense|budget|task|todo|habit|settings)\b/.test(lower);
+  return { goal: task.trim(), features, entities, persistenceRequired };
+}
+
+function verifyGeneratedBundle(files: GeneratedFile[], plan: RequirementPlan): VerificationReport {
+  const issues: string[] = [];
+  const byPath = new Map(files.map((f) => [f.path.replace(/\\/g, "/"), f.content]));
+  const html = byPath.get("index.html") || "", css = byPath.get("style.css") || "", js = byPath.get("script.js") || "";
+  if (!html.trim()) issues.push("Missing index.html");
+  if (!css.trim()) issues.push("Missing style.css");
+  if (!js.trim()) issues.push("Missing script.js");
+  if (html && !/href=["']?(?:\.\/)?style\.css["']?/i.test(html)) issues.push("Missing style.css link");
+  if (html && !/src=["']?(?:\.\/)?script\.js["']?/i.test(html)) issues.push("Missing script.js script tag");
+  const controls = (html.match(/<(button|form|input|select|textarea)\b/gi) || []).length;
+  const listeners = (js.match(/addEventListener\s*\(|on(click|submit|change|input)\s*=/gi) || []).length;
+  if (controls > 0 && listeners === 0) issues.push("Controls lack event listeners in script.js");
+  if (plan.persistenceRequired && !/localStorage/i.test(js)) issues.push("Missing localStorage persistence");
+  return { ok: issues.length === 0, issues };
+}
+
+async function repairBundleWithGemini(task: string, plan: RequirementPlan, currentFiles: GeneratedFile[], issues: string[], signal?: AbortSignal): Promise<GeneratedFile[]> {
+  const bundleText = currentFiles.map((f) => "===FILE: " + f.path + "===\n" + f.content).join("\n\n");
+  const prompt = ["Repair this web app bundle to fix all issues and keep working features.", "Return ONLY ===FILE: index.html===, ===FILE: style.css===, ===FILE: script.js===.", "Issues:", ...issues.map((i) => "- " + i), "Plan:", JSON.stringify(plan), "Task:", task.trim(), "Files:", bundleText].join("\n");
+  const raw = await askGemini(prompt, { model: process.env.LORVYA_BUILD_MODEL || process.env.GEMINI_MODEL || "gemini-3.1-flash-lite", timeoutMs: 90000, idleTimeoutMs: 45000, maxRetries: 2, signal });
+  return validateAndRepairFiles(parseSingleShotBundle(raw));
+}
+
+async function runVerifiedAppPipeline(task: string, signal?: AbortSignal): Promise<{ files: GeneratedFile[]; plan: RequirementPlan; verification: VerificationReport; repairAttempts: number; usedFallbackTemplate: boolean }> {
+  const plan = analyzeRequirementsAndPlan(task);
+  let files: GeneratedFile[] = [], usedFallbackTemplate = false;
+  const buildPrompt = ["Build a complete working web app with real interactive controls, CRUD, filtering/analytics, empty/error states, and localStorage persistence when relevant.", "Return ONLY ===FILE: index.html===, ===FILE: style.css===, ===FILE: script.js===.", "Plan:", JSON.stringify(plan), "Request:", task.trim()].join("\n");
+  try {
+    const raw = await askGemini(buildPrompt, { model: process.env.LORVYA_BUILD_MODEL || process.env.GEMINI_MODEL || "gemini-3.1-flash-lite", timeoutMs: 90000, idleTimeoutMs: 45000, maxRetries: 2, signal });
+    files = validateAndRepairFiles(parseSingleShotBundle(raw));
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    try { files = await generateFastWebApp(task, signal); } catch (fastErr) {
+      if (signal?.aborted) throw fastErr;
+      usedFallbackTemplate = true;
+      files = validateAndRepairFiles(buildOfflineResilientApp(task));
+    }
+  }
+  let verification = verifyGeneratedBundle(files, plan), repairAttempts = 0;
+  while (!verification.ok && repairAttempts < 2) {
+    if (signal?.aborted) throw new Error("Build cancelled.");
+    repairAttempts += 1;
+    try { files = await repairBundleWithGemini(task, plan, files, verification.issues, signal); verification = verifyGeneratedBundle(files, plan); } catch { break; }
+  }
+  return { files, plan, verification, repairAttempts, usedFallbackTemplate };
+}
+/* LORVYA_ENGINE_V2_END */

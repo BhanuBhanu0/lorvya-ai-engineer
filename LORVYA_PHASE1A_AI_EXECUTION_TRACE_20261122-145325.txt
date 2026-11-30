@@ -1,0 +1,1077 @@
+﻿LORVYA PHASE 1A - AI EXECUTION TRACE
+Created: 2026-11-22T14:53:25.6842532+05:30
+Mode: READ ONLY
+Source modifications: NONE
+
+
+=====================================================================================
+FILE: src\web\app.js
+=====================================================================================
+
+SOURCE RANGE 900 - 1120
+900:             break;
+901:         }
+902:     }
+903: 
+904:     const language =
+905:         typeof value.language === "string" &&
+906:         /^[a-zA-Z0-9_+#.-]{1,30}$/.test(value.language)
+907:             ? value.language
+908:             : "";
+909: 
+910:     const fileKeys = ["generatedFiles", "discoveredFiles", "files"];
+911:     let files = [];
+912: 
+913:     for (const key of fileKeys) {
+914:         if (Array.isArray(value[key]) && value[key].length) {
+915:             files = value[key];
+916:             break;
+917:         }
+918:     }
+919: 
+920:     const sections = [];
+921: 
+922:     if (answer) sections.push(answer);
+923: 
+924:     if (code) {
+925:         sections.push(
+926:             "```" + language + "\n" + code + "\n```"
+927:         );
+928:     }
+929: 
+930:     const fileNames = files.map((file) => {
+931:         if (typeof file === "string") {
+932:             return file.split(/[\\/]/).pop() || file;
+933:         }
+934: 
+935:         if (file && typeof file === "object") {
+936:             const name = file.name || file.filename ||
+937:                 file.fileName || file.path;
+938: 
+939:             if (typeof name === "string" && name.trim()) {
+940:                 return name.split(/[\\/]/).pop() || name;
+941:             }
+942:         }
+943: 
+944:         return "";
+945:     }).filter(Boolean);
+946: 
+947:     if (fileNames.length) {
+948:         sections.push(
+949:             "**" + (value.generatedFiles ? "Generated files" : "Related files") +
+950:             "**\n" + fileNames.map((name) => "- " + name).join("\n")
+951:         );
+952:     }
+953: 
+954:     if (sections.length) return sections.join("\n\n");
+955: 
+956:     return "The agent returned task metadata, but no final answer was provided. Please retry the task or check the agent response.";
+957: }
+958: /* END LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+959: 
+960: async function sendTask() {
+961:     const task = taskInput?.value.trim();
+962: 
+963:     if (!task) {
+964:         if (fileInput?.files?.length) {
+965:             await uploadSelectedFiles();
+966:         } else {
+967:             taskInput?.focus();
+968:         }
+969:         return;
+970:     }
+971:     const auth = getStoredAuth();
+972: 
+973:     if (!auth?.token) {
+974:         addMessage(
+975:             "Please log in before using the LORVYA.",
+976:             "agent"
+977:         );
+978: 
+979:         setAuthMode("login");
+980:         openAccountModal();
+981:         return;
+982:     }
+983: 
+984:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+985: 
+986:     window.lorvyaCurrentTask = task;
+987:     addMessage(task, "user");
+988: 
+989:     if (taskInput) taskInput.value = "";
+990: 
+991:     if (sendButton) {
+992:         sendButton.disabled = true;
+993:         sendButton.setAttribute("aria-label", "Sending message");
+994:         sendButton.classList.add("is-loading");
+995:     }
+996: 
+997:     const startedAt = Date.now();
+998:     let requestSucceeded = false;
+999:     const activity = document.createElement("div");
+1000:     activity.className = "task-activity";
+1001:     activity.textContent = "WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦";
+1002:     if (chat) chat.appendChild(activity);
+1003: 
+1004:     const activityTimer = window.setInterval(() => {
+1005:         const seconds = Math.floor((Date.now() - startedAt) / 1000);
+1006:         activity.textContent = `WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ ${seconds}s`;
+1007:     }, 1000);
+1008: 
+1009:     try {
+1010:         const response = await fetch("/api/agent", {
+1011:             method: "POST",
+1012:             headers: {
+1013:                 "Content-Type": "application/json",
+1014:                 Authorization: `Bearer ${auth.token}`
+1015:             },
+1016:             body: JSON.stringify({ task, history: conversationHistory })
+1017:         });
+1018: 
+1019:         let data;
+1020: 
+1021:         try {
+1022:             data = await response.json();
+1023:         } catch {
+1024:             throw new Error("The server returned an invalid response.");
+1025:         }
+1026: 
+1027:         if (response.status === 401) {
+1028:             localStorage.removeItem("authToken");
+1029:             localStorage.removeItem("authUser");
+1030: 
+1031:             updateAccountUI();
+1032:             updateProfileMenu();
+1033:             updateProfileModal();
+1034: 
+1035:             addMessage(
+1036:                 "Your session has expired. Please log in again.",
+1037:                 "agent"
+1038:             );
+1039: 
+1040:             setAuthMode("login");
+1041:             openAccountModal();
+1042:             return;
+1043:         }
+1044: 
+1045:         if (!response.ok) {
+1046:             throw new Error(data.error || "Request failed.");
+1047:         }
+1048: 
+1049:         const result = formatAgentResult(data.result);
+1050:         addMessage(result, "agent");
+1051:         const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+1052:         if (previewMatch) {
+1053:             window.lorvyaLatestGeneratedAppId = previewMatch[1];
+1054:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+1055:                 detail: { appId: previewMatch[1] }
+1056:             }));
+1057:         }
+1058:         window.lorvyaFullConversationMessages.push(
+1059:             { role: "user", content: task },
+1060:             { role: "assistant", content: result }
+1061:         );
+1062: 
+1063:         const conversationText = window.lorvyaFullConversationMessages
+1064:             .map((message) => message.content)
+1065:             .join("\n");
+1066: 
+1067:         const restoredMatch = conversationText.match(
+1068:             /Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i
+1069:         );
+1070: 
+1071:         const latestAppId = previewMatch
+1072:             ? previewMatch[1]
+1073:             : (restoredMatch ? restoredMatch[1] : null);
+1074: 
+1075:         window.lorvyaLatestGeneratedAppId = latestAppId;
+1076: 
+1077:         if (!previewMatch) {
+1078:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+1079:                 detail: { appId: latestAppId }
+1080:             }));
+1081:         }
+1082: 
+1083:         window.lorvyaConversationHistory =
+1084:             window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+1085:                 role: message.role,
+1086:                 content: message.content
+1087:             }));
+1088: 
+1089:         await saveCurrentConversation();
+1090:         requestSucceeded = true;
+1091: 
+1092:         if (notificationsToggle?.checked) {
+1093:             showNotification("Task completed");
+1094:         }
+1095:     } catch (error) {
+1096:         addMessage(
+1097:             `Error: ${
+1098:                 error instanceof Error
+1099:                     ? error.message
+1100:                     : "An unexpected error occurred."
+1101:             }`,
+1102:             "agent"
+1103:         );
+1104:     } finally {
+1105:         window.clearInterval(activityTimer);
+1106:         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+1107:         activity.textContent = requestSucceeded
+1108:             ? `Completed in ${elapsed}s`
+1109:             : `Request ended in ${elapsed}s`;
+1110:         if (sendButton) {
+1111:             sendButton.disabled = false;
+1112:             sendButton.setAttribute("aria-label", "Send message");
+1113:             sendButton.classList.remove("is-loading");
+1114:         }
+1115: 
+1116:         taskInput?.focus();
+1117:     }
+1118: }
+1119: 
+1120: /* =========================================================
+
+SOURCE RANGE 1135 - 1205
+1135: /* =========================================================
+1136:    THEME AND SETTINGS
+1137:    ========================================================= */
+1138: 
+1139: function applyTheme(theme) {
+1140:     document.body.classList.toggle("light-theme", theme === "light");
+1141:     localStorage.setItem("theme", theme);
+1142: }
+1143: 
+1144: function loadSettings() {
+1145:     const savedTheme = localStorage.getItem("theme") || "dark";
+1146:     const savedModel = localStorage.getItem("model") || "gemini";
+1147:     const savedNotifications = localStorage.getItem("notifications");
+1148:     const savedAutonomous = localStorage.getItem("autonomous");
+1149:     const savedAutoTests = localStorage.getItem("autoTests");
+1150: 
+1151:     if (themeSelect) themeSelect.value = savedTheme;
+1152:     if (modelSelect) modelSelect.value = savedModel;
+1153: 
+1154:     applyTheme(savedTheme);
+1155: 
+1156:     if (savedNotifications !== null && notificationsToggle) {
+1157:         notificationsToggle.checked = savedNotifications === "true";
+1158:     }
+1159: 
+1160:     if (savedAutonomous !== null && autonomousToggle) {
+1161:         autonomousToggle.checked = savedAutonomous === "true";
+1162:     }
+1163: 
+1164:     if (savedAutoTests !== null && autoTestsToggle) {
+1165:         autoTestsToggle.checked = savedAutoTests === "true";
+1166:     }
+1167: }
+1168: 
+1169: /* Settings events */
+1170: settingsButton?.addEventListener("click", openSettings);
+1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+1172: 
+1173: themeSelect?.addEventListener("change", () => {
+1174:     applyTheme(themeSelect.value);
+1175: });
+1176: 
+1177: modelSelect?.addEventListener("change", () => {
+1178:     localStorage.setItem("model", modelSelect.value);
+1179: });
+1180: 
+1181: notificationsToggle?.addEventListener("change", () => {
+1182:     localStorage.setItem("notifications", notificationsToggle.checked);
+1183: 
+1184:     if (
+1185:         notificationsToggle.checked &&
+1186:         "Notification" in window &&
+1187:         Notification.permission === "default"
+1188:     ) {
+1189:         Notification.requestPermission();
+1190:     }
+1191: });
+1192: 
+1193: autonomousToggle?.addEventListener("change", () => {
+1194:     localStorage.setItem("autonomous", autonomousToggle.checked);
+1195: });
+1196: 
+1197: autoTestsToggle?.addEventListener("change", () => {
+1198:     localStorage.setItem("autoTests", autoTestsToggle.checked);
+1199: });
+1200: 
+1201: clearChatButton?.addEventListener("click", clearChat);
+1202: 
+1203: clearDataButton?.addEventListener("click", () => {
+1204:     const confirmed = window.confirm(
+1205:         "Reset LORVYA preferences? Your account and conversations will be preserved."
+
+=====================================================================================
+FILE: src\ai\modelManager.ts
+=====================================================================================
+2: import { createAIPlan } from "../agent/aiPlanner";
+3: import { parsePlan } from "../agent/planParser";
+4: import { AgentTask } from "../agent/task";
+5: import { PlanStep } from "../agent/planner";
+6: 
+7: export type AIModel =
+8:   | "gemini"
+9:   | "local";
+10: 
+11: export async function askAI(
+12:   model: AIModel,
+13:   task: AgentTask
+14: ): Promise<PlanStep[]> {
+15:   console.log("\n=== AI MODEL MANAGER ===");
+16:   console.log(`Selected AI model: ${model}`);
+17: 
+
+18:   if (model === "gemini") {
+19:     console.log(
+20:       "Using Gemini AI planner."
+21:     );
+
+22: 
+
+23:     const planText =
+24:       await createAIPlan(task);
+25: 
+
+26:     return parsePlan(planText);
+
+27:   }
+28: 
+
+
+=====================================================================================
+FILE: src\agent\agent.ts
+=====================================================================================
+8: import { makeDecision } from "./decisionEngine";
+9: import { analyzeWithGemini } from "../ai/geminiAnalyzer";
+10: import { createDecisionFromGemini } from "../ai/geminiDecision";
+11: import { executeTool } from "./toolExecutor";
+12: import { getBasicReply } from "./conversation";
+13: import { askGemini } from "../ai/gemini";
+14: import { createWebApp, isAppCreationTask } from "./appCreator";
+15: 
+16: function chooseTargetFile(
+17:   context: AgentContext,
+18:   task: string
+19: ): string | undefined {
+20:   const sourceFiles =
+21:     context.discoveredFiles.filter(
+22:       (file) =>
+23:         /\.(ts|tsx|js|jsx)$/.test(file) &&
+
+183:   // General questions use Gemini directly instead of project tools.
+184:   if (!isEngineeringTask(task)) {
+185:     console.log("\n=== LORVYA GENERAL CHAT ===");
+186: 
+187:     try {
+188:       return await askGemini(
+189:         [
+190:           "You are LORVYA, a helpful general-purpose AI assistant.",
+191:           "Answer the user's actual question directly and naturally.",
+192:           "Help with general knowledge, explanations, learning, writing, brainstorming, and everyday questions.",
+193:           "Use clear language and appropriate detail. Ask a clarifying question only when needed.",
+194:           "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+195:           "If you are uncertain, be honest about it.",
+196:           "Use recent conversation history to understand follow-up questions.",
+197:           "Treat the latest user message as the current request.",
+198:           "",
+
+
+=====================================================================================
+FILE: src\agent\agentLoop.ts
+=====================================================================================
+4: import { analyzeFailure } from "./errorRecovery";
+5: import {
+6:   createRetryState,
+7:   evaluateRetry
+8: } from "./retryController";
+9: import { askAI } from "../ai/modelManager";
+10: import {
+11:   loadAgentMemory,
+12:   saveAgentMemory
+13: } from "./agentMemory";
+14: import {
+15:   recordTaskHistory
+16: } from "./taskHistory";
+17: 
+18: const MAX_AUTONOMOUS_STEPS = 10;
+19: 
+
+20: export async function runAgentLoop(
+21:   context: AgentContext,
+22:   model: "gemini" | "local" = "local"
+23: ): Promise<string> {
+24: 
+25:   const recordHistory = (
+26:     success: boolean,
+27:     result: string
+28:   ): void => {
+
+29:     recordTaskHistory(
+30:       context.projectPath,
+
+31:       context.userRequest,
+32:       success,
+
+108: 
+109:   if (
+110:     context.analysisRequests.length === 0
+111:   ) {
+112: 
+113:     const plan = await askAI(
+114:       model,
+115:       {
+116:         goal: context.taskGoal,
+117:         createdAt: new Date()
+118:       }
+119:     );
+120: 
+121:     context.analysisRequests =
+122:       plan.map(
+123:         (planStep) =>
+
+124:           planStep.description
+
+146:   // AGENT LOOP
+147:   // ============================================
+148: 
+149:   for (
+150:     let step = 1;
+151:     step <= MAX_AUTONOMOUS_STEPS;
+152:     step++
+153:   ) {
+154: 
+155:     // ==========================================
+156:     // CURRENT PLAN STEP
+157:     // ==========================================
+158: 
+159:     if (context.completedPlanSteps.length > 0) {
+160:       let nextPlanStep = 1;
+161: 
+
+349:       // ========================================
+350:       // TEST RUNNER
+351:       // ========================================
+352: 
+353:       if (
+354:         selectedTool === "testRunner"
+355:       ) {
+356: 
+357:         testFailed =
+358:           !result.includes(
+359:             '"success":true'
+360:           );
+361: 
+362:         if (testFailed) {
+363: 
+364:           context.knownIssues.push(
+
+365:             `Plan step ${context.currentPlanStep}: testRunner reported a failure.`
+366:           );
+367: 
+368:         } else {
+369: 
+370:           context.observations.push(
+371:             `Plan step ${context.currentPlanStep}: testRunner completed successfully.`
+372:           );
+373:         }
+374: 
+375:         console.log(
+
+376:           "\nTest result stored in Agent Context."
+377:         );
+378: 
+379:         console.log(
+380:           `Total Test Results: ${
+381:             context.testResults.length
+
+384: 
+385:         console.log(
+386:           `Total Test Runs: ${
+387:             context.toolHistory.filter(
+388:               (tool) =>
+389:                 tool === "testRunner"
+390:             ).length
+391:           }`
+392:         );
+393: 
+394:         // ======================================
+395:         // ERROR RECOVERY
+396:         // ======================================
+397: 
+398:         const recovery =
+399:           analyzeFailure(context);
+
+664:       if (
+665:         context.analysisRequests.length > 0 &&
+666:         context.analysisRequests.every((_, index) =>
+667:           context.completedPlanSteps.includes(index + 1)
+668:         ) &&
+669:         selectedTool !== "testRunner"
+670:       ) {
+671: 
+672:         recordHistory(
+673:           true,
+674:           result
+675:         );
+676: 
+677:         saveAgentMemory(context);
+678: 
+679:         console.log(
+
+754:   // ============================================
+755:   // MAXIMUM STEPS
+756:   // ============================================
+757: 
+758:   context.knownIssues.push(
+759:     "Agent reached the maximum autonomous step limit."
+760:   );
+761: 
+762:   const finalResult =
+763:     `Agent reached the maximum number of steps (${MAX_AUTONOMOUS_STEPS}) without completing the task.`;
+764: 
+765:   recordHistory(
+766:     false,
+767:     finalResult
+768:   );
+769: 
+
+770:   saveAgentMemory(context);
+771: 
+772:   console.log(
+773:     "\n=== AGENT MEMORY SAVED ==="
+
+776:   console.log(
+777:     "\n=== AGENT LOOP STOPPED ==="
+778:   );
+779: 
+780:   console.log(
+781:     "Maximum autonomous steps reached."
+782:   );
+783: 
+784:   return finalResult;
+785: }
+
+
+=====================================================================================
+FILE: src\agent\index.ts
+=====================================================================================
+3: import {
+4:   createAgentContext
+5: } from "./agentContext";
+6: 
+7: import {
+8:   runAgentLoop
+9: } from "./agentLoop";
+10: 
+11: import {
+12:   createTask
+13: } from "./task";
+14: 
+15: import {
+16:   createLocalPlan
+17: } from "./localPlanner";
+18: 
+
+19: async function main(): Promise<void> {
+
+115:    * ================================================
+116:    */
+117: 
+118:   try {
+119:     const result =
+120:       await runAgentLoop(context);
+121: 
+122:     console.log("\n================================");
+123:     console.log("        FINAL AGENT RESULT");
+124:     console.log("================================");
+125: 
+126:     console.log(result);
+127: 
+128:   } catch (error) {
+129: 
+130:     console.error(
+
+
+=====================================================================================
+FILE: src\server\server.ts
+=====================================================================================
+3: import path from "node:path";
+4: import { rateLimit } from "express-rate-limit";
+5: 
+6: import { runAgent } from "../agent/agent";
+7: import fs from "node:fs";
+8: import { runTests } from "../tools/testRunner";
+9: import authRoutes from "../auth/authRoutes";
+10: import googleAuthRoutes from "../auth/googleAuthRoutes";
+11: import {
+12:   requireAuth,
+13:   type AuthenticatedRequest,
+14: } from "../auth/authMiddleware";
+15: import { getUserWorkspace } from "./workspaceManager";
+16: import { scanProject } from "../tools/projectScanner";
+17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+18: import { uploadHandler } from "./uploadHandler";
+
+19: import {
+20:   listConversations,
+21:   getConversation,
+22:   saveConversation,
+23:   deleteConversation,
+24:   type ConversationMessage,
+25: } from "./conversationStore";
+26: 
+27: const app = express();
+
+289:       error: "Could not read the requested project file.",
+290:     });
+291:   }
+292: });
+293: /* Local development project test runner â€” loopback only */
+294: app.post("/api/local-project/run-tests", async (req, res) => {
+295:   const remoteAddress = req.socket.remoteAddress ?? "";
+296:   const isLoopback = [
+297:     "127.0.0.1",
+298:     "::1",
+299:     "::ffff:127.0.0.1",
+300:   ].includes(remoteAddress);
+301: 
+302:   const host = (req.hostname ?? "").toLowerCase();
+303: 
+304:   if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+
+383:     console.error("Conversation load failed:", error instanceof Error ? error.message : "Unknown error.");
+384:     return res.status(500).json({ success: false, error: "Could not load conversation." });
+385:   }
+386: });
+387: 
+388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+389:   try {
+390:     if (!req.userId) {
+391:       return res.status(401).json({ success: false, error: "Authentication required." });
+392:     }
+393: 
+394:     const body = req.body ?? {};
+395:     if (
+396:       !Array.isArray(body.messages) ||
+397:       body.messages.length > 200 ||
+398:       body.messages.some((item: unknown) => {
+
+465:     console.error("Conversation deletion failed:", error instanceof Error ? error.message : "Unknown error.");
+466:     return res.status(500).json({ success: false, error: "Could not delete conversation." });
+467:   }
+468: });
+469: /* Authenticated project file uploads */
+470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+471: /* Authenticated project test runner */
+472: app.post(
+473:   "/api/tools/run-tests",
+474:   requireAuth,
+475:   agentRateLimit,
+476:   async (req: AuthenticatedRequest, res) => {
+477:     try {
+478:       if (!req.userId) {
+479:         return res.status(401).json({
+480:           success: false,
+
+481:           error: "Authentication required.",
+482:         });
+
+495:           success: false,
+496:           error: "No project package.json found in your workspace. Upload or create a project first.",
+497:         });
+498:       }
+499: 
+500:       const rawResult = await runTests(projectPath);
+501:       let result: unknown;
+502: 
+503:       try {
+504:         result = JSON.parse(rawResult);
+505:       } catch {
+506:         return res.status(500).json({
+507:           success: false,
+508:           error: "The test runner returned an invalid response.",
+509:         });
+510:       }
+
+521:       });
+522:     }
+523:   },
+524: );
+525: /* AI Agent */
+526: app.post(
+527:   "/api/agent",
+528:   requireAuth,
+529:   agentRateLimit,
+530:   async (req: AuthenticatedRequest, res) => {
+531:     try {
+532:       const { task } = req.body ?? {};
+533: 
+534:       if (
+535:         typeof task !== "string" ||
+536:         task.trim().length === 0
+
+537:       ) {
+
+715:   : "";
+716: 
+717: const currentFile = path.resolve(__filename);
+718: 
+719: if (entryFile === currentFile) {
+720:   const PORT = Number(process.env.PORT) || 3000;
+721: 
+722:   app.listen(PORT, () => {
+723:     console.log(
+724:       `LORVYA API running on http://localhost:${PORT}`,
+725:     );
+726:   });
+727: }
+728: 
+729: 
+730: 
+
+
+=====================================================================================
+FILE: src\agent\decisionEngine.ts
+=====================================================================================
+10:     | "projectScanner"
+11:     | "codeAnalyzer"
+12:     | "fileReader"
+13:     | "fileEditor"
+14:     | "commandRunner"
+15:     | "testRunner"
+16:     | "report"
+17:     | "none";
+18: 
+19:   targetFile?: string;
+20: }
+21: 
+22: export function makeDecision(
+23:   context: AgentContext
+24: ): AIDecision {
+25: 
+
+91:             ),
+92: 
+93:           nextAction:
+94:             "Run the test suite again.",
+95: 
+96:           tool: "testRunner",
+97: 
+98:           targetFile:
+99:             context.currentFilePath,
+100:         };
+101:       }
+102: 
+103:       // =================================================
+104:       // STEP 23: RECOVERY CODE FIX
+105:       // =================================================
+106: 
+
+493:   // =====================================================
+494: 
+495:   if (
+496:     planStep === 5 &&
+497:     context.testResults.length === 0 &&
+498:     !completedTools.has("testRunner")
+499:   ) {
+500: 
+501:     return {
+502:       decision:
+503:         "Run the project's tests.",
+504: 
+505:       reasoning:
+506:         combineReasoning(
+507:           "The current plan requires the project changes to be verified.",
+508:           memorySignal
+
+509:         ),
+510: 
+511:       nextAction:
+512:         "Run the test suite.",
+513: 
+514:       tool: "testRunner",
+515:     };
+516:   }
+517: 
+518:   // =====================================================
+519:   // TEST RESULTS
+520:   // =====================================================
+521: 
+522:   if (
+523:     context.testResults.length > 0
+524:   ) {
+
+563:       } else {
+564: 
+565:         const testRuns =
+566:           context.toolHistory.filter(
+567:             (tool) =>
+568:               tool === "testRunner"
+569:           ).length;
+570: 
+571:         if (
+572:           testRuns > 0 &&
+573:           testRuns < 2
+574:         ) {
+575: 
+576:           return {
+577:             decision:
+578:               "Run the tests again after the recovery attempt.",
+
+584:               ),
+585: 
+586:             nextAction:
+587:               "Run the test suite again.",
+588: 
+589:             tool: "testRunner",
+590:           };
+591:         }
+592: 
+593:         if (
+594:           !completedTools.has("report")
+595:         ) {
+596: 
+597:           return {
+598:             decision:
+599:               "Stop retrying and generate the final report.",
+
+619:   // =====================================================
+620: 
+621:   if (
+622:     context.discoveredFiles.length > 0 &&
+623:     context.testResults.length === 0 &&
+624:     !completedTools.has("testRunner")
+625:   ) {
+626: 
+627:     return {
+628:       decision:
+629:         "Run the project's tests.",
+630: 
+631:       reasoning:
+632:         combineReasoning(
+633:           "The project has been inspected and should now be verified.",
+634:           memorySignal
+
+635:         ),
+636: 
+637:       nextAction:
+638:         "Run the test suite.",
+639: 
+640:       tool: "testRunner",
+641:     };
+642:   }
+643: 
+644:   // =====================================================
+645:   // PLAN STEP 6: FINAL REPORT
+646:   // =====================================================
+647: 
+648:   if (
+649:     planStep === 6 &&
+650:     context.discoveredFiles.length > 0 &&
+
+852: 
+853:     return 4;
+854:   }
+855: 
+856:   if (
+857:     !history.includes("testRunner")
+858:   ) {
+859: 
+860:     return 5;
+861:   }
+862: 
+863:   if (
+864:     !history.includes("report")
+865:   ) {
+866: 
+867:     return 6;
+
+912:       )
+913:     ) ||
+914: 
+915:     files.find((file) =>
+916:       file.endsWith(
+917:         "src/agent/agentLoop.ts"
+918:       )
+919:     ) ||
+920: 
+921:     files.find((file) =>
+922:       file.endsWith(
+923:         "src/agent/decisionEngine.ts"
+924:       )
+925:     );
+926: 
+927:   return preferred
+
+959:     ) ||
+960: 
+961:     files.find(
+962:       (file) =>
+963:         file.endsWith(
+964:           "src/agent/agentLoop.ts"
+965:         )
+966:     ) ||
+967: 
+968:     files.find(
+969:       (file) =>
+970:         file.endsWith(
+971:           "src/agent/decisionEngine.ts"
+972:         )
+973:     );
+974: 
+
+
+=====================================================================================
+FILE: src\agent\toolExecutor.ts
+=====================================================================================
+2: import { scanProject } from "../tools/projectScanner";
+3: import { readFile } from "../tools/fileReader";
+4: import { writeFile } from "../tools/fileEditor";
+5: import { runCommand } from "../tools/commandRunner";
+6: import { analyzeCodeFile } from "../tools/codeAnalyzer";
+7: import { runTests } from "../tools/testRunner";
+8: import { AgentContext } from "./agentContext";
+9: import { generateLocalFix } from "./aiFixer";
+10: 
+11: function getSafeProjectPath(
+12:   projectPath: string,
+13:   targetFile: string
+14: ): string {
+15:   const fullPath = path.isAbsolute(targetFile)
+16:     ? targetFile
+17:     : path.join(projectPath, targetFile);
+
+159:         command,
+160:         projectPath
+161:       );
+162:     }
+163: 
+164:     case "testRunner": {
+165:       console.log(
+166:         "\n=== TEST RUNNER ==="
+167:       );
+168: 
+169:       const result =
+170:         await runTests(projectPath);
+171: 
+172:       if (context) {
+173:         context.testResults.push(
+174:           result
+
+175:         );
+176:       }
+177: 
+178:       return result;
+179:     }
+180: 
+
+
+GIT STATUS - READ ONLY
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/gemini.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? AI-Software-Engineer'
+?? LORVYA-CHAT-SAVE-DIAGNOSTIC.txt
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-RECOVERY-INSPECTION-20261027-195451.txt
+?? LORVYA-STEP20G-ROUTING-20261027-195530.txt
+?? LORVYA-STEP20K-CREATION-PATH-20261027-200309.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? LORVYA_AUTH_BACKEND_DEEP_AUDIT.txt
+?? LORVYA_EXTREME_FULL_AUDIT_20261122-140848.txt
+?? LORVYA_EXTREME_SITE_OPTIONS_AUDIT_20261122-145035.txt
+?? LORVYA_PHASE1_SETTINGS_PREFLIGHT_20261122-145202.txt
+?? LORVYA_PHASE2_SETTINGS_DEEP_AUDIT_20261122-141236.txt
+?? LORVYA_PHASE3B_INSPECTION_20261122-115807.txt
+?? LORVYA_PHASE3_AUDIT_20261122-115336.txt
+?? LORVYA_PHASE4A_WORKSPACE_AUDIT_20261122-120343.txt
+?? LORVYA_STEP11B_CHAT_TRANSITION_INSPECTION.txt
+?? LORVYA_STEP11C_SOURCE_INSPECTION.txt
+?? LORVYA_STEP11F_LAYOUT.txt
+?? LORVYA_STEP2A_PREFLIGHT.ps1
+?? LORVYA_STEP2_DEEP_SOURCE_20261115-195439.txt
+?? LORVYA_STEP68F_PREVIEW_MODULE_AUDIT_20261122-120557.txt
+?? LORVYA_STEP68G_PREVIEW_PREFLIGHT_20261122-120857.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121007.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121013.txt
+?? LORVYA_STEP68I_PREVIEW_FILES_20261122-121123.txt
+?? LORVYA_UI_ERROR_AUDIT_20261117-210110.txt
+?? LORVYA_ULTRAFLASH_INSPECTION_20261115-195324.txt
+?? LORVYA_VALIDATION_20261122-141316.txt
+?? STEP23-CREATION-WORKFLOW-AUDIT-20261028-201313.txt
+?? backups/
+?? logs/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? reports/
+?? scripts/
+?? src/agent/appCreator.ts
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/auth/googleAuthRoutes.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/tools/localProjectTestRunner.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/lorvya-ui-refresh.css
+?? src/web/panel-tabs.js
+?? src/web/style.css.bak-before-right-panel-fix-20261113-062031
+?? src/web/suggestions.js
+?? step117-details.txt
+?? step68-preview-integration.ps1
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+?? vitest-full-report-249V.txt
+?? vitest.config.ts
+
+SAFETY: No source files edited.
+SAFETY: No secrets read.
+SAFETY: No Git commits, reset, or clean.

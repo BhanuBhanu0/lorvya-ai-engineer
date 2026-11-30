@@ -1,0 +1,175 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261025192015
+Username: DESKTOP-ABHG9BF\keerthana bhanu
+RunAs User: DESKTOP-ABHG9BF\keerthana bhanu
+Configuration Name: 
+Machine: DESKTOP-ABHG9BF (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "f:\Chrome\Microsoft VS Code\e646868227\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 20488
+PSVersion: 5.1.19041.7802
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.7802
+BuildVersion: 10.0.19041.7802
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is F:\Chrome\files\AI-Software-Engineer\upload-diagnostic-20261025-192015.txt
+
+=== 1. RATE LIMITER DEFINITIONS ===
+
+  src\server\server.ts:1:
+  src\server\server.ts:2:import express from "express";
+  src\server\server.ts:3:import path from "node:path";
+> src\server\server.ts:4:import { rateLimit } from "express-rate-limit";
+  src\server\server.ts:5:
+  src\server\server.ts:6:import { runAgent } from "../agent/agent";
+  src\server\server.ts:7:import fs from "node:fs";
+  src\server\server.ts:8:import { runTests } from "../tools/testRunner";
+  src\server\server.ts:9:import authRoutes from "../auth/authRoutes";
+  src\server\server.ts:10:import {
+  src\server\server.ts:11:  requireAuth,
+  src\server\server.ts:12:  type AuthenticatedRequest,
+  src\server\server.ts:49:});
+  src\server\server.ts:50:
+  src\server\server.ts:51:
+  src\server\server.ts:52:/* Agent request rate limiter */
+> src\server\server.ts:53:const agentRateLimit = rateLimit({
+> src\server\server.ts:54:  windowMs: 15 * 60 * 1000,
+  src\server\server.ts:55:  limit: 30,
+  src\server\server.ts:56:  standardHeaders: "draft-8",
+  src\server\server.ts:57:  legacyHeaders: false,
+  src\server\server.ts:58:  message: {
+  src\server\server.ts:59:    success: false,
+> src\server\server.ts:60:    error: "Too many agent requests. Please try again later.",
+  src\server\server.ts:61:  },
+  src\server\server.ts:62:});
+  src\server\server.ts:63:
+  src\server\server.ts:64:/* Upload request rate limiter */
+> src\server\server.ts:65:const uploadRateLimit = rateLimit({
+> src\server\server.ts:66:  windowMs: 15 * 60 * 1000,
+  src\server\server.ts:67:  limit: 10,
+  src\server\server.ts:68:  standardHeaders: "draft-8",
+  src\server\server.ts:69:  legacyHeaders: false,
+  src\server\server.ts:70:  message: {
+  src\server\server.ts:71:    success: false,
+> src\server\server.ts:72:    error: "Too many upload requests. Please try again later.",
+  src\server\server.ts:73:  },
+  src\server\server.ts:74:});
+  src\server\server.ts:75:
+  src\server\server.ts:76:/* Authenticated conversation history */
+  src\server\server.ts:77:app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest,
+res) => {
+  src\server\server.ts:78:  try {
+  src\server\server.ts:79:    if (!req.userId) {
+  src\server\server.ts:80:      return res.status(401).json({ success: false, error:
+"Authentication required." });
+  src\server\server.ts:196:    return res.status(500).json({ success: false, error: "Could not
+delete conversation." });
+  src\server\server.ts:197:  }
+  src\server\server.ts:198:});
+  src\server\server.ts:199:/* Authenticated project file uploads */
+> src\server\server.ts:200:app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+  src\server\server.ts:201:/* Authenticated project test runner */
+  src\server\server.ts:202:app.post(
+  src\server\server.ts:203:  "/api/tools/run-tests",
+  src\server\server.ts:204:  requireAuth,
+> src\server\server.ts:205:  agentRateLimit,
+  src\server\server.ts:206:  async (req: AuthenticatedRequest, res) => {
+  src\server\server.ts:207:    try {
+  src\server\server.ts:208:      if (!req.userId) {
+  src\server\server.ts:209:        return res.status(401).json({
+  src\server\server.ts:210:          success: false,
+  src\server\server.ts:211:          error: "Authentication required.",
+  src\server\server.ts:212:        });
+  src\server\server.ts:213:      }
+  src\server\server.ts:255:/* AI Agent */
+  src\server\server.ts:256:app.post(
+  src\server\server.ts:257:  "/api/agent",
+  src\server\server.ts:258:  requireAuth,
+> src\server\server.ts:259:  agentRateLimit,
+  src\server\server.ts:260:  async (req: AuthenticatedRequest, res) => {
+  src\server\server.ts:261:    try {
+  src\server\server.ts:262:      const { task } = req.body ?? {};
+  src\server\server.ts:263:
+  src\server\server.ts:264:      if (
+  src\server\server.ts:265:        typeof task !== "string" ||
+  src\server\server.ts:266:        task.trim().length === 0
+  src\server\server.ts:267:      ) {
+
+=== 2. UPLOAD ROUTE AND MIDDLEWARE ORDER ===
+  src\server\server.ts:62:});
+  src\server\server.ts:63:
+  src\server\server.ts:64:/* Upload request rate limiter */
+> src\server\server.ts:65:const uploadRateLimit = rateLimit({
+  src\server\server.ts:66:  windowMs: 15 * 60 * 1000,
+  src\server\server.ts:67:  limit: 10,
+  src\server\server.ts:68:  standardHeaders: "draft-8",
+  src\server\server.ts:69:  legacyHeaders: false,
+  src\server\server.ts:70:  message: {
+  src\server\server.ts:197:  }
+  src\server\server.ts:198:});
+  src\server\server.ts:199:/* Authenticated project file uploads */
+> src\server\server.ts:200:app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+  src\server\server.ts:201:/* Authenticated project test runner */
+  src\server\server.ts:202:app.post(
+  src\server\server.ts:203:  "/api/tools/run-tests",
+  src\server\server.ts:204:  requireAuth,
+  src\server\server.ts:205:  agentRateLimit,
+
+=== 3. SESSION AND TEST ENVIRONMENT CONFIG ===
+
+AUTH_DATA_DIR references:
+src\auth\authRoutes.ts:183:                createSession(user.id);
+src\auth\authRoutes.ts:282:        deleteSession(token);
+src\auth\authSession.ts:14:        process.env.AUTH_DATA_DIR ??
+src\auth\authSession.ts:94:export function createSession(
+src\auth\authSession.ts:162:export function deleteSession(
+src\auth\userStore.ts:15:        process.env.AUTH_DATA_DIR ??
+src\server\conversationStore.ts:27:        process.env.AUTH_DATA_DIR ??
+src\server\server.ts:65:const uploadRateLimit = rateLimit({
+src\server\server.ts:200:app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+tests\auth.test.ts:25:    vi.stubEnv("AUTH_DATA_DIR", temporaryDirectory);
+tests\auth.test.ts:64:        const token = createSession("format-test-user");
+tests\auth.test.ts:70:        const firstToken = createSession("unique-test-user");
+tests\auth.test.ts:71:        const secondToken = createSession("unique-test-user");
+tests\auth.test.ts:76:        const token = createSession("test-user-id");
+tests\auth.test.ts:86:        const token = createSession("logout-user-id");
+tests\auth.test.ts:88:        deleteSession(token);
+tests\auth.test.ts:94:        const token = createSession("expired-user-id");
+tests\authRoutes.test.ts:24:  vi.stubEnv("AUTH_DATA_DIR", temporaryDirectory);
+tests\conversationRoutes.test.ts:10:process.env.AUTH_DATA_DIR = testDataDirectory;
+tests\conversationRoutes.test.ts:23:    tokenA = createSession(userA);
+tests\conversationRoutes.test.ts:24:    tokenB = createSession(userB);
+tests\conversationRoutes.test.ts:35:    deleteSession(tokenA);
+tests\conversationRoutes.test.ts:36:    deleteSession(tokenB);
+tests\conversationStore.test.ts:20:    previousAuthDataDirectory = process.env.AUTH_DATA_DIR;
+tests\conversationStore.test.ts:24:    process.env.AUTH_DATA_DIR = temporaryDirectory;
+tests\conversationStore.test.ts:29:        delete process.env.AUTH_DATA_DIR;
+tests\conversationStore.test.ts:31:        process.env.AUTH_DATA_DIR = previousAuthDataDirectory;
+tests\runTestsRoute.test.ts:34:      deleteSession(token);
+tests\runTestsRoute.test.ts:55:    const token = createSession(userId);
+tests\server.test.ts:27:      deleteSession(token);
+tests\server.test.ts:59:    const token = createSession(userId);
+tests\server.test.ts:73:    const token = createSession(userId);
+tests\server.test.ts:97:    const tokenA = createSession(userA);
+tests\server.test.ts:98:    const tokenB = createSession(userB);
+tests\uploadHandler.test.ts:28:      deleteSession(token);
+tests\uploadHandler.test.ts:36:    const token = createSession(userId);
+
+=== 4. RUN ONLY THE UPLOAD TEST FILE ===
+
+
+Focused upload test exit code: 0
+
+=== 5. FINAL GIT STATUS ===
+
+
+=== DIAGNOSTIC REPORT ===
+F:\Chrome\files\AI-Software-Engineer\upload-diagnostic-20261025-192015.txt
+**********************
+Windows PowerShell transcript end
+End time: 20261025192020
+**********************

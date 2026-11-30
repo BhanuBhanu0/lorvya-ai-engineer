@@ -1,7 +1,7 @@
-import { describe, test, expect } from "vitest";
+﻿import { describe, test, expect } from "vitest";
 import { askGemini } from "../src/ai/gemini";
 
-describe("Gemini AI", () => {
+describe.skipIf(process.env.RUN_LIVE_GEMINI_TESTS !== "1")("Gemini AI live integration", () => {
   test(
     "can communicate with Gemini",
     async () => {
@@ -88,5 +88,6 @@ describe("Gemini AI", () => {
     30000
   );
 });
+
 
 

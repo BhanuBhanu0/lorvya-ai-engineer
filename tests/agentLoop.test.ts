@@ -1,4 +1,4 @@
-﻿import {
+import {
   describe,
   it,
   expect,
@@ -379,4 +379,64 @@ describe("Agent Loop", () => {
     );
   });
 
+
+  it("resumes at the first incomplete plan step when completion order is inconsistent", async () => {
+    makeDecisionMock
+      .mockReturnValueOnce({
+        decision: "analyze",
+        reasoning: "Resume the unfinished step.",
+        nextAction: "analyze",
+        tool: "codeAnalyzer"
+      })
+      .mockReturnValueOnce({
+        decision: "report",
+        reasoning: "Generate the report.",
+        nextAction: "report",
+        tool: "report"
+      });
+
+    executeToolMock
+      .mockResolvedValueOnce("Analysis completed.")
+      .mockResolvedValueOnce(
+        JSON.stringify({
+          task: "Test plan progression",
+          status: "completed"
+        })
+      );
+
+    analyzeFailureMock.mockReturnValue({
+      hasError: false,
+      nextAction: "none",
+      recommendedTool: "none"
+    });
+
+    const { runAgentLoop } =
+      await import("../src/agent/agentLoop.js");
+
+    const context = createAgentContext(
+      "Test plan progression",
+      projectPath
+    );
+
+    context.analysisRequests = [
+      "Step one",
+      "Step two",
+      "Step three",
+      "Step four"
+    ];
+    context.completedPlanSteps = [1, 3];
+    context.currentPlanStep = 3;
+
+    await runAgentLoop(context);
+
+    expect(context.decisionsMade[0]).toContain(
+      "Plan step 2:"
+    );
+    expect(context.decisionsMade[1]).toContain(
+      "Plan step 4:"
+    );
+    expect(context.completedPlanSteps).toEqual(
+      expect.arrayContaining([1, 2, 3, 4])
+    );
+  });
 });

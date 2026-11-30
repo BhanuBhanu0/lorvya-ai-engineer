@@ -104,4 +104,27 @@ No actionable steps are provided.
     );
   });
 
+  it("rejects duplicate step numbers", () => {
+    const planText = `
+1. Inspect the project.
+1. Read the source files.
+3. Run tests.
+`;
+
+    expect(() => parsePlan(planText)).toThrow(
+      "Plan steps must be numbered consecutively starting at 1."
+    );
+  });
+
+  it("rejects numbered steps with empty descriptions", () => {
+    const planText = `
+1. Inspect the project.
+2.
+`;
+
+    expect(() => parsePlan(planText)).toThrow(
+      "Plan steps must have non-empty descriptions."
+    );
+  });
+
 });

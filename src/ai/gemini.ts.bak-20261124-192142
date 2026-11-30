@@ -1,0 +1,203 @@
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const DEFAULT_MAX_RETRIES = Number(process.env.GEMINI_MAX_RETRIES || 3);
+const DEFAULT_IDLE_TIMEOUT_MS = Number(process.env.GEMINI_IDLE_TIMEOUT_MS || 60000);
+const DEFAULT_MAX_TOTAL_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS || 180000);
+const DEFAULT_BASE_DELAY_MS = Number(process.env.GEMINI_RETRY_BASE_MS || 2000);
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+
+export interface AskGeminiOptions {
+  timeoutMs?: number;
+  idleTimeoutMs?: number;
+  maxRetries?: number;
+  model?: string;
+  stage?: string;
+  signal?: AbortSignal;
+}
+
+type ErrorKind =
+  | "cancelled"
+  | "quota_exhausted"
+  | "rate_limit"
+  | "timeout"
+  | "provider_5xx"
+  | "network"
+  | "non_retryable";
+
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new Error("Request cancelled by caller."));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new Error("Request cancelled by caller."));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function classifyError(error: unknown, callerAborted: boolean): ErrorKind {
+  if (callerAborted) return "cancelled";
+  if (!(error instanceof Error)) return "non_retryable";
+
+  const msg = error.message.toLowerCase();
+  if (
+    msg.includes("quota exceeded") ||
+    msg.includes("resource_exhausted") ||
+    msg.includes("free_tier_requests")
+  ) {
+    return "quota_exhausted";
+  }
+  if (msg.includes("429") || msg.includes("too many requests") || msg.includes("rate limit")) {
+    return "rate_limit";
+  }
+  if (
+    msg.includes("504") ||
+    msg.includes("deadline_exceeded") ||
+    msg.includes("deadline expired") ||
+    msg.includes("timeout") ||
+    msg.includes("timed out") ||
+    msg.includes("operation was aborted") ||
+    error.name === "AbortError"
+  ) {
+    return "timeout";
+  }
+  if (msg.includes("503") || msg.includes("502") || msg.includes("500") || msg.includes("unavailable")) {
+    return "provider_5xx";
+  }
+  if (msg.includes("network") || msg.includes("econnreset") || msg.includes("fetch failed")) {
+    return "network";
+  }
+  return "non_retryable";
+}
+
+function extractRetryAfterMs(error: unknown): number | null {
+  if (!error || typeof error !== "object") return null;
+  const anyErr = error as Record<string, unknown>;
+  const headers = anyErr.headers as Record<string, string> | undefined;
+  const raw = headers?.["retry-after"] || headers?.["Retry-After"];
+  if (!raw) return null;
+  const seconds = Number(raw);
+  if (!Number.isNaN(seconds) && seconds > 0) return Math.min(seconds * 1000, 30000);
+  const dateMs = Date.parse(raw);
+  if (!Number.isNaN(dateMs)) return Math.max(0, Math.min(dateMs - Date.now(), 30000));
+  return null;
+}
+
+function computeBackoffMs(attempt: number, retryAfterMs: number | null): number {
+  if (retryAfterMs !== null) return retryAfterMs;
+  const exp = DEFAULT_BASE_DELAY_MS * Math.pow(2, attempt - 1);
+  const jitter = Math.floor(Math.random() * 1000);
+  return Math.min(exp + jitter, 20000);
+}
+
+export async function askGemini(
+  prompt: string,
+  options: AskGeminiOptions = {}
+): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured.");
+  }
+
+  const maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
+  const maxTotalTimeoutMs = options.timeoutMs ?? DEFAULT_MAX_TOTAL_TIMEOUT_MS;
+  const idleTimeoutMs = options.idleTimeoutMs ?? Math.min(DEFAULT_IDLE_TIMEOUT_MS, maxTotalTimeoutMs);
+  const model = options.model ?? DEFAULT_MODEL;
+  const stageLabel = options.stage ? ` [${options.stage}]` : "";
+
+  console.log(`\n=== GEMINI AI${stageLabel} ===`);
+  console.log(
+    `Sending request to Gemini (${model}, idle ${Math.round(idleTimeoutMs / 1000)}s / max ${Math.round(maxTotalTimeoutMs / 1000)}s)...`
+  );
+
+  const { GoogleGenAI } = await import("@google/genai");
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: { timeout: maxTotalTimeoutMs },
+  });
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    if (options.signal?.aborted) {
+      throw new Error("Gemini request cancelled before execution.");
+    }
+
+    const controller = new AbortController();
+    const onCallerAbort = () => controller.abort();
+    options.signal?.addEventListener("abort", onCallerAbort, { once: true });
+
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const resetIdleTimer = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => controller.abort(), idleTimeoutMs);
+    };
+    const totalTimer = setTimeout(() => controller.abort(), maxTotalTimeoutMs);
+    resetIdleTimer();
+
+    try {
+      console.log(`Gemini${stageLabel} attempt ${attempt}/${maxRetries}...`);
+
+      let text = "";
+      if (typeof ai.models.generateContentStream === "function") {
+        const stream = await ai.models.generateContentStream({
+          model,
+          contents: prompt,
+          config: { abortSignal: controller.signal },
+        });
+        for await (const chunk of stream) {
+          resetIdleTimer();
+          if (chunk.text) text += chunk.text;
+        }
+      } else {
+        const response = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: { abortSignal: controller.signal },
+        });
+        text = response.text || "";
+      }
+
+      if (!text.trim()) {
+        throw new Error("Gemini returned an empty response.");
+      }
+
+      console.log(`Gemini${stageLabel} response received (${text.length} chars).`);
+      return text;
+    } catch (error) {
+      const kind = classifyError(error, Boolean(options.signal?.aborted));
+      console.log(`Gemini${stageLabel} attempt ${attempt} failed (${kind}).`);
+      if (error instanceof Error) {
+        console.log(error.message);
+      }
+
+      const retryable =
+        kind === "timeout" ||
+        kind === "rate_limit" ||
+        kind === "provider_5xx" ||
+        kind === "network";
+
+      if (!retryable || attempt >= maxRetries) {
+        console.log(`Gemini${stageLabel} request failed permanently (${kind}).`);
+        throw error;
+      }
+
+      const delayMs = computeBackoffMs(attempt, extractRetryAfterMs(error));
+      console.log(`Waiting ${(delayMs / 1000).toFixed(1)}s before retry...`);
+      await wait(delayMs, options.signal);
+    } finally {
+      if (idleTimer) clearTimeout(idleTimer);
+      clearTimeout(totalTimer);
+      options.signal?.removeEventListener("abort", onCallerAbort);
+    }
+  }
+
+  throw new Error(`Gemini${stageLabel} request failed after ${maxRetries} attempts.`);
+}

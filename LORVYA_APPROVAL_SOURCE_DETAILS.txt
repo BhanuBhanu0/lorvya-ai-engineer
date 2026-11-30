@@ -1,0 +1,972 @@
+﻿LORVYA APPROVAL SOURCE DETAILS
+Generated: 2026-11-22T15:53:56.0561361+05:30
+READ ONLY - NO SOURCE FILES MODIFIED
+
+==================================================
+FILE: src\web\app.js
+LINES: 950-1125
+==================================================
+  950:             "**\n" + fileNames.map((name) => "- " + name).join("\n")
+  951:         );
+  952:     }
+  953: 
+  954:     if (sections.length) return sections.join("\n\n");
+  955: 
+  956:     return "The agent returned task metadata, but no final answer was provided. Please retry the task or check the agent response.";
+  957: }
+  958: /* END LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+  959: 
+  960: async function sendTask() {
+  961:     const task = taskInput?.value.trim();
+  962: 
+  963:     if (!task) {
+  964:         if (fileInput?.files?.length) {
+  965:             await uploadSelectedFiles();
+  966:         } else {
+  967:             taskInput?.focus();
+  968:         }
+  969:         return;
+  970:     }
+  971:     const auth = getStoredAuth();
+  972: 
+  973:     if (!auth?.token) {
+  974:         addMessage(
+  975:             "Please log in before using the LORVYA.",
+  976:             "agent"
+  977:         );
+  978: 
+  979:         setAuthMode("login");
+  980:         openAccountModal();
+  981:         return;
+  982:     }
+  983: 
+  984:     const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+  985: 
+  986:     window.lorvyaCurrentTask = task;
+  987:     addMessage(task, "user");
+  988: 
+  989:     if (taskInput) taskInput.value = "";
+  990: 
+  991:     if (sendButton) {
+  992:         sendButton.disabled = true;
+  993:         sendButton.setAttribute("aria-label", "Sending message");
+  994:         sendButton.classList.add("is-loading");
+  995:     }
+  996: 
+  997:     const startedAt = Date.now();
+  998:     let requestSucceeded = false;
+  999:     const activity = document.createElement("div");
+ 1000:     activity.className = "task-activity";
+ 1001:     activity.textContent = "WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦";
+ 1002:     if (chat) chat.appendChild(activity);
+ 1003: 
+ 1004:     const activityTimer = window.setInterval(() => {
+ 1005:         const seconds = Math.floor((Date.now() - startedAt) / 1000);
+ 1006:         activity.textContent = `WorkingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ ${seconds}s`;
+ 1007:     }, 1000);
+ 1008: 
+ 1009:     try {
+ 1010:         const response = await fetch("/api/agent", {
+ 1011:             method: "POST",
+ 1012:             headers: {
+ 1013:                 "Content-Type": "application/json",
+ 1014:                 Authorization: `Bearer ${auth.token}`
+ 1015:             },
+ 1016:             body: JSON.stringify({ task, history: conversationHistory })
+ 1017:         });
+ 1018: 
+ 1019:         let data;
+ 1020: 
+ 1021:         try {
+ 1022:             data = await response.json();
+ 1023:         } catch {
+ 1024:             throw new Error("The server returned an invalid response.");
+ 1025:         }
+ 1026: 
+ 1027:         if (response.status === 401) {
+ 1028:             localStorage.removeItem("authToken");
+ 1029:             localStorage.removeItem("authUser");
+ 1030: 
+ 1031:             updateAccountUI();
+ 1032:             updateProfileMenu();
+ 1033:             updateProfileModal();
+ 1034: 
+ 1035:             addMessage(
+ 1036:                 "Your session has expired. Please log in again.",
+ 1037:                 "agent"
+ 1038:             );
+ 1039: 
+ 1040:             setAuthMode("login");
+ 1041:             openAccountModal();
+ 1042:             return;
+ 1043:         }
+ 1044: 
+ 1045:         if (!response.ok) {
+ 1046:             throw new Error(data.error || "Request failed.");
+ 1047:         }
+ 1048: 
+ 1049:         const result = formatAgentResult(data.result);
+ 1050:         addMessage(result, "agent");
+ 1051:         const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+ 1052:         if (previewMatch) {
+ 1053:             window.lorvyaLatestGeneratedAppId = previewMatch[1];
+ 1054:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+ 1055:                 detail: { appId: previewMatch[1] }
+ 1056:             }));
+ 1057:         }
+ 1058:         window.lorvyaFullConversationMessages.push(
+ 1059:             { role: "user", content: task },
+ 1060:             { role: "assistant", content: result }
+ 1061:         );
+ 1062: 
+ 1063:         const conversationText = window.lorvyaFullConversationMessages
+ 1064:             .map((message) => message.content)
+ 1065:             .join("\n");
+ 1066: 
+ 1067:         const restoredMatch = conversationText.match(
+ 1068:             /Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i
+ 1069:         );
+ 1070: 
+ 1071:         const latestAppId = previewMatch
+ 1072:             ? previewMatch[1]
+ 1073:             : (restoredMatch ? restoredMatch[1] : null);
+ 1074: 
+ 1075:         window.lorvyaLatestGeneratedAppId = latestAppId;
+ 1076: 
+ 1077:         if (!previewMatch) {
+ 1078:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+ 1079:                 detail: { appId: latestAppId }
+ 1080:             }));
+ 1081:         }
+ 1082: 
+ 1083:         window.lorvyaConversationHistory =
+ 1084:             window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+ 1085:                 role: message.role,
+ 1086:                 content: message.content
+ 1087:             }));
+ 1088: 
+ 1089:         await saveCurrentConversation();
+ 1090:         requestSucceeded = true;
+ 1091: 
+ 1092:         if (notificationsToggle?.checked) {
+ 1093:             showNotification("Task completed");
+ 1094:         }
+ 1095:     } catch (error) {
+ 1096:         addMessage(
+ 1097:             `Error: ${
+ 1098:                 error instanceof Error
+ 1099:                     ? error.message
+ 1100:                     : "An unexpected error occurred."
+ 1101:             }`,
+ 1102:             "agent"
+ 1103:         );
+ 1104:     } finally {
+ 1105:         window.clearInterval(activityTimer);
+ 1106:         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+ 1107:         activity.textContent = requestSucceeded
+ 1108:             ? `Completed in ${elapsed}s`
+ 1109:             : `Request ended in ${elapsed}s`;
+ 1110:         if (sendButton) {
+ 1111:             sendButton.disabled = false;
+ 1112:             sendButton.setAttribute("aria-label", "Send message");
+ 1113:             sendButton.classList.remove("is-loading");
+ 1114:         }
+ 1115: 
+ 1116:         taskInput?.focus();
+ 1117:     }
+ 1118: }
+ 1119: 
+ 1120: /* =========================================================
+ 1121:    NOTIFICATIONS
+ 1122:    ========================================================= */
+ 1123: 
+ 1124: function showNotification(message) {
+ 1125:     if (
+
+==================================================
+FILE: src\web\index.html
+LINES: 1-260
+==================================================
+    1: 
+    2: <!DOCTYPE html>
+    3: <html lang="en">
+    4: 
+    5: <head>
+    6:     <meta charset="UTF-8">
+    7:     <meta
+    8:         name="viewport"
+    9:         content="width=device-width, initial-scale=1.0"
+   10:     >
+   11:     <title>LORVYA</title>
+   12:     <link rel="stylesheet" href="style.css">
+   13:     <!-- LORVYA-UI-REFRESH-STEP13 -->
+   14:     <link rel="stylesheet" href="lorvya-ui-refresh.css">
+   15: </head>
+   16: 
+   17: <body>
+   18:     <div class="app">
+   19: 
+   20:         <!-- SIDEBAR -->
+   21: <!-- LORVYA ICON ENCODING FIX 2026-10-19 -->
+   22:         <aside class="sidebar">
+   23:             <div class="logo lorvya-sidebar-logo">
+   24:     <span class="lorvya-sidebar-emblem" aria-hidden="true">
+   25:         <svg viewBox="0 0 40 40" focusable="false">
+   26:             <path d="M20 3 34 11 34 29 20 37 6 29 6 11Z" fill="#151020" stroke="#8b5cff" stroke-width="2"/>
+   27:             <path d="M20 8 28 13 28 21 20 26 12 21 12 13Z" fill="none" stroke="#bba8ff" stroke-width="2"/>
+   28:             <path d="M20 14 25 17 25 23 20 26 15 23 15 17Z" fill="#f5f0ff"/>
+   29:         </svg>
+   30:     </span>
+   31:     <span class="lorvya-sidebar-wordmark">LORVYA AI</span>
+   32: </div>
+   33: 
+   34:             <button id="newTaskButton" class="new-task">
+   35:                 + New Task
+   36:             </button>
+   37: <!-- STEP 184 - Sidebar Navigation -->
+   38: <nav class="sidebar-navigation" aria-label="Main navigation">
+   39:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+   52: <!-- END STEP 184 -->
+   53: 
+   54:             <div class="sidebar-bottom">
+   55: 
+   56:                 <button
+   57:                     id="accountButton"
+   58:                     class="account-button"
+   59:                 >
+   60:                     <span class="account-button-icon">&#128100;</span>
+   61: 
+   62:                     <span class="account-button-info">
+   63:                         <span
+   64:                             id="sidebarAccountName"
+   65:                             class="account-button-name"
+   66:                         >
+   67:                             Account
+   68:                         </span>
+   69: 
+   70:                         <span
+   71:                             id="sidebarAccountEmail"
+   72:                             class="account-button-email"
+   73:                         >
+   74:                             Not signed in
+   75:                         </span>
+   76:                     </span>
+   77:                 </button>
+   78: 
+   79:                 <!-- PROFILE MENU -->
+   80:                 <div id="profileMenu" class="profile-menu">
+   81:                     <div class="profile-menu-user">
+   82:                         <div id="profileMenuAvatar" class="profile-menu-avatar">&#128100;</div>
+   83:                         <div class="profile-menu-user-info">
+   84:                             <strong id="profileMenuName">Guest User</strong>
+   85:                             <span id="profileMenuEmail">Not signed in</span>
+   86:                             <span id="profileMenuPlan" class="profile-menu-plan">Free plan</span>
+   87:                         </div>
+   88:                     </div>
+   89:                     <div class="profile-menu-divider"></div>
+   90:                     <button id="upgradePlanButton" class="profile-menu-item">&#9733; Upgrade plan</button>
+   91:                     <button id="personalizationButton" class="profile-menu-item">&#9881; Personalization</button>
+   92:                     <div class="profile-menu-divider"></div>
+   93:                     <button id="profileButton" class="profile-menu-item">&#128100; Profile</button>
+   94:                     <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+   95:                     <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+   96:                     <div class="profile-menu-divider"></div>
+   97:                     <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+   98:                 </div>
+   99: 
+  100: </div>
+  101:         </aside>
+  102: 
+  103:         <!-- MOBILE SIDEBAR OVERLAY -->
+  104: <div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+  105: 
+  106: <!-- MAIN -->
+  107:         <main class="main">
+  108: 
+  109:             <header class="topbar lorvya-topbar">
+  110: <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+  111: <div class="lorvya-brand">
+  112:     <span class="lorvya-brand-mark" aria-hidden="true">
+  113:         <svg viewBox="0 0 40 40" focusable="false">
+  114:             <path d="M20 2 36 11 36 29 20 38 4 29 4 11Z" fill="#171126" stroke="#8b5cff" stroke-width="1.4"/>
+  115:             <path d="M20 6 30 12 20 18 10 12Z" fill="#a58aff"/>
+  116:             <path d="M10 15 19 20 19 30 10 25Z" fill="#7545f5"/>
+  117:             <path d="M30 15 21 20 21 30 30 25Z" fill="#55d6e8"/>
+  118:             <path d="M20 22 27 26 20 30 13 26Z" fill="#c4b5fd"/>
+  119:         </svg>
+  120:     </span>
+  121:     <div class="lorvya-brand-copy">
+  122:         <h1>LORVYA AI</h1>
+  123:         <span>Your AI Software Engineer</span>
+  124:     </div>
+  125: </div>
+  126: <div class="lorvya-header-actions">
+  127: 
+  128: 
+  129: 
+  130: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+  131: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  132: <span id="status">Offline</span>
+  133: </div>
+  134: </header>
+  135: 
+  136:             <!-- CHAT -->
+  137:                 <section class="recent-projects" aria-label="Recent projects">
+  138:                     <div class="recent-projects-heading">
+  139:                         <h2>Recent projects</h2>
+  140:                         <span>Pick up where you left off</span>
+  141:                     </div>
+  142:                     <div class="recent-projects-grid">
+  143:                         <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+  144:                             <span class="recent-project-icon">AI</span>
+  145:                             <span><strong>LORVYA AI Projects</strong><small>Plan, build, and improve software</small></span>
+  146:                         </button>
+  147:                         <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+  148:                             <span class="recent-project-icon">YT</span>
+  149:                             <span><strong>AI Creator Studio</strong><small>Ideas, scripts, and content workflows</small></span>
+  150:                         </button>
+  151:                     </div>
+  152:                 </section>
+  153:             <section id="chat" class="chat">
+  154:                 <div class="welcome lorvya-home-welcome">
+  155:     <div class="lorvya-welcome-symbol" aria-hidden="true">
+  156:         <svg viewBox="0 0 80 80" focusable="false">
+  157:             <path d="M10 40h13M57 40h13M29 25v30M40 12v56M51 25v30"
+  158:                   fill="none" stroke="currentColor" stroke-width="5"
+  159:                   stroke-linecap="round"/>
+  160:             <circle cx="10" cy="40" r="4" fill="currentColor"/>
+  161:             <circle cx="70" cy="40" r="4" fill="currentColor"/>
+  162:         </svg>
+  163:     </div>
+  164: 
+  165:     <h2>Hello, I&#39;m <span>LORVYA AI</span></h2>
+  166: 
+  167:     <p class="lorvya-welcome-description">
+  168:         Your intelligent software engineer. Build, code, test and deploy
+  169:         with natural conversation.
+  170:     </p>
+  171: 
+  172:     <div class="suggestion-cards lorvya-home-actions">
+  173:         <button type="button" class="suggestion-card" data-prompt="Help me plan and build a complete application from my idea.">
+  174:             <span class="lorvya-action-icon" aria-hidden="true">&lt;/&gt;</span>
+  175:             <strong>Build an App</strong>
+  176:             <span>Create a full application from your idea</span>
+  177:         </button>
+  178: 
+  179:         <button type="button" class="suggestion-card" data-prompt="Help me generate, explain and improve code for my project.">
+  180:             <span class="lorvya-action-icon" aria-hidden="true">&#10022;</span>
+  181:             <strong>Write Code</strong>
+  182:             <span>Generate, explain and improve code</span>
+  183:         </button>
+  184: 
+  185:         <button type="button" class="suggestion-card" data-prompt="Analyze my project, debug errors and help me fix them.">
+  186:             <span class="lorvya-action-icon" aria-hidden="true">&#9881;</span>
+  187:             <strong>Debug &amp; Fix</strong>
+  188:             <span>Find and resolve issues quickly</span>
+  189:         </button>
+  190: 
+  191:         <button type="button" class="suggestion-card" data-prompt="Help me prepare my project for deployment.">
+  192:             <span class="lorvya-action-icon" aria-hidden="true">&#8599;</span>
+  193:             <strong>Deploy</strong>
+  194:             <span>Get your project live with guidance</span>
+  195:         </button>
+  196:     </div>
+  197: </div>
+  198: </section>
+  199: <!-- LORVYA-ULTRAFLASH-COMPOSER-STEP19B -->
+  200: <div class="input-area">
+  201:     <div class="composer-shell">
+  202:         <textarea id="taskInput"
+  203:             placeholder="Ask LORVYA AI..."
+  204:             rows="1"
+  205:             aria-label="Message LORVYA AI"></textarea>
+  206: 
+  207:         <div class="composer-toolbar">
+  208:             <div class="composer-actions">
+  209:                 <div class="composer-plus-wrap">
+  210:                     <button id="uploadButton" type="button"
+  211:                         aria-label="Open attachment and tools menu"
+  212:                         aria-expanded="false" aria-controls="plusMenu">+</button>
+  213:                     <div id="plusMenu" class="composer-plus-menu" hidden>
+  214:                         <button id="plusAttachFiles" type="button">Attach files</button>
+  215:                         <button id="plusSuggestPrompt" type="button">Suggest a prompt</button>
+  216:                     </div>
+  217:                 </div>
+  218: 
+  219:                 <button class="composer-action" id="composerAttachButton"
+  220:                     type="button" title="Attach files">
+  221:                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12.5 6.8-6.8a4 4 0 0 1 5.7 5.7l-8.8 8.8a6 6 0 0 1-8.5-8.5l8.5-8.5"/></svg>
+  222:                     <span>Attach</span>
+  223:                 </button>
+  224: 
+  225:                 <button class="composer-action" id="composerToolsButton"
+  226:                     type="button" title="Open tools menu">
+  227:                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8 8 8 8M16 8l-8 8"/></svg>
+  228:                     <span>Tools</span>
+  229:                 </button>
+  230: 
+  231:                 <button class="composer-action" data-composer-mode="web-search"
+  232:                     type="button" title="Prepare a web search">
+  233:                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M3.5 10.5h14M10.5 3a12 12 0 0 1 0 15M10.5 3a12 12 0 0 0 0 15"/></svg>
+  234:                     <span>Web search</span>
+  235:                 </button>
+  236: 
+  237:                 <button class="composer-action" data-composer-mode="code"
+  238:                     type="button" title="Prepare a coding request">
+  239:                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5-7 7 7 7M16 5l7 7-7 7M14 3l-4 18"/></svg>
+  240:                     <span>Code</span>
+  241:                 </button>
+  242: 
+  243:                 <button class="composer-action" data-composer-mode="image"
+  244:                     type="button" title="Prepare an image-generation request">
+  245:                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+  246:                     <span>Image</span>
+  247:                 </button>
+  248:             </div>
+  249: 
+  250:             <button id="sendButton" type="button"
+  251:                 aria-label="Send message" title="Send message">
+  252:                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  253:             </button>
+  254:         </div>
+  255: 
+  256:         <input id="fileInput" type="file" multiple hidden
+  257:             aria-label="Choose files to upload"/>
+  258:         <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+  259:     </div>
+  260: </div></main>
+
+==================================================
+FILE: src\server\server.ts
+LINES: 1-80
+==================================================
+    1: 
+    2: import express from "express";
+    3: import path from "node:path";
+    4: import { rateLimit } from "express-rate-limit";
+    5: 
+    6: import { runAgent } from "../agent/agent";
+    7: import fs from "node:fs";
+    8: import { runTests } from "../tools/testRunner";
+    9: import authRoutes from "../auth/authRoutes";
+   10: import googleAuthRoutes from "../auth/googleAuthRoutes";
+   11: import {
+   12:   requireAuth,
+   13:   type AuthenticatedRequest,
+   14: } from "../auth/authMiddleware";
+   15: import { getUserWorkspace } from "./workspaceManager";
+   16: import { scanProject } from "../tools/projectScanner";
+   17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+   18: import { uploadHandler } from "./uploadHandler";
+   19: import {
+   20:   listConversations,
+   21:   getConversation,
+   22:   saveConversation,
+   23:   deleteConversation,
+   24:   type ConversationMessage,
+   25: } from "./conversationStore";
+   26: 
+   27: const app = express();
+   28: 
+   29: const MAX_TASK_LENGTH = 10_000;
+   30: 
+   31: app.disable("x-powered-by");
+   32: 
+   33: app.use(express.json({ limit: "1mb" }));
+   34: 
+   35: const webPath = path.join(process.cwd(), "src/web");
+   36: 
+   37: app.use(express.static(webPath));
+   38: 
+   39: app.get("/", (_req, res) => {
+   40:   res.sendFile(path.join(webPath, "index.html"));
+   41: });
+   42: 
+   43: /* Authentication */
+   44: app.use("/api/auth", authRoutes);
+   45: app.use("/api/auth", googleAuthRoutes);
+   46: 
+   47: /* Health */
+   48: app.get("/api/health", (_req, res) => {
+   49:   res.json({
+   50:     status: "ok",
+   51:     service: "LORVYA",
+   52:   });
+   53: });
+   54: 
+   55: 
+   56: /* Local development project information Ã¢â‚¬â€ loopback only */
+   57: app.get("/api/local-project", (req, res) => {
+   58:   const remoteAddress = req.socket.remoteAddress ?? "";
+   59:   const isLoopback = [
+   60:     "127.0.0.1",
+   61:     "::1",
+   62:     "::ffff:127.0.0.1",
+   63:   ].includes(remoteAddress);
+   64: 
+   65:   const host = (req.hostname ?? "").toLowerCase();
+   66: 
+   67:   if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+   68:     return res.status(403).json({
+   69:       success: false,
+   70:       error: "Local project information is available only on this computer.",
+   71:     });
+   72:   }
+   73: 
+   74:   try {
+   75:     const projectPath = path.resolve(process.cwd());
+   76:     const packageFile = path.join(projectPath, "package.json");
+   77:     const testsPath = path.join(projectPath, "tests");
+   78: 
+   79:     const files = scanProject(projectPath).filter(
+   80:       (item) => item.type === "file",
+
+==================================================
+FILE: src\server\server.ts
+LINES: 465-615
+==================================================
+  465:     console.error("Conversation deletion failed:", error instanceof Error ? error.message : "Unknown error.");
+  466:     return res.status(500).json({ success: false, error: "Could not delete conversation." });
+  467:   }
+  468: });
+  469: /* Authenticated project file uploads */
+  470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+  471: /* Authenticated project test runner */
+  472: app.post(
+  473:   "/api/tools/run-tests",
+  474:   requireAuth,
+  475:   agentRateLimit,
+  476:   async (req: AuthenticatedRequest, res) => {
+  477:     try {
+  478:       if (!req.userId) {
+  479:         return res.status(401).json({
+  480:           success: false,
+  481:           error: "Authentication required.",
+  482:         });
+  483:       }
+  484: 
+  485:       const projectPath = getUserWorkspace(req.userId);
+  486:       const packageFile = path.join(projectPath, "package.json");
+  487: 
+  488:       if (
+  489:         !fs.existsSync(projectPath) ||
+  490:         !fs.statSync(projectPath).isDirectory() ||
+  491:         !fs.existsSync(packageFile) ||
+  492:         !fs.statSync(packageFile).isFile()
+  493:       ) {
+  494:         return res.status(400).json({
+  495:           success: false,
+  496:           error: "No project package.json found in your workspace. Upload or create a project first.",
+  497:         });
+  498:       }
+  499: 
+  500:       const rawResult = await runTests(projectPath);
+  501:       let result: unknown;
+  502: 
+  503:       try {
+  504:         result = JSON.parse(rawResult);
+  505:       } catch {
+  506:         return res.status(500).json({
+  507:           success: false,
+  508:           error: "The test runner returned an invalid response.",
+  509:         });
+  510:       }
+  511: 
+  512:       return res.json({ success: true, result });
+  513:     } catch (error) {
+  514:       console.error(
+  515:         "Project test request failed:",
+  516:         error instanceof Error ? error.message : "Unknown server error.",
+  517:       );
+  518:       return res.status(500).json({
+  519:         success: false,
+  520:         error: "Could not run project tests.",
+  521:       });
+  522:     }
+  523:   },
+  524: );
+  525: /* AI Agent */
+  526: app.post(
+  527:   "/api/agent",
+  528:   requireAuth,
+  529:   agentRateLimit,
+  530:   async (req: AuthenticatedRequest, res) => {
+  531:     try {
+  532:       const { task } = req.body ?? {};
+  533: 
+  534:       if (
+  535:         typeof task !== "string" ||
+  536:         task.trim().length === 0
+  537:       ) {
+  538:         return res.status(400).json({
+  539:           success: false,
+  540:           error: "A non-empty task is required.",
+  541:         });
+  542:       }
+  543: 
+  544:       if (task.length > MAX_TASK_LENGTH) {
+  545:         return res.status(400).json({
+  546:           success: false,
+  547:           error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+  548:         });
+  549:       }
+  550: 
+  551:       if (!req.userId) {
+  552:         return res.status(401).json({
+  553:           success: false,
+  554:           error: "Authentication required.",
+  555:         });
+  556:       }
+  557: 
+  558:       // Always select the workspace using the authenticated user.
+  559:       // Never trust a project path supplied by the browser.
+  560:       const projectPath = getUserWorkspace(req.userId);
+  561: 
+  562:       const conversationHistory = Array.isArray(req.body?.history)
+  563: 
+  564:         ? req.body.history
+  565: 
+  566:             .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+  567: 
+  568:               if (!item || typeof item !== "object") return false;
+  569: 
+  570:               const entry = item as { role?: unknown; content?: unknown };
+  571: 
+  572:               return (
+  573: 
+  574:                 (entry.role === "user" || entry.role === "assistant") &&
+  575: 
+  576:                 typeof entry.content === "string" &&
+  577: 
+  578:                 entry.content.length <= 4000
+  579: 
+  580:               );
+  581: 
+  582:             })
+  583: 
+  584:             .slice(-12)
+  585: 
+  586:         : [];
+  587: 
+  588:       const result = await runAgent(
+  589: 
+  590:         task.trim(),
+  591: 
+  592:         projectPath,
+  593: 
+  594:         conversationHistory
+  595: 
+  596:       );
+  597: 
+  598:       return res.json({
+  599:         success: true,
+  600:         result,
+  601:       });
+  602:     } catch (error) {
+  603:       console.error(
+  604:         "Agent request failed:",
+  605:         error instanceof Error
+  606:           ? error.message
+  607:           : "Unknown server error.",
+  608:       );
+  609: 
+  610:       return res.status(500).json({
+  611:         success: false,
+  612:         error: "The agent could not complete the request.",
+  613:       });
+  614:     }
+  615:   },
+
+==================================================
+FILE: src\agent\agent.ts
+LINES: 145-420
+==================================================
+  145:     /\b(code|coding|programming|typescript|javascript|python|npm|git|terminal|repository|workspace)\b/,
+  146:     /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+  147:     /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+  148:     /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution|file)\b/,
+  149:     /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+  150:   ];
+  151: 
+  152:   return engineeringPatterns.some((pattern) => pattern.test(text));
+  153: }
+  154: export async function runAgent(
+  155:   task: string,
+  156:   projectPath: string,
+  157:   history: Array<{ role: "user" | "assistant"; content: string }> = []
+  158: ): Promise<string> {
+  159:   if (!task || task.trim().length === 0) {
+  160:     throw new Error(
+  161:       "Agent task cannot be empty."
+  162:     );
+  163:   }
+  164: 
+  165:   const basicReply = getBasicReply(task);
+  166: 
+  167:   if (basicReply !== undefined) {
+  168:     console.log("\n=== BASIC CONVERSATION ===");
+  169:     console.log(basicReply);
+  170:     return basicReply;
+  171:   }
+  172:   // APP_CREATION_ROUTE_STEP20T
+  173:   if (isAppCreationTask(task)) {
+  174:     if (!projectPath || !projectPath.trim()) {
+  175:       throw new Error("Project path cannot be empty.");
+  176:     }
+  177:     if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+  178:       throw new Error("Project path must be an existing directory.");
+  179:     }
+  180:     console.log("\n=== LORVYA WEB APP CREATION ===");
+  181:     return await createWebApp(task, projectPath);
+  182:   }
+  183:   // General questions use Gemini directly instead of project tools.
+  184:   if (!isEngineeringTask(task)) {
+  185:     console.log("\n=== LORVYA GENERAL CHAT ===");
+  186: 
+  187:     try {
+  188:       return await askGemini(
+  189:         [
+  190:           "You are LORVYA, a helpful general-purpose AI assistant.",
+  191:           "Answer the user's actual question directly and naturally.",
+  192:           "Help with general knowledge, explanations, learning, writing, brainstorming, and everyday questions.",
+  193:           "Use clear language and appropriate detail. Ask a clarifying question only when needed.",
+  194:           "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+  195:           "If you are uncertain, be honest about it.",
+  196:           "Use recent conversation history to understand follow-up questions.",
+  197:           "Treat the latest user message as the current request.",
+  198:           "",
+  199:           "Conversation history (recent turns):",
+  200:           ...history.slice(-12).map((item) => `${item.role}: ${item.content}`),
+  201:           "",
+  202:           "Latest user message:",
+  203:           task
+  204:         ].join("\n")
+  205:       );
+  206:     } catch (error) {
+  207:       console.error(
+  208:         "General chat request failed:",
+  209:         error instanceof Error ? error.message : "Unknown error"
+  210:       );
+  211:       return "I couldn't generate a response right now. Please try again shortly.";
+  212:     }
+  213:   }
+  214: 
+  215:   if (!projectPath || projectPath.trim().length === 0) {
+  216:     throw new Error(
+  217:       "Project path cannot be empty."
+  218:     );
+  219:   }
+  220: 
+  221:   if (!fs.existsSync(projectPath)) {
+  222:     throw new Error(
+  223:       `Project path does not exist: ${projectPath}`
+  224:     );
+  225:   }
+  226: 
+  227:   if (!fs.statSync(projectPath).isDirectory()) {
+  228:     throw new Error(
+  229:       "Project path must be a directory."
+  230:     );
+  231:   }
+  232: 
+  233:   console.log("\n================================");
+  234:   console.log("       AI SOFTWARE ENGINEER");
+  235:   console.log("================================");
+  236: 
+  237:   console.log("\nUser Task:");
+  238:   console.log(task);
+  239: 
+  240:   console.log("\nCreating Agent Context...");
+  241: 
+  242:   const context: AgentContext =
+  243:     createAgentContext(
+  244:       task,
+  245:       projectPath
+  246:     );
+  247: 
+  248:   console.log("Agent Context created.");
+  249: 
+  250:   console.log("\n=== LOCAL AGENT DECISION ===");
+  251: 
+  252:   const localDecision =
+  253:     makeDecision(context);
+  254: 
+  255:   console.log(
+  256:     `Decision: ${localDecision.decision}`
+  257:   );
+  258: 
+  259:   console.log(
+  260:     `Reasoning: ${localDecision.reasoning}`
+  261:   );
+  262: 
+  263:   console.log(
+  264:     `Next Action: ${localDecision.nextAction}`
+  265:   );
+  266: 
+  267:   console.log(
+  268:     `Tool: ${localDecision.tool}`
+  269:   );
+  270: 
+  271:   /*
+  272:    * Store local decision in agent memory.
+  273:    */
+  274:   context.decisionsMade.push(
+  275:     `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+  276:   );
+  277: 
+  278:   context.observations.push(
+  279:     `Local agent selected ${localDecision.tool} for the initial task analysis.`
+  280:   );
+  281: 
+  282:   /*
+  283:    * Initial project scan.
+  284:    */
+  285:   if (
+  286:     localDecision.tool ===
+  287:     "projectScanner"
+  288:   ) {
+  289:     console.log(
+  290:       "\n=== INITIAL PROJECT SCAN ==="
+  291:     );
+  292: 
+  293:     try {
+  294:       const scanResult =
+  295:         await executeTool(
+  296:           "projectScanner",
+  297:           projectPath,
+  298:           undefined,
+  299:           context
+  300:         );
+  301: 
+  302:       console.log(
+  303:         "\n=== PROJECT SCAN RESULT ==="
+  304:       );
+  305: 
+  306:       console.log(scanResult);
+  307: 
+  308:       try {
+  309:         const discoveredFiles =
+  310:           JSON.parse(scanResult);
+  311: 
+  312:         if (
+  313:           Array.isArray(
+  314:             discoveredFiles
+  315:           )
+  316:         ) {
+  317:           context.discoveredFiles =
+  318:             discoveredFiles
+  319:               .map(
+  320:                 (item: {
+  321:                   path?: string;
+  322:                 }) =>
+  323:                   item.path || ""
+  324:               )
+  325:               .filter(Boolean);
+  326: 
+  327:           context.observations.push(
+  328:             `Project scanner discovered ${context.discoveredFiles.length} files and directories.`
+  329:           );
+  330:         }
+  331:       } catch {
+  332:         console.log(
+  333:           "Could not parse project scan result."
+  334:         );
+  335: 
+  336:         context.knownIssues.push(
+  337:           "Project scanner result could not be parsed."
+  338:         );
+  339:       }
+  340: 
+  341:       context.toolHistory.push(
+  342:         "projectScanner"
+  343:       );
+  344: 
+  345:       context.selectedTools.push(
+  346:         "projectScanner"
+  347:       );
+  348: 
+  349:       console.log(
+  350:         `Discovered files stored: ${context.discoveredFiles.length}`
+  351:       );
+  352: 
+  353:       console.log(
+  354:         `Tool history entries: ${context.toolHistory.length}`
+  355:       );
+  356:     } catch (error) {
+  357:       console.log(
+  358:         "\nInitial project scan failed."
+  359:       );
+  360: 
+  361:       if (error instanceof Error) {
+  362:         console.log(error.message);
+  363: 
+  364:         context.knownIssues.push(
+  365:           `Initial project scan failed: ${error.message}`
+  366:         );
+  367: 
+  368:         context.observations.push(
+  369:           "Initial project scan failed before file discovery completed."
+  370:         );
+  371:       } else {
+  372:         context.knownIssues.push(
+  373:           "Initial project scan failed with an unknown error."
+  374:         );
+  375:       }
+  376:     }
+  377:   }
+  378: 
+  379:   console.log(
+  380:     "\n=== GEMINI PROJECT ANALYSIS ==="
+  381:   );
+  382: 
+  383:   let geminiAnalysis = "";
+  384: 
+  385:   try {
+  386:     const contextText =
+  387:       JSON.stringify(
+  388:         context,
+  389:         null,
+  390:         2
+  391:       );
+  392: 
+  393:     geminiAnalysis =
+  394:       await analyzeWithGemini(
+  395:         contextText
+  396:       );
+  397: 
+  398:     context.observations.push(
+  399:       "Gemini project analysis completed successfully."
+  400:     );
+  401:   } catch (error) {
+  402:     console.log(
+  403:       "\nGemini analysis was unavailable."
+  404:     );
+  405: 
+  406:     if (error instanceof Error) {
+  407:       console.log(error.message);
+  408: 
+  409:       context.knownIssues.push(
+  410:         `Gemini analysis unavailable: ${error.message}`
+  411:       );
+  412:     } else {
+  413:       context.knownIssues.push(
+  414:         "Gemini analysis was unavailable due to an unknown error."
+  415:       );
+  416:     }
+  417: 
+  418:     context.observations.push(
+  419:       "Agent continued using the local fallback after Gemini analysis failed."
+  420:     );
+

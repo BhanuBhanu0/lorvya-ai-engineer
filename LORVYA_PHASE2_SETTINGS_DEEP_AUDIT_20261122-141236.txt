@@ -1,0 +1,1654 @@
+﻿ LORVYA PHASE 2 SETTINGS AUDIT
+Project: F:\Chrome\files\AI-Software-Engineer
+Created: 2026-11-22T14:12:36.5578998+05:30
+
+===== GIT STATUS — READ ONLY =====
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/gemini.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? AI-Software-Engineer'
+?? LORVYA-CHAT-SAVE-DIAGNOSTIC.txt
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-RECOVERY-INSPECTION-20261027-195451.txt
+?? LORVYA-STEP20G-ROUTING-20261027-195530.txt
+?? LORVYA-STEP20K-CREATION-PATH-20261027-200309.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? LORVYA_AUTH_BACKEND_DEEP_AUDIT.txt
+?? LORVYA_EXTREME_FULL_AUDIT_20261122-140848.txt
+?? LORVYA_PHASE2_SETTINGS_DEEP_AUDIT_20261122-141236.txt
+?? LORVYA_PHASE3B_INSPECTION_20261122-115807.txt
+?? LORVYA_PHASE3_AUDIT_20261122-115336.txt
+?? LORVYA_PHASE4A_WORKSPACE_AUDIT_20261122-120343.txt
+?? LORVYA_STEP11B_CHAT_TRANSITION_INSPECTION.txt
+?? LORVYA_STEP11C_SOURCE_INSPECTION.txt
+?? LORVYA_STEP11F_LAYOUT.txt
+?? LORVYA_STEP2A_PREFLIGHT.ps1
+?? LORVYA_STEP2_DEEP_SOURCE_20261115-195439.txt
+?? LORVYA_STEP68F_PREVIEW_MODULE_AUDIT_20261122-120557.txt
+?? LORVYA_STEP68G_PREVIEW_PREFLIGHT_20261122-120857.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121007.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121013.txt
+?? LORVYA_STEP68I_PREVIEW_FILES_20261122-121123.txt
+?? LORVYA_UI_ERROR_AUDIT_20261117-210110.txt
+?? LORVYA_ULTRAFLASH_INSPECTION_20261115-195324.txt
+?? STEP23-CREATION-WORKFLOW-AUDIT-20261028-201313.txt
+?? backups/
+?? logs/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? reports/
+?? scripts/
+?? src/agent/appCreator.ts
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/auth/googleAuthRoutes.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/tools/localProjectTestRunner.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/lorvya-ui-refresh.css
+?? src/web/panel-tabs.js
+?? src/web/style.css.bak-before-right-panel-fix-20261113-062031
+?? src/web/suggestions.js
+?? step117-details.txt
+?? step68-preview-integration.ps1
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+?? vitest-full-report-249V.txt
+?? vitest.config.ts
+
+
+===== SETTINGS HTML PANEL =====
+  351:         <div id="settingsPanel" class="settings-panel">
+  352: 
+  353:             <div class="settings-header">
+  354:                 <h2>Settings</h2>
+  355:                 <button id="closeSettings">&#215;</button>
+  356:             </div>
+  357: 
+  358:             <div class="settings-content">
+  359: 
+  360:                 <!-- ACCOUNT -->
+  361:                 <div class="settings-section">
+  362:                     <h2>Account</h2>
+  363: 
+  364:                     <div class="account-card">
+  365:                         <div class="account-avatar">B</div>
+  366: 
+  367:                         <div>
+  368:                             <h3 id="accountName">Guest User</h3>
+  369:                             <p id="accountEmail">Not signed in</p>
+  370:                         </div>
+  371:                     </div>
+  372: 
+  373:                     <button
+  374:                         id="loginButton"
+  375:                         class="primary-settings-button"
+  376:                     >
+  377:                         Log In
+  378:                     </button>
+  379: 
+  380:                     <button
+  381:                         id="signupButton"
+  382:                         class="secondary-settings-button"
+  383:                     >
+  384:                         Create Account
+  385:                     </button>
+  386:                 </div>
+  387: 
+  388:                 <!-- APPEARANCE -->
+  389:                 <div class="settings-section">
+  390:                     <h2>Appearance</h2>
+  391: 
+  392:                     <div class="setting-item">
+  393:                         <div>
+  394:                             <h3>Theme</h3>
+  395:                             <p>
+  396:                                 Choose the appearance
+  397:                                 of the application.
+  398:                             </p>
+  399:                         </div>
+  400: 
+  401:                         <select id="themeSelect">
+  402:                             <option value="dark">Dark</option>
+  403:                             <option value="light">Light</option>
+  404:                         </select>
+  405:                     </div>
+  406:                 </div>
+  407: 
+  408:                 <!-- AI -->
+  409:                 <div class="settings-section">
+  410:                     <h2>AI</h2>
+  411: 
+  412:                     <div class="setting-item">
+  413:                         <div>
+  414:                             <h3>AI Model</h3>
+  415:                             <p>
+  416:                                 Select the AI model
+  417:                                 used by the agent.
+  418:                             </p>
+  419:                         </div>
+  420: 
+  421:                         <select id="modelSelect">
+  422:                             <option value="gemini">Gemini</option>
+  423:                             <option value="local">Local</option>
+  424:                         </select>
+  425:                     </div>
+  426: 
+  427:                     <div class="setting-item">
+  428:                         <div>
+  429:                             <h3>Autonomous Agent</h3>
+  430:                             <p>
+  431:                                 Allow the agent to continue
+  432:                                 working through multiple
+  433:                                 steps automatically.
+  434:                             </p>
+  435:                         </div>
+  436: 
+  437:                         <input
+  438:                             id="autonomousToggle"
+  439:                             type="checkbox"
+  440:                             checked
+  441:                         >
+  442:                     </div>
+  443:                 </div>
+  444: 
+  445:                 <!-- PROJECT -->
+  446:                 <div class="settings-section">
+  447:                     <h2>Project</h2>
+  448: 
+  449:                     <div class="setting-item">
+  450:                         <div>
+  451:                             <h3>Auto Run Tests</h3>
+  452:                             <p>
+  453:                                 Automatically run tests
+  454:                                 after changes.
+  455:                             </p>
+  456:                         </div>
+  457: 
+  458:                         <input
+  459:                             id="autoTestsToggle"
+  460:                             type="checkbox"
+  461:                             checked
+  462:                         >
+  463:                     </div>
+  464:                 </div>
+  465: 
+  466:                 <!-- NOTIFICATIONS -->
+  467:                 <div class="settings-section">
+  468:                     <h2>Notifications</h2>
+  469: 
+  470:                     <div class="setting-item">
+  471:                         <div>
+  472:                             <h3>Task Notifications</h3>
+  473:                             <p>
+  474:                                 Show notifications when
+  475:                                 tasks finish.
+  476:                             </p>
+  477:                         </div>
+  478: 
+  479:                         <input
+  480:                             id="notificationsToggle"
+  481:                             type="checkbox"
+  482:                             checked
+  483:                         >
+  484:                     </div>
+  485:                 </div>
+  486: 
+  487:                 <!-- PRIVACY & SECURITY -->
+  488:                 <div class="settings-section">
+  489:                     <h2>Privacy &amp; Security</h2>
+  490: 
+  491:                     <button
+  492:                         id="clearChatButton"
+  493:                         class="danger-button"
+  494:                     >
+  495:                         Clear Chat
+  496:                     </button>
+  497: 
+  498:                     <button
+  499:                         id="clearDataButton"
+  500:                         class="danger-button"
+  501:                     >
+  502:                         Clear Local Settings
+  503:                     </button>
+  504:                 </div>
+  505: 
+  506:                 <!-- ABOUT -->
+  507:                 <div class="about-section">
+  508:                     <h2>About</h2>
+  509:                     <p>LORVYA</p>
+  510:                     <span>Local Agent &#8226; v1.0.0</span>
+  511:                 </div>
+  512: 
+  513:             </div>
+  514:         </div>
+  515: 
+  516:         <!-- PROFILE MODAL -->
+  517:         <div id="profileModal" class="profile-modal">
+  518: 
+  519:             <div class="profile-modal-card">
+  520: 
+  521:                 <button
+  522:                     id="closeProfileModal"
+  523:                     class="profile-modal-close"
+  524:                 >&#215;</button>
+  525: 
+  526:                 <div class="profile-modal-header">
+  527:                     <div
+  528:                         id="profileModalAvatar"
+  529:                         class="profile-modal-avatar"
+  530:                     >B</div>
+  531: 
+  532:                     <h2 id="profileModalName">Guest User</h2>
+  533:                     <p id="profileModalEmail">Not signed in</p>
+  534:                 </div>
+  535: 
+  536:                 <div class="profile-modal-divider"></div>
+  537: 
+  538:                 <div class="profile-detail">
+  539:                     <span class="profile-detail-label">Name</span>
+  540:                     <strong id="profileDetailName">Guest User</strong>
+  541:                 </div>
+  542: 
+  543:                 <div class="profile-detail">
+  544:                     <span class="profile-detail-label">Email</span>
+  545:                     <strong id="profileDetailEmail">Not signed in</strong>
+  546:                 </div>
+  547: 
+  548:                 <div class="profile-detail">
+  549:                     <span class="profile-detail-label">
+  550:                         Account Status
+  551:                     </span>
+  552:                     <strong id="profileDetailStatus">
+  553:                         Signed out
+  554:                     </strong>
+  555:                 </div>
+  556: 
+  557:                 <div class="profile-detail">
+  558:                     <span class="profile-detail-label">
+  559:                         Member Since
+  560:                     </span>
+  561:                     <strong id="profileDetailCreated">&#8212;</strong>
+  562:                 </div>
+  563: 
+  564:                 <div class="profile-modal-divider"></div>
+  565: 
+  566:                 <button
+  567:                     id="profileModalLogoutButton"
+  568:                     class="profile-modal-logout"
+  569:                 >
+  570:                     Log Out
+  571:                 </button>
+  572: 
+  573:             </div>
+  574:         </div>
+  575: 
+  576:         <!-- ACCOUNT / AUTH MODAL -->
+  577:         <div id="accountModal" class="account-modal">
+  578: 
+  579:             <div class="account-modal-card">
+  580: 
+  581:                 <button
+  582:                     id="closeAccountModal"
+  583:                     class="modal-close"
+  584:                 >
+  585:                     ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+  586:                 </button>
+  587: 
+  588:                 <div class="login-view">
+  589: 
+  590:                     <div class="login-logo">AI</div>
+  591: 
+  592:                     <h2 id="authTitle">Welcome back</h2>
+  593: 
+  594:                     <p id="authSubtitle">
+  595:                         Sign in to your LORVYA account.
+  596:                     </p>
+  597: 
+  598:                     <input
+  599:                         id="authName"
+  600:                         class="auth-input"
+  601:                         type="text"
+  602:                         placeholder="Your name"
+  603:                         style="display: none;"
+  604:                     >
+  605: 
+  606:                     <input
+  607:                         id="authEmail"
+  608:                         class="auth-input"
+  609:                         type="email"
+  610:                         placeholder="Email"
+  611:                     >
+
+===== SETTINGS JAVASCRIPT CONTEXT =====
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:15:/* Settings */
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:16:const settingsButton = document.getElementById("settingsButton");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:17:const settingsPanel = document.getElementById("settingsPanel");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:18:const closeSettings = document.getElementById("closeSettings");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:19:const themeSelect = document.getElementById("themeSelect");
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:20:const modelSelect = document.getElementById("modelSelect");
+/* Settings */
+const settingsButton = document.getElementById("settingsButton");
+const settingsPanel = document.getElementById("settingsPanel");
+const closeSettings = document.getElementById("closeSettings");
+const themeSelect = document.getElementById("themeSelect");
+const notificationsToggle = document.getElementById("notificationsToggle");
+const autonomousToggle = document.getElementById("autonomousToggle");
+const autoTestsToggle = document.getElementById("autoTestsToggle");
+const clearChatButton = document.getElementById("clearChatButton");
+const clearDataButton = document.getElementById("clearDataButton");
+
+/* Account */
+const accountButton = document.getElementById("accountButton");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:21:const notificationsToggle = document.getElementById("notificationsToggle");
+const settingsButton = document.getElementById("settingsButton");
+const settingsPanel = document.getElementById("settingsPanel");
+const closeSettings = document.getElementById("closeSettings");
+const themeSelect = document.getElementById("themeSelect");
+const modelSelect = document.getElementById("modelSelect");
+const autonomousToggle = document.getElementById("autonomousToggle");
+const autoTestsToggle = document.getElementById("autoTestsToggle");
+const clearChatButton = document.getElementById("clearChatButton");
+const clearDataButton = document.getElementById("clearDataButton");
+
+/* Account */
+const accountButton = document.getElementById("accountButton");
+const accountModal = document.getElementById("accountModal");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:22:const autonomousToggle = document.getElementById("autonomousToggle");
+const settingsPanel = document.getElementById("settingsPanel");
+const closeSettings = document.getElementById("closeSettings");
+const themeSelect = document.getElementById("themeSelect");
+const modelSelect = document.getElementById("modelSelect");
+const notificationsToggle = document.getElementById("notificationsToggle");
+const autoTestsToggle = document.getElementById("autoTestsToggle");
+const clearChatButton = document.getElementById("clearChatButton");
+const clearDataButton = document.getElementById("clearDataButton");
+
+/* Account */
+const accountButton = document.getElementById("accountButton");
+const accountModal = document.getElementById("accountModal");
+const closeAccountModal = document.getElementById("closeAccountModal");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:23:const autoTestsToggle = document.getElementById("autoTestsToggle");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:24:const clearChatButton = document.getElementById("clearChatButton");
+const closeSettings = document.getElementById("closeSettings");
+const themeSelect = document.getElementById("themeSelect");
+const modelSelect = document.getElementById("modelSelect");
+const notificationsToggle = document.getElementById("notificationsToggle");
+const autonomousToggle = document.getElementById("autonomousToggle");
+const clearChatButton = document.getElementById("clearChatButton");
+const clearDataButton = document.getElementById("clearDataButton");
+
+/* Account */
+const accountButton = document.getElementById("accountButton");
+const accountModal = document.getElementById("accountModal");
+const closeAccountModal = document.getElementById("closeAccountModal");
+const loginButton = document.getElementById("loginButton");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:25:const clearDataButton = document.getElementById("clearDataButton");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:26:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:27:/* Account */
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:28:const accountButton = document.getElementById("accountButton");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:29:const accountModal = document.getElementById("accountModal");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:30:const closeAccountModal = document.getElementById("closeAccountModal");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:31:const loginButton = document.getElementById("loginButton");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:32:const signupButton = document.getElementById("signupButton");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:33:const authTitle = document.getElementById("authTitle");
+const modelSelect = document.getElementById("modelSelect");
+const notificationsToggle = document.getElementById("notificationsToggle");
+const autonomousToggle = document.getElementById("autonomousToggle");
+const autoTestsToggle = document.getElementById("autoTestsToggle");
+const clearChatButton = document.getElementById("clearChatButton");
+
+/* Account */
+const accountButton = document.getElementById("accountButton");
+const accountModal = document.getElementById("accountModal");
+const closeAccountModal = document.getElementById("closeAccountModal");
+const loginButton = document.getElementById("loginButton");
+const signupButton = document.getElementById("signupButton");
+const authTitle = document.getElementById("authTitle");
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:79:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:80:function closeProfileMenu() {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:81:    profileMenu?.classList.remove("open");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:82:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:83:
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:84:function openSettings() {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:85:    settingsPanel?.classList.add("open");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:86:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:87:
+
+function closeProfileMenu() {
+    profileMenu?.classList.remove("open");
+}
+
+    settingsPanel?.classList.add("open");
+}
+
+function closeSettingsPanel() {
+    settingsPanel?.classList.remove("open");
+}
+
+function openAccountModal() {
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:88:function closeSettingsPanel() {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:89:    settingsPanel?.classList.remove("open");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:90:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:91:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:92:function openAccountModal() {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:93:    accountModal?.classList.add("open");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:94:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:95:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:96:function closeAccountModalPanel() {
+
+function openSettings() {
+    settingsPanel?.classList.add("open");
+}
+
+    settingsPanel?.classList.remove("open");
+}
+
+function openAccountModal() {
+    accountModal?.classList.add("open");
+}
+
+function closeAccountModalPanel() {
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:105:function closeProfileModalPanel() {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:106:    profileModal?.classList.remove("open");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:107:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:108:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:109:function getStoredAuth() {
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:110:    const token = localStorage.getItem("authToken");
+function closeProfileModalPanel() {
+    profileModal?.classList.remove("open");
+}
+
+function getStoredAuth() {
+    const user = localStorage.getItem("authUser");
+
+    if (!token || !user) return null;
+
+    try {
+        return { token, user: JSON.parse(user) };
+    } catch {
+        localStorage.removeItem("authToken");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:111:    const user = localStorage.getItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:112:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:113:    if (!token || !user) return null;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:114:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:115:    try {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:116:        return { token, user: JSON.parse(user) };
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:117:    } catch {
+    profileModal?.classList.remove("open");
+}
+
+function getStoredAuth() {
+    const token = localStorage.getItem("authToken");
+
+    if (!token || !user) return null;
+
+    try {
+        return { token, user: JSON.parse(user) };
+    } catch {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("authUser");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:118:        localStorage.removeItem("authToken");
+    if (!token || !user) return null;
+
+    try {
+        return { token, user: JSON.parse(user) };
+    } catch {
+        localStorage.removeItem("authUser");
+        return null;
+    }
+}
+
+function getUserInitials(name) {
+    const cleanName = typeof name === "string" ? name.trim() : "";
+
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:119:        localStorage.removeItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:120:        return null;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:121:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:122:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:123:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:124:function getUserInitials(name) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:125:    const cleanName = typeof name === "string" ? name.trim() : "";
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:126:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:127:    if (!cleanName) return "Ã°Å¸â€˜Â¤";
+
+    try {
+        return { token, user: JSON.parse(user) };
+    } catch {
+        localStorage.removeItem("authToken");
+        return null;
+    }
+}
+
+function getUserInitials(name) {
+    const cleanName = typeof name === "string" ? name.trim() : "";
+
+    if (!cleanName) return "Ã°Å¸â€˜Â¤";
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:628:            headers: { Authorization: `Bearer ${auth.token}` }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:629:        });
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:630:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:631:        if (!response.ok) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:632:            if (response.status === 401) {
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:633:                localStorage.removeItem("authToken");
+            headers: { Authorization: `Bearer ${auth.token}` }
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                localStorage.removeItem("authUser");
+                window.lorvyaCurrentConversationId = null;
+                window.lorvyaConversationHistory = [];
+                window.lorvyaFullConversationMessages = [];
+                empty.textContent = "Your session has expired. Please log in again.";
+                empty.hidden = false;
+                document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+                    item.classList.remove("active");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:634:                localStorage.removeItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:635:                window.lorvyaCurrentConversationId = null;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:636:                window.lorvyaConversationHistory = [];
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:637:                window.lorvyaFullConversationMessages = [];
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:638:                empty.textContent = "Your session has expired. Please log in again.";
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:639:                empty.hidden = false;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:640:                document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:641:                    item.classList.remove("active");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:642:                    item.removeAttribute("aria-current");
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                localStorage.removeItem("authToken");
+                window.lorvyaCurrentConversationId = null;
+                window.lorvyaConversationHistory = [];
+                window.lorvyaFullConversationMessages = [];
+                empty.textContent = "Your session has expired. Please log in again.";
+                empty.hidden = false;
+                document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+                    item.classList.remove("active");
+                    item.removeAttribute("aria-current");
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1023:        } catch {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1024:            throw new Error("The server returned an invalid response.");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1025:        }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1026:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1027:        if (response.status === 401) {
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1028:            localStorage.removeItem("authToken");
+        } catch {
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (response.status === 401) {
+            localStorage.removeItem("authUser");
+
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+
+            addMessage(
+                "Your session has expired. Please log in again.",
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1029:            localStorage.removeItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1030:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1031:            updateAccountUI();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1032:            updateProfileMenu();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1033:            updateProfileModal();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1034:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1035:            addMessage(
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1036:                "Your session has expired. Please log in again.",
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1037:                "agent"
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+
+            addMessage(
+                "Your session has expired. Please log in again.",
+                "agent"
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1087:            }));
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1088:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1089:        await saveCurrentConversation();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1090:        requestSucceeded = true;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1091:
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1092:        if (notificationsToggle?.checked) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1093:            showNotification("Task completed");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1094:        }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1095:    } catch (error) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1096:        addMessage(
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1097:            `Error: ${
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1098:                error instanceof Error
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1099:                    ? error.message
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1100:                    : "An unexpected error occurred."
+            }));
+
+        await saveCurrentConversation();
+        requestSucceeded = true;
+
+            showNotification("Task completed");
+        }
+    } catch (error) {
+        addMessage(
+            `Error: ${
+                error instanceof Error
+                    ? error.message
+                    : "An unexpected error occurred."
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1134:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1135:/* =========================================================
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1136:   THEME AND SETTINGS
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1137:   ========================================================= */
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1138:
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1139:function applyTheme(theme) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1140:    document.body.classList.toggle("light-theme", theme === "light");
+
+/* =========================================================
+   THEME AND SETTINGS
+   ========================================================= */
+
+    document.body.classList.toggle("light-theme", theme === "light");
+    localStorage.setItem("theme", theme);
+}
+
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1141:    localStorage.setItem("theme", theme);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1142:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1143:
+   THEME AND SETTINGS
+   ========================================================= */
+
+function applyTheme(theme) {
+    document.body.classList.toggle("light-theme", theme === "light");
+}
+
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1144:function loadSettings() {
+function applyTheme(theme) {
+    document.body.classList.toggle("light-theme", theme === "light");
+    localStorage.setItem("theme", theme);
+}
+
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1145:    const savedTheme = localStorage.getItem("theme") || "dark";
+    document.body.classList.toggle("light-theme", theme === "light");
+    localStorage.setItem("theme", theme);
+}
+
+function loadSettings() {
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1146:    const savedModel = localStorage.getItem("model") || "gemini";
+    localStorage.setItem("theme", theme);
+}
+
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1147:    const savedNotifications = localStorage.getItem("notifications");
+}
+
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1148:    const savedAutonomous = localStorage.getItem("autonomous");
+
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+    if (savedNotifications !== null && notificationsToggle) {
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1149:    const savedAutoTests = localStorage.getItem("autoTests");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1150:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1151:    if (themeSelect) themeSelect.value = savedTheme;
+function loadSettings() {
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedModel = localStorage.getItem("model") || "gemini";
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+    if (savedNotifications !== null && notificationsToggle) {
+        notificationsToggle.checked = savedNotifications === "true";
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1152:    if (modelSelect) modelSelect.value = savedModel;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1153:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1154:    applyTheme(savedTheme);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1155:
+    const savedNotifications = localStorage.getItem("notifications");
+    const savedAutonomous = localStorage.getItem("autonomous");
+    const savedAutoTests = localStorage.getItem("autoTests");
+
+    if (themeSelect) themeSelect.value = savedTheme;
+
+    applyTheme(savedTheme);
+
+    if (savedNotifications !== null && notificationsToggle) {
+        notificationsToggle.checked = savedNotifications === "true";
+    }
+
+    if (savedAutonomous !== null && autonomousToggle) {
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1156:    if (savedNotifications !== null && notificationsToggle) {
+    if (themeSelect) themeSelect.value = savedTheme;
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+        notificationsToggle.checked = savedNotifications === "true";
+    }
+
+    if (savedAutonomous !== null && autonomousToggle) {
+        autonomousToggle.checked = savedAutonomous === "true";
+    }
+
+    if (savedAutoTests !== null && autoTestsToggle) {
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1157:        notificationsToggle.checked = savedNotifications === "true";
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1158:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1159:
+    if (modelSelect) modelSelect.value = savedModel;
+
+    applyTheme(savedTheme);
+
+    if (savedNotifications !== null && notificationsToggle) {
+    }
+
+    if (savedAutonomous !== null && autonomousToggle) {
+        autonomousToggle.checked = savedAutonomous === "true";
+    }
+
+    if (savedAutoTests !== null && autoTestsToggle) {
+        autoTestsToggle.checked = savedAutoTests === "true";
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1160:    if (savedAutonomous !== null && autonomousToggle) {
+
+    if (savedNotifications !== null && notificationsToggle) {
+        notificationsToggle.checked = savedNotifications === "true";
+    }
+
+        autonomousToggle.checked = savedAutonomous === "true";
+    }
+
+    if (savedAutoTests !== null && autoTestsToggle) {
+        autoTestsToggle.checked = savedAutoTests === "true";
+    }
+}
+
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1161:        autonomousToggle.checked = savedAutonomous === "true";
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1162:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1163:
+    if (savedNotifications !== null && notificationsToggle) {
+        notificationsToggle.checked = savedNotifications === "true";
+    }
+
+    if (savedAutonomous !== null && autonomousToggle) {
+    }
+
+    if (savedAutoTests !== null && autoTestsToggle) {
+        autoTestsToggle.checked = savedAutoTests === "true";
+    }
+}
+
+/* Settings events */
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1164:    if (savedAutoTests !== null && autoTestsToggle) {
+
+    if (savedAutonomous !== null && autonomousToggle) {
+        autonomousToggle.checked = savedAutonomous === "true";
+    }
+
+        autoTestsToggle.checked = savedAutoTests === "true";
+    }
+}
+
+/* Settings events */
+settingsButton?.addEventListener("click", openSettings);
+closeSettings?.addEventListener("click", closeSettingsPanel);
+
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1165:        autoTestsToggle.checked = savedAutoTests === "true";
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1166:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1167:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1168:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1169:/* Settings events */
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1170:settingsButton?.addEventListener("click", openSettings);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1171:closeSettings?.addEventListener("click", closeSettingsPanel);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1172:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1173:themeSelect?.addEventListener("change", () => {
+    if (savedAutonomous !== null && autonomousToggle) {
+        autonomousToggle.checked = savedAutonomous === "true";
+    }
+
+    if (savedAutoTests !== null && autoTestsToggle) {
+    }
+}
+
+/* Settings events */
+settingsButton?.addEventListener("click", openSettings);
+closeSettings?.addEventListener("click", closeSettingsPanel);
+
+themeSelect?.addEventListener("change", () => {
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1174:    applyTheme(themeSelect.value);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1175:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1176:
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1177:modelSelect?.addEventListener("change", () => {
+
+themeSelect?.addEventListener("change", () => {
+    applyTheme(themeSelect.value);
+});
+
+    localStorage.setItem("model", modelSelect.value);
+});
+
+notificationsToggle?.addEventListener("change", () => {
+    localStorage.setItem("notifications", notificationsToggle.checked);
+
+    if (
+        notificationsToggle.checked &&
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1178:    localStorage.setItem("model", modelSelect.value);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1179:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1180:
+themeSelect?.addEventListener("change", () => {
+    applyTheme(themeSelect.value);
+});
+
+modelSelect?.addEventListener("change", () => {
+});
+
+notificationsToggle?.addEventListener("change", () => {
+    localStorage.setItem("notifications", notificationsToggle.checked);
+
+    if (
+        notificationsToggle.checked &&
+        "Notification" in window &&
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1181:notificationsToggle?.addEventListener("change", () => {
+
+modelSelect?.addEventListener("change", () => {
+    localStorage.setItem("model", modelSelect.value);
+});
+
+    localStorage.setItem("notifications", notificationsToggle.checked);
+
+    if (
+        notificationsToggle.checked &&
+        "Notification" in window &&
+        Notification.permission === "default"
+    ) {
+        Notification.requestPermission();
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1182:    localStorage.setItem("notifications", notificationsToggle.checked);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1183:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1184:    if (
+modelSelect?.addEventListener("change", () => {
+    localStorage.setItem("model", modelSelect.value);
+});
+
+notificationsToggle?.addEventListener("change", () => {
+
+    if (
+        notificationsToggle.checked &&
+        "Notification" in window &&
+        Notification.permission === "default"
+    ) {
+        Notification.requestPermission();
+    }
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1185:        notificationsToggle.checked &&
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1186:        "Notification" in window &&
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1187:        Notification.permission === "default"
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1188:    ) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1189:        Notification.requestPermission();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1190:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1191:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1192:
+
+notificationsToggle?.addEventListener("change", () => {
+    localStorage.setItem("notifications", notificationsToggle.checked);
+
+    if (
+        "Notification" in window &&
+        Notification.permission === "default"
+    ) {
+        Notification.requestPermission();
+    }
+});
+
+autonomousToggle?.addEventListener("change", () => {
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1193:autonomousToggle?.addEventListener("change", () => {
+    ) {
+        Notification.requestPermission();
+    }
+});
+
+    localStorage.setItem("autonomous", autonomousToggle.checked);
+});
+
+autoTestsToggle?.addEventListener("change", () => {
+    localStorage.setItem("autoTests", autoTestsToggle.checked);
+});
+
+clearChatButton?.addEventListener("click", clearChat);
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1194:    localStorage.setItem("autonomous", autonomousToggle.checked);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1195:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1196:
+        Notification.requestPermission();
+    }
+});
+
+autonomousToggle?.addEventListener("change", () => {
+});
+
+autoTestsToggle?.addEventListener("change", () => {
+    localStorage.setItem("autoTests", autoTestsToggle.checked);
+});
+
+clearChatButton?.addEventListener("click", clearChat);
+
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1197:autoTestsToggle?.addEventListener("change", () => {
+
+autonomousToggle?.addEventListener("change", () => {
+    localStorage.setItem("autonomous", autonomousToggle.checked);
+});
+
+    localStorage.setItem("autoTests", autoTestsToggle.checked);
+});
+
+clearChatButton?.addEventListener("click", clearChat);
+
+clearDataButton?.addEventListener("click", () => {
+    const confirmed = window.confirm(
+        "Reset LORVYA preferences? Your account and conversations will be preserved."
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1198:    localStorage.setItem("autoTests", autoTestsToggle.checked);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1199:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1200:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1201:clearChatButton?.addEventListener("click", clearChat);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1202:
+autonomousToggle?.addEventListener("change", () => {
+    localStorage.setItem("autonomous", autonomousToggle.checked);
+});
+
+autoTestsToggle?.addEventListener("change", () => {
+});
+
+clearChatButton?.addEventListener("click", clearChat);
+
+clearDataButton?.addEventListener("click", () => {
+    const confirmed = window.confirm(
+        "Reset LORVYA preferences? Your account and conversations will be preserved."
+    );
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1203:clearDataButton?.addEventListener("click", () => {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1204:    const confirmed = window.confirm(
+    localStorage.setItem("autoTests", autoTestsToggle.checked);
+});
+
+clearChatButton?.addEventListener("click", clearChat);
+
+    const confirmed = window.confirm(
+        "Reset LORVYA preferences? Your account and conversations will be preserved."
+    );
+
+    if (!confirmed) return;
+
+    const preferenceKeys = [
+        "theme",
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1205:        "Reset LORVYA preferences? Your account and conversations will be preserved."
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1206:    );
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1207:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1208:    if (!confirmed) return;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1209:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1210:    const preferenceKeys = [
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1211:        "theme",
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1212:        "model",
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1213:        "notifications",
+
+clearChatButton?.addEventListener("click", clearChat);
+
+clearDataButton?.addEventListener("click", () => {
+    const confirmed = window.confirm(
+    );
+
+    if (!confirmed) return;
+
+    const preferenceKeys = [
+        "theme",
+        "model",
+        "notifications",
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1214:        "autonomous",
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1215:        "autoTests"
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1216:    ];
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1217:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1218:    preferenceKeys.forEach((key) => {
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1219:        localStorage.removeItem(key);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1220:    });
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1221:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1222:    location.reload();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1223:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1224:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1225:/* =========================================================
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1226:   LOGIN AND SIGNUP UI
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1227:   ========================================================= */
+        "autonomous",
+        "autoTests"
+    ];
+
+    preferenceKeys.forEach((key) => {
+    });
+
+    location.reload();
+});
+
+/* =========================================================
+   LOGIN AND SIGNUP UI
+   ========================================================= */
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1406:                Authorization: `Bearer ${auth.token}`
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1407:            }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1408:        });
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1409:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1410:        if (!response.ok) {
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1411:            localStorage.removeItem("authToken");
+                Authorization: `Bearer ${auth.token}`
+            }
+        });
+
+        if (!response.ok) {
+            localStorage.removeItem("authUser");
+        } else {
+            const data = await response.json();
+
+            if (data.success && data.user) {
+                localStorage.setItem(
+                    "authUser",
+                    JSON.stringify(data.user)
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1412:            localStorage.removeItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1413:        } else {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1414:            const data = await response.json();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1415:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1416:            if (data.success && data.user) {
+            }
+        });
+
+        if (!response.ok) {
+            localStorage.removeItem("authToken");
+        } else {
+            const data = await response.json();
+
+            if (data.success && data.user) {
+                localStorage.setItem(
+                    "authUser",
+                    JSON.stringify(data.user)
+                );
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1417:                localStorage.setItem(
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1418:                    "authUser",
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1419:                    JSON.stringify(data.user)
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1420:                );
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1421:            } else {
+            localStorage.removeItem("authUser");
+        } else {
+            const data = await response.json();
+
+            if (data.success && data.user) {
+                    "authUser",
+                    JSON.stringify(data.user)
+                );
+            } else {
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("authUser");
+            }
+        }
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1422:                localStorage.removeItem("authToken");
+                localStorage.setItem(
+                    "authUser",
+                    JSON.stringify(data.user)
+                );
+            } else {
+                localStorage.removeItem("authUser");
+            }
+        }
+    } catch (error) {
+        console.error(
+            "Unable to validate authentication session:",
+            error
+        );
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1423:                localStorage.removeItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1424:            }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1425:        }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1426:    } catch (error) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1427:        console.error(
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1428:            "Unable to validate authentication session:",
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1429:            error
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1430:        );
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1431:    }
+                    "authUser",
+                    JSON.stringify(data.user)
+                );
+            } else {
+                localStorage.removeItem("authToken");
+            }
+        }
+    } catch (error) {
+        console.error(
+            "Unable to validate authentication session:",
+            error
+        );
+    }
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1494:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1495:            alert("Account created successfully. Please log in.");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1496:            return;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1497:        }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1498:
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1499:        localStorage.setItem("authToken", data.token);
+
+            alert("Account created successfully. Please log in.");
+            return;
+        }
+
+        localStorage.setItem("authUser", JSON.stringify(data.user));
+
+        closeAccountModalPanel();
+        updateAccountUI();
+        updateProfileMenu();
+        updateProfileModal();
+        loadRecentConversations();
+
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1500:        localStorage.setItem("authUser", JSON.stringify(data.user));
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1501:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1502:        closeAccountModalPanel();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1503:        updateAccountUI();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1504:        updateProfileMenu();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1505:        updateProfileModal();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1506:        loadRecentConversations();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1507:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1508:        if (authEmail) authEmail.value = "";
+            alert("Account created successfully. Please log in.");
+            return;
+        }
+
+        localStorage.setItem("authToken", data.token);
+
+        closeAccountModalPanel();
+        updateAccountUI();
+        updateProfileMenu();
+        updateProfileModal();
+        loadRecentConversations();
+
+        if (authEmail) authEmail.value = "";
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1541:        } catch (error) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1542:            console.error("Logout request failed:", error);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1543:        }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1544:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1545:
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1546:    localStorage.removeItem("authToken");
+        } catch (error) {
+            console.error("Logout request failed:", error);
+        }
+    }
+
+    localStorage.removeItem("authUser");
+    window.lorvyaCurrentConversationId = null;
+    window.lorvyaConversationHistory = [];
+    window.lorvyaFullConversationMessages = [];
+    document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+        item.classList.remove("active");
+        item.removeAttribute("aria-current");
+    });
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1547:    localStorage.removeItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1548:    window.lorvyaCurrentConversationId = null;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1549:    window.lorvyaConversationHistory = [];
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1550:    window.lorvyaFullConversationMessages = [];
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1551:    document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1552:        item.classList.remove("active");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1553:        item.removeAttribute("aria-current");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1554:    });
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1555:    loadRecentConversations();
+            console.error("Logout request failed:", error);
+        }
+    }
+
+    localStorage.removeItem("authToken");
+    window.lorvyaCurrentConversationId = null;
+    window.lorvyaConversationHistory = [];
+    window.lorvyaFullConversationMessages = [];
+    document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+        item.classList.remove("active");
+        item.removeAttribute("aria-current");
+    });
+    loadRecentConversations();
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1632:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1633:    if (!result.ok || !data.success || !data.token || !data.user) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1634:        throw new Error(data.error || "Google sign-in failed.");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1635:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1636:
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1637:    localStorage.setItem("authToken", data.token);
+
+    if (!result.ok || !data.success || !data.token || !data.user) {
+        throw new Error(data.error || "Google sign-in failed.");
+    }
+
+    localStorage.setItem("authUser", JSON.stringify(data.user));
+
+    closeAccountModalPanel();
+    updateAccountUI();
+    updateProfileMenu();
+    updateProfileModal();
+    loadRecentConversations();
+}
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1638:    localStorage.setItem("authUser", JSON.stringify(data.user));
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1639:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1640:    closeAccountModalPanel();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1641:    updateAccountUI();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1642:    updateProfileMenu();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1643:    updateProfileModal();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1644:    loadRecentConversations();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1645:}
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1646:
+    if (!result.ok || !data.success || !data.token || !data.user) {
+        throw new Error(data.error || "Google sign-in failed.");
+    }
+
+    localStorage.setItem("authToken", data.token);
+
+    closeAccountModalPanel();
+    updateAccountUI();
+    updateProfileMenu();
+    updateProfileModal();
+    loadRecentConversations();
+}
+
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1892:            body: formData
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1893:        });
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1894:        const data = await response.json();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1895:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1896:        if (response.status === 401) {
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1897:            localStorage.removeItem("authToken");
+            body: formData
+        });
+        const data = await response.json();
+
+        if (response.status === 401) {
+            localStorage.removeItem("authUser");
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+            addMessage("Your session has expired. Please log in again.", "agent");
+            setAuthMode("login");
+            openAccountModal();
+            return;
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1898:            localStorage.removeItem("authUser");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1899:            updateAccountUI();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1900:            updateProfileMenu();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1901:            updateProfileModal();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1902:            addMessage("Your session has expired. Please log in again.", "agent");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1903:            setAuthMode("login");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1904:            openAccountModal();
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1905:            return;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:1906:        }
+        });
+        const data = await response.json();
+
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+            updateAccountUI();
+            updateProfileMenu();
+            updateProfileModal();
+            addMessage("Your session has expired. Please log in again.", "agent");
+            setAuthMode("login");
+            openAccountModal();
+            return;
+        }
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2170:    selector.value = selector.value === "dark" ? "light" : "dark";
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2171:    selector.dispatchEvent(new Event("change", { bubbles: true }));
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2172:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2173:document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2174:    openSettings();
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2175:    document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2176:});
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2177:document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2178:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2179:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2180:// STEP 243V - Create Project shortcut
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2181:document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2182:    const input = document.getElementById("taskInput");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2183:    if (!input) return;
+    selector.value = selector.value === "dark" ? "light" : "dark";
+    selector.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+    openSettings();
+});
+document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+
+
+// STEP 243V - Create Project shortcut
+document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+    const input = document.getElementById("taskInput");
+    if (!input) return;
+
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2679:        return currentWidth;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2680:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2681:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2682:    function saveWidth() {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2683:        try {
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2684:            localStorage.setItem(STORAGE_KEY, String(currentWidth));
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2685:        } catch (error) {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2686:            console.warn("[LORVYA] Could not save sidebar width.", error);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2687:        }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2688:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2689:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2690:    function readSavedWidth() {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2691:        try {
+        return currentWidth;
+    }
+
+    function saveWidth() {
+        try {
+        } catch (error) {
+            console.warn("[LORVYA] Could not save sidebar width.", error);
+        }
+    }
+
+    function readSavedWidth() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+
+> F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2692:            const saved = localStorage.getItem(STORAGE_KEY);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2693:            return saved === null ? DEFAULT_WIDTH : clampWidth(saved);
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2694:        } catch {
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2695:            return DEFAULT_WIDTH;
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2696:        }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2697:    }
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2698:
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2699:    let handle = document.querySelector(".lv-sidebar-resizer");
+  F:\Chrome\files\AI-Software-Engineer\src\web\app.js:2700:
+        }
+    }
+
+    function readSavedWidth() {
+        try {
+            return saved === null ? DEFAULT_WIDTH : clampWidth(saved);
+        } catch {
+            return DEFAULT_WIDTH;
+        }
+    }
+
+    let handle = document.querySelector(".lv-sidebar-resizer");
+
+
+
+===== SETTINGS-RELATED HTML IDS =====
+57: id="accountButton"
+64: id="sidebarAccountName"
+71: id="sidebarAccountEmail"
+80: <div id="profileMenu" class="profile-menu">
+82: <div id="profileMenuAvatar" class="profile-menu-avatar">&#128100;</div>
+84: <strong id="profileMenuName">Guest User</strong>
+85: <span id="profileMenuEmail">Not signed in</span>
+86: <span id="profileMenuPlan" class="profile-menu-plan">Free plan</span>
+90: <button id="upgradePlanButton" class="profile-menu-item">&#9733; Upgrade plan</button>
+91: <button id="personalizationButton" class="profile-menu-item">&#9881; Personalization</button>
+93: <button id="profileButton" class="profile-menu-item">&#128100; Profile</button>
+94: <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+95: <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+97: <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+130: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+131: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+351: <div id="settingsPanel" class="settings-panel">
+355: <button id="closeSettings">&#215;</button>
+368: <h3 id="accountName">Guest User</h3>
+369: <p id="accountEmail">Not signed in</p>
+401: <select id="themeSelect">
+421: <select id="modelSelect">
+438: id="autonomousToggle"
+459: id="autoTestsToggle"
+480: id="notificationsToggle"
+499: id="clearDataButton"
+517: <div id="profileModal" class="profile-modal">
+522: id="closeProfileModal"
+528: id="profileModalAvatar"
+532: <h2 id="profileModalName">Guest User</h2>
+533: <p id="profileModalEmail">Not signed in</p>
+540: <strong id="profileDetailName">Guest User</strong>
+545: <strong id="profileDetailEmail">Not signed in</strong>
+552: <strong id="profileDetailStatus">
+561: <strong id="profileDetailCreated">&#8212;</strong>
+567: id="profileModalLogoutButton"
+577: <div id="accountModal" class="account-modal">
+582: id="closeAccountModal"
+662: <section id="upgradePlanPanel" class="settings-panel upgrade-plan-panel" aria-label="Upgrade plan" aria-hidden="true">
+668: <button id="closeUpgradePlan" type="button" aria-label="Close upgrade plan">X</button>
+
+===== SETTINGS CSS =====
+----- src\web\style.css -----
+733: .settings-panel {
+761: .settings-panel.open {
+823: .settings-section {
+831: .settings-section > h2 {
+1721: body.light-theme .settings-section > h2,
+1973: body.light-theme .settings-panel {
+1989: body.light-theme .settings-section {
+2095: .settings-panel::-webkit-scrollbar,
+2105: .settings-panel::-webkit-scrollbar-track,
+2115: .settings-panel::-webkit-scrollbar-thumb,
+2127: .settings-panel::-webkit-scrollbar-thumb:hover,
+2167: .settings-panel {
+2405: .settings-panel {
+2415: .settings-panel.open { box-shadow: -24px 0 90px rgba(0,0,0,.42); }
+2421: .settings-section, .setting-item { animation: section-enter 420ms var(--ease-premium) both; }
+2519: body.light-theme .profile-menu, body.light-theme .settings-panel {
+2775: .settings-panel {
+2853: body.light-theme .settings-panel {
+3762: .mobile-menu-toggle {
+3781: .mobile-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+3845: .mobile-menu-toggle {
+3888: .mobile-menu-toggle {
+6954: .lorvya-workspace-backup-toggle {
+6963: .lorvya-workspace-backup-toggle input {
+7075: body.light-theme .lorvya-workspace-backup-toggle {
+7517: .settings-panel {
+9011: body:not(.light-theme) .settings-panel::-webkit-scrollbar-thumb,
+9018: body:not(.light-theme) .settings-panel::-webkit-scrollbar-thumb:hover,
+----- src\web\lorvya-ui-refresh.css -----
+592: .settings-panel {
+604: .settings-section h2 {
+625: .settings-panel select,
+626: .settings-panel input,
+627: .settings-panel textarea {
+1355: Visibility and toggle behaviour are intentionally unchanged. */
+2843: .lv-sidebar-toggle {
+2859: .lv-sidebar-toggle:hover {
+2865: .lv-sidebar-toggle svg {
+2879: .lv-sidebar-toggle {
+3528: .settings-panel,
+4042: .settings-panel,
+4054: .settings-panel button {
+4060: .settings-panel button:hover {
+4067: .settings-panel p {
+4547: body:not(.mobile-sidebar-open) .app .settings-panel,
+5090: .settings-panel,
+5101: .settings-panel button {
+5107: .settings-panel button:hover {
+
+===== AUTH AND SERVER ROUTES =====
+----- src\server\server.ts -----
+39: app.get("/", (_req, res) => {
+48: app.get("/api/health", (_req, res) => {
+57: app.get("/api/local-project", (req, res) => {
+109: app.get("/api/local-project/files", (req, res) => {
+149: app.get("/api/local-project/read", (req, res) => {
+294: app.post("/api/local-project/run-tests", async (req, res) => {
+347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+472: app.post(
+526: app.post(
+620: app.get(
+----- src\auth\authRoutes.ts -----
+46: router.post(
+132: router.post(
+210: router.get(
+257: router.post(
+----- src\auth\googleAuthRoutes.ts -----
+17: router.get("/google/config", (_req, res) => {
+34: router.post("/google", async (req, res) => {
+
+===== PACKAGE SCRIPTS =====
+
+
+dev       : tsx src/agent/index.ts
+test      : vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" 
+            --exclude "workspaces/**"
+start     : tsx src/server/server.ts
+test:unit : vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" 
+            --exclude "workspaces/**"
+
+
+
+
+
+===== SAFETY =====
+Source code modified: NO
+Environment files printed: NO
+Git reset/clean/commit executed: NO
+Backup files created: NO
+Report: F:\Chrome\files\AI-Software-Engineer\LORVYA_PHASE2_SETTINGS_DEEP_AUDIT_20261122-141236.txt

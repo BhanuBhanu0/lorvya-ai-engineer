@@ -1,0 +1,1003 @@
+﻿====================================================
+ LORVYA AI - COMPLETE UI ERROR AUDIT
+====================================================
+Date: 11/17/2026 21:01:10
+Project: F:\Chrome\files\AI-Software-Engineer
+Mode: READ ONLY - NO SOURCE FILE MODIFICATIONS
+
+========== 1. PROJECT FILES ==========
+FOUND: F:\Chrome\files\AI-Software-Engineer\src\web\index.html
+SIZE: 32814 bytes
+MODIFIED: 11/17/2026 20:46:22
+FOUND: F:\Chrome\files\AI-Software-Engineer\src\web\app.js
+SIZE: 91639 bytes
+MODIFIED: 11/17/2026 20:32:39
+FOUND: F:\Chrome\files\AI-Software-Engineer\src\web\style.css
+SIZE: 209227 bytes
+MODIFIED: 11/13/2026 06:20:31
+FOUND: F:\Chrome\files\AI-Software-Engineer\src\web\lorvya-ui-refresh.css
+SIZE: 129472 bytes
+MODIFIED: 11/17/2026 20:56:34
+
+========== 2. HTML STRUCTURE ==========
+
+--- HTML MATCH: class="app" ---
+Line 18: <div class="app">
+
+--- HTML MATCH: class="sidebar" ---
+Line 22: <aside class="sidebar">
+
+--- HTML MATCH: lorvya-topbar ---
+Line 109: <header class="topbar lorvya-topbar">
+
+--- HTML MATCH: class="main" ---
+Line 107: <main class="main">
+
+--- HTML MATCH: id="chat" ---
+Line 153: <section id="chat" class="chat">
+
+--- HTML MATCH: lorvya-home-welcome ---
+Line 154: <div class="welcome lorvya-home-welcome">
+
+--- HTML MATCH: lorvya-home-actions ---
+Line 172: <div class="suggestion-cards lorvya-home-actions">
+
+--- HTML MATCH: input-area ---
+Line 200: <div class="input-area">
+
+--- HTML MATCH: composer-shell ---
+Line 201: <div class="composer-shell">
+
+--- HTML MATCH: lorvyaToolsPanel ---
+Line 263: <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+
+--- HTML MATCH: mobileSidebarOverlay ---
+Line 104: <div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+
+--- HTML MATCH: newTaskButton ---
+Line 34: <button id="newTaskButton" class="new-task">
+
+--- HTML MATCH: accountButton ---
+Line 57: id="accountButton"
+
+--- HTML MATCH: profileMenu ---
+Line 80: <div id="profileMenu" class="profile-menu">
+Line 82: <div id="profileMenuAvatar" class="profile-menu-avatar">&#128100;</div>
+Line 84: <strong id="profileMenuName">Guest User</strong>
+Line 85: <span id="profileMenuEmail">Not signed in</span>
+Line 86: <span id="profileMenuPlan" class="profile-menu-plan">Free plan</span>
+
+--- DUPLICATE HTML IDS ---
+
+--- STYLESHEET LOADING ORDER ---
+Line 12: <link rel="stylesheet" href="style.css">
+Line 14: <link rel="stylesheet" href="lorvya-ui-refresh.css">
+
+========== 3. CSS STRUCTURE ==========
+
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\style.css
+OPEN BRACES: 1484
+CLOSE BRACES: 1484
+BRACE CHECK: BALANCED
+
+--- IMPORTANT UI SELECTORS ---
+
+SELECTOR: \.app\s*\{
+MATCH COUNT: 22
+Line 6326: .app {
+Line 6385: .app {
+Line 7454: .app {
+Line 8432: body:not(.light-theme) .app {
+Line 8720: body:not(.light-theme) .app {
+Line 9042: .app {
+Line 9135: .app {
+Line 9708: .app {
+Line 10230: body.light-theme .app {
+Line 10274: .app {
+Line 10292: .app {
+Line 10312: .app {
+
+SELECTOR: \.sidebar\s*\{
+MATCH COUNT: 38
+Line 7458: .sidebar {
+Line 7613: .sidebar {
+Line 7792: .sidebar {
+Line 8437: body:not(.light-theme) .sidebar {
+Line 8724: body:not(.light-theme) .sidebar {
+Line 9030: body.light-theme .sidebar {
+Line 9047: .sidebar {
+Line 9140: .sidebar {
+Line 9161: .sidebar {
+Line 9222: .sidebar {
+Line 9720: .sidebar {
+Line 10316: .sidebar {
+
+SELECTOR: \.main\s*\{
+MATCH COUNT: 29
+Line 7645: .main {
+Line 8443: body:not(.light-theme) .main {
+Line 8730: body:not(.light-theme) .main {
+Line 9026: body.light-theme .main {
+Line 9051: .main {
+Line 9065: .main {
+Line 9146: .main {
+Line 9172: .main {
+Line 9215: .main {
+Line 9734: .main {
+Line 10234: body.light-theme .main {
+Line 10320: .main {
+
+SELECTOR: \.lorvya-topbar\s*\{
+MATCH COUNT: 12
+Line 4802: .lorvya-topbar { box-sizing:border-box; min-height:60px; padding:8px 18px; gap:16px; background:#11111a; border-bottom:1px solid rgba(255,255,255,.08); }
+Line 4812: @media(max-width:1050px) { .lorvya-brand-copy>span,#lorvyaWorkspaceButton { display:none; } .lorvya-topbar { padding-left:10px; padding-right:10px; } .lorvya-header-actions { gap:4px; } }
+Line 4813: @media(max-width:700px) { .lorvya-topbar { flex-wrap:wrap; } .lorvya-topbar #status { display:none; } }
+Line 4921: .lorvya-topbar {
+Line 5141: .lorvya-topbar {
+Line 6040: .lorvya-topbar {
+Line 6300: .lorvya-topbar {
+Line 7650: .lorvya-topbar {
+Line 8448: body:not(.light-theme) .lorvya-topbar {
+Line 9749: .lorvya-topbar {
+Line 10328: .lorvya-topbar {
+Line 10361: .lorvya-topbar {
+
+SELECTOR: \.lorvya-home-welcome
+MATCH COUNT: 6
+Line 9834: #chat .lorvya-home-welcome {
+Line 9861: #chat .lorvya-home-welcome h2 {
+Line 9870: #chat .lorvya-home-welcome h2 span {
+Line 10254: body.light-theme #chat .lorvya-home-welcome h2 {
+Line 10332: #chat .lorvya-home-welcome h2 {
+Line 10357: #chat .lorvya-home-welcome h2 {
+
+SELECTOR: \.lorvya-home-actions
+MATCH COUNT: 14
+Line 9910: #chat .lorvya-home-actions .suggestion-card:hover {
+Line 9927: #chat .lorvya-home-actions .suggestion-card strong {
+Line 9933: #chat .lorvya-home-actions .suggestion-card > span:last-child {
+Line 10262: body.light-theme #chat .lorvya-home-actions .suggestion-card {
+Line 10282: #chat .lorvya-home-actions {
+Line 10286: #chat .lorvya-home-actions .suggestion-card {
+Line 10296: #chat .lorvya-home-actions {
+Line 10301: #chat .lorvya-home-actions .suggestion-card {
+Line 10336: #chat .lorvya-home-actions {
+Line 10343: #chat .lorvya-home-actions {
+Line 10348: #chat .lorvya-home-actions .suggestion-card {
+Line 10398: #chat .lorvya-home-actions .suggestion-card {
+
+SELECTOR: \.input-area
+MATCH COUNT: 25
+Line 5973: .input-area { padding: 8px; }
+Line 6081: .input-area {
+Line 6308: .input-area {
+Line 7556: .input-area {
+Line 7764: .input-area {
+Line 7983: .input-area {
+Line 8201: .input-area {
+Line 8820: body:not(.light-theme) .input-area {
+Line 9035: body.light-theme .input-area {
+Line 9092: .input-area {
+Line 9939: .input-area {
+Line 10378: .input-area {
+
+SELECTOR: \.composer-shell
+MATCH COUNT: 68
+Line 8650: body:not(.light-theme) .composer-shell:focus-within {
+Line 8655: body:not(.light-theme) .composer-shell #sendButton {
+Line 8662: body:not(.light-theme) .composer-shell #sendButton:hover:not(:disabled) {
+Line 8681: body:not(.light-theme) .composer-shell,
+Line 8682: body:not(.light-theme) .composer-shell #sendButton {
+Line 8825: body:not(.light-theme) .composer-shell {
+Line 8833: body:not(.light-theme) .composer-shell:focus-within {
+Line 9097: .composer-shell {
+Line 9118: .composer-shell,
+Line 9949: .composer-shell {
+Line 10242: body.light-theme .composer-shell,
+Line 10382: .composer-shell {
+
+SELECTOR: \.lv-sidebar-resizer
+MATCH COUNT: 0
+
+SELECTOR: #lorvyaToolsPanel
+MATCH COUNT: 122
+Line 10110: #lorvyaToolsPanel .lorvya-current-project {
+Line 10119: #lorvyaToolsPanel .lorvya-project-heading h3 {
+Line 10123: #lorvyaToolsPanel .lorvya-project-identity {
+Line 10131: #lorvyaToolsPanel .lorvya-project-folder-icon {
+Line 10142: #lorvyaToolsPanel .lorvya-project-name {
+Line 10147: #lorvyaToolsPanel .lorvya-project-path {
+Line 10153: #lorvyaToolsPanel .lorvya-project-stats {
+Line 10157: #lorvyaToolsPanel .lorvya-project-actions {
+Line 10238: body.light-theme #lorvyaToolsPanel {
+Line 10243: body.light-theme #lorvyaToolsPanel .lorvya-current-project,
+Line 10278: #lorvyaToolsPanel {
+Line 10324: #lorvyaToolsPanel {
+
+--- MEDIA QUERIES ---
+Line 2141: @media (max-width: 700px) {
+Line 2549: @media (prefers-reduced-motion: reduce) {
+Line 2555: @media (max-width: 700px) {
+Line 2867: @media (max-width: 700px) {
+Line 2934: @media (prefers-reduced-motion: reduce) {
+Line 3135: @media (max-width: 700px) {
+Line 3171: @media (prefers-reduced-motion: reduce) {
+Line 3244: @media (max-width: 700px) {
+Line 3257: @media (prefers-reduced-motion: reduce) {
+Line 3360: @media (max-width: 700px) {
+Line 3775: @media (max-width: 700px) {
+Line 3806: @media (prefers-reduced-motion: reduce) {
+Line 3810: @media (max-width: 700px) {
+Line 3851: @media (max-width: 700px) {
+Line 3960: @media (max-width: 700px) {
+Line 4070: @media (max-width: 800px) {
+Line 4154: @media (max-width: 700px) {
+Line 4185: @media (min-width: 701px) {
+Line 4193: @media (max-width: 700px) {
+Line 4283: @media (max-width: 700px) {
+Line 4788: @media (max-width: 1100px) {
+Line 4795: @media (max-width: 850px) {
+Line 4812: @media(max-width:1050px) { .lorvya-brand-copy>span,#lorvyaWorkspaceButton { display:none; } .lorvya-topbar { padding-left:10px; padding-right:10px; } .lorvya-header-actions { gap:4px; } }
+Line 4813: @media(max-width:700px) { .lorvya-topbar { flex-wrap:wrap; } .lorvya-topbar #status { display:none; } }
+Line 5024: @media (min-width: 1101px) {
+Line 5042: @media (prefers-reduced-motion: reduce) {
+Line 5212: @media (max-width: 1100px) {
+Line 5222: @media (max-width: 700px) {
+Line 5328: @media (max-width: 700px) {
+Line 5405: @media (max-width: 700px) {
+Line 5415: @media (min-width: 1101px) {
+Line 5502: @media (max-width: 700px) {
+Line 5572: @media (min-width: 1100px) {
+Line 5597: @media (max-width: 1099px) {
+Line 5608: @media (max-width: 700px) {
+Line 5627: @media (prefers-reduced-motion: reduce) {
+Line 5662: @media (min-width: 1200px) {
+Line 5697: @media (max-width: 1199px) {
+Line 5972: @media (max-width: 760px) {
+Line 6275: @media (max-width: 1100px) {
+Line 6285: @media (max-width: 700px) {
+Line 6325: @media (min-width: 1101px) {
+Line 6384: @media (min-width: 1200px) {
+Line 6619: @media (max-width: 700px) {
+Line 6648: @media (max-width: 700px) {
+Line 7387: @media (max-width: 700px) {
+Line 7597: @media (prefers-reduced-motion: reduce) {
+Line 7791: @media (max-width: 700px) {
+Line 7939: @media (max-width: 700px) {
+Line 7965: @media (prefers-reduced-motion: reduce) {
+Line 8200: @media (max-width: 700px) {
+Line 8238: @media (prefers-reduced-motion: reduce) {
+Line 8388: @media (max-width: 1100px) {
+Line 8394: @media (max-width: 700px) {
+Line 8406: @media (prefers-reduced-motion: reduce) {
+Line 8521: @media (prefers-reduced-motion: reduce) {
+Line 8678: @media (prefers-reduced-motion: reduce) {
+Line 9041: @media (min-width: 1101px) {
+Line 9064: @media (max-width: 1100px) {
+Line 9080: @media (max-width: 700px) {
+Line 9113: @media (prefers-reduced-motion: reduce) {
+Line 9134: @media (min-width: 1400px) {
+Line 9160: @media (min-width: 1101px) and (max-width: 1399px) {
+Line 9179: @media (min-width: 1101px) {
+Line 9209: @media (max-width: 1100px) {
+Line 9221: @media (max-width: 700px) {
+Line 9621: @media (max-width: 1399px) {
+Line 9628: @media (max-width: 1100px) {
+Line 9638: @media (max-width: 700px) {
+Line 9670: @media (prefers-reduced-motion: reduce) {
+Line 10273: @media (max-width: 1450px) {
+Line 10291: @media (max-width: 1100px) {
+Line 10311: @media (max-width: 850px) {
+Line 10342: @media (max-width: 520px) {
+Line 10397: @media (prefers-reduced-motion: reduce) {
+
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\lorvya-ui-refresh.css
+OPEN BRACES: 658
+CLOSE BRACES: 658
+BRACE CHECK: BALANCED
+
+--- IMPORTANT UI SELECTORS ---
+
+SELECTOR: \.app\s*\{
+MATCH COUNT: 15
+Line 2141: body.lv-workspace-open .app {
+Line 2677: body:not(.mobile-sidebar-open) .app {
+Line 2681: body:not(.mobile-sidebar-open):not(.lv-sidebar-collapsed) .app {
+Line 2685: body:not(.mobile-sidebar-open).lv-workspace-open:not(.lv-sidebar-collapsed) .app {
+Line 2689: body:not(.mobile-sidebar-open).lv-sidebar-collapsed .app {
+Line 2693: body:not(.mobile-sidebar-open).lv-sidebar-collapsed.lv-workspace-open .app {
+Line 3163: .app {
+Line 3168: body:not(.mobile-sidebar-open):not(.lv-sidebar-collapsed) .app {
+Line 3174: body:not(.mobile-sidebar-open).lv-workspace-open:not(.lv-sidebar-collapsed) .app {
+Line 3188: body:not(.mobile-sidebar-open).lv-sidebar-collapsed .app {
+Line 3192: body:not(.mobile-sidebar-open).lv-workspace-open.lv-sidebar-collapsed .app {
+Line 3292: .app {
+
+SELECTOR: \.sidebar\s*\{
+MATCH COUNT: 13
+Line 1248: .sidebar {
+Line 1394: .sidebar {
+Line 1455: body:not(.light-theme) .sidebar {
+Line 1585: .sidebar {
+Line 2699: body:not(.mobile-sidebar-open) .sidebar {
+Line 2706: body:not(.mobile-sidebar-open).lv-sidebar-collapsed .sidebar {
+Line 2883: body.lv-sidebar-collapsed .sidebar {
+Line 3181: body:not(.mobile-sidebar-open):not(.lv-sidebar-collapsed) .sidebar {
+Line 3296: .sidebar {
+Line 3668: .sidebar {
+Line 4223: body:not(.mobile-sidebar-open) .app > .sidebar {
+Line 4657: body:not(.mobile-sidebar-open) .app > .sidebar {
+
+SELECTOR: \.main\s*\{
+MATCH COUNT: 4
+Line 91: .main {
+Line 825: .main {
+Line 1210: .main {
+Line 3302: .main {
+
+SELECTOR: \.lorvya-topbar\s*\{
+MATCH COUNT: 6
+Line 221: .lorvya-topbar {
+Line 829: .lorvya-topbar {
+Line 1292: .lorvya-topbar {
+Line 3308: .lorvya-topbar {
+Line 3769: .lorvya-topbar {
+Line 4351: body:not(.mobile-sidebar-open) .app header.lorvya-topbar {
+
+SELECTOR: \.lorvya-home-welcome
+MATCH COUNT: 100
+Line 4404: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome h2 {
+Line 4408: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome p,
+Line 4818: Only the home state containing .lorvya-home-welcome is changed.
+Line 4824: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) {
+Line 4830: body:not(.mobile-sidebar-open) .app #chat:has(.lorvya-home-welcome) {
+Line 4841: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome {
+Line 4875: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome h1,
+Line 4876: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome h2 {
+Line 4882: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome p {
+Line 4942: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 4972: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 4990: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell:focus-within {
+
+SELECTOR: \.lorvya-home-actions
+MATCH COUNT: 45
+Line 3017: body:not(.light-theme) #chat .lorvya-home-actions {
+Line 3840: .lorvya-home-actions button,
+Line 3841: .lorvya-home-actions .quick-action,
+Line 3850: .lorvya-home-actions button:hover,
+Line 3851: .lorvya-home-actions .quick-action:hover,
+Line 4415: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button,
+Line 4424: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button:hover,
+Line 4888: body:not(.mobile-sidebar-open) .app .lorvya-home-actions {
+Line 4922: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button,
+Line 4923: body:not(.mobile-sidebar-open) .app .lorvya-home-actions .quick-action {
+Line 4930: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button:hover,
+Line 4931: body:not(.mobile-sidebar-open) .app .lorvya-home-actions .quick-action:hover {
+
+SELECTOR: \.input-area
+MATCH COUNT: 25
+Line 3066: .input-area {
+Line 3072: .input-area {
+Line 3078: .input-area .composer-shell {
+Line 3115: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 3139: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 3428: .input-area {
+Line 3888: .input-area {
+Line 4435: body:not(.mobile-sidebar-open) .app .main > .input-area,
+Line 4436: body:not(.mobile-sidebar-open) .app .input-area {
+Line 4942: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 4972: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 4990: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell:focus-within {
+
+SELECTOR: \.composer-shell
+MATCH COUNT: 41
+Line 4465: body:not(.mobile-sidebar-open) .app .composer-shell textarea,
+Line 4466: body:not(.mobile-sidebar-open) .app .composer-shell input,
+Line 4467: body:not(.mobile-sidebar-open) .app .composer-shell [contenteditable="true"],
+Line 4474: body:not(.mobile-sidebar-open) .app .composer-shell textarea::placeholder,
+Line 4475: body:not(.mobile-sidebar-open) .app .composer-shell input::placeholder,
+Line 4972: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 4990: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell:focus-within {
+Line 5000: body:not(.mobile-sidebar-open) .app .composer-shell textarea,
+Line 5001: body:not(.mobile-sidebar-open) .app .composer-shell input,
+Line 5002: body:not(.mobile-sidebar-open) .app .composer-shell [contenteditable="true"],
+Line 5009: body:not(.mobile-sidebar-open) .app .composer-shell textarea::placeholder,
+Line 5010: body:not(.mobile-sidebar-open) .app .composer-shell input::placeholder,
+
+SELECTOR: \.lv-sidebar-resizer
+MATCH COUNT: 21
+Line 4153: .lv-sidebar-resizer {
+Line 4157: .lv-sidebar-resizer:hover::after,
+Line 4158: .lv-sidebar-resizer:focus-visible::after,
+Line 4159: .lv-sidebar-resizer.is-dragging::after {
+Line 4582: .lv-sidebar-resizer {
+Line 4586: .lv-sidebar-resizer:hover::after,
+Line 4587: .lv-sidebar-resizer:focus-visible::after,
+Line 4588: .lv-sidebar-resizer.is-dragging::after {
+Line 5137: .lv-sidebar-resizer {
+Line 5141: .lv-sidebar-resizer:hover::after,
+Line 5142: .lv-sidebar-resizer:focus-visible::after,
+Line 5143: .lv-sidebar-resizer.is-dragging::after {
+
+SELECTOR: #lorvyaToolsPanel
+MATCH COUNT: 53
+Line 4534: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel input,
+Line 4535: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel textarea,
+Line 4536: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel select {
+Line 5047: #lorvyaToolsPanel,
+Line 5055: #lorvyaToolsPanel .lorvya-panel-header,
+Line 5056: #lorvyaToolsPanel .lorvya-panel-tabs {
+Line 5062: #lorvyaToolsPanel .lorvya-panel-tab {
+Line 5067: #lorvyaToolsPanel .lorvya-panel-tab:hover,
+Line 5068: #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+Line 5074: #lorvyaToolsPanel input,
+Line 5075: #lorvyaToolsPanel textarea,
+Line 5076: #lorvyaToolsPanel select {
+
+--- MEDIA QUERIES ---
+Line 814: @media (max-width: 1100px) {
+Line 824: @media (max-width: 760px) {
+Line 846: @media (prefers-reduced-motion: reduce) {
+Line 957: @media (prefers-reduced-motion: reduce) {
+Line 1108: @media (prefers-reduced-motion: reduce) {
+Line 1373: @media (prefers-reduced-motion: reduce) {
+Line 1584: @media (max-width: 700px) {
+Line 2027: @media (max-width: 900px) {
+Line 2037: @media (max-width: 700px) {
+Line 2092: @media (max-width: 420px) {
+Line 2109: @media (prefers-reduced-motion: reduce) {
+Line 2132: @media (min-width: 1101px) {
+Line 2155: @media (max-width: 1100px) {
+Line 2227: @media (min-width: 1101px) {
+Line 2400: @media (max-width: 1100px) {
+Line 2471: @media (max-width: 480px) {
+Line 2510: @media (min-width: 1101px) {
+Line 2549: @media (max-width: 1100px) {
+Line 2583: @media (min-width: 1101px) {
+Line 2616: @media (max-width: 1100px) {
+Line 2651: @media (min-width: 1101px) {
+Line 2658: @media (max-width: 1100px) {
+Line 2673: @media (min-width: 701px) {
+Line 2878: @media (max-width: 700px) {
+Line 2901: @media (min-width: 701px) {
+Line 2995: @media (max-width: 700px) {
+Line 3040: @media (min-width: 701px) {
+Line 3095: @media (min-width: 701px) {
+Line 3161: @media (min-width: 851px) {
+Line 4822: @media (min-width: 701px) {
+
+========== 4. UI PATCH HISTORY ==========
+Line 83: .lorvya-tools-panel {
+Line 105: .lorvya-brand,
+Line 110: .lorvya-brand-mark,
+Line 111: .lorvya-sidebar-emblem {
+Line 116: .lorvya-brand-mark:hover,
+Line 117: .lorvya-sidebar-emblem:hover {
+Line 122: .lorvya-brand-copy,
+Line 123: .lorvya-sidebar-wordmark {
+Line 221: .lorvya-topbar {
+Line 228: .lorvya-header-button,
+Line 229: .lorvya-profile-button,
+Line 230: .lorvya-workspace-button {
+Line 238: .lorvya-header-button:hover,
+Line 239: .lorvya-profile-button:hover,
+Line 240: .lorvya-workspace-button:hover {
+Line 254: .lorvya-home-welcome h2 {
+Line 260: .lorvya-welcome-description {
+Line 264: .lorvya-home-welcome {
+Line 268: .lorvya-welcome-symbol {
+Line 274: .lorvya-home-welcome h2 span {
+Line 340: .lorvya-action-icon {
+Line 455: .lorvya-tools-panel {
+Line 459: .lorvya-panel-tabs {
+Line 466: .lorvya-panel-tab {
+Line 472: .lorvya-panel-tab:hover {
+Line 477: .lorvya-panel-tab.is-active {
+Line 482: .lorvya-tools-eyebrow,
+Line 483: .lorvya-tools-status {
+Line 487: .lorvya-tools-heading h2,
+Line 488: .lorvya-project-heading h3 {
+Line 492: .lorvya-tools-description {
+Line 496: .lorvya-tool-card {
+Line 507: .lorvya-tool-card:hover {
+Line 513: .lorvya-tool-card strong {
+Line 517: .lorvya-tool-card small {
+Line 521: .lorvya-tool-icon {
+Line 529: .lorvya-current-project {
+Line 540: .lorvya-project-title h3,
+Line 541: .lorvya-project-name {
+Line 545: .lorvya-project-path,
+Line 546: .lorvya-project-stat span {
+Line 550: .lorvya-project-dot {
+Line 555: .lorvya-project-live {
+Line 559: .lorvya-project-stat {
+Line 565: .lorvya-project-stat strong {
+Line 569: .lorvya-project-open {
+Line 577: .lorvya-project-run {
+Line 585: .lorvya-project-open:hover,
+Line 586: .lorvya-project-run:hover {
+Line 815: .lorvya-tools-panel {
+Line 829: .lorvya-topbar {
+Line 839: .lorvya-tool-card:hover {
+Line 871: .lorvya-sidebar-emblem svg path {
+Line 875: .lorvya-sidebar-emblem svg path:nth-of-type(1) {
+Line 879: .lorvya-sidebar-emblem svg path:nth-of-type(2) {
+Line 883: .lorvya-sidebar-emblem svg path:nth-of-type(3) {
+Line 887: .lorvya-home-welcome {
+Line 891: .lorvya-home-welcome h2 {
+Line 895: .lorvya-home-welcome h2 span {
+Line 899: .lorvya-welcome-symbol {
+Line 903: .lorvya-action-icon {
+Line 924: .lorvya-project-folder-icon {
+Line 928: .lorvya-project-identity-text {
+Line 932: .lorvya-project-name,
+Line 933: .lorvya-project-path {
+Line 986: body:not(.light-theme) .lorvya-brand-mark {
+Line 993: body:not(.light-theme) .lorvya-brand-copy h1 {
+Line 998: body:not(.light-theme) .lorvya-header-button,
+Line 999: body:not(.light-theme) .lorvya-workspace-button,
+Line 1000: body:not(.light-theme) .lorvya-profile-button {
+Line 1006: body:not(.light-theme) .lorvya-profile-button {
+Line 1012: body:not(.light-theme) .lorvya-header-button:hover,
+Line 1013: body:not(.light-theme) .lorvya-workspace-button:hover,
+Line 1014: body:not(.light-theme) .lorvya-profile-button:hover {
+Line 1021: body:not(.light-theme) #chat .lorvya-home-welcome h2 span {
+Line 1025: body:not(.light-theme) .lorvya-welcome-symbol {
+Line 1031: body:not(.light-theme) #chat .lorvya-home-actions .suggestion-card {
+Line 1036: body:not(.light-theme) #chat .lorvya-home-actions .suggestion-card:hover {
+Line 1041: body:not(.light-theme) .lorvya-action-icon {
+Line 1061: body:not(.light-theme) .lorvya-tools-panel {
+Line 1068: body:not(.light-theme) .lorvya-panel-tabs {
+Line 1073: body:not(.light-theme) .lorvya-panel-tab.active,
+Line 1074: body:not(.light-theme) .lorvya-panel-tab[aria-selected="true"] {
+Line 1080: body:not(.light-theme) .lorvya-tool-card,
+Line 1081: body:not(.light-theme) .lorvya-current-project {
+Line 1088: body:not(.light-theme) .lorvya-tool-card pre,
+Line 1089: body:not(.light-theme) .lorvya-tool-card code,
+Line 1090: body:not(.light-theme) .lorvya-code-block pre {
+Line 1098: body:not(.light-theme) .lorvya-project-folder-icon {
+Line 1102: body:not(.light-theme) .lorvya-project-title h3 {
+Line 1109: body:not(.light-theme) .lorvya-action-icon,
+Line 1110: body:not(.light-theme) .lorvya-profile-button {
+Line 1118: LORVYA-STEP3-OBSIDIAN-CYAN-FOUNDATION
+Line 1228: .lorvya-brand,
+Line 1230: .lorvya-brand-copy,
+Line 1231: .lorvya-sidebar-wordmark {
+Line 1235: .lorvya-brand-mark,
+Line 1236: .lorvya-sidebar-emblem {
+Line 1241: .lorvya-brand-mark:hover,
+Line 1242: .lorvya-sidebar-emblem:hover {
+Line 1292: .lorvya-topbar {
+Line 1326: .lorvya-send-button {
+Line 1331: .lorvya-send-button:hover {
+Line 1338: .lorvya-current-project,
+Line 1339: .lorvya-panel-code-card {
+Line 1384: /* END LORVYA-STEP3-OBSIDIAN-CYAN-FOUNDATION */
+Line 1389: LORVYA-CHATGPT-STYLE-SIDEBAR-STEP1
+Line 1400: .sidebar .lorvya-sidebar-logo {
+Line 1406: .sidebar .lorvya-sidebar-wordmark {
+Line 1594: /* END LORVYA-CHATGPT-STYLE-SIDEBAR-STEP1 */
+Line 1597: LORVYA-CHAT-EXPERIENCE-STEP2
+Line 1653: body:not(.light-theme) .lorvya-home-welcome {
+Line 1662: .lorvya-welcome-symbol {
+Line 1674: .lorvya-welcome-symbol svg {
+Line 1679: body:not(.light-theme) .lorvya-home-welcome h2 {
+Line 1688: body:not(.light-theme) .lorvya-home-welcome h2 span {
+Line 1694: body:not(.light-theme) .lorvya-welcome-description {
+Line 1704: body:not(.light-theme) .lorvya-home-actions {
+Line 1713: body:not(.light-theme) .lorvya-home-actions .suggestion-card {
+Line 1733: body:not(.light-theme) .lorvya-home-actions .suggestion-card:hover {
+Line 1740: body:not(.light-theme) .lorvya-action-icon {
+Line 1755: body:not(.light-theme) .lorvya-home-actions .suggestion-card strong {
+Line 1763: body:not(.light-theme) .lorvya-home-actions .suggestion-card > span:last-child {
+Line 2042: body:not(.light-theme) .lorvya-home-welcome {
+Line 2046: body:not(.light-theme) .lorvya-home-welcome h2 {
+Line 2051: body:not(.light-theme) .lorvya-home-actions {
+Line 2057: body:not(.light-theme) .lorvya-home-actions .suggestion-card {
+Line 2102: body:not(.light-theme) .lorvya-home-welcome h2 {
+Line 2110: .lorvya-home-welcome,
+Line 2111: .lorvya-welcome-symbol {
+Line 2123: /* END LORVYA-CHAT-EXPERIENCE-STEP2 */
+Line 2126: LORVYA-ON-DEMAND-WORKSPACE-STEP2
+Line 2206: body:not(.light-theme) .lorvya-panel-tabs {
+Line 2211: body:not(.light-theme) .lorvya-panel-tab.is-active {
+Line 2217: /* END LORVYA-ON-DEMAND-WORKSPACE-STEP2 */
+Line 2220: LORVYA-CENTERED-HOME-STEP3
+Line 2229: body:not(.light-theme):has(.lorvya-home-welcome) .chat {
+Line 2234: body:not(.light-theme):has(.lorvya-home-welcome) .lorvya-home-welcome {
+Line 2247: body:not(.light-theme).lv-workspace-open:has(.lorvya-home-welcome)
+Line 2248: .lorvya-home-welcome {
+Line 2255: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2256: .lorvya-welcome-symbol {
+Line 2262: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2263: .lorvya-welcome-symbol svg {
+Line 2268: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2269: .lorvya-home-welcome h2 {
+Line 2276: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2277: .lorvya-welcome-description {
+Line 2284: body:not(.light-theme):has(.lorvya-home-welcome) .input-area {
+Line 2297: body:not(.light-theme).lv-workspace-open:has(.lorvya-home-welcome)
+Line 2303: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2314: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2320: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2328: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2329: .lorvya-home-actions {
+Line 2346: body:not(.light-theme).lv-workspace-open:has(.lorvya-home-welcome)
+Line 2347: .lorvya-home-actions {
+Line 2352: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2353: .lorvya-home-actions .suggestion-card {
+Line 2369: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2370: .lorvya-home-actions .suggestion-card:hover {
+Line 2376: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2377: .lorvya-home-actions .lorvya-action-icon {
+Line 2385: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2386: .lorvya-home-actions .suggestion-card strong {
+Line 2392: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2393: .lorvya-home-actions .suggestion-card > span:last-child {
+Line 2402: body:not(.light-theme):has(.lorvya-home-welcome) .chat {
+Line 2407: body:not(.light-theme):has(.lorvya-home-welcome) .lorvya-home-welcome {
+Line 2419: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2420: .lorvya-welcome-symbol {
+Line 2426: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2427: .lorvya-welcome-symbol svg {
+Line 2432: body:not(.light-theme):has(.lorvya-home-welcome) .input-area {
+Line 2445: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2446: .lorvya-home-actions {
+Line 2460: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2461: .lorvya-home-actions .suggestion-card {
+Line 2473: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2474: .lorvya-home-welcome {
+Line 2478: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2479: .lorvya-home-welcome h2 {
+Line 2483: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2484: .lorvya-welcome-description {
+Line 2488: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2494: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2495: .lorvya-home-actions {
+Line 2500: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2501: .lorvya-home-actions .suggestion-card {
+Line 2506: /* END LORVYA-CENTERED-HOME-STEP3 */
+Line 2508: /* LORVYA-CENTERED-ACTIONS-FIX-STEP3A */
+Line 2511: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2512: .lorvya-home-actions {
+Line 2532: body:not(.light-theme).lv-workspace-open:has(.lorvya-home-welcome)
+Line 2533: .lorvya-home-actions {
+Line 2538: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2539: .lorvya-home-actions .suggestion-card {
+Line 2550: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2551: .lorvya-home-actions {
+Line 2570: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2571: .lorvya-home-actions .suggestion-card {
+Line 2579: /* END LORVYA-CENTERED-ACTIONS-FIX-STEP3A */
+Line 2581: /* LORVYA-ACTIONS-FINAL-CENTER-FIX */
+Line 2584: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2585: .lorvya-home-actions {
+Line 2605: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2606: .lorvya-home-actions .suggestion-card {
+Line 2617: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2618: .lorvya-home-actions {
+Line 2638: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2639: .lorvya-home-actions .suggestion-card {
+Line 2647: /* END LORVYA-ACTIONS-FINAL-CENTER-FIX */
+Line 2649: /* LORVYA-ACTIONS-VERTICAL-FIX */
+Line 2652: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2653: .lorvya-home-actions {
+Line 2659: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 2660: .lorvya-home-actions {
+Line 2665: /* END LORVYA-ACTIONS-VERTICAL-FIX */
+Line 2668: LORVYA-COLLAPSIBLE-SIDEBAR-STEP4
+Line 2723: body.lv-sidebar-collapsed .lorvya-sidebar-emblem {
+Line 2728: body.lv-sidebar-collapsed .sidebar .logo > span:not(.lorvya-sidebar-emblem),
+Line 2893: /* END LORVYA-COLLAPSIBLE-SIDEBAR-STEP4 */
+Line 2896: LORVYA-WELCOME-COMPOSER-LAYOUT-STEP5
+Line 2903: body:not(.light-theme) .main > #chat.chat:has(.lorvya-home-welcome) {
+Line 2916: body:not(.light-theme) #chat .lorvya-home-welcome {
+Line 2937: body:not(.light-theme) #chat .lorvya-home-actions {
+Line 2960: body:not(.light-theme) #chat .lorvya-home-actions .suggestion-card {
+Line 2970: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 2987: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) .composer-shell {
+Line 2997: body:not(.light-theme) .main > #chat.chat:has(.lorvya-home-welcome) {
+Line 3007: body:not(.light-theme) #chat .lorvya-home-welcome {
+Line 3017: body:not(.light-theme) #chat .lorvya-home-actions {
+Line 3026: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 3036: /* END LORVYA-WELCOME-COMPOSER-LAYOUT-STEP5 */
+Line 3038: /* LORVYA-COMPOSER-VISIBILITY-FIX-STEP6 */
+Line 3042: body:not(.light-theme):has(.lorvya-home-welcome) .input-area {
+Line 3059: body:not(.light-theme):not(.lv-sidebar-collapsed):has(.lorvya-home-welcome)
+Line 3065: body:not(.light-theme).lv-workspace-open.lv-sidebar-collapsed:has(.lorvya-home-welcome)
+Line 3071: body:not(.light-theme).lv-workspace-open:not(.lv-sidebar-collapsed):has(.lorvya-home-welcome)
+Line 3077: body:not(.light-theme):has(.lorvya-home-welcome)
+Line 3086: /* END LORVYA-COMPOSER-VISIBILITY-FIX-STEP6 */
+Line 3089: LORVYA-HOME-COMPOSER-STRUCTURAL-FIX-STEP7
+Line 3097: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) {
+Line 3105: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > #chat.chat {
+Line 3115: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 3139: body:not(.light-theme) .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 3154: /* END LORVYA-HOME-COMPOSER-STRUCTURAL-FIX-STEP7 */
+Line 3157: LORVYA-RESIZABLE-SIDEBAR-STEP8C-CSS
+Line 3242: /* END LORVYA-RESIZABLE-SIDEBAR-STEP8C-CSS */
+Line 3246: LORVYA-CHATGPT-DARK-THEME-STEP9
+Line 3273: --lorvya-ui-bg: #212121;
+Line 3274: --lorvya-ui-surface: #171717;
+Line 3275: --lorvya-ui-surface-raised: #2F2F2F;
+Line 3276: --lorvya-ui-border: #454545;
+Line 3277: --lorvya-ui-border-strong: #606060;
+Line 3278: --lorvya-ui-text: #ECECEC;
+Line 3279: --lorvya-ui-muted: #B4B4B4;
+Line 3308: .lorvya-topbar {
+Line 3319: .lorvya-brand-copy h1 {
+Line 3323: .lorvya-brand-copy > span {
+Line 3329: .lorvya-header-button,
+Line 3330: .lorvya-profile-button {
+Line 3336: .lorvya-header-button:hover,
+Line 3337: .lorvya-profile-button:hover {
+Line 3395: .lorvya-home-welcome,
+Line 3396: .lorvya-home-welcome h1,
+Line 3397: .lorvya-home-welcome h2 {
+Line 3401: .lorvya-home-welcome p,
+Line 3402: .lorvya-home-subtitle {
+Line 3491: .lorvya-tools-panel {
+Line 3497: #lorvyaToolsPanel .lorvya-panel-tabs {
+Line 3502: #lorvyaToolsPanel .lorvya-panel-tab {
+Line 3508: #lorvyaToolsPanel .lorvya-panel-tab:hover,
+Line 3509: #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+Line 3530: .lorvya-tool-card,
+Line 3531: .lorvya-project-card {
+Line 3610: /* END LORVYA-CHATGPT-DARK-THEME-STEP9 */
+Line 3614: LORVYA-CHATGPT-COMPLETE-COLOUR-STEP9D
+Line 3676: .sidebar .lorvya-sidebar-logo {
+Line 3769: .lorvya-topbar {
+Line 3778: .lorvya-brand-copy h1,
+Line 3783: .lorvya-brand-copy > span {
+Line 3787: .lorvya-header-button,
+Line 3788: .lorvya-profile-button {
+Line 3795: .lorvya-header-button:hover,
+Line 3796: .lorvya-profile-button:hover {
+Line 3821: .lorvya-home-welcome,
+Line 3822: .lorvya-home-welcome h1,
+Line 3823: .lorvya-home-welcome h2 {
+Line 3827: .lorvya-home-welcome p,
+Line 3828: .lorvya-home-subtitle {
+Line 3832: .lorvya-home-welcome strong {
+Line 3840: .lorvya-home-actions button,
+Line 3841: .lorvya-home-actions .quick-action,
+Line 3850: .lorvya-home-actions button:hover,
+Line 3851: .lorvya-home-actions .quick-action:hover,
+Line 3962: .lorvya-tools-panel {
+Line 3969: #lorvyaToolsPanel .lorvya-tools-heading,
+Line 3970: #lorvyaToolsPanel .lorvya-panel-header {
+Line 3976: #lorvyaToolsPanel .lorvya-tools-heading h2,
+Line 3982: #lorvyaToolsPanel .lorvya-panel-tabs {
+Line 3988: #lorvyaToolsPanel .lorvya-panel-tab {
+Line 3994: #lorvyaToolsPanel .lorvya-panel-tab:hover,
+Line 3995: #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+Line 4009: #lorvyaToolsPanel .lorvya-tool-card {
+Line 4016: #lorvyaToolsPanel .lorvya-tool-card:hover {
+Line 4022: #lorvyaToolsPanel .lorvya-workspace-tree,
+Line 4023: #lorvyaToolsPanel .lorvya-workspace-folder,
+Line 4024: #lorvyaToolsPanel .lorvya-workspace-file {
+Line 4029: #lorvyaToolsPanel .lorvya-workspace-folder summary:hover,
+Line 4030: #lorvyaToolsPanel .lorvya-workspace-file:hover {
+Line 4171: /* END LORVYA-CHATGPT-COMPLETE-COLOUR-STEP9D */
+Line 4175: LORVYA-EXTREME-FINAL-COLOURS-STEP9E
+Line 4349: body:not(.mobile-sidebar-open) .app .lorvya-topbar,
+Line 4351: body:not(.mobile-sidebar-open) .app header.lorvya-topbar {
+Line 4363: body:not(.mobile-sidebar-open) .app .lorvya-topbar .lorvya-brand-copy h1,
+Line 4364: body:not(.mobile-sidebar-open) .app .lorvya-topbar h1 {
+Line 4368: body:not(.mobile-sidebar-open) .app .lorvya-topbar .lorvya-brand-copy span {
+Line 4374: body:not(.mobile-sidebar-open) .app .lorvya-topbar .lorvya-header-button,
+Line 4375: body:not(.mobile-sidebar-open) .app .lorvya-topbar .lorvya-profile-button {
+Line 4382: body:not(.mobile-sidebar-open) .app .lorvya-topbar .lorvya-header-button:hover,
+Line 4383: body:not(.mobile-sidebar-open) .app .lorvya-topbar .lorvya-profile-button:hover {
+Line 4402: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome,
+Line 4403: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome h1,
+Line 4404: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome h2 {
+Line 4408: body:not(.mobile-sidebar-open) .app .lorvya-home-welcome p,
+Line 4409: body:not(.mobile-sidebar-open) .app .lorvya-home-subtitle {
+Line 4415: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button,
+Line 4424: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button:hover,
+Line 4505: body:not(.mobile-sidebar-open) .app .lorvya-tools-panel {
+Line 4513: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel .lorvya-panel-header,
+Line 4514: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel .lorvya-panel-tabs {
+Line 4520: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel .lorvya-panel-tab {
+Line 4525: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel .lorvya-panel-tab:hover,
+Line 4526: body:not(.mobile-sidebar-open) .app #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+Line 4600: /* END LORVYA-EXTREME-FINAL-COLOURS-STEP9E */
+Line 4604: LORVYA-CHATGPT-INTERFACE-STEP10B
+Line 4764: body:not(.mobile-sidebar-open) .app .lorvya-topbar,
+Line 4775: body:not(.mobile-sidebar-open) .app .lorvya-brand-copy h1 {
+Line 4779: body:not(.mobile-sidebar-open) .app .lorvya-brand-copy span {
+Line 4783: body:not(.mobile-sidebar-open) .app .lorvya-header-button,
+Line 4784: body:not(.mobile-sidebar-open) .app .lorvya-profile-button {
+Line 4791: body:not(.mobile-sidebar-open) .app .lorvya-header-button:hover,
+Line 4792: body:not(.mobile-sidebar-open) .app .lorvya-profile-button:hover {
+Line 4818: Only the home state containing .lorvya-home-welcome is changed.
+Line 4824: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) {
+Line 4830: body:not(.mobile-sidebar-open) .app #chat:has(.lorvya-home-welcome) {
+Line 4841: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome {
+Line 4875: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome h1,
+Line 4876: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome h2 {
+Line 4882: body:not(.mobile-sidebar-open) .app #chat .lorvya-home-welcome p {
+Line 4888: body:not(.mobile-sidebar-open) .app .lorvya-home-actions {
+Line 4922: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button,
+Line 4923: body:not(.mobile-sidebar-open) .app .lorvya-home-actions .quick-action {
+Line 4930: body:not(.mobile-sidebar-open) .app .lorvya-home-actions button:hover,
+Line 4931: body:not(.mobile-sidebar-open) .app .lorvya-home-actions .quick-action:hover {
+Line 4942: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 4972: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 4990: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell:focus-within {
+Line 5048: .lorvya-tools-panel {
+Line 5055: #lorvyaToolsPanel .lorvya-panel-header,
+Line 5056: #lorvyaToolsPanel .lorvya-panel-tabs {
+Line 5062: #lorvyaToolsPanel .lorvya-panel-tab {
+Line 5067: #lorvyaToolsPanel .lorvya-panel-tab:hover,
+Line 5068: #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+Line 5155: /* END LORVYA-CHATGPT-INTERFACE-STEP10B */
+
+========== 5. JAVASCRIPT VALIDATION ==========
+NODE EXIT CODE: 0
+JAVASCRIPT SYNTAX: PASSED
+
+========== 6. SIDEBAR AND WORKSPACE ==========
+LORVYA-RESIZABLE-SIDEBAR-STEP8C-JS : 2 occurrence(s)
+pointerdown : 1 occurrence(s)
+pointermove : 1 occurrence(s)
+pointerup : 1 occurrence(s)
+setPointerCapture : 2 occurrence(s)
+lv-sidebar-collapsed : 5 occurrence(s)
+mobile-sidebar-open : 3 occurrence(s)
+mobileSidebarOverlay : 1 occurrence(s)
+lorvyaToolsPanel : 1 occurrence(s)
+newTaskButton : 3 occurrence(s)
+clearChat : 6 occurrence(s)
+profileMenu : 32 occurrence(s)
+accountButton : 4 occurrence(s)
+
+========== 7. COLOUR DISTRIBUTION ==========
+#FFFFFF : 104 occurrence(s)
+#ECECEC : 84 occurrence(s)
+#454545 : 47 occurrence(s)
+#212121 : 41 occurrence(s)
+#2F2F2F : 40 occurrence(s)
+#FFF : 37 occurrence(s)
+#B4B4B4 : 35 occurrence(s)
+#171717 : 32 occurrence(s)
+#10A37F : 22 occurrence(s)
+#000000 : 22 occurrence(s)
+#303030 : 22 occurrence(s)
+#1F1F1F : 21 occurrence(s)
+#E7EDF5 : 21 occurrence(s)
+#606060 : 20 occurrence(s)
+#E5E5E5 : 19 occurrence(s)
+#00D4C7 : 16 occurrence(s)
+#343841 : 16 occurrence(s)
+#293442 : 16 occurrence(s)
+#292C33 : 15 occurrence(s)
+#252525 : 12 occurrence(s)
+#E8E8E8 : 12 occurrence(s)
+#505050 : 11 occurrence(s)
+#F0F2F6 : 11 occurrence(s)
+#1C1F25 : 11 occurrence(s)
+#424242 : 11 occurrence(s)
+#F5F5F5 : 10 occurrence(s)
+#333333 : 10 occurrence(s)
+#8E8E8E : 10 occurrence(s)
+#202936 : 9 occurrence(s)
+#171A21 : 9 occurrence(s)
+#272A31 : 9 occurrence(s)
+#D9D9D9 : 9 occurrence(s)
+#303945 : 8 occurrence(s)
+#071615 : 8 occurrence(s)
+#43566F : 8 occurrence(s)
+#858B96 : 8 occurrence(s)
+#141A22 : 8 occurrence(s)
+#202630 : 7 occurrence(s)
+#42DCCB : 7 occurrence(s)
+#929EAD : 7 occurrence(s)
+
+========== 8. CSS RISK INDICATORS ==========
+
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\style.css
+position:\s*fixed : 10 matches
+Line 3796: position: fixed;
+Line 3812: position: fixed !important;
+Line 3833: position: fixed !important;
+Line 3854: position: fixed !important;
+Line 3878: position: fixed !important;
+position:\s*absolute : 13 matches
+Line 3516: position: absolute;
+Line 3563: position: absolute;
+Line 3628: position: absolute;
+Line 4331: position: absolute;
+Line 5940: position: absolute;
+!important : 303 matches
+Line 10313: grid-template-columns: minmax(0, 1fr) !important;
+Line 10317: grid-column: 1 !important;
+Line 10321: grid-column: 1 !important;
+Line 10325: display: none !important;
+Line 10344: grid-template-columns: 1fr !important;
+transform: : 62 matches
+Line 8592: transform: translateY(-1px);
+Line 8664: transform: translateY(-1px);
+Line 8684: transform: none;
+Line 8815: transform: translateY(-2px);
+Line 9911: transform: translateY(-3px);
+top: : 83 matches
+Line 10128: margin-top: 15px;
+Line 10154: margin-top: 16px;
+Line 10158: margin-top: 12px;
+Line 10298: margin-top: 35px;
+Line 10345: margin-top: 26px;
+bottom: : 67 matches
+Line 9291: margin-bottom: 17px;
+Line 9764: border-bottom: 1px solid var(--lv7-border);
+Line 9920: margin-bottom: 3px;
+Line 10066: margin-bottom: 25px;
+Line 10195: border-bottom: 1px solid var(--lv7-border);
+left: : 50 matches
+Line 9642: padding-left: 12px;
+Line 9651: padding-left: 3px;
+Line 9805: margin-left: 18px;
+Line 10056: border-left: 1px solid var(--lv7-border);
+Line 10375: margin-left: 5px;
+right: : 42 matches
+Line 9182: padding-right: 18px;
+Line 9624: padding-right: 14px;
+Line 9643: padding-right: 12px;
+Line 9652: padding-right: 3px;
+Line 9731: border-right: 1px solid var(--lv7-border);
+:has\( : 2 matches
+Line 6626: #lorvyaToolsPanel .lorvya-panel-tab-content:has(.lorvya-preview-frame) {
+Line 6912: #lorvyaToolsPanel .lorvya-panel-tab-content:has(.lorvya-workspace-tree) {
+
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\lorvya-ui-refresh.css
+position:\s*fixed : 16 matches
+Line 2619: position: fixed !important;
+Line 3043: position: fixed !important;
+Line 4842: position: fixed !important;
+Line 4889: position: fixed !important;
+Line 4943: position: fixed !important;
+position:\s*absolute : 1 matches
+Line 3197: position: absolute !important;
+!important : 1255 matches
+Line 5108: color: #FFFFFF !important;
+Line 5109: background: #252525 !important;
+Line 5138: cursor: col-resize !important;
+Line 5144: background: #FFFFFF !important;
+Line 5152: display: none !important;
+transform: : 52 matches
+Line 4430: transform: none !important;
+Line 4861: transform: translate(-50%, -50%) !important;
+Line 4909: transform: translateX(-50%) !important;
+Line 4935: transform: none !important;
+Line 4965: transform: translate(-50%, -50%) !important;
+top: : 36 matches
+Line 3118: top: auto !important;
+Line 3198: top: 0 !important;
+Line 4845: top: 43% !important;
+Line 4893: top: 53% !important;
+Line 4947: top: 63% !important;
+bottom: : 25 matches
+Line 4355: border-bottom: 1px solid #303030 !important;
+Line 4769: border-bottom: 1px solid #252525 !important;
+Line 4853: bottom: auto !important;
+Line 4901: bottom: auto !important;
+Line 4955: bottom: auto !important;
+left: : 35 matches
+Line 3202: margin-left: -7px !important;
+Line 3965: border-left: 1px solid #303030 !important;
+Line 4847: left: calc(
+Line 4895: left: calc(
+Line 4949: left: calc(
+right: : 24 matches
+Line 4227: border-right: 1px solid #303030 !important;
+Line 4661: border-right: 1px solid #252525 !important;
+Line 4852: right: auto !important;
+Line 4900: right: auto !important;
+Line 4954: right: auto !important;
+:has\( : 62 matches
+Line 4824: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) {
+Line 4830: body:not(.mobile-sidebar-open) .app #chat:has(.lorvya-home-welcome) {
+Line 4942: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area {
+Line 4972: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell {
+Line 4990: body:not(.mobile-sidebar-open) .app .main:has(#chat .lorvya-home-welcome) > .input-area > .composer-shell:focus-within {

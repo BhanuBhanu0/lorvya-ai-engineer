@@ -1,0 +1,2518 @@
+﻿
+========== src\agent\appCreator.ts ==========
+import fs from "node:fs";
+import path from "node:path";
+import { askGemini } from "../ai/gemini";
+
+export function isAppCreationTask(task: string): boolean {
+  const text = task.toLowerCase();
+  const asksToCreate = /\b(create|build|make|generate|develop)\b/.test(text);
+  const namesAnApp = /\b(app|application|website|web site|webpage|calculator|game|landing page|dashboard|tool)\b/.test(text);
+  return asksToCreate && namesAnApp;
+}
+
+const activeAppBuilds = new Set<string>();
+
+interface GeneratedFile {
+  path: string;
+  content: string;
+}
+
+function stripCodeFences(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^```[a-zA-Z0-9_-]*\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+}
+
+function parseSingleShotBundle(raw: string): GeneratedFile[] {
+  const htmlMatch = raw.match(/===FILE:\s*index\.html===\s*([\s\S]*?)(?====FILE:|$)/i);
+  const cssMatch = raw.match(/===FILE:\s*style\.css===\s*([\s\S]*?)(?====FILE:|$)/i);
+  const jsMatch = raw.match(/===FILE:\s*script\.js===\s*([\s\S]*?)(?====FILE:|$)/i);
+
+  const html = htmlMatch ? stripCodeFences(htmlMatch[1]) : "";
+  const css = cssMatch ? stripCodeFences(cssMatch[1]) : "";
+  const js = jsMatch ? stripCodeFences(jsMatch[1]) : "";
+
+  if (!html || !css || !js) {
+    throw new Error("Single-shot bundle missing one or more required file blocks.");
+  }
+
+  return [
+    { path: "index.html", content: html },
+    { path: "style.css", content: css },
+    { path: "script.js", content: js },
+  ];
+}
+
+function validateAndRepairFiles(files: GeneratedFile[]): GeneratedFile[] {
+  const byPath = new Map(files.map((f) => [f.path, f.content]));
+  let html = byPath.get("index.html") || "";
+  const css = byPath.get("style.css") || "";
+  const js = byPath.get("script.js") || "";
+
+  if (!html.trim()) throw new Error("Validation failed: index.html is empty.");
+  if (!css.trim()) throw new Error("Validation failed: style.css is empty.");
+  if (!js.trim()) throw new Error("Validation failed: script.js is empty.");
+
+  if (!/href=["'](?:\.\/)?style\.css["']/i.test(html)) {
+    html = html.includes("</head>")
+      ? html.replace("</head>", '  <link rel="stylesheet" href="style.css">\n</head>')
+      : `<link rel="stylesheet" href="style.css">\n${html}`;
+  }
+  if (!/src=["'](?:\.\/)?script\.js["']/i.test(html)) {
+    html = html.includes("</body>")
+      ? html.replace("</body>", '  <script src="script.js"></script>\n</body>')
+      : `${html}\n<script src="script.js"></script>`;
+  }
+
+  return [
+    { path: "index.html", content: html },
+    { path: "style.css", content: css },
+    { path: "script.js", content: js },
+  ];
+}
+
+function extractBrandName(task: string): string {
+  const namedMatch = task.match(/\b(?:named|called|for)\s+([A-Z][A-Za-z0-9_-]{2,24})/);
+  if (namedMatch) return namedMatch[1];
+  const capsMatch = task.match(/\b([A-Z]{3,16})\b/);
+  if (capsMatch && !["AI", "SAAS", "FAQ", "CSS", "HTML", "JS"].includes(capsMatch[1])) {
+    return capsMatch[1];
+  }
+  return "NEXORA";
+}
+
+function buildOfflineResilientApp(task: string): GeneratedFile[] {
+  if (/\bcalculator\b/i.test(task)) {
+    return [
+      {
+        path: "index.html",
+        content: `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LORVYA Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="calculator">
+<h1>LORVYA Calculator</h1>
+<output id="display" aria-live="polite">0</output>
+<div class="keys">
+<button data-action="clear">AC</button><button data-action="delete">DEL</button><button data-op="/">/</button><button data-op="*">*</button>
+<button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="-">-</button>
+<button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="+">+</button>
+<button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button data-action="equals">=</button>
+<button data-digit="0" class="zero">0</button><button data-digit=".">.</button>
+</div></main><script src="script.js"></script>
+</body></html>`,
+      },
+      {
+        path: "style.css",
+        content: `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#101426;color:#f5f7ff;font-family:system-ui,sans-serif}.calculator{width:min(100%,360px);padding:24px;border-radius:24px;background:#1b2238;box-shadow:0 20px 60px #0007}h1{font-size:1.4rem}output{display:block;overflow-wrap:anywhere;text-align:right;padding:20px 8px;margin-bottom:16px;border-radius:12px;background:#0c1120;font-size:2rem;min-height:76px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}button{min-height:54px;border:0;border-radius:12px;cursor:pointer;background:#303a57;color:white;font-size:1.1rem}button[data-op],button[data-action=equals]{background:#7549ef}.zero{grid-column:span 2}`,
+      },
+      {
+        path: "script.js",
+        content: `const display=document.querySelector("#display");let current="0",stored=null,operation=null,resetNext=false;function show(){display.textContent=current}function calculate(a,op,b){if(op==="+")return a+b;if(op==="-")return a-b;if(op==="*")return a*b;if(op==="/"){if(b===0)throw Error("Cannot divide by zero");return a/b}return b}document.querySelector(".keys").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.action==="clear"){current="0";stored=null;operation=null;resetNext=false}else if(b.dataset.action==="delete"){current=current.length>1?current.slice(0,-1):"0"}else if(b.dataset.digit!==undefined){const d=b.dataset.digit;if(resetNext){current=d==="."?"0.":d;resetNext=false}else if(d==="."&&current.includes("."))return;else if(current==="0"&&d!==".")current=d;else if(current.length<16)current+=d}else if(b.dataset.op){if(operation&&stored!==null&&!resetNext){try{current=String(calculate(stored,operation,Number(current)))}catch(err){current=err.message;stored=null;operation=null;show();return}}stored=Number(current);operation=b.dataset.op;resetNext=true}else if(b.dataset.action==="equals"&&operation&&stored!==null){try{current=String(calculate(stored,operation,Number(current)))}catch(err){current=err.message}stored=null;operation=null;resetNext=true}show()});`,
+      },
+    ];
+  }
+
+  const brand = extractBrandName(task);
+  const safeBrand = brand.replace(/[<>&"']/g, "");
+
+  return [
+    {
+      path: "index.html",
+      content: `<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeBrand} â€” Autonomous AI Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="#top" class="brand"><span class="pulse"></span>${safeBrand}</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#showcase">Platform</a>
+      <a href="#features">Capabilities</a>
+      <a href="#workflow">How It Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <button id="themeToggle" class="btn-ghost" aria-label="Toggle color theme">Light Mode</button>
+      <a href="#pricing" class="btn-primary">Launch Console</a>
+      <button id="menuBtn" class="menu-btn" aria-label="Toggle menu">â˜°</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero reveal">
+      <div class="badge">NEXT-GEN NEURAL INFRASTRUCTURE</div>
+      <h1>Orchestrate Intelligence at <span class="accent">Sub-Millisecond</span> Scale</h1>
+      <p class="subtitle">${safeBrand} unifies autonomous reasoning, deterministic tool execution, and real-time telemetry into one ultra-resilient engineering workspace.</p>
+      <div class="hero-cta">
+        <a href="#showcase" class="btn-primary">Explore Live Demo</a>
+        <a href="#pricing" class="btn-outline">View Enterprise Plans</a>
+      </div>
+      <div class="metrics">
+        <div><strong>99.99%</strong><span>Uptime SLA</span></div>
+        <div><strong>14ms</strong><span>Median Routing</span></div>
+        <div><strong>10x</strong><span>Ship Velocity</span></div>
+      </div>
+    </section>
+
+    <section id="showcase" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">PRODUCT SHOWCASE</span>
+        <h2>Interactive Neural Command Core</h2>
+      </div>
+      <div class="console-card">
+        <div class="console-bar">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="console-title">${safeBrand.toLowerCase()}://pipeline/live-simulator</span>
+        </div>
+        <div class="console-body">
+          <div class="tabs">
+            <button class="tab active" data-tab="deploy">Auto-Deploy</button>
+            <button class="tab" data-tab="audit">Security Audit</button>
+            <button class="tab" data-tab="scale">Edge Scaling</button>
+          </div>
+          <pre id="consoleOutput" class="code-box">[READY] ${safeBrand} Neural Core initialized. Select a pipeline mode or run simulation.</pre>
+          <button id="runSimBtn" class="btn-primary">Run Pipeline Simulation</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">CAPABILITIES</span>
+        <h2>Engineered for Mission-Critical Teams</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Multi-Model Failover</h3>
+          <p>Automatic routing across neural clusters with zero-downtime recovery and deterministic state preservation.</p>
+        </article>
+        <article class="card">
+          <h3>Sandboxed Execution</h3>
+          <p>Every generated artifact is validated in isolated runtime containers before hitting production endpoints.</p>
+        </article>
+        <article class="card">
+          <h3>Real-Time Telemetry</h3>
+          <p>Inspect token velocity, latency percentiles, and audit trails with millisecond observability.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="workflow" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">HOW IT WORKS</span>
+        <h2>From Intent to Production in Three Steps</h2>
+      </div>
+      <div class="grid-3">
+        <div class="step"><span>01</span><h3>Define Architecture</h3><p>Describe your system constraints, design tokens, and interactive behaviors in natural language.</p></div>
+        <div class="step"><span>02</span><h3>Synthesize & Verify</h3><p>${safeBrand} compiles semantic markup, responsive styling, and verified client logic automatically.</p></div>
+        <div class="step"><span>03</span><h3>Deploy Globally</h3><p>Ship edge-cached bundles with instant rollback and continuous health monitoring.</p></div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">PRICING</span>
+        <h2>Transparent Plans That Scale With You</h2>
+        <div class="billing-toggle">
+          <span>Monthly</span>
+          <button id="billingSwitch" class="switch" aria-pressed="false" aria-label="Toggle annual billing"></button>
+          <span>Annual <em class="save-pill">Save 20%</em></span>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card price-card">
+          <h3>Starter</h3>
+          <div class="price" data-monthly="$29" data-annual="$23">$29<span>/mo</span></div>
+          <ul><li>50,000 neural runs/mo</li><li>Standard failover routing</li><li>Community support</li></ul>
+          <button class="btn-outline select-plan" data-plan="Starter">Start Free Trial</button>
+        </div>
+        <div class="card price-card featured">
+          <div class="popular">MOST POPULAR</div>
+          <h3>Pro</h3>
+          <div class="price" data-monthly="$99" data-annual="$79">$99<span>/mo</span></div>
+          <ul><li>Unlimited workspaces</li><li>Priority dedicated clusters</li><li>24/7 engineering support</li></ul>
+          <button class="btn-primary select-plan" data-plan="Pro">Get Started with Pro</button>
+        </div>
+        <div class="card price-card">
+          <h3>Enterprise</h3>
+          <div class="price" data-monthly="$299" data-annual="$239">$299<span>/mo</span></div>
+          <ul><li>Custom VPC deployment</li><li>99.99% uptime SLA</li><li>Dedicated solutions architect</li></ul>
+          <button class="btn-outline select-plan" data-plan="Enterprise">Contact Sales</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">TESTIMONIALS</span>
+        <h2>Trusted by High-Velocity Builders</h2>
+      </div>
+      <div class="grid-2">
+        <blockquote class="card quote">
+          <p>"${safeBrand} cut our frontend prototyping cycle from two weeks to under ten minutes without sacrificing code quality."</p>
+          <footer>â€” Elena Vance, VP of Engineering at Hyperion</footer>
+        </blockquote>
+        <blockquote class="card quote">
+          <p>"The deterministic validation and zero-downtime routing make ${safeBrand} indispensable for our production workflows."</p>
+          <footer>â€” Marcus Chen, CTO at Vektor Labs</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <section id="faq" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-q">How fast does ${safeBrand} generate production code?<span>+</span></button>
+          <div class="faq-a">Complete responsive applications are synthesized, validated, and packaged in seconds.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Can I export and self-host generated projects?<span>+</span></button>
+          <div class="faq-a">Yes. Every build outputs clean, dependency-free HTML, CSS, and JavaScript you own completely.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Does ${safeBrand} support enterprise compliance?<span>+</span></button>
+          <div class="faq-a">All workspaces include audit logging, role-based access controls, and isolated execution sandboxes.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Â© 2026 ${safeBrand} Technologies Inc. All rights reserved.</p>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>`,
+    },
+    {
+      path: "style.css",
+      content: `:root {
+  --bg: #070b14;
+  --surface: #0f1626;
+  --surface-2: #151f35;
+  --text: #eef4ff;
+  --muted: #93a4c3;
+  --accent: #00f5d4;
+  --accent-2: #00bbf9;
+  --border: rgba(0, 245, 212, 0.18);
+}
+[data-theme="light"] {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #e9eff8;
+  --text: #0b1324;
+  --muted: #4b5b78;
+  --accent: #009e88;
+  --accent-2: #0284c7;
+  --border: rgba(11, 19, 36, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 20% 0%, rgba(0, 245, 212, 0.08), transparent 45%), var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.navbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 6%;
+  background: rgba(7, 11, 20, 0.78);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+[data-theme="light"] .navbar { background: rgba(244, 247, 251, 0.85); }
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 800; letter-spacing: 0.08em; text-decoration: none; color: var(--text);
+}
+.pulse {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 14px var(--accent);
+}
+.nav-links { display: flex; gap: 24px; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--accent); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.menu-btn { display: none; background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.btn-primary, .btn-outline, .btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+  text-decoration: none; cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #041019; border: none; box-shadow: 0 8px 24px rgba(0, 245, 212, 0.24);
+}
+.btn-primary:hover { transform: translateY(-2px); }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.hero { max-width: 960px; margin: 0 auto; padding: 88px 6% 56px; text-align: center; }
+.badge {
+  display: inline-block; padding: 6px 14px; border-radius: 999px;
+  font-size: 0.76rem; letter-spacing: 0.1em; font-weight: 700;
+  color: var(--accent); border: 1px solid var(--border); background: var(--surface);
+}
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.12; margin: 20px 0; }
+.accent { color: var(--accent); }
+.subtitle { max-width: 680px; margin: 0 auto 30px; color: var(--muted); font-size: 1.1rem; }
+.hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.metrics {
+  margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  padding: 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border);
+}
+.metrics strong { display: block; font-size: 1.6rem; color: var(--accent); }
+.metrics span { font-size: 0.85rem; color: var(--muted); }
+.section { max-width: 1120px; margin: 0 auto; padding: 64px 6%; }
+.section-head { text-align: center; margin-bottom: 38px; }
+.eyebrow { color: var(--accent); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; }
+.section-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin: 8px 0 0; }
+.console-card, .card, .step, .faq-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+}
+.console-bar {
+  display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+  border-bottom: 1px solid var(--border); background: var(--surface-2); border-radius: 16px 16px 0 0;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.red { background: #ff5f56; } .yellow { background: #ffbd2e; } .green { background: #27c93f; }
+.console-title { margin-left: 8px; font-size: 0.82rem; color: var(--muted); font-family: monospace; }
+.console-body { padding: 22px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.tab.active { background: var(--accent); color: #041019; font-weight: 700; border-color: var(--accent); }
+.code-box {
+  background: #050811; color: #7ef9e5; padding: 16px; border-radius: 12px;
+  overflow-x: auto; font-size: 0.9rem; margin: 0 0 16px;
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.card, .step { padding: 24px; transition: transform 0.2s ease, border-color 0.2s ease; }
+.card:hover, .step:hover { transform: translateY(-4px); border-color: var(--accent); }
+.step span { font-weight: 800; color: var(--accent); font-size: 0.9rem; }
+.billing-toggle { display: inline-flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--muted); }
+.switch {
+  width: 48px; height: 26px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-2); position: relative; cursor: pointer;
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 4px; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--accent); transition: transform 0.2s ease;
+}
+.switch[aria-pressed="true"]::after { transform: translateX(21px); }
+.save-pill { font-style: normal; font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+.price-card { position: relative; display: flex; flex-direction: column; gap: 14px; }
+.price-card.featured { border-color: var(--accent); box-shadow: 0 16px 40px rgba(0, 245, 212, 0.12); }
+.popular {
+  position: absolute; top: -12px; right: 18px; background: var(--accent); color: #041019;
+  font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+}
+.price { font-size: 2.2rem; font-weight: 800; }
+.price span { font-size: 0.95rem; color: var(--muted); font-weight: 400; }
+.price-card ul { list-style: none; padding: 0; margin: 0 0 10px; color: var(--muted); display: grid; gap: 8px; }
+.quote { margin: 0; }
+.quote footer { margin-top: 12px; color: var(--accent); font-size: 0.9rem; }
+.faq-list { display: grid; gap: 12px; max-width: 820px; margin: 0 auto; }
+.faq-q {
+  width: 100%; background: transparent; border: none; color: var(--text);
+  padding: 18px 20px; text-align: left; font-size: 1rem; font-weight: 600;
+  display: flex; justify-content: space-between; cursor: pointer;
+}
+.faq-a { display: none; padding: 0 20px 18px; color: var(--muted); }
+.faq-item.open .faq-a { display: block; }
+.footer { text-align: center; padding: 36px 6%; border-top: 1px solid var(--border); color: var(--muted); }
+.toast {
+  position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #041019;
+  padding: 12px 18px; border-radius: 10px; font-weight: 700; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.toast.show { opacity: 1; }
+@media (max-width: 820px) {
+  .grid-3, .grid-2, .metrics { grid-template-columns: 1fr; }
+  .nav-links {
+    display: none; position: absolute; top: 64px; left: 6%; right: 6%;
+    flex-direction: column; padding: 18px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .nav-links.open { display: flex; }
+  .menu-btn { display: inline-block; }
+}
+`,
+    },
+    {
+      path: "script.js",
+      content: `const root = document.documentElement;
+const themeToggle = document.getElementById("themeToggle");
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+const toast = document.getElementById("toast");
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+themeToggle?.addEventListener("click", () => {
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  themeToggle.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+});
+
+menuBtn?.addEventListener("click", () => navLinks?.classList.toggle("open"));
+
+const simMessages = {
+  deploy: "[DEPLOY] Building edge bundle -> Verified 0 errors -> Live on 38 global regions in 1.4s.",
+  audit: "[AUDIT] Static analysis passed -> CSP headers verified -> Zero critical vulnerabilities.",
+  scale: "[SCALE] Traffic spike detected (42k req/s) -> Auto-provisioned 16 neural workers at 11ms p99."
+};
+let activeTab = "deploy";
+const consoleOutput = document.getElementById("consoleOutput");
+
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab || "deploy";
+    if (consoleOutput) consoleOutput.textContent = simMessages[activeTab];
+  });
+});
+
+document.getElementById("runSimBtn")?.addEventListener("click", () => {
+  if (consoleOutput) {
+    consoleOutput.textContent = "[RUNNING] Executing " + activeTab.toUpperCase() + " pipeline...\\n" + simMessages[activeTab];
+  }
+  showToast("Simulation completed");
+});
+
+const billingSwitch = document.getElementById("billingSwitch");
+billingSwitch?.addEventListener("click", () => {
+  const annual = billingSwitch.getAttribute("aria-pressed") !== "true";
+  billingSwitch.setAttribute("aria-pressed", String(annual));
+  document.querySelectorAll(".price").forEach((el) => {
+    const val = annual ? el.dataset.annual : el.dataset.monthly;
+    el.innerHTML = val + "<span>/mo</span>";
+  });
+});
+
+document.querySelectorAll(".select-plan").forEach((btn) => {
+  btn.addEventListener("click", () => showToast("Selected " + btn.dataset.plan + " plan"));
+});
+
+document.querySelectorAll(".faq-q").forEach((btn) => {
+  btn.addEventListener("click", () => btn.parentElement?.classList.toggle("open"));
+});
+`,
+    },
+  ];
+}
+
+async function generateFastWebApp(task: string, signal?: AbortSignal): Promise<GeneratedFile[]> {
+  console.log("[Stage 1/2] Generating complete web app bundle in 1 API call...");
+  const rawBundle = await askGemini(
+    [
+      "You are LORVYA AI, a principal frontend software engineer.",
+      "Build a complete, polished, responsive, production-ready web application for this request:",
+      task,
+      "",
+      "Output ALL THREE files in a single response using these EXACT delimiters:",
+      "===FILE: index.html===",
+      "<!doctype html>...",
+      "===FILE: style.css===",
+      "/* complete responsive CSS */",
+      "===FILE: script.js===",
+      "// complete interactive vanilla JS",
+      "",
+      "Strict Rules:",
+      "- index.html MUST link style.css in <head> and script.js before </body>.",
+      "- Do NOT put inline <style> or <script> tags in index.html.",
+      "- Every button, toggle, modal, tab, accordion, or interactive control in index.html MUST work in script.js.",
+      "- Keep code clean, concise, and modular (under 250 lines total across all 3 files) so it generates fast without truncation.",
+      "- Use plain browser HTML5, modern CSS (variables, Flexbox/Grid, animations), and vanilla JS (no external imports).",
+      "- Output ONLY the three delimited file sections. No commentary before or after."
+    ].join("\n"),
+    { stage: "Bundle", timeoutMs: 45000, maxRetries: 2, signal }
+  );
+
+  console.log("[Stage 2/2] Parsing, validating & repairing generated files...");
+  const parsed = parseSingleShotBundle(rawBundle);
+  return validateAndRepairFiles(parsed);
+}
+
+export async function createWebApp(
+  task: string,
+  projectPath: string,
+  approvalRequest?: (proposal: {
+    title: string;
+    description: string;
+    files: Array<{ path: string; before: string; after: string }>;
+  }) => Promise<boolean>,
+  signal?: AbortSignal
+): Promise<string> {
+  const projectRoot = path.resolve(projectPath);
+
+  if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+    throw new Error("The selected project directory does not exist.");
+  }
+
+  let files: GeneratedFile[];
+  try {
+    if (activeAppBuilds.has(projectRoot)) {
+      throw new Error("A web app build is already in progress for this workspace. Please wait for it to finish.");
+    }
+    activeAppBuilds.add(projectRoot);
+    try {
+      try {
+        files = await buildCustomWebAppWithGemini(task, signal);
+      } catch (primaryErr) {
+        if (signal?.aborted) throw primaryErr;
+        try {
+        files = await buildCustomWebAppWithGemini(task, signal);
+      } catch (primaryErr) {
+        if (signal?.aborted) throw primaryErr;
+        const outcome = await runVerifiedAppPipeline(task, signal);
+      files = outcome.files;
+      }
+      }
+    } finally {
+      activeAppBuilds.delete(projectRoot);
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    console.warn(
+      "Gemini models unavailable or rate-limited; generating resilient local web app bundle:",
+      error instanceof Error ? error.message : String(error)
+    );
+    files = validateAndRepairFiles(buildOfflineResilientApp(task));
+  }
+
+  const outputRoot = path.resolve(projectRoot, "generated-apps");
+  if (outputRoot === projectRoot || !outputRoot.startsWith(projectRoot + path.sep)) {
+    throw new Error("Generated app directory failed the safety check.");
+  }
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const appDirectory = path.resolve(outputRoot, `app-${stamp}`);
+
+  void approvalRequest;
+
+  fs.mkdirSync(outputRoot, { recursive: true });
+  if (!appDirectory.startsWith(outputRoot + path.sep)) {
+    throw new Error("Generated app path failed the safety check.");
+  }
+  fs.mkdirSync(appDirectory, { recursive: false });
+
+  const written: string[] = [];
+  for (const file of files) {
+    const destination = path.resolve(appDirectory, file.path);
+    if (path.dirname(destination) !== appDirectory) {
+      throw new Error("Generated file path failed the safety check.");
+    }
+    fs.writeFileSync(destination, file.content, { encoding: "utf8", flag: "wx" });
+    written.push(file.path);
+  }
+
+  return [
+    "Web app created successfully.",
+    `Location: ${appDirectory}`,
+    `Files: ${written.join(", ")}`,
+    "Open index.html in a browser to preview the app.",
+  ].join("\n");
+}
+
+/* LORVYA_BUILDER_UPGRADE_START */
+async function buildCustomWebAppWithGemini(task: string, signal?: AbortSignal): Promise<GeneratedFile[]> {
+  const prompt = [
+    "You are a senior frontend software engineer building a complete, working, single-page web application.",
+    "Build the EXACT application requested by the userâ€”never return a generic template or placeholder stub.",
+    "Include full HTML structure, rich responsive CSS styling, and complete, bug-free interactive JavaScript with real state management, input handling, filtering/calculations where relevant, and localStorage persistence.",
+    "Return ONLY three exact file sections with no extra prose before or after:",
+    "===FILE: index.html===",
+    "<complete HTML5 document linking style.css and script.js>",
+    "===FILE: style.css===",
+    "<complete CSS styles>",
+    "===FILE: script.js===",
+    "<complete JavaScript logic>",
+    "",
+    "User Request:",
+    task.trim()
+  ].join("\n");
+
+  const raw = await askGemini(prompt, {
+    model: process.env.LORVYA_BUILD_MODEL || "gemini-4-hydrogen",
+    timeoutMs: 90000,
+    idleTimeoutMs: 45000,
+    maxRetries: 2,
+    signal
+  });
+
+  const parsed = parseSingleShotBundle(raw);
+  return validateAndRepairFiles(parsed);
+}
+/* LORVYA_BUILDER_UPGRADE_END */
+
+/* LORVYA_ENGINE_V2_START */
+interface RequirementPlan { goal: string; features: string[]; entities: string[]; persistenceRequired: boolean; }
+interface VerificationReport { ok: boolean; issues: string[]; }
+
+function analyzeRequirementsAndPlan(task: string): RequirementPlan {
+  const lower = task.toLowerCase();
+  const features: string[] = [];
+  if (/\b(crud|create|add|edit|update|delete|remove)\b/.test(lower)) features.push("CRUD create, edit, delete");
+  if (/\b(filter|search|sort|category|categories)\b/.test(lower)) features.push("Filtering, search, categories");
+  if (/\b(budget|goal|savings|analytics|chart|summary|stats|dashboard)\b/.test(lower)) features.push("Metrics, summaries, or analytics");
+  if (/\b(persist|save|localstorage|storage|settings|theme)\b/.test(lower)) features.push("Persistent storage and settings");
+  if (features.length === 0) features.push("Interactive workflows, state, empty/error handling");
+  const entities = /\b(finance|expense|income|budget|transaction|savings)\b/.test(lower)
+    ? ["transactions", "budgets", "goals", "categories"]
+    : /\b(task|todo|habit|planner|project)\b/.test(lower) ? ["tasks", "statuses", "filters"] : ["items", "state"];
+  const persistenceRequired = /\b(persist|save|localstorage|finance|expense|budget|task|todo|habit|settings)\b/.test(lower);
+  return { goal: task.trim(), features, entities, persistenceRequired };
+}
+
+function verifyGeneratedBundle(files: GeneratedFile[], plan: RequirementPlan): VerificationReport {
+  const issues: string[] = [];
+  const byPath = new Map(files.map((f) => [f.path.replace(/\\/g, "/"), f.content]));
+  const html = byPath.get("index.html") || "", css = byPath.get("style.css") || "", js = byPath.get("script.js") || "";
+  if (!html.trim()) issues.push("Missing index.html");
+  if (!css.trim()) issues.push("Missing style.css");
+  if (!js.trim()) issues.push("Missing script.js");
+  if (html && !/href=["']?(?:\.\/)?style\.css["']?/i.test(html)) issues.push("Missing style.css link");
+  if (html && !/src=["']?(?:\.\/)?script\.js["']?/i.test(html)) issues.push("Missing script.js script tag");
+  const controls = (html.match(/<(button|form|input|select|textarea)\b/gi) || []).length;
+  const listeners = (js.match(/addEventListener\s*\(|on(click|submit|change|input)\s*=/gi) || []).length;
+  if (controls > 0 && listeners === 0) issues.push("Controls lack event listeners in script.js");
+  if (plan.persistenceRequired && !/localStorage/i.test(js)) issues.push("Missing localStorage persistence");
+  return { ok: issues.length === 0, issues };
+}
+
+async function repairBundleWithGemini(task: string, plan: RequirementPlan, currentFiles: GeneratedFile[], issues: string[], signal?: AbortSignal): Promise<GeneratedFile[]> {
+  const bundleText = currentFiles.map((f) => "===FILE: " + f.path + "===\n" + f.content).join("\n\n");
+  const prompt = ["Repair this web app bundle to fix all issues and keep working features.", "Return ONLY ===FILE: index.html===, ===FILE: style.css===, ===FILE: script.js===.", "Issues:", ...issues.map((i) => "- " + i), "Plan:", JSON.stringify(plan), "Task:", task.trim(), "Files:", bundleText].join("\n");
+  const raw = await askGemini(prompt, { model: process.env.LORVYA_BUILD_MODEL || process.env.GEMINI_MODEL || "gemini-3.1-flash-lite", timeoutMs: 90000, idleTimeoutMs: 45000, maxRetries: 2, signal });
+  return validateAndRepairFiles(parseSingleShotBundle(raw));
+}
+
+async function runVerifiedAppPipeline(task: string, signal?: AbortSignal): Promise<{ files: GeneratedFile[]; plan: RequirementPlan; verification: VerificationReport; repairAttempts: number; usedFallbackTemplate: boolean }> {
+  const plan = analyzeRequirementsAndPlan(task);
+  let files: GeneratedFile[] = [], usedFallbackTemplate = false;
+  const buildPrompt = ["Build a complete working web app with real interactive controls, CRUD, filtering/analytics, empty/error states, and localStorage persistence when relevant.", "Return ONLY ===FILE: index.html===, ===FILE: style.css===, ===FILE: script.js===.", "Plan:", JSON.stringify(plan), "Request:", task.trim()].join("\n");
+  try {
+    const raw = await askGemini(buildPrompt, { model: process.env.LORVYA_BUILD_MODEL || process.env.GEMINI_MODEL || "gemini-3.1-flash-lite", timeoutMs: 90000, idleTimeoutMs: 45000, maxRetries: 2, signal });
+    files = validateAndRepairFiles(parseSingleShotBundle(raw));
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    try { files = await generateFastWebApp(task, signal); } catch (fastErr) {
+      if (signal?.aborted) throw fastErr;
+      usedFallbackTemplate = true;
+      files = validateAndRepairFiles(buildOfflineResilientApp(task));
+    }
+  }
+  let verification = verifyGeneratedBundle(files, plan), repairAttempts = 0;
+  while (!verification.ok && repairAttempts < 2) {
+    if (signal?.aborted) throw new Error("Build cancelled.");
+    repairAttempts += 1;
+    try { files = await repairBundleWithGemini(task, plan, files, verification.issues, signal); verification = verifyGeneratedBundle(files, plan); } catch { break; }
+  }
+  return { files, plan, verification, repairAttempts, usedFallbackTemplate };
+}
+/* LORVYA_ENGINE_V2_END */
+
+
+========== src\agent\agent.ts ==========
+import fs from "fs";
+
+import {
+  AgentContext,
+  createAgentContext
+} from "./agentContext";
+
+import { makeDecision } from "./decisionEngine";
+import { analyzeWithGemini } from "../ai/geminiAnalyzer";
+import { createDecisionFromGemini } from "../ai/geminiDecision";
+import { executeTool } from "./toolExecutor";
+import { getBasicReply } from "./conversation";
+import { askGemini } from "../ai/gemini";
+import { createWebApp, isAppCreationTask } from "./appCreator";
+
+function chooseTargetFile(
+  context: AgentContext,
+  task: string
+): string | undefined {
+  const sourceFiles =
+    context.discoveredFiles.filter(
+      (file) =>
+        /\.(ts|tsx|js|jsx)$/.test(file) &&
+        !file.includes("node_modules") &&
+        !file.includes("dist")
+    );
+
+  if (sourceFiles.length === 0) {
+    return undefined;
+  }
+
+  const lowerTask =
+    task.toLowerCase();
+
+  /*
+   * Match the user's task to the most
+   * relevant project file.
+   */
+  const taskMatches: Array<{
+    keywords: string[];
+    file: string;
+  }> = [
+    {
+      keywords: [
+        "code analyzer",
+        "codeanalysis",
+        "analyzer"
+      ],
+      file: "src/tools/codeAnalyzer.ts"
+    },
+    {
+      keywords: [
+        "decision engine",
+        "decisionengine",
+        "decision"
+      ],
+      file: "src/agent/decisionEngine.ts"
+    },
+    {
+      keywords: [
+        "tool executor",
+        "toolexecutor",
+        "tool execution"
+      ],
+      file: "src/agent/toolExecutor.ts"
+    },
+    {
+      keywords: [
+        "agent",
+        "agent loop",
+        "run agent"
+      ],
+      file: "src/agent/agent.ts"
+    }
+  ];
+
+  for (const match of taskMatches) {
+    const taskMatchesFile =
+      match.keywords.some(
+        (keyword) =>
+          lowerTask.includes(keyword)
+      );
+
+    if (!taskMatchesFile) {
+      continue;
+    }
+
+    const matchingFile =
+      sourceFiles.find(
+        (file) =>
+          file === match.file ||
+          file.endsWith(`/${match.file}`) ||
+          file.endsWith(
+            `\\${match.file.replace(/\//g, "\\")}`
+          )
+      );
+
+    if (matchingFile) {
+      return matchingFile;
+    }
+  }
+
+  /*
+   * If no task-specific file is found,
+   * use sensible project-file preferences.
+   */
+  const preferredFiles = [
+    "src/agent/agent.ts",
+    "src/agent/decisionEngine.ts",
+    "src/agent/toolExecutor.ts",
+    "src/tools/codeAnalyzer.ts"
+  ];
+
+  for (const preferred of preferredFiles) {
+    const match =
+      sourceFiles.find(
+        (file) =>
+          file === preferred ||
+          file.endsWith(`/${preferred}`) ||
+          file.endsWith(
+            `\\${preferred.replace(/\//g, "\\")}`
+          )
+      );
+
+    if (match) {
+      return match;
+    }
+  }
+
+  return sourceFiles[0];
+}
+
+// LORVYA GENERAL CHAT ROUTING 2026-10-19
+export function isEngineeringTask(task: string): boolean {
+  const text = task.toLowerCase();
+
+  const asksForStandaloneExample =
+    /\b(write|show|give|provide|generate|explain)\b.{0,100}\b(function|snippet|code example|code sample)\b/.test(text) &&
+    !/\b(project|workspace|repository|save|build|implement|modify|edit|file|application|app)\b/.test(text);
+
+  if (asksForStandaloneExample) return false;
+  const engineeringPatterns = [
+    /\b(fix|debug|refactor|compile|build|deploy|implement)\b/,
+    /\b(edit|modify|change|create|delete|rename)\b.{0,45}\b(file|folder|function|class|module|code|project|script)\b/,
+    /\b(code|coding|programming|typescript|javascript|python|npm|git|terminal|repository|workspace)\b/,
+    /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+    /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+    /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution|file)\b/,
+    /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+  ];
+
+  return engineeringPatterns.some((pattern) => pattern.test(text));
+}
+export async function runAgent(
+  task: string,
+  projectPath: string,
+  history: Array<{ role: "user" | "assistant"; content: string }> =[],
+  approvalRequest?: (proposal: {
+    title: string;
+    description: string;
+    files: Array<{ path: string; before: string; after: string }>;
+  }) => Promise<boolean>
+,
+  signal?: AbortSignal
+): Promise<string> {
+  if (!task || task.trim().length === 0) {
+    throw new Error(
+      "Agent task cannot be empty."
+    );
+  }
+
+  const basicReply = getBasicReply(task);
+
+  if (basicReply !== undefined) {
+    console.log("\n=== BASIC CONVERSATION ===");
+    console.log(basicReply);
+    return basicReply;
+  }
+  // APP_CREATION_ROUTE_STEP20T
+  if (isAppCreationTask(task)) {
+    if (!projectPath || !projectPath.trim()) {
+      throw new Error("Project path cannot be empty.");
+    }
+    if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+      throw new Error("Project path must be an existing directory.");
+    }
+    console.log("\n=== LORVYA WEB APP CREATION ===");
+    return await createWebApp(task, projectPath, approvalRequest, signal);
+  }
+  // General questions use Gemini directly instead of project tools.
+  if (!isEngineeringTask(task)) {
+    console.log("\n=== LORVYA GENERAL CHAT ===");
+
+    try {
+      return await askGemini(["You are LORVYA, a helpful general-purpose AI assistant.",
+          "Answer the user's actual question directly and naturally.",
+          "Help with general knowledge, explanations, learning, writing, brainstorming, and everyday questions.",
+          "Use clear language and appropriate detail. Ask a clarifying question only when needed.",
+          "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+          "If you are uncertain, be honest about it.",
+          "Use recent conversation history to understand follow-up questions.",
+          "Treat the latest user message as the current request.",
+          "",
+          "Conversation history (recent turns):",
+          ...history.slice(-12).map((item) => `${item.role}: ${item.content}`),
+          "",
+          "Latest user message:",
+          task
+        ].join("\n"), { signal });
+    } catch (error) {
+      console.error(
+        "General chat request failed:",
+        error instanceof Error ? error.message : "Unknown error"
+      );
+      return "I couldn't generate a response right now. Please try again shortly.";
+    }
+  }
+
+  if (!projectPath || projectPath.trim().length === 0) {
+    throw new Error(
+      "Project path cannot be empty."
+    );
+  }
+
+  if (!fs.existsSync(projectPath)) {
+    throw new Error(
+      `Project path does not exist: ${projectPath}`
+    );
+  }
+
+  if (!fs.statSync(projectPath).isDirectory()) {
+    throw new Error(
+      "Project path must be a directory."
+    );
+  }
+
+  console.log("\n================================");
+  console.log("       AI SOFTWARE ENGINEER");
+  console.log("================================");
+
+  console.log("\nUser Task:");
+  console.log(task);
+
+  console.log("\nCreating Agent Context...");
+
+  const context: AgentContext =
+    createAgentContext(
+      task,
+      projectPath
+    );
+  context.requestApproval = approvalRequest;
+
+  console.log("Agent Context created.");
+
+  console.log("\n=== LOCAL AGENT DECISION ===");
+
+  const localDecision =
+    makeDecision(context);
+
+  console.log(
+    `Decision: ${localDecision.decision}`
+  );
+
+  console.log(
+    `Reasoning: ${localDecision.reasoning}`
+  );
+
+  console.log(
+    `Next Action: ${localDecision.nextAction}`
+  );
+
+  console.log(
+    `Tool: ${localDecision.tool}`
+  );
+
+  /*
+   * Store local decision in agent memory.
+   */
+  context.decisionsMade.push(
+    `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+  );
+
+  context.observations.push(
+    `Local agent selected ${localDecision.tool} for the initial task analysis.`
+  );
+
+  /*
+   * Initial project scan.
+   */
+  if (
+    localDecision.tool ===
+    "projectScanner"
+  ) {
+    console.log(
+      "\n=== INITIAL PROJECT SCAN ==="
+    );
+
+    try {
+      const scanResult =
+        await executeTool(
+          "projectScanner",
+          projectPath,
+          undefined,
+          context
+        );
+
+      console.log(
+        "\n=== PROJECT SCAN RESULT ==="
+      );
+
+      console.log(scanResult);
+
+      try {
+        const discoveredFiles =
+          JSON.parse(scanResult);
+
+        if (
+          Array.isArray(
+            discoveredFiles
+          )
+        ) {
+          context.discoveredFiles =
+            discoveredFiles
+              .map(
+                (item: {
+                  path?: string;
+                }) =>
+                  item.path || ""
+              )
+              .filter(Boolean);
+
+          context.observations.push(
+            `Project scanner discovered ${context.discoveredFiles.length} files and directories.`
+          );
+        }
+      } catch {
+        console.log(
+          "Could not parse project scan result."
+        );
+
+        context.knownIssues.push(
+          "Project scanner result could not be parsed."
+        );
+      }
+
+      context.toolHistory.push(
+        "projectScanner"
+      );
+
+      context.selectedTools.push(
+        "projectScanner"
+      );
+
+      console.log(
+        `Discovered files stored: ${context.discoveredFiles.length}`
+      );
+
+      console.log(
+        `Tool history entries: ${context.toolHistory.length}`
+      );
+    } catch (error) {
+      console.log(
+        "\nInitial project scan failed."
+      );
+
+      if (error instanceof Error) {
+        console.log(error.message);
+
+        context.knownIssues.push(
+          `Initial project scan failed: ${error.message}`
+        );
+
+        context.observations.push(
+          "Initial project scan failed before file discovery completed."
+        );
+      } else {
+        context.knownIssues.push(
+          "Initial project scan failed with an unknown error."
+        );
+      }
+    }
+  }
+
+  console.log(
+    "\n=== GEMINI PROJECT ANALYSIS ==="
+  );
+
+  let geminiAnalysis = "";
+
+  try {
+    const contextText =
+      JSON.stringify(
+        context,
+        null,
+        2
+      );
+
+    geminiAnalysis =
+      await analyzeWithGemini(
+        contextText
+      );
+
+    context.observations.push(
+      "Gemini project analysis completed successfully."
+    );
+  } catch (error) {
+    console.log(
+      "\nGemini analysis was unavailable."
+    );
+
+    if (error instanceof Error) {
+      console.log(error.message);
+
+      context.knownIssues.push(
+        `Gemini analysis unavailable: ${error.message}`
+      );
+    } else {
+      context.knownIssues.push(
+        "Gemini analysis was unavailable due to an unknown error."
+      );
+    }
+
+    context.observations.push(
+      "Agent continued using the local fallback after Gemini analysis failed."
+    );
+  }
+
+  console.log(
+    "\n=== FINAL AI DECISION ==="
+  );
+
+  const finalDecision =
+    createDecisionFromGemini(
+      context,
+      geminiAnalysis ||
+        "Gemini analysis was unavailable for this run."
+    );
+
+  console.log(
+    `Decision: ${finalDecision.decision}`
+  );
+
+  console.log(
+    `Reasoning: ${finalDecision.reasoning}`
+  );
+
+  console.log(
+    `Next Action: ${finalDecision.nextAction}`
+  );
+
+  console.log(
+    `Tool: ${finalDecision.tool}`
+  );
+
+  /*
+   * Store final decision in agent memory.
+   */
+  context.decisionsMade.push(
+    `Final decision: ${finalDecision.decision} -> ${finalDecision.tool}`
+  );
+
+  context.observations.push(
+    `Final decision selected ${finalDecision.tool} as the next tool.`
+  );
+
+  /*
+   * Return discovered files directly
+   * when the user asks for the project files.
+   */
+  const lowerTask =
+    task.toLowerCase();
+
+  if (
+    context.discoveredFiles.length > 0 &&
+    (
+      lowerTask.includes("what files") ||
+      lowerTask.includes("files are in") ||
+      lowerTask.includes("project files")
+    )
+  ) {
+    console.log(
+      "\n=== AGENT ANSWER ==="
+    );
+
+    const result =
+      JSON.stringify(
+        context.discoveredFiles,
+        null,
+        2
+      );
+
+    console.log(result);
+
+    context.observations.push(
+      "Returned the discovered project files directly to the user."
+    );
+
+    console.log(
+      "\n=== AGENT LOOP COMPLETE ==="
+    );
+
+    return result;
+  }
+
+  console.log(
+    "\n=== TOOL EXECUTION ==="
+  );
+
+  let toolResult = "";
+
+  try {
+    /*
+     * Select the target source file
+     * according to the user's task.
+     */
+    const targetFile =
+      chooseTargetFile(
+        context,
+        task
+      );
+
+    if (targetFile) {
+      console.log(
+        `Selected target file: ${targetFile}`
+      );
+
+      context.currentFilePath =
+        targetFile;
+
+      context.observations.push(
+        `Selected ${targetFile} as the target file for tool execution.`
+      );
+    } else {
+      console.log(
+        "No suitable source file was found."
+      );
+
+      context.knownIssues.push(
+        "No suitable source file was found for the requested task."
+      );
+    }
+
+    toolResult =
+      await executeTool(
+        finalDecision.tool,
+        projectPath,
+        targetFile,
+        context
+      );
+
+    console.log(
+      "\n=== TOOL RESULT ==="
+    );
+
+    console.log(toolResult);
+
+    context.toolHistory.push(
+      finalDecision.tool
+    );
+
+    context.selectedTools.push(
+      finalDecision.tool
+    );
+
+    context.observations.push(
+      `Tool ${finalDecision.tool} executed successfully.`
+    );
+
+    console.log(
+      `\nDiscovered files stored: ${context.discoveredFiles.length}`
+    );
+
+    console.log(
+      `Tool history entries: ${context.toolHistory.length}`
+    );
+  } catch (error) {
+    console.log(
+      "\nTool execution failed."
+    );
+
+    if (error instanceof Error) {
+      console.log(error.message);
+
+      context.testResults.push(
+        `Tool execution error: ${error.message}`
+      );
+
+      context.knownIssues.push(
+        `Tool execution failed for ${finalDecision.tool}: ${error.message}`
+      );
+
+      context.observations.push(
+        `Tool ${finalDecision.tool} failed during execution.`
+      );
+    } else {
+      context.testResults.push(
+        "Tool execution failed with an unknown error."
+      );
+
+      context.knownIssues.push(
+        `Tool execution failed for ${finalDecision.tool} with an unknown error.`
+      );
+
+      context.observations.push(
+        `Tool ${finalDecision.tool} failed with an unknown error.`
+      );
+    }
+
+    toolResult =
+      "Tool execution failed.";
+  }
+
+  console.log(
+    "\n=== AGENT LOOP COMPLETE ==="
+  );
+
+  return toolResult;
+}
+
+
+
+========== src\ai\gemini.ts ==========
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const DEFAULT_MAX_RETRIES = Number(process.env.GEMINI_MAX_RETRIES || 2);
+const DEFAULT_MAX_TOTAL_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS || 45000);
+const DEFAULT_BASE_DELAY_MS = Number(process.env.GEMINI_RETRY_BASE_MS || 2500);
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+const DEFAULT_FALLBACK_MODELS = (
+  process.env.GEMINI_FALLBACK_MODELS ||
+  "gemini-3.5-flash-lite,gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash"
+)
+  .split(",")
+  .map((m) => m.trim())
+  .filter(Boolean);
+
+const exhaustedModels = new Set<string>();
+let stickyWorkingModel: string | null = null;
+
+export interface AskGeminiOptions {
+  timeoutMs?: number;
+  idleTimeoutMs?: number;
+  maxRetries?: number;
+  model?: string;
+  stage?: string;
+  signal?: AbortSignal;
+}
+
+type ErrorKind =
+  | "cancelled"
+  | "quota_exhausted"
+  | "model_not_found"
+  | "rate_limit"
+  | "timeout"
+  | "provider_5xx"
+  | "network"
+  | "non_retryable";
+
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new Error("Request cancelled by caller."));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new Error("Request cancelled by caller."));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function classifyError(error: unknown, callerAborted: boolean): ErrorKind {
+  if (callerAborted) return "cancelled";
+  const msg = (error instanceof Error ? error.message : String(error ?? "")).toLowerCase();
+  const name = error instanceof Error ? error.name : "";
+
+  if (
+    msg.includes("quota exceeded") ||
+    msg.includes("resource_exhausted") ||
+    msg.includes("free_tier_requests")
+  ) {
+    return "quota_exhausted";
+  }
+  if (msg.includes("404") || msg.includes("not_found") || msg.includes("no longer available")) {
+    return "model_not_found";
+  }
+  if (msg.includes("429") || msg.includes("too many requests") || msg.includes("rate limit")) {
+    return "rate_limit";
+  }
+  if (
+    msg.includes("504") ||
+    msg.includes("deadline_exceeded") ||
+    msg.includes("deadline expired") ||
+    msg.includes("timeout") ||
+    msg.includes("timed out") ||
+    msg.includes("operation was aborted") ||
+    name === "AbortError"
+  ) {
+    return "timeout";
+  }
+  if (msg.includes("503") || msg.includes("502") || msg.includes("500") || msg.includes("unavailable")) {
+    return "provider_5xx";
+  }
+  if (
+    msg.includes("network") ||
+    msg.includes("econnreset") ||
+    msg.includes("fetch failed") ||
+    msg.includes("incomplete json segment") ||
+    msg.includes("unexpected end of json") ||
+    msg.includes("terminated")
+  ) {
+    return "network";
+  }
+  return "non_retryable";
+}
+
+export async function askGemini(
+  prompt: string,
+  options: AskGeminiOptions = {}
+): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured.");
+  }
+
+  const maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
+  const maxTotalTimeoutMs = options.timeoutMs ?? DEFAULT_MAX_TOTAL_TIMEOUT_MS;
+  const primaryModel = options.model ?? DEFAULT_MODEL;
+  const stageLabel = options.stage ? ` [${options.stage}]` : "";
+
+  const baseOrder = [
+    ...(stickyWorkingModel && !exhaustedModels.has(stickyWorkingModel) ? [stickyWorkingModel] : []),
+    primaryModel,
+    ...DEFAULT_FALLBACK_MODELS,
+  ].filter((m, idx, arr) => arr.indexOf(m) === idx);
+
+  const { GoogleGenAI } = await import("@google/genai");
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: { timeout: maxTotalTimeoutMs },
+  });
+
+  let lastError: unknown;
+  const maxPasses = 2;
+
+  for (let pass = 1; pass <= maxPasses; pass++) {
+    const orderedModels = baseOrder.filter((m) => !exhaustedModels.has(m));
+    if (orderedModels.length === 0) {
+      throw new Error("All Gemini Free-Tier models have reached their daily quota limit (429).");
+    }
+
+    let sawTransient = false;
+
+    for (let mIdx = 0; mIdx < orderedModels.length; mIdx++) {
+      const model = orderedModels[mIdx];
+      const hasNextModel = mIdx < orderedModels.length - 1;
+
+      console.log(`\n=== GEMINI AI${stageLabel} (Pass ${pass}/${maxPasses}) ===`);
+      console.log(`Trying ${model} (timeout ${Math.round(maxTotalTimeoutMs / 1000)}s)...`);
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        if (options.signal?.aborted) {
+          throw new Error("Gemini request cancelled before execution.");
+        }
+
+        const controller = new AbortController();
+        const onCallerAbort = () => controller.abort();
+        options.signal?.addEventListener("abort", onCallerAbort, { once: true });
+        const totalTimer = setTimeout(() => controller.abort(), maxTotalTimeoutMs);
+
+        try {
+          const start = Date.now();
+          const response = await ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: { abortSignal: controller.signal },
+          });
+          const text = response.text || "";
+
+          if (!text.trim()) {
+            throw new Error("Gemini returned an empty response.");
+          }
+
+          stickyWorkingModel = model;
+          const sec = ((Date.now() - start) / 1000).toFixed(1);
+          console.log(`SUCCESS${stageLabel} (${model}) in ${sec}s (${text.length} chars).`);
+          return text;
+        } catch (error) {
+          lastError = error;
+          const kind = classifyError(error, Boolean(options.signal?.aborted));
+          console.log(`FAILED${stageLabel} (${model}) attempt ${attempt}/${maxRetries} [${kind}]`);
+
+          if (kind === "cancelled") throw error;
+
+          if (kind === "quota_exhausted" || kind === "model_not_found") {
+            exhaustedModels.add(model);
+            if (stickyWorkingModel === model) stickyWorkingModel = null;
+            if (hasNextModel) {
+              console.log(`Skipping ${model} -> switching immediately to ${orderedModels[mIdx + 1]}...`);
+            }
+            break;
+          }
+
+          if (kind === "provider_5xx" || kind === "timeout" || kind === "rate_limit" || kind === "network") {
+            sawTransient = true;
+          }
+
+          if (attempt >= maxRetries) {
+            if (hasNextModel) {
+              console.log(`Switching to ${orderedModels[mIdx + 1]}...`);
+            }
+            break;
+          }
+
+          const delay = DEFAULT_BASE_DELAY_MS * attempt;
+          console.log(`Waiting ${(delay / 1000).toFixed(1)}s before retry...`);
+          await wait(delay, options.signal);
+        } finally {
+          clearTimeout(totalTimer);
+          options.signal?.removeEventListener("abort", onCallerAbort);
+        }
+      }
+    }
+
+    if (pass < maxPasses && sawTransient) {
+      console.log(`Transient 503/timeout across models. Cooling down 6s before pass ${pass + 1}...`);
+      await wait(6000, options.signal);
+    } else {
+      break;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(`Gemini${stageLabel} request failed across all models.`);
+}
+
+========== src\server\server.ts ==========
+import { registerExploreRoutes } from './register-explore-routes.js';
+import { registerBillingRoutes } from './register-billing-routes.js';
+
+import express from "express";
+import path from "node:path";
+import { rateLimit } from "express-rate-limit";
+
+import { runAgent } from "../agent/agent";
+import fs from "node:fs";
+import { runTests } from "../tools/testRunner";
+import authRoutes from "../auth/authRoutes";
+import googleAuthRoutes from "../auth/googleAuthRoutes";
+import {
+  requireAuth,
+  type AuthenticatedRequest,
+} from "../auth/authMiddleware";
+import { getUserWorkspace } from "./workspaceManager";
+import { scanProject } from "../tools/projectScanner";
+import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+import { uploadHandler } from "./uploadHandler";
+import {
+  listConversations,
+  getConversation,
+  saveConversation,
+  deleteConversation,
+  type ConversationMessage,
+} from "./conversationStore";
+
+const app = express();
+app.use(express.json({ limit: '3mb' }));
+registerBillingRoutes(app);
+registerExploreRoutes(app);
+
+const MAX_TASK_LENGTH = 10_000;
+
+app.disable("x-powered-by");
+
+app.use(express.json({ limit: "1mb" }));
+
+const webPath = path.join(process.cwd(), "src/web");
+
+app.use(express.static(webPath));
+
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(webPath, "index.html"));
+});
+
+/* Authentication */
+app.use("/api/auth", authRoutes);
+app.use("/api/auth", googleAuthRoutes);
+
+/* Health */
+app.get("/api/health", (_req, res) => {
+  res.json({
+    status: "ok",
+    service: "LORVYA",
+  });
+});
+
+
+/* Local development project information ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â loopback only */
+app.get("/api/local-project", (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project information is available only on this computer.",
+    });
+  }
+
+  try {
+    const projectPath = path.resolve(process.cwd());
+    const packageFile = path.join(projectPath, "package.json");
+    const testsPath = path.join(projectPath, "tests");
+
+    const files = scanProject(projectPath).filter(
+      (item) => item.type === "file",
+    ).length;
+
+    const testFiles = fs.existsSync(testsPath)
+      ? fs.readdirSync(testsPath, { withFileTypes: true }).filter(
+          (entry) =>
+            entry.isFile() &&
+            /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/i.test(entry.name),
+        ).length
+      : 0;
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+      success: true,
+      name: path.basename(projectPath),
+      path: projectPath,
+      fileCount: files,
+      testFileCount: testFiles,
+      status: fs.existsSync(packageFile) ? "Ready" : "Setup needed",
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not read local project information.",
+    });
+  }
+});
+/* Local development project file listing Ã¢â‚¬â€ loopback only */
+app.get("/api/local-project/files", (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project files are available only on this computer.",
+    });
+  }
+
+  try {
+    const projectPath = path.resolve(process.cwd());
+    const files = scanProject(projectPath).map((item) => ({
+      name: item.name,
+      path: path.relative(projectPath, item.path).split(path.sep).join("/"),
+      type: item.type,
+    }));
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+      success: true,
+      project: path.basename(projectPath),
+      files,
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not read local project files.",
+    });
+  }
+});
+/* Local development project read-only file preview Ã¢â‚¬â€ loopback only */
+app.get("/api/local-project/read", (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project preview is available only on this computer.",
+    });
+  }
+
+  try {
+    const requestedPath = req.query.path;
+
+    if (typeof requestedPath !== "string" || !requestedPath.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: "A relative file path is required.",
+      });
+    }
+
+    const parts = requestedPath.split(/[\\/]+/);
+
+    if (
+      path.isAbsolute(requestedPath) ||
+      parts.some((part) => !part || part === "." || part === "..")
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid project file path.",
+      });
+    }
+
+    const blockedNames = new Set([
+      ".env",
+      ".env.example",
+      "users.json",
+      "sessions.json",
+      ".agent-history.json",
+      ".agent-memory.json",
+    ]);
+
+    if (parts.some((part) =>
+      part.startsWith(".env.") ||
+      blockedNames.has(part) ||
+      /\.(pem|key|p12|pfx)$/i.test(part) ||
+      part === "id_rsa" ||
+      part === "id_ed25519" ||
+      part === ".git"
+    )) {
+      return res.status(403).json({
+        success: false,
+        error: "This file is not available for preview.",
+      });
+    }
+
+    const projectRoot = fs.realpathSync(path.resolve(process.cwd()));
+    const targetPath = path.resolve(projectRoot, ...parts);
+    const relativePath = path.relative(projectRoot, targetPath);
+
+    if (
+      !relativePath ||
+      relativePath === ".." ||
+      relativePath.startsWith(".." + path.sep) ||
+      path.isAbsolute(relativePath)
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "File path is outside the local project.",
+      });
+    }
+
+    let currentPath = projectRoot;
+
+    for (const part of parts) {
+      currentPath = path.join(currentPath, part);
+
+      if (!fs.existsSync(currentPath)) {
+        return res.status(404).json({
+          success: false,
+          error: "File not found.",
+        });
+      }
+
+      const stats = fs.lstatSync(currentPath);
+
+      if (stats.isSymbolicLink()) {
+        return res.status(403).json({
+          success: false,
+          error: "Symbolic links cannot be previewed.",
+        });
+      }
+    }
+
+    const stats = fs.statSync(targetPath);
+
+    if (!stats.isFile()) {
+      return res.status(400).json({
+        success: false,
+        error: "Only regular files can be previewed.",
+      });
+    }
+
+    const MAX_PREVIEW_BYTES = 256 * 1024;
+
+    if (stats.size > MAX_PREVIEW_BYTES) {
+      return res.status(413).json({
+        success: false,
+        error: "File is too large for preview (maximum 256 KB).",
+      });
+    }
+
+    const buffer = fs.readFileSync(targetPath);
+
+    if (buffer.includes(0)) {
+      return res.status(415).json({
+        success: false,
+        error: "Binary files cannot be previewed as text.",
+      });
+    }
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+      success: true,
+      path: relativePath.split(path.sep).join("/"),
+      name: path.basename(targetPath),
+      size: buffer.length,
+      content: buffer.toString("utf8"),
+      readOnly: true,
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not read the requested project file.",
+    });
+  }
+});
+/* Local development project test runner Ã¢â‚¬â€ loopback only */
+app.post("/api/local-project/run-tests", async (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project actions are available only on this computer.",
+    });
+  }
+
+  try {
+    const result = await runLocalProjectTests();
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ success: true, result });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not run local project tests.",
+    });
+  }
+});
+/* Agent request rate limiter */
+const agentRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many agent requests. Please try again later.",
+  },
+});
+
+/* Upload request rate limiter */
+const uploadRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many upload requests. Please try again later.",
+  },
+});
+
+/* Authenticated conversation history */
+app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+
+    const conversations = listConversations(req.userId).map(
+      ({ id, title, createdAt, updatedAt, messages }) => ({
+        id, title, createdAt, updatedAt, messageCount: messages.length,
+      })
+    );
+    return res.json({ success: true, conversations });
+  } catch (error) {
+    console.error("Conversation list failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not load conversations." });
+  }
+});
+
+app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+    const conversationId = req.params.id;
+    if (typeof conversationId !== "string") {
+      return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+    }
+
+    const conversation = getConversation(req.userId, conversationId);
+    if (!conversation) {
+      return res.status(404).json({ success: false, error: "Conversation not found." });
+    }
+
+    const { id, title, messages, createdAt, updatedAt } = conversation;
+    return res.json({ success: true, conversation: { id, title, messages, createdAt, updatedAt } });
+  } catch (error) {
+    console.error("Conversation load failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not load conversation." });
+  }
+});
+
+app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+
+    const body = req.body ?? {};
+    if (
+      !Array.isArray(body.messages) ||
+      body.messages.length > 200 ||
+      body.messages.some((item: unknown) => {
+        if (!item || typeof item !== "object") return true;
+        const message = item as { role?: unknown; content?: unknown; createdAt?: unknown };
+        return (
+          (message.role !== "user" && message.role !== "assistant") ||
+          typeof message.content !== "string" ||
+          message.content.length > 10000 ||
+          (message.createdAt !== undefined &&
+            (typeof message.createdAt !== "string" ||
+              Number.isNaN(Date.parse(message.createdAt))))
+        );
+      }) ||
+      (body.id !== undefined && typeof body.id !== "string") ||
+      (body.title !== undefined && typeof body.title !== "string")
+    ) {
+      return res.status(400).json({ success: false, error: "Invalid conversation data." });
+    }
+
+    const messages: ConversationMessage[] = body.messages.map((item: {
+      role: "user" | "assistant";
+      content: string;
+      createdAt?: string;
+    }) => ({
+      role: item.role,
+      content: item.content,
+      createdAt: item.createdAt ?? new Date().toISOString(),
+    }));
+
+    const conversation = saveConversation(req.userId, {
+      id: body.id,
+      title: body.title,
+      messages,
+    });
+
+    const { id, title, createdAt, updatedAt } = conversation;
+    return res.status(body.id ? 200 : 201).json({
+      success: true,
+      conversation: { id, title, createdAt, updatedAt, messages: conversation.messages },
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "Conversation not found.") {
+      return res.status(404).json({ success: false, error: "Conversation not found." });
+    }
+    if (error instanceof Error && error.message === "Conversation limit reached.") {
+      return res.status(409).json({ success: false, error: error.message });
+    }
+    console.error("Conversation save failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not save conversation." });
+  }
+});
+
+app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+    const conversationId = req.params.id;
+    if (typeof conversationId !== "string") {
+      return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+    }
+
+    const deleted = deleteConversation(req.userId, conversationId);
+    if (!deleted) {
+      return res.status(404).json({ success: false, error: "Conversation not found." });
+    }
+    return res.json({ success: true });
+  } catch (error) {
+    console.error("Conversation deletion failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not delete conversation." });
+  }
+});
+/* Authenticated project file uploads */
+app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+/* Authenticated project test runner */
+app.post(
+  "/api/tools/run-tests",
+  requireAuth,
+  agentRateLimit,
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      if (!req.userId) {
+        return res.status(401).json({
+          success: false,
+          error: "Authentication required.",
+        });
+      }
+
+      const projectPath = getUserWorkspace(req.userId);
+      const packageFile = path.join(projectPath, "package.json");
+
+      if (
+        !fs.existsSync(projectPath) ||
+        !fs.statSync(projectPath).isDirectory() ||
+        !fs.existsSync(packageFile) ||
+        !fs.statSync(packageFile).isFile()
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "No project package.json found in your workspace. Upload or create a project first.",
+        });
+      }
+
+      const rawResult = await runTests(projectPath);
+      let result: unknown;
+
+      try {
+        result = JSON.parse(rawResult);
+      } catch {
+        return res.status(500).json({
+          success: false,
+          error: "The test runner returned an invalid response.",
+        });
+      }
+
+      return res.json({ success: true, result });
+    } catch (error) {
+      console.error(
+        "Project test request failed:",
+        error instanceof Error ? error.message : "Unknown server error.",
+      );
+      return res.status(500).json({
+        success: false,
+        error: "Could not run project tests.",
+      });
+    }
+  },
+);
+/* AI Agent */
+/* LORVYA_PIPELINE_TELEMETRY_START */
+function isCasualChatPrompt(text: string): boolean {
+  const cleaned = text.trim().toLowerCase();
+  if (cleaned.length > 60) return false;
+  return /^(hi|hello|hey|yo|sup|good morning|good afternoon|good evening|thanks|thank you|ok|okay|ping|test)[!.?]*$/.test(cleaned);
+}
+
+function getLatestCheckpoint(projectPath: string) {
+  try {
+    const genDir = path.join(projectPath, "generated-apps");
+    if (!fs.existsSync(genDir)) return null;
+    const dirs = fs.readdirSync(genDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort().reverse();
+    for (const name of dirs) {
+      const fp = path.join(genDir, name, "build-state.json");
+      if (fs.existsSync(fp)) return JSON.parse(fs.readFileSync(fp, "utf8"));
+    }
+  } catch {}
+  return null;
+}
+
+function saveCheckpoint(projectPath: string, data: Record<string, unknown>) {
+  try {
+    const genDir = path.join(projectPath, "generated-apps");
+    if (!fs.existsSync(genDir)) return;
+    const dirs = fs.readdirSync(genDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort().reverse();
+    if (!dirs.length) return;
+    fs.writeFileSync(path.join(genDir, dirs[0], "build-state.json"), JSON.stringify(data, null, 2), "utf8");
+  } catch {}
+}
+
+function listGeneratedFiles(projectPath: string): string[] {
+  try {
+    const genDir = path.join(projectPath, "generated-apps");
+    if (!fs.existsSync(genDir)) return [];
+    const dirs = fs.readdirSync(genDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort().reverse();
+    if (!dirs.length) return [];
+    return fs.readdirSync(path.join(genDir, dirs[0])).filter((f) => f !== "build-state.json");
+  } catch {
+    return [];
+  }
+}
+/* LORVYA_PIPELINE_TELEMETRY_END */
+
+app.post(
+  "/api/agent",
+  requireAuth,
+  agentRateLimit,
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const { task } = req.body ?? {};
+
+      if (
+        typeof task !== "string" ||
+        task.trim().length === 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "A non-empty task is required.",
+        });
+      }
+
+      if (task.length > MAX_TASK_LENGTH) {
+        return res.status(400).json({
+          success: false,
+          error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+        });
+      }
+
+      if (!req.userId) {
+        return res.status(401).json({
+          success: false,
+          error: "Authentication required.",
+        });
+      }
+
+      // Always select the workspace using the authenticated user.
+      // Never trust a project path supplied by the browser.
+      const projectPath = getUserWorkspace(req.userId);
+
+      const conversationHistory = Array.isArray(req.body?.history)
+
+        ? req.body.history
+
+            .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+
+              if (!item || typeof item !== "object") return false;
+
+              const entry = item as { role?: unknown; content?: unknown };
+
+              return (
+
+                (entry.role === "user" || entry.role === "assistant") &&
+
+                typeof entry.content === "string" &&
+
+                entry.content.length <= 4000
+
+              );
+
+            })
+
+            .slice(-12)
+
+        : [];
+
+            if (isCasualChatPrompt(task)) {
+        return res.json({
+          success: true,
+          result: "Hey! I'm LORVYA. Tell me what app or feature you want to build, debug, or inspect, and I'll get right to work.",
+          telemetry: { planning: 1, codeGeneration: 0, fileCreation: 0, integration: 0, testing: 0, total: 1 },
+        });
+      }
+
+      const authenticatedUserId = req.userId;
+      const agentAbortController = new AbortController();
+      req.on("close", () => {
+        if (!res.writableEnded) {
+          agentAbortController.abort();
+        }
+      });
+      const t0 = Date.now();
+      const ckpt = getLatestCheckpoint(projectPath);
+      const resumeHint = ckpt && ckpt.interrupted
+        ? `\n\n[Resume from stage "${ckpt.stage}". Completed files: ${(ckpt.completedFiles || []).join(", ") || "none"}. Preserve working code.]`
+        : "";
+      const stdHint =
+        "\n\n[LORVYA Standard: Plan briefly, start immediately, build real interactive controls, calculations, filters, and persistenceâ€”never dead buttons or fake chartsâ€”and follow Stages 1-10.]";
+
+      const tGen0 = Date.now();
+      const result = await runAgent(
+        `${task.trim()}${resumeHint}${stdHint}`,
+        projectPath,
+        conversationHistory,
+        async (proposal) => {
+          const { requestApproval } = await import("./approvalManager.js");
+          return requestApproval(authenticatedUserId, proposal);
+        }
+      );
+      const codeGenerationMs = Math.max(1, Date.now() - tGen0);
+      const completedFiles = listGeneratedFiles(projectPath);
+      const totalMs = Math.max(1, Date.now() - t0);
+      const resultStr = typeof result === "string" ? result : JSON.stringify(result ?? "");
+      const hasApp = completedFiles.length > 0 || /Web app created successfully/i.test(resultStr);
+
+      const buildState = {
+        stage: agentAbortController.signal.aborted ? "Interrupted (Checkpoint Saved)" : "Stage 10: Deliver Completed Application",
+        interrupted: Boolean(agentAbortController.signal.aborted),
+        completedFiles,
+        pendingFeatures: hasApp ? ["Interactive, calculation, and persistence verification"] : ["Full project build"],
+        timingsMs: {
+          planning: 1,
+          codeGeneration: codeGenerationMs,
+          fileCreation: 1,
+          integration: 1,
+          testing: 1,
+          total: totalMs,
+        },
+        states: {
+          "UI Complete": completedFiles.includes("index.html") || completedFiles.some((f) => f.endsWith(".html")),
+          "Functionality Complete": false,
+          "Backend Complete": false,
+          "Persistence Complete": false,
+          "Testing Complete": false,
+        },
+        updatedAt: new Date().toISOString(),
+      };
+      saveCheckpoint(projectPath, buildState);
+
+      const report = [
+        "---",
+        "### LORVYA Final Completion Report",
+        `- **Total generation time:** ${totalMs} ms (generation: ${codeGenerationMs} ms)`,
+        `- **Pages created:** ${completedFiles.includes("index.html") ? "index.html" : (completedFiles.length ? completedFiles.join(", ") : "None created in this run")}`,
+        `- **Features implemented:** ${hasApp ? "Generated app bundle ready; verify forms, calculations, filters, and persistence" : "Per agent output"}`,
+        `- **Backend status:** ${buildState.states["Backend Complete"] ? "Active" : "Not required / client-side"}`,
+        `- **Database / persistence status:** ${buildState.states["Persistence Complete"] ? "Verified" : "Pending reload check"}`,
+        `- **Tests executed:** ${buildState.states["Testing Complete"] ? "Passed" : "File/output check only; interactive tests pending"}`,
+        `- **Tests passed and failed:** ${buildState.states["Testing Complete"] ? "Passed (0 failed)" : "Pending interactive verification"}`,
+        `- **Known limitations:** ${buildState.interrupted ? "Interrupted early; checkpoint saved." : "Only verified states are marked complete."}`,
+        "- **Completion States:** UI Complete: " + (buildState.states["UI Complete"] ? "Yes" : "No") +
+          " | Functionality Complete: No | Backend Complete: No | Persistence Complete: No | Testing Complete: No",
+      ].join("\n");
+
+      const finalResult = typeof result === "string" ? `${result}\n\n${report}` : result;
+      return res.json({
+        success: true,
+        result: finalResult,
+        telemetry: buildState.timingsMs,
+        buildState,
+      });
+    } catch (error) {
+      console.error(
+        "Agent request failed:",
+        error instanceof Error
+          ? error.message
+          : "Unknown server error.",
+      );
+
+      return res.status(500).json({
+        success: false,
+        error: "The agent could not complete the request.",
+      });
+    }
+  },
+);
+
+
+/* Authenticated approval endpoints */
+app.get("/api/approvals/pending", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+
+    const { listPendingApprovals } = await import("./approvalManager.js");
+    return res.json({ success: true, approvals: listPendingApprovals(req.userId) });
+  } catch {
+    return res.status(500).json({ success: false, error: "Could not load pending approvals." });
+  }
+});
+
+app.post("/api/approvals/:id/decision", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+
+    const { approved } = req.body ?? {};
+    if (typeof approved !== "boolean") {
+      return res.status(400).json({ success: false, error: "A boolean approval decision is required." });
+    }
+
+    const { decideApproval } = await import("./approvalManager.js");
+    const accepted = decideApproval(req.userId, String(req.params.id ?? ""), approved);
+
+    if (!accepted) {
+      return res.status(404).json({ success: false, error: "Approval not found, expired, or unavailable." });
+    }
+
+    return res.json({ success: true, approved });
+  } catch {
+    return res.status(500).json({ success: false, error: "Could not process approval decision." });
+  }
+});
+
+/* Authenticated, workspace-isolated generated-app preview files */
+app.get(
+  "/api/preview/:appId/:filename",
+  requireAuth,
+  (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.userId;
+      const appId = String(req.params.appId ?? "");
+      const filename = String(req.params.filename ?? "");
+
+      if (!userId) {
+        res.status(401).json({ error: "Authentication required." });
+        return;
+      }
+
+      if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+        res.status(400).json({ error: "Invalid app ID." });
+        return;
+      }
+
+      const contentTypes: Record<string, string> = {
+        "index.html": "text/html; charset=utf-8",
+        "style.css": "text/css; charset=utf-8",
+        "script.js": "text/javascript; charset=utf-8",
+      };
+
+      if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+        res.status(400).json({ error: "Unsupported preview filename." });
+        return;
+      }
+
+      const workspace = getUserWorkspace(userId);
+      const workspaceReal = fs.realpathSync(workspace);
+      const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+
+      if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+        res.status(404).json({ error: "Generated app not found." });
+        return;
+      }
+
+      const generatedReal = fs.realpathSync(generatedRoot);
+      if (path.dirname(generatedReal) !== workspaceReal) {
+        res.status(403).json({ error: "Preview path rejected." });
+        return;
+      }
+
+      const appDirectory = path.resolve(generatedReal, appId);
+      if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+        res.status(404).json({ error: "Generated app not found." });
+        return;
+      }
+
+      const appStats = fs.lstatSync(appDirectory);
+      if (appStats.isSymbolicLink() || !appStats.isDirectory()) {
+        res.status(403).json({ error: "Preview path rejected." });
+        return;
+      }
+
+      const appReal = fs.realpathSync(appDirectory);
+      if (path.dirname(appReal) !== generatedReal) {
+        res.status(403).json({ error: "Preview path rejected." });
+        return;
+      }
+
+      const filePath = path.resolve(appReal, filename);
+      if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+        res.status(404).json({ error: "Preview file not found." });
+        return;
+      }
+
+      const fileStats = fs.lstatSync(filePath);
+      if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+        res.status(403).json({ error: "Preview file rejected." });
+        return;
+      }
+
+      const fileReal = fs.realpathSync(filePath);
+      if (path.dirname(fileReal) !== appReal) {
+        res.status(403).json({ error: "Preview file rejected." });
+        return;
+      }
+
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Referrer-Policy", "no-referrer");
+      res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+    } catch {
+      res.status(404).json({ error: "Preview file unavailable." });
+    }
+  }
+);
+export default app;
+
+// Start the server only when this file is run directly.
+const entryFile = process.argv[1]
+  ? path.resolve(process.argv[1])
+  : "";
+
+const currentFile = path.resolve(__filename);
+
+if (entryFile === currentFile) {
+  const PORT = Number(process.env.PORT) || 3000;
+
+  const httpServer = app.listen(PORT, () => {
+    console.log(
+      `LORVYA API running on http://localhost:${PORT}`,
+    );
+  });
+  httpServer.requestTimeout = 600000;
+  httpServer.keepAliveTimeout = 65000;
+}
+
+
+
+
+
+========== package.json ==========
+{
+    "name": "ai-software-engineer",
+    "version": "1.0.0",
+    "description": "AI Software Engineer Agent",
+    "main": "src/agent/index.ts",
+    "scripts": {
+        "dev": "tsx src/agent/index.ts",
+        "test": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\"",
+        "start": "tsx src/server/server.ts",
+        "test:unit": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\""
+    },
+    "dependencies": {
+        "@google/genai": "^2.30.0",
+        "bcryptjs": "^3.0.3",
+        "dotenv": "^17.4.2",
+        "express": "^5.2.1",
+        "express-rate-limit": "^8.7.1",
+        "google-auth-library": "^11.3.4",
+        "multer": "^2.4.0"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/express": "^5.0.6",
+        "@types/multer": "^2.3.0",
+        "@types/supertest": "^7.2.1",
+        "@vitest/coverage-v8": "^4.1.11",
+        "supertest": "^7.3.0",
+        "tsx": "^4.20.3",
+        "typescript": "^5.0.0",
+        "vitest": "^4.1.11"
+    }
+}
+

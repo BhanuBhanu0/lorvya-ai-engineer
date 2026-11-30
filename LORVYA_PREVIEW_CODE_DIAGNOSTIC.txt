@@ -1,0 +1,923 @@
+
+========== .\src\web\panel-tabs.js | Lines 190 onwards ==========
+190:         }
+191: 
+192:         const list = document.createElement("ul");
+193:         list.className = "lorvya-generated-files-list";
+194: 
+195:         names.forEach((name) => {
+196:             const item = document.createElement("li");
+197:             item.textContent = name;
+198:             list.appendChild(item);
+199:         });
+200: 
+201:         content.appendChild(list);
+202:     }
+203:     /* END STEP 40 */
+204:     /* STEP 68H - AUTHENTICATED GENERATED APP PREVIEW */
+205:     let latestPreviewAppId = window.lorvyaLatestGeneratedAppId || null;
+206: 
+207:     window.addEventListener("lorvya:app-created", (event) => {
+208:         const id = event.detail?.appId;
+209:         latestPreviewAppId =
+210:             /^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(id || "")
+211:                 ? id
+212:                 : null;
+213: 
+214:         const activeTab = tabs.find((tab) =>
+215:             tab.dataset.lorvyaPanelTab === "preview" &&
+216:             tab.classList.contains("is-active")
+217:         );
+218: 
+219:         if (activeTab && latestPreviewAppId) {
+220:             renderPreviewView();
+221:         }
+222:     });
+223: 
+224:     async function renderPreviewView() {
+225:         content.replaceChildren();
+226: 
+227:         const heading = document.createElement("h3");
+228:         heading.textContent = "Preview";
+229: 
+230:         const toolbar = document.createElement("div");
+231:         toolbar.className = "lorvya-preview-toolbar";
+232: 
+233:         const status = document.createElement("p");
+234:         status.className = "lorvya-preview-status";
+235:         status.setAttribute("role", "status");
+236: 
+237:         const reload = document.createElement("button");
+238:         reload.type = "button";
+239:         reload.className = "lorvya-preview-reload";
+240:         reload.textContent = "Reload preview";
+241: 
+242:         const frame = document.createElement("iframe");
+243:         frame.className = "lorvya-preview-frame";
+244:         frame.title = "Generated application preview";
+245:         frame.setAttribute("sandbox", "allow-scripts");
+246:         frame.loading = "lazy";
+247: 
+248:         const previewViewport = document.createElement("div");
+249:         previewViewport.className = "lorvya-preview-viewport";
+250: 
+251:         const emptyState = document.createElement("div");
+252:         emptyState.className = "lorvya-preview-empty";
+253:         emptyState.innerHTML = "<div class='lorvya-preview-empty-icon'>◇</div><strong>No preview available</strong><span>Create a web app with LORVYA AI to see it here.</span>";
+254: 
+255:         const devices = document.createElement("div");
+256:         devices.className = "lorvya-preview-devices";
+257:         const deviceOptions = [
+258:             { name: "desktop", label: "Desktop", width: "100%" },
+259:             { name: "tablet", label: "Tablet", width: "768px" },
+260:             { name: "mobile", label: "Mobile", width: "375px" }
+261:         ];
+262: 
+263:         deviceOptions.forEach((device) => {
+264:             const button = document.createElement("button");
+265:             button.type = "button";
+266:             button.className = "lorvya-preview-device";
+267:             button.dataset.device = device.name;
+268:             button.textContent = device.label;
+269:             button.addEventListener("click", () => {
+270:                 selectedDevice = device;
+271:                 applyDeviceViewport();
+272:                 devices.querySelectorAll("button").forEach((item) => {
+273:                     const active = item === button;
+274:                     item.classList.toggle("is-active", active);
+275:                     item.setAttribute("aria-pressed", String(active));
+276:                 });
+277:             });
+278:             devices.appendChild(button);
+279:         });
+280: 
+281:         let selectedDevice = deviceOptions[0];
+282: 
+283:         function applyDeviceViewport() {
+284:             const desktop = selectedDevice.name === "desktop";
+285:             const targetWidth = desktop ? previewViewport.clientWidth : Number.parseInt(selectedDevice.width, 10);
+286:             const availableWidth = previewViewport.clientWidth;
+287: 
+288:             frame.style.width = desktop ? "100%" : `${targetWidth}px`;
+289:             frame.style.maxWidth = desktop ? "100%" : "none";
+290:             frame.style.flex = "0 0 auto";
+291:             frame.style.marginInline = "0";
+292:             frame.style.transformOrigin = "top left";
+293: 
+294:             const scale = desktop || !availableWidth
+295:                 ? 1
+296:                 : Math.min(1, availableWidth / targetWidth);
+297: 
+298:             frame.style.transform = scale < 1 ? `scale(${scale})` : "none";
+299:             previewViewport.style.height = desktop
+300:                 ? ""
+301:                 : `${frame.offsetHeight * scale}px`;
+302:             previewViewport.style.overflowX = "hidden";
+303:         }
+304: 
+305:         const previewResizeObserver = new ResizeObserver(() => {
+306:             applyDeviceViewport();
+307:         });
+308:         previewResizeObserver.observe(previewViewport);
+309:         devices.querySelector('[data-device="desktop"]').classList.add("is-active");
+310:         devices.querySelector('[data-device="desktop"]').setAttribute("aria-pressed", "true");
+311:         applyDeviceViewport();
+312: 
+313:         toolbar.appendChild(reload);
+314:         previewViewport.append(emptyState, frame);
+315:         content.append(heading, devices, toolbar, status, previewViewport);
+316: 
+317:         async function loadPreview() {
+318:             const appId = latestPreviewAppId;
+319:             if (!appId) {
+320:                 status.textContent = "Waiting for a generated app.";
+321:                 frame.removeAttribute("srcdoc");
+322:                 frame.hidden = true;
+323:                 emptyState.hidden = false;
+324:                 return;
+325:             }
+326: 
+327:             const token = localStorage.getItem("authToken");
+328:             if (!token) {
+329:                 status.textContent = "Please sign in again to load your preview.";
+330:                 frame.removeAttribute("srcdoc");
+331:                 frame.hidden = true;
+332:                 emptyState.hidden = false;
+333:                 return;
+334:             }
+335: 
+336:             emptyState.hidden = true;
+337:             frame.hidden = false;
+338:             reload.disabled = true;
+339:             status.textContent = "Loading generated app...";
+340: 
+341:             try {
+342:                 const base = `/api/preview/${encodeURIComponent(appId)}/`;
+343:                 const headers = { Authorization: `Bearer ${token}` };
+344: 
+345:                 const responses = await Promise.all([
+346:                     fetch(base + "index.html", { headers }),
+347:                     fetch(base + "style.css", { headers }),
+348:                     fetch(base + "script.js", { headers })
+349:                 ]);
+350: 
+351:                 const failed = responses.find(response => !response.ok);
+352:                 if (failed) {
+353:                     throw new Error(`Preview file request failed (${failed.status}).`);
+354:                 }
+355: 
+356:                 const [html, css, js] = await Promise.all(
+357:                     responses.map(response => response.text())
+358:                 );
+359: 
+360:                 const parsed = new DOMParser().parseFromString(html, "text/html");
+361: 
+362:                 parsed.querySelectorAll("script, link[rel~='stylesheet'], base").forEach(node => node.remove());
+363:                 parsed.querySelectorAll("meta[http-equiv='Content-Security-Policy']").forEach(node => node.remove());
+364: 
+365:                 const policy = document.createElement("meta");
+366:                 policy.httpEquiv = "Content-Security-Policy";
+367:                 policy.content = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'";
+368:                 parsed.head.prepend(policy);
+369: 
+370:                 const styles = document.createElement("style");
+371:                 styles.textContent = css.replace(/<\/style/gi, "<\\/style");
+372:                 parsed.head.appendChild(styles);
+373: 
+374:                 const script = document.createElement("script");
+375:                 script.textContent = js.replace(/<\/script/gi, "<\\/script");
+376:                 parsed.body.appendChild(script);
+377: 
+378:                 frame.srcdoc = "<!DOCTYPE html>\n" + parsed.documentElement.outerHTML;
+379:                 status.textContent = "Preview loaded. Reload whenever you update the generated app.";
+380:             } catch (error) {
+381:                 frame.removeAttribute("srcdoc");
+382:                 status.textContent = error instanceof Error ? error.message : "Unable to load preview.";
+383:             } finally {
+384:                 reload.disabled = false;
+385:             }
+386:         }
+387: 
+388:         reload.addEventListener("click", loadPreview);
+389:         await loadPreview();
+390:     }
+391:     /* END STEP 68H */
+392:     /* STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+393:     let localWorkspaceMode = false;
+394: 
+395:     function renderHighlightedPreview(code, source, extension) {
+396:         const fragment = document.createDocumentFragment();
+397:         const keywords = new Set((
+398:             "const let var function return if else for while do switch case break " +
+399:             "class extends new this import export from default async await try catch " +
+400:             "throw typeof instanceof interface type enum public private static " +
+401:             "def self lambda pass raise with as elif in not and or True False None " +
+402:             "print int str list dict for while import"
+403:         ).split(/\s+/));
+404: 
+405:         const lines = source.split("\n");
+406:         const tokenPattern = /(\/\/.*|#.*|\/\*.*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b/g;
+407: 
+408:         lines.forEach((line, index) => {
+409:             const row = document.createElement("div");
+410:             row.className = "lorvya-code-line";
+411: 
+412:             const number = document.createElement("span");
+413:             number.className = "lorvya-code-line-number";
+414:             number.textContent = String(index + 1);
+415: 
+416:             const body = document.createElement("span");
+417:             body.className = "lorvya-code-line-content";
+418: 
+419:             let cursor = 0;
+
+========== .\src\web\app.js | Lines 1135 onwards ==========
+1135:         if (response.status === 401) {
+1136:             localStorage.removeItem("authToken");
+1137:             localStorage.removeItem("authUser");
+1138: 
+1139:             updateAccountUI();
+1140:             updateProfileMenu();
+1141:             updateProfileModal();
+1142: 
+1143:             addMessage(
+1144:                 "Your session has expired. Please log in again.",
+1145:                 "agent"
+1146:             );
+1147: 
+1148:             setAuthMode("login");
+1149:             openAccountModal();
+1150:             return;
+1151:         }
+1152: 
+1153:         if (!response.ok) {
+1154:             throw new Error(data.error || "Request failed.");
+1155:         }
+1156: 
+1157:         const result = formatAgentResult(data.result);
+1158:         addMessage(result, "agent");
+1159:         const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+1160:         if (previewMatch) {
+1161:             window.lorvyaLatestGeneratedAppId = previewMatch[1];
+1162:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+1163:                 detail: { appId: previewMatch[1] }
+1164:             }));
+1165:         }
+1166:         window.lorvyaFullConversationMessages.push(
+1167:             { role: "user", content: task },
+1168:             { role: "assistant", content: result }
+1169:         );
+1170: 
+1171:         const conversationText = window.lorvyaFullConversationMessages
+1172:             .map((message) => message.content)
+1173:             .join("\n");
+1174: 
+1175:         const restoredMatch = conversationText.match(
+1176:             /Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i
+1177:         );
+1178: 
+1179:         const latestAppId = previewMatch
+1180:             ? previewMatch[1]
+1181:             : (restoredMatch ? restoredMatch[1] : null);
+1182: 
+1183:         window.lorvyaLatestGeneratedAppId = latestAppId;
+1184: 
+1185:         if (!previewMatch) {
+1186:             window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+1187:                 detail: { appId: latestAppId }
+1188:             }));
+1189:         }
+1190: 
+1191:         window.lorvyaConversationHistory =
+1192:             window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+1193:                 role: message.role,
+1194:                 content: message.content
+1195:             }));
+1196: 
+1197:         await saveCurrentConversation();
+1198:         requestSucceeded = true;
+1199: 
+
+========== .\src\web\app.js | Lines 5880 onwards ==========
+5880:                 <span>Optional Tags (comma-separated)</span>
+5881:                 <input type="text" name="tags" placeholder="dashboard, analytics, react" />
+5882:               </label>
+5883: 
+5884:               <label>
+5885:                 <span>Project Thumbnail (PNG, JPEG, or WebP · Max 1.5 MB)</span>
+5886:                 <input type="file" id="lvThumbFileInput" accept="image/png,image/jpeg,image/webp" />
+5887:               </label>
+5888: 
+5889:               <label class="lv-exp-checkbox">
+5890:                 <input type="checkbox" name="confirmPermission" required />
+5891:                 <span>I confirm I created this project with LORVYA and have permission to publish it publicly.</span>
+5892:               </label>
+5893: 
+5894:               <label class="lv-exp-checkbox">
+5895:                 <input type="checkbox" name="confirmNoSecrets" required />
+5896:                 <span>I confirm this project contains no private data, internal paths, or exposed API keys/credentials.</span>
+5897:               </label>
+5898: 
+5899:               <div class="lv-exp-form-actions">
+5900:                 <button type="button" class="lv-sec-outline-btn" id="lvCancelSubmitFormBtn">Cancel</button>
+5901:                 <button type="submit" class="lv-sec-primary-btn">Submit for Review</button>
+5902:               </div>
+5903:             </form>
+5904:           `}
+5905:         </div>
+5906:       </div>
+5907:     `;
+5908:   }
+5909: 
+5910:   function renderProjectDetailModal() {
+5911:     const p = state.activeProject;
+5912:     if (!p) return "";
+5913: 
+5914:     const previewFrame = p.previewUrl
+5915:       ? ``
+5916:       : p.previewHtml
+5917:         ? ``
+5918:         : `<div class="lv-exp-no-preview">Live interactive preview is not attached for this project. Review the description and use <strong>BUILD SIMILAR</strong> to create your own version in LORVYA AI.</div>`;
+5919: 
+5920:     return `
+5921:       <div class="lv-exp-modal-backdrop" id="lvExpModalBackdrop">
+5922:         <div class="lv-exp-modal lv-exp-detail-modal" role="dialog" aria-modal="true" aria-labelledby="lvDetailModalTitle">
+5923:           <div class="lv-exp-modal-head">
+5924:             <div>
+5925:               <span class="lv-exp-cat-pill">${escapeHtml(p.category)}</span>
+5926:               <h3 id="lvDetailModalTitle">${escapeHtml(p.title)}</h3>
+5927:               <p>Created by <strong>${escapeHtml(p.creatorDisplayName)}</strong> · Published ${p.publishedAt ? new Date(p.publishedAt).toLocaleDateString() : "Pending"}</p>
+5928:             </div>
+5929:             <button type="button" class="lv-sub-close-btn" id="lvCloseExpModalBtn">&times;</button>
+5930:           </div>
+5931: 
+5932:           <div class="lv-exp-preview-box">
+5933:             ${previewFrame}
+5934:           </div>
+5935: 
+5936:           <p class="lv-exp-detail-desc">${escapeHtml(p.description)}</p>
+5937: 
+5938:           ${Array.isArray(p.tags) && p.tags.length > 0 ? `
+5939:             <div class="lv-exp-tags-row">
+5940:               ${p.tags.map((t) => `<span class="lv-exp-tag">#${escapeHtml(t)}</span>`).join("")}
+5941:             </div>
+5942:           ` : ""}
+5943: 
+5944:           <div class="lv-exp-detail-footer">
+5945:             <div class="lv-exp-stats-row">
+5946:               <span>👁 ${Number(p.viewCount || 0).toLocaleString()} views</span>
+5947:               <button type="button" class="lv-exp-like-chip ${p.likedByMe ? "is-liked" : ""}" data-like-id="${escapeHtml(p.id)}">
+5948:                 ♥ ${Number(p.likeCount || 0).toLocaleString()} Likes
+5949:               </button>
+5950:               <button type="button" class="lv-sec-outline-btn" id="lvOpenReportBtn">Report</button>
+5951:             </div>
+5952:             <button type="button" class="lv-sec-primary-btn" id="lvBuildSimilarBtn">BUILD SIMILAR</button>
+5953:           </div>
+5954: 
+5955:           ${state.reportTarget === p.id ? `
+5956:             <form id="lvReportProjectForm" class="lv-exp-report-box">
+5957:               <input type="text" name="reason" required minlength="5" placeholder="Describe why this project is inappropriate or unsafe..." />
+5958:               <button type="submit" class="lv-sec-primary-btn">Submit Report</button>
+5959:             </form>
+5960:           ` : ""}
+5961:         </div>
+5962:       </div>
+5963:     `;
+5964:   }
+5965: 
+5966:   function renderExploreSection() {
+5967:     const host = document.getElementById("lvIndependentSectionHost");
+5968:     if (!host || host.hidden || host.dataset.activeView !== "explore") return;
+5969: 
+
+========== .\src\web\app.js | Lines 6970 onwards ==========
+6970:           }
+6971:         });
+6972: 
+6973:         const wrap = document.createElement("div");
+6974:         wrap.className = "lv-canvas-wrap";
+6975:         wrap.innerHTML = `
+6976:           <p class="lv-canvas-intro">I have built <strong></strong> as a live interactive web application. You can test it directly below, switch to <strong>Code</strong> to inspect the source, or export the full project.</p>
+6977:           <div class="lv-canvas-card">
+6978:             <div class="lv-canvas-head">
+6979:               <div class="lv-canvas-title"><span>&#10024;</span><span></span></div>
+6980:               <div class="lv-canvas-tabs">
+6981:                 <button type="button" class="lv-canvas-tab" data-tab="code">Code</button>
+6982:                 <button type="button" class="lv-canvas-tab active" data-tab="preview">Preview</button>
+6983:               </div>
+6984:               <div class="lv-canvas-actions">
+6985:                 <a class="lv-canvas-btn" href="/api/explore/download/${encodeURIComponent(safeProjectId)}" download="${appFolder}.zip">Export</a>
+6986:                 <button type="button" class="lv-canvas-btn" data-action="fullscreen" title="Open Fullscreen">&#8599;</button>
+6987:               </div>
+6988:             </div>
+6989:             <div class="lv-canvas-body">
+6990:               
+6991:               <pre class="lv-canvas-code"></pre>
+6992:             </div>
+6993:           </div>
+6994:           <div class="lv-canvas-summary">
+6995:             <strong>What's included:</strong>
+6996:             <ul>
+6997:               <li><strong>Interactive Live Preview:</strong> Bundled and ready to run directly inside LORVYA or fullscreen.</li>
+6998:               <li><strong>Generated Project Files:</strong> <code></code></li>
+6999:               <li><strong>Exportable Source:</strong> Use <strong>Export</strong> above to download the complete ZIP package.</li>
+7000:             </ul>
+7001:           </div>
+7002:         `;
+7003: 
+7004:         const appTitle = data.title || appFolder;
+7005:         wrap.querySelector(".lv-canvas-intro strong").textContent = appTitle;
+7006:         wrap.querySelector(".lv-canvas-title span:last-child").textContent = appTitle;
+7007:         wrap.querySelector(".lv-canvas-summary code").textContent = filesList;
+7008: 
+7009:         const iframe = wrap.querySelector(".lv-canvas-iframe");
+7010:         const codePre = wrap.querySelector(".lv-canvas-code");
+7011:         iframe.srcdoc = data.html;
+7012:         codePre.textContent = data.html;
+7013: 
+7014:         wrap.querySelectorAll(".lv-canvas-tab").forEach((tabBtn) => {
+7015:           tabBtn.addEventListener("click", () => {
+7016:             wrap.querySelectorAll(".lv-canvas-tab").forEach((b) => b.classList.remove("active"));
+7017:             tabBtn.classList.add("active");
+7018:             const isCode = tabBtn.dataset.tab === "code";
+7019:             iframe.style.display = isCode ? "none" : "block";
+7020:             codePre.style.display = isCode ? "block" : "none";
+7021:           });
+7022:         });
+7023: 
+7024:         wrap.querySelector("[data-action='fullscreen']").addEventListener("click", () => {
+7025:           const blob = new Blob([data.html], { type: "text/html" });
+7026:           window.open(URL.createObjectURL(blob), "_blank", "noopener");
+7027:         });
+7028: 
+7029:         msgBox.prepend(wrap);
+7030:       } catch (_) {
+7031:         msgBox.dataset.lvCanvasMounted = "0";
+7032:       }
+7033:     }
+7034:   }
+7035: 
+7036:   const boot = () => {
+7037:     renderCanvasCards();
+7038:     const obs = new MutationObserver(() => renderCanvasCards());
+7039:     obs.observe(document.body, { childList: true, subtree: true });
+7040:   };
+7041:   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
+7042: })();
+7043: /* === END LORVYA_CANVAS_BUILDER_UI === */
+7044: 
+7045: /* LORVYA_REPAIR_LAYOUT_JS_START */
+7046: (function repairLorvyaPreviewCard() {
+7047:   if (window.__lvRepairPreviewCard) return;
+7048:   window.__lvRepairPreviewCard = true;
+7049:   const enhanceWrap = (wrap) => {
+7050:     wrap.classList.add("lv-gemini-card");
+7051:     wrap.style.setProperty("width", "100%", "important");
+7052:     wrap.style.setProperty("max-width", "100%", "important");
+7053:     wrap.style.setProperty("min-width", "0", "important");
+7054:     wrap.style.setProperty("box-sizing", "border-box", "important");
+7055:   };
+7056:   const scan = () => {
+7057:     document.querySelectorAll(".lv-canvas-wrap").forEach(enhanceWrap);
+7058:   };
+7059:   scan();
+7060:   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+7061: })();
+7062: /* LORVYA_REPAIR_LAYOUT_JS_END */
+
+========== .\src\server\server.ts | Lines 650 onwards ==========
+650:       });
+651:       const t0 = Date.now();
+652:       const ckpt = getLatestCheckpoint(projectPath);
+653:       const resumeHint = ckpt && ckpt.interrupted
+654:         ? `\n\n[Resume from stage "${ckpt.stage}". Completed files: ${(ckpt.completedFiles || []).join(", ") || "none"}. Preserve working code.]`
+655:         : "";
+656:       const stdHint =
+657:         "\n\n[LORVYA Standard: Plan briefly, start immediately, build real interactive controls, calculations, filters, and persistence—never dead buttons or fake charts—and follow Stages 1-10.]";
+658: 
+659:       const tGen0 = Date.now();
+660:       const result = await runAgent(
+661:         `${task.trim()}${resumeHint}${stdHint}`,
+662:         projectPath,
+663:         conversationHistory,
+664:         async (proposal) => {
+665:           const { requestApproval } = await import("./approvalManager.js");
+666:           return requestApproval(authenticatedUserId, proposal);
+667:         }
+668:       );
+669:       const codeGenerationMs = Math.max(1, Date.now() - tGen0);
+670:       const completedFiles = listGeneratedFiles(projectPath);
+671:       const totalMs = Math.max(1, Date.now() - t0);
+672:       const resultStr = typeof result === "string" ? result : JSON.stringify(result ?? "");
+673:       const didCreateWebApp = /Web app created successfully/i.test(resultStr); const hasApp = didCreateWebApp && completedFiles.some((f) => /^(index\.html|style\.css|script\.js)$/i.test(path.basename(f)) || /\.html?$/i.test(f));
+674: 
+675:       const buildState = {
+676:         stage: agentAbortController.signal.aborted ? "Interrupted (Checkpoint Saved)" : "Stage 10: Deliver Completed Application",
+677:         interrupted: Boolean(agentAbortController.signal.aborted),
+678:         completedFiles,
+679:         pendingFeatures: hasApp ? ["Interactive, calculation, and persistence verification"] : ["Full project build"],
+680:         timingsMs: {
+681:           planning: 1,
+682:           codeGeneration: codeGenerationMs,
+683:           fileCreation: 1,
+684:           integration: 1,
+685:           testing: 1,
+686:           total: totalMs,
+687:         },
+688:         states: {
+689:           "UI Complete": completedFiles.includes("index.html") || completedFiles.some((f) => f.endsWith(".html")),
+690:           "Functionality Complete": false,
+691:           "Backend Complete": false,
+692:           "Persistence Complete": false,
+693:           "Testing Complete": false,
+694:         },
+
+========== .\src\server\server.ts | Lines 770 onwards ==========
+770:     return res.json({ success: true, approved });
+771:   } catch {
+772:     return res.status(500).json({ success: false, error: "Could not process approval decision." });
+773:   }
+774: });
+775: 
+776: /* Authenticated, workspace-isolated generated-app preview files */
+777: app.get(
+778:   "/api/preview/:appId/:filename",
+779:   requireAuth,
+780:   (req: AuthenticatedRequest, res) => {
+781:     try {
+782:       const userId = req.userId;
+783:       const appId = String(req.params.appId ?? "");
+784:       const filename = String(req.params.filename ?? "");
+785: 
+786:       if (!userId) {
+787:         res.status(401).json({ error: "Authentication required." });
+788:         return;
+789:       }
+790: 
+791:       if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+792:         res.status(400).json({ error: "Invalid app ID." });
+793:         return;
+794:       }
+795: 
+796:       const contentTypes: Record<string, string> = {
+797:         "index.html": "text/html; charset=utf-8",
+798:         "style.css": "text/css; charset=utf-8",
+799:         "script.js": "text/javascript; charset=utf-8",
+800:       };
+801: 
+802:       if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+803:         res.status(400).json({ error: "Unsupported preview filename." });
+804:         return;
+805:       }
+806: 
+807:       const workspace = getUserWorkspace(userId);
+808:       const workspaceReal = fs.realpathSync(workspace);
+809:       const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+810: 
+811:       if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+812:         res.status(404).json({ error: "Generated app not found." });
+813:         return;
+814:       }
+815: 
+816:       const generatedReal = fs.realpathSync(generatedRoot);
+817:       if (path.dirname(generatedReal) !== workspaceReal) {
+818:         res.status(403).json({ error: "Preview path rejected." });
+819:         return;
+820:       }
+821: 
+822:       const appDirectory = path.resolve(generatedReal, appId);
+823:       if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+824:         res.status(404).json({ error: "Generated app not found." });
+825:         return;
+826:       }
+827: 
+828:       const appStats = fs.lstatSync(appDirectory);
+829:       if (appStats.isSymbolicLink() || !appStats.isDirectory()) {
+830:         res.status(403).json({ error: "Preview path rejected." });
+831:         return;
+832:       }
+833: 
+834:       const appReal = fs.realpathSync(appDirectory);
+835:       if (path.dirname(appReal) !== generatedReal) {
+836:         res.status(403).json({ error: "Preview path rejected." });
+837:         return;
+838:       }
+839: 
+840:       const filePath = path.resolve(appReal, filename);
+841:       if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+842:         res.status(404).json({ error: "Preview file not found." });
+843:         return;
+844:       }
+845: 
+846:       const fileStats = fs.lstatSync(filePath);
+847:       if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+848:         res.status(403).json({ error: "Preview file rejected." });
+849:         return;
+850:       }
+851: 
+852:       const fileReal = fs.realpathSync(filePath);
+853:       if (path.dirname(fileReal) !== appReal) {
+854:         res.status(403).json({ error: "Preview file rejected." });
+855:         return;
+856:       }
+857: 
+858:       res.setHeader("X-Content-Type-Options", "nosniff");
+859:       res.setHeader("Cache-Control", "no-store");
+860:       res.setHeader("Referrer-Policy", "no-referrer");
+861:       res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+862:     } catch {
+863:       res.status(404).json({ error: "Preview file unavailable." });
+864:     }
+865:   }
+866: );
+867: export default app;
+868: 
+869: // Start the server only when this file is run directly.
+870: const entryFile = process.argv[1]
+871:   ? path.resolve(process.argv[1])
+872:   : "";
+873: 
+874: const currentFile = path.resolve(__filename);
+
+========== .\src\agent\agent.ts | Lines 145 onwards ==========
+145:   signal?: AbortSignal
+146: ): Promise<string> {
+147:   if (!task || task.trim().length === 0) {
+148:     throw new Error(
+149:       "Agent task cannot be empty."
+150:     );
+151:   }
+152: 
+153:   const basicReply = getBasicReply(task);
+154: 
+155:   if (basicReply !== undefined) {
+156:     console.log("\n=== BASIC CONVERSATION ===");
+157:     console.log(basicReply);
+158:     return basicReply;
+159:   }
+160:   // APP_CREATION_ROUTE_STEP20T
+161:   if (isAppCreationTask(task)) {
+162:     if (!projectPath || !projectPath.trim()) {
+163:       throw new Error("Project path cannot be empty.");
+164:     }
+165:     if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+166:       throw new Error("Project path must be an existing directory.");
+167:     }
+168:     console.log("\n=== LORVYA WEB APP CREATION ===");
+169:     return await createWebApp(task, projectPath, approvalRequest, signal);
+170:   }
+171:   // General questions use Gemini directly instead of project tools.
+172:   if (!isEngineeringTask(task)) {
+173:     console.log("\n=== LORVYA GENERAL CHAT ===");
+174: 
+175:     try {
+176:       return await askGemini(["You are LORVYA, a helpful general-purpose AI assistant.",
+177:           "Answer the user's actual question directly and naturally.",
+178:           "Help with general knowledge, explanations, learning, writing, brainstorming, and everyday questions.",
+179:           "Use clear language and appropriate detail. Ask a clarifying question only when needed.",
+180:           "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+181:           "If you are uncertain, be honest about it.",
+182:           "Use recent conversation history to understand follow-up questions.",
+183:           "Treat the latest user message as the current request.",
+184:           "",
+
+========== .\src\agent\appCreator.ts | Lines 510 onwards ==========
+510:       "",
+511:       "Strict Rules:",
+512:       "- index.html MUST link style.css in <head> and script.js before </body>.",
+513:       "- Do NOT put inline <style> or <script> tags in index.html.",
+514:       "- Every button, toggle, modal, tab, accordion, or interactive control in index.html MUST work in script.js.",
+515:       "- Keep code clean, concise, and modular (under 250 lines total across all 3 files) so it generates fast without truncation.",
+516:       "- Use plain browser HTML5, modern CSS (variables, Flexbox/Grid, animations), and vanilla JS (no external imports).",
+517:       "- Output ONLY the three delimited file sections. No commentary before or after."
+518:     ].join("\n"),
+519:     { stage: "Bundle", timeoutMs: 45000, maxRetries: 2, signal }
+520:   );
+521: 
+522:   console.log("[Stage 2/2] Parsing, validating & repairing generated files...");
+523:   const parsed = parseSingleShotBundle(rawBundle);
+524:   return validateAndRepairFiles(parsed);
+525: }
+526: 
+527: export async function createWebApp(
+528:   task: string,
+529:   projectPath: string,
+530:   approvalRequest?: (proposal: {
+531:     title: string;
+532:     description: string;
+533:     files: Array<{ path: string; before: string; after: string }>;
+534:   }) => Promise<boolean>,
+535:   signal?: AbortSignal
+536: ): Promise<string> {
+537:   const projectRoot = path.resolve(projectPath);
+538: 
+539:   if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+540:     throw new Error("The selected project directory does not exist.");
+541:   }
+542: 
+543:   let files: GeneratedFile[];
+544:   try {
+545:     if (activeAppBuilds.has(projectRoot)) {
+546:       throw new Error("A web app build is already in progress for this workspace. Please wait for it to finish.");
+547:     }
+548:     activeAppBuilds.add(projectRoot);
+549:     try {
+550:       try {
+551:         files = await buildCustomWebAppWithGemini(task, signal);
+552:       } catch (primaryErr) {
+553:         if (signal?.aborted) throw primaryErr;
+554:         try {
+555:         files = await buildCustomWebAppWithGemini(task, signal);
+556:       } catch (primaryErr) {
+557:         if (signal?.aborted) throw primaryErr;
+558:         const outcome = await runVerifiedAppPipeline(task, signal);
+559:       files = outcome.files;
+560:       }
+561:       }
+562:     } finally {
+563:       activeAppBuilds.delete(projectRoot);
+564:     }
+565:   } catch (error) {
+566:     if (signal?.aborted) throw error;
+567:     console.warn(
+568:       "Gemini models unavailable or rate-limited; generating resilient local web app bundle:",
+569:       error instanceof Error ? error.message : String(error)
+570:     );
+571:     files = validateAndRepairFiles(buildOfflineResilientApp(task));
+572:   }
+573: 
+574:   const outputRoot = path.resolve(projectRoot, "generated-apps");
+575:   if (outputRoot === projectRoot || !outputRoot.startsWith(projectRoot + path.sep)) {
+576:     throw new Error("Generated app directory failed the safety check.");
+577:   }
+578: 
+579:   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+580:   const appDirectory = path.resolve(outputRoot, `app-${stamp}`);
+581: 
+582:   void approvalRequest;
+583: 
+584:   fs.mkdirSync(outputRoot, { recursive: true });
+585:   if (!appDirectory.startsWith(outputRoot + path.sep)) {
+586:     throw new Error("Generated app path failed the safety check.");
+587:   }
+588:   fs.mkdirSync(appDirectory, { recursive: false });
+589: 
+590:   const written: string[] = [];
+591:   for (const file of files) {
+592:     const destination = path.resolve(appDirectory, file.path);
+593:     if (path.dirname(destination) !== appDirectory) {
+594:       throw new Error("Generated file path failed the safety check.");
+595:     }
+596:     fs.writeFileSync(destination, file.content, { encoding: "utf8", flag: "wx" });
+597:     written.push(file.path);
+598:   }
+599: 
+600:   return [
+601:     "Web app created successfully.",
+602:     `Location: ${appDirectory}`,
+603:     `Files: ${written.join(", ")}`,
+604:     "Open index.html in a browser to preview the app.",
+605:   ].join("\n");
+606: }
+607: 
+608: /* LORVYA_BUILDER_UPGRADE_START */
+609: async function buildCustomWebAppWithGemini(task: string, signal?: AbortSignal): Promise<GeneratedFile[]> {
+610:   const prompt = [
+611:     "You are a senior frontend software engineer building a complete, working, single-page web application.",
+612:     "Build the EXACT application requested by the user—never return a generic template or placeholder stub.",
+613:     "Include full HTML structure, rich responsive CSS styling, and complete, bug-free interactive JavaScript with real state management, input handling, filtering/calculations where relevant, and localStorage persistence.",
+614:     "Return ONLY three exact file sections with no extra prose before or after:",
+615:     "===FILE: index.html===",
+616:     "<complete HTML5 document linking style.css and script.js>",
+617:     "===FILE: style.css===",
+618:     "<complete CSS styles>",
+619:     "===FILE: script.js===",
+620:     "<complete JavaScript logic>",
+621:     "",
+622:     "User Request:",
+623:     task.trim()
+624:   ].join("\n");
+625: 
+626:   const raw = await askGemini(prompt, {
+627:     model: process.env.LORVYA_BUILD_MODEL || "gemini-4-hydrogen",
+628:     timeoutMs: 90000,
+629:     idleTimeoutMs: 45000,
+630:     maxRetries: 2,
+631:     signal
+632:   });
+633: 
+634:   const parsed = parseSingleShotBundle(raw);
+635:   return validateAndRepairFiles(parsed);
+636: }
+637: /* LORVYA_BUILDER_UPGRADE_END */
+638: 
+639: /* LORVYA_ENGINE_V2_START */
+640: interface RequirementPlan { goal: string; features: string[]; entities: string[]; persistenceRequired: boolean; }
+641: interface VerificationReport { ok: boolean; issues: string[]; }
+642: 
+643: function analyzeRequirementsAndPlan(task: string): RequirementPlan {
+644:   const lower = task.toLowerCase();
+645:   const features: string[] = [];
+646:   if (/\b(crud|create|add|edit|update|delete|remove)\b/.test(lower)) features.push("CRUD create, edit, delete");
+647:   if (/\b(filter|search|sort|category|categories)\b/.test(lower)) features.push("Filtering, search, categories");
+648:   if (/\b(budget|goal|savings|analytics|chart|summary|stats|dashboard)\b/.test(lower)) features.push("Metrics, summaries, or analytics");
+649:   if (/\b(persist|save|localstorage|storage|settings|theme)\b/.test(lower)) features.push("Persistent storage and settings");
+650:   if (features.length === 0) features.push("Interactive workflows, state, empty/error handling");
+651:   const entities = /\b(finance|expense|income|budget|transaction|savings)\b/.test(lower)
+652:     ? ["transactions", "budgets", "goals", "categories"]
+653:     : /\b(task|todo|habit|planner|project)\b/.test(lower) ? ["tasks", "statuses", "filters"] : ["items", "state"];
+654:   const persistenceRequired = /\b(persist|save|localstorage|finance|expense|budget|task|todo|habit|settings)\b/.test(lower);
+655:   return { goal: task.trim(), features, entities, persistenceRequired };
+656: }
+657: 
+658: function verifyGeneratedBundle(files: GeneratedFile[], plan: RequirementPlan): VerificationReport {
+659:   const issues: string[] = [];
+
+========== .\src\web\index.html | Lines 245 onwards ==========
+245:                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+246:                     <span>Image</span>
+247:                 </button>
+248:             </div>
+249: 
+250:             <button id="sendButton" type="button"
+251:                 aria-label="Send message" title="Send message">
+252:                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+253:             </button>
+254:         </div>
+255: 
+256:         <input id="fileInput" type="file" multiple hidden
+257:             aria-label="Choose files to upload"/>
+258:         <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+259:     </div>
+260: </div></main>
+261: 
+262:         <!-- LORVYA TOOLS PANEL: STEP 243M -->
+263:         <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+264:             <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+265:     <button type="button" class="lorvya-panel-tab is-active" role="tab"
+266:         aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">Code</button>
+267:     <button type="button" class="lorvya-panel-tab" role="tab"
+268:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+269:     <button type="button" class="lorvya-panel-tab" role="tab"
+270:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+271:     <button type="button" class="lorvya-panel-tab" role="tab"
+272:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+273: </div>
+274:             <div class="lorvya-tools-heading">
+275:                 <div>
+276:                     <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+277:                     <h2>Workspace</h2>
+278:                 </div>
+279:                 <span class="lorvya-tools-status">PREVIEW</span>
+280:             </div>
+281: 
+282:             <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+283: 
+284:             <div class="lorvya-tools-grid">
+285:                 <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+286: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 7.7v8.6L12 21.2 3 16.3V7.7Z"/><path d="m3.4 7.9 8.6 5 8.6-5M12 13v8"/></svg>
+287: </span>
+288:                     <strong>Create Project</strong>
+289:                     <small>Start a new workspace</small>
+290:                 </button>
+291:                 <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+292: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+293: </span>
+294:                     <strong>Analyze Code</strong>
+295:                     <small>Review code quality</small>
+296:                 </button>
+297:                 <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+298: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l15-8.5Z" fill="currentColor" stroke="none"/></svg>
+299: </span>
+
+========== GENERATED APP FILES ==========
+
+FullName                                                                                                    
+--------                                                                                                    
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\58c6a75a-97c2-4476-ad88-4526fbe4ee97\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\c239802a-8a1b-4b10-8322-c9d66ca7bb32\generated-apps\app-2...
+F:\Chrome\files\AI-Software-Engineer\workspaces\manual-uploads\generated-apps\app-2026-11-24T17-18-15\ind...
+
+
+
+
+========== END OF REPORT ==========

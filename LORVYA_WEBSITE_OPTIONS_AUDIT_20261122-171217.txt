@@ -1,0 +1,2501 @@
+==================================================
+LORVYA WEBSITE OPTIONS AUDIT
+Date: 11/22/2026 17:12:17
+Project: F:\Chrome\files\AI-Software-Engineer
+==================================================
+
+
+========== FILE: src\web\index.html ==========
+========== CORRECTED WEBSITE OPTIONS AUDIT ==========
+
+========== FILE: src\web\index.html ==========
+34: <button id="newTaskButton" class="new-task">
+39: <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+40: <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+41: <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+42: <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+43: <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+44: <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+45: <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+48: <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+49: <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+50: <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+56: <button
+57: id="accountButton"
+58: class="account-button"
+60: <span class="account-button-icon">&#128100;</span>
+62: <span class="account-button-info">
+64: id="sidebarAccountName"
+65: class="account-button-name"
+67: Account
+71: id="sidebarAccountEmail"
+72: class="account-button-email"
+79: <!-- PROFILE MENU -->
+80: <div id="profileMenu" class="profile-menu">
+81: <div class="profile-menu-user">
+82: <div id="profileMenuAvatar" class="profile-menu-avatar">&#128100;</div>
+83: <div class="profile-menu-user-info">
+84: <strong id="profileMenuName">Guest User</strong>
+85: <span id="profileMenuEmail">Not signed in</span>
+86: <span id="profileMenuPlan" class="profile-menu-plan">Free plan</span>
+89: <div class="profile-menu-divider"></div>
+90: <button id="upgradePlanButton" class="profile-menu-item">&#9733; Upgrade plan</button>
+91: <button id="personalizationButton" class="profile-menu-item">&#9881; Personalization</button>
+92: <div class="profile-menu-divider"></div>
+93: <button id="profileButton" class="profile-menu-item">&#128100; Profile</button>
+94: <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+95: <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+96: <div class="profile-menu-divider"></div>
+97: <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+104: <div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+110: <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+130: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+131: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+132: <span id="status">Offline</span>
+136: <!-- CHAT -->
+137: <section class="recent-projects" aria-label="Recent projects">
+138: <div class="recent-projects-heading">
+139: <h2>Recent projects</h2>
+142: <div class="recent-projects-grid">
+143: <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+144: <span class="recent-project-icon">AI</span>
+145: <span><strong>LORVYA AI Projects</strong><small>Plan, build, and improve software</small></span>
+147: <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+148: <span class="recent-project-icon">YT</span>
+153: <section id="chat" class="chat">
+173: <button type="button" class="suggestion-card" data-prompt="Help me plan and build a complete application from my idea.">
+179: <button type="button" class="suggestion-card" data-prompt="Help me generate, explain and improve code for my project.">
+185: <button type="button" class="suggestion-card" data-prompt="Analyze my project, debug errors and help me fix them.">
+191: <button type="button" class="suggestion-card" data-prompt="Help me prepare my project for deployment.">
+194: <span>Get your project live with guidance</span>
+202: <textarea id="taskInput"
+207: <div class="composer-toolbar">
+210: <button id="uploadButton" type="button"
+211: aria-label="Open attachment and tools menu"
+213: <div id="plusMenu" class="composer-plus-menu" hidden>
+214: <button id="plusAttachFiles" type="button">Attach files</button>
+215: <button id="plusSuggestPrompt" type="button">Suggest a prompt</button>
+219: <button class="composer-action" id="composerAttachButton"
+220: type="button" title="Attach files">
+225: <button class="composer-action" id="composerToolsButton"
+226: type="button" title="Open tools menu">
+228: <span>Tools</span>
+231: <button class="composer-action" data-composer-mode="web-search"
+232: type="button" title="Prepare a web search">
+237: <button class="composer-action" data-composer-mode="code"
+238: type="button" title="Prepare a coding request">
+243: <button class="composer-action" data-composer-mode="image"
+244: type="button" title="Prepare an image-generation request">
+250: <button id="sendButton" type="button"
+256: <input id="fileInput" type="file" multiple hidden
+257: aria-label="Choose files to upload"/>
+258: <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+262: <!-- LORVYA TOOLS PANEL: STEP 243M -->
+263: <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+264: <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+265: <button type="button" class="lorvya-panel-tab is-active" role="tab"
+267: <button type="button" class="lorvya-panel-tab" role="tab"
+268: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+269: <button type="button" class="lorvya-panel-tab" role="tab"
+270: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+271: <button type="button" class="lorvya-panel-tab" role="tab"
+272: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+274: <div class="lorvya-tools-heading">
+276: <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+279: <span class="lorvya-tools-status">PREVIEW</span>
+282: <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+284: <div class="lorvya-tools-grid">
+285: <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+288: <strong>Create Project</strong>
+291: <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+297: <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+301: <small>Check project health</small>
+303: <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+309: <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+315: <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+323: <section class="lorvya-current-project" id="lorvyaCurrentProject">
+324: <div class="lorvya-project-heading">
+325: <div class="lorvya-project-title">
+326: <span class="lorvya-project-dot"></span>
+327: <h3>Current Project</h3>
+329: <span class="lorvya-project-live" id="lorvyaProjectLive">Connecting...</span>
+331: <div class="lorvya-project-identity">
+332: <div class="lorvya-project-folder-icon" aria-hidden="true">DIR</div>
+333: <div class="lorvya-project-identity-text">
+334: <p class="lorvya-project-name" id="lorvyaProjectName">Loading project...</p>
+335: <p class="lorvya-project-path" id="lorvyaProjectPath">Reading local workspace</p>
+338: <div class="lorvya-project-stats">
+339: <div class="lorvya-project-stat"><strong id="lorvyaProjectFiles">&#8212;</strong><span>Files</span></div>
+340: <div class="lorvya-project-stat"><strong id="lorvyaProjectTests">&#8212;</strong><span>Test files</span></div>
+341: <div class="lorvya-project-stat"><strong id="lorvyaProjectStatus">&#8212;</strong><span>Status</span></div>
+343: <div class="lorvya-project-actions">
+344: <button type="button" class="lorvya-project-open" id="lorvyaProjectOpen">Copy Folder Path</button>
+345: <button type="button" class="lorvya-project-run" id="lorvyaProjectRun">Run Tests</button>
+347: <div class="lorvya-project-result" id="lorvyaProjectResult" role="status" aria-live="polite" hidden></div>
+350: <!-- SETTINGS PANEL -->
+351: <div id="settingsPanel" class="settings-panel">
+353: <div class="settings-header">
+354: <h2>Settings</h2>
+355: <button id="closeSettings">&#215;</button>
+358: <div class="settings-content">
+360: <!-- ACCOUNT -->
+361: <div class="settings-section">
+362: <h2>Account</h2>
+364: <div class="account-card">
+365: <div class="account-avatar">B</div>
+368: <h3 id="accountName">Guest User</h3>
+369: <p id="accountEmail">Not signed in</p>
+373: <button
+374: id="loginButton"
+375: class="primary-settings-button"
+380: <button
+381: id="signupButton"
+382: class="secondary-settings-button"
+384: Create Account
+388: <!-- APPEARANCE -->
+389: <div class="settings-section">
+390: <h2>Appearance</h2>
+394: <h3>Theme</h3>
+396: Choose the appearance
+401: <select id="themeSelect">
+402: <option value="dark">Dark</option>
+403: <option value="light">Light</option>
+409: <div class="settings-section">
+414: <h3>AI Model</h3>
+416: Select the AI model
+421: <select id="modelSelect">
+422: <option value="gemini">Gemini</option>
+423: <option value="local">Local</option>
+429: <h3>Autonomous Agent</h3>
+437: <input
+438: id="autonomousToggle"
+445: <!-- PROJECT -->
+446: <div class="settings-section">
+447: <h2>Project</h2>
+458: <input
+459: id="autoTestsToggle"
+466: <!-- NOTIFICATIONS -->
+467: <div class="settings-section">
+468: <h2>Notifications</h2>
+472: <h3>Task Notifications</h3>
+474: Show notifications when
+479: <input
+480: id="notificationsToggle"
+487: <!-- PRIVACY & SECURITY -->
+488: <div class="settings-section">
+489: <h2>Privacy &amp; Security</h2>
+491: <button
+492: id="clearChatButton"
+495: Clear Chat
+498: <button
+499: id="clearDataButton"
+502: Clear Local Settings
+516: <!-- PROFILE MODAL -->
+517: <div id="profileModal" class="profile-modal">
+519: <div class="profile-modal-card">
+521: <button
+522: id="closeProfileModal"
+523: class="profile-modal-close"
+526: <div class="profile-modal-header">
+528: id="profileModalAvatar"
+529: class="profile-modal-avatar"
+532: <h2 id="profileModalName">Guest User</h2>
+533: <p id="profileModalEmail">Not signed in</p>
+536: <div class="profile-modal-divider"></div>
+538: <div class="profile-detail">
+539: <span class="profile-detail-label">Name</span>
+540: <strong id="profileDetailName">Guest User</strong>
+543: <div class="profile-detail">
+544: <span class="profile-detail-label">Email</span>
+545: <strong id="profileDetailEmail">Not signed in</strong>
+548: <div class="profile-detail">
+549: <span class="profile-detail-label">
+550: Account Status
+552: <strong id="profileDetailStatus">
+557: <div class="profile-detail">
+558: <span class="profile-detail-label">
+561: <strong id="profileDetailCreated">&#8212;</strong>
+564: <div class="profile-modal-divider"></div>
+566: <button
+567: id="profileModalLogoutButton"
+568: class="profile-modal-logout"
+576: <!-- ACCOUNT / AUTH MODAL -->
+577: <div id="accountModal" class="account-modal">
+579: <div class="account-modal-card">
+581: <button
+582: id="closeAccountModal"
+588: <div class="login-view">
+590: <div class="login-logo">AI</div>
+592: <h2 id="authTitle">Welcome back</h2>
+594: <p id="authSubtitle">
+595: Sign in to your LORVYA account.
+598: <input
+599: id="authName"
+606: <input
+607: id="authEmail"
+613: <input
+614: id="authPassword"
+620: <button
+621: id="emailAuthButton"
+632: id="googleAuthButton"
+633: class="google-auth-container"
+634: aria-label="Continue with Google"
+637: <button
+638: id="githubAuthButton"
+646: <span id="authSwitchText">
+647: Don't have an account?
+650: <button id="authSwitchButton">
+662: <section id="upgradePlanPanel" class="settings-panel upgrade-plan-panel" aria-label="Upgrade plan" aria-hidden="true">
+663: <div class="settings-header upgrade-pricing-header">
+668: <button id="closeUpgradePlan" type="button" aria-label="Close upgrade plan">X</button>
+692: <li>Planned additional AI tools</li>
+695: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+707: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+
+========== FILE: src\web\app.js ==========
+9: const chat = document.getElementById("chat");
+15: /* Settings */
+16: const settingsButton = document.getElementById("settingsButton");
+17: const settingsPanel = document.getElementById("settingsPanel");
+18: const closeSettings = document.getElementById("closeSettings");
+19: const themeSelect = document.getElementById("themeSelect");
+20: const modelSelect = document.getElementById("modelSelect");
+21: const notificationsToggle = document.getElementById("notificationsToggle");
+22: const autonomousToggle = document.getElementById("autonomousToggle");
+24: const clearChatButton = document.getElementById("clearChatButton");
+27: /* Account */
+28: const accountButton = document.getElementById("accountButton");
+29: const accountModal = document.getElementById("accountModal");
+30: const closeAccountModal = document.getElementById("closeAccountModal");
+31: const loginButton = document.getElementById("loginButton");
+39: const googleAuthButton = document.getElementById("googleAuthButton");
+43: const accountName = document.getElementById("accountName");
+44: const accountEmail = document.getElementById("accountEmail");
+45: const sidebarAccountName = document.getElementById("sidebarAccountName");
+46: const sidebarAccountEmail = document.getElementById("sidebarAccountEmail");
+47: const sidebarAccountIcon = document.querySelector(".account-button-icon");
+49: /* Profile menu */
+50: const profileMenu = document.getElementById("profileMenu");
+51: const profileMenuAvatar = document.getElementById("profileMenuAvatar");
+52: const profileMenuName = document.getElementById("profileMenuName");
+53: const profileMenuEmail = document.getElementById("profileMenuEmail");
+54: const profileButton = document.getElementById("profileButton");
+55: const profileSettingsButton = document.getElementById("profileSettingsButton");
+56: const profileLogoutButton = document.getElementById("profileLogoutButton");
+57: const profileMenuPlan = document.getElementById("profileMenuPlan");
+62: /* Profile modal */
+63: const profileModal = document.getElementById("profileModal");
+64: const closeProfileModal = document.getElementById("closeProfileModal");
+65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+66: const profileModalName = document.getElementById("profileModalName");
+67: const profileModalEmail = document.getElementById("profileModalEmail");
+68: const profileDetailName = document.getElementById("profileDetailName");
+69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+74: let authMode = "login";
+80: function closeProfileMenu() {
+81: profileMenu?.classList.remove("open");
+84: function openSettings() {
+85: settingsPanel?.classList.add("open");
+88: function closeSettingsPanel() {
+89: settingsPanel?.classList.remove("open");
+92: function openAccountModal() {
+93: accountModal?.classList.add("open");
+96: function closeAccountModalPanel() {
+97: accountModal?.classList.remove("open");
+100: function openProfileModal() {
+101: updateProfileModal();
+102: profileModal?.classList.add("open");
+105: function closeProfileModalPanel() {
+106: profileModal?.classList.remove("open");
+110: const token = localStorage.getItem("authToken");
+111: const user = localStorage.getItem("authUser");
+118: localStorage.removeItem("authToken");
+119: localStorage.removeItem("authUser");
+158: const response = await fetch("/api/health");
+179: CHAT
+183: if (!chat) return;
+185: // LORVYA-CHAT-TRANSITION-STEP11G
+188: const main = chat.closest(".main");
+190: if (main && !main.classList.contains("lv-chat-active")) {
+191: main.classList.add("lv-chat-active");
+193: const homeElements = chat.querySelectorAll(
+219: group.appendChild(createUserToolbar());
+220: chat.appendChild(group);
+222: chat.appendChild(message);
+223: message.after(createResponseToolbar());
+224: const toolbar = message.nextElementSibling;
+225: if (toolbar?.classList.contains("response-toolbar")) {
+226: toolbar.dataset.originalTask = window.lorvyaCurrentTask || "";
+230: chat.scrollTop = chat.scrollHeight;
+233: function createUserToolbar() {
+234: const toolbar = document.createElement("div");
+235: toolbar.className = "response-toolbar user-response-toolbar";
+236: toolbar.setAttribute("aria-label", "Message actions");
+261: button.dataset.tooltip = item.label;
+267: toolbar.appendChild(button);
+270: return toolbar;
+272: function createResponseToolbar() {
+273: const toolbar = document.createElement("div");
+274: toolbar.className = "response-toolbar";
+275: toolbar.setAttribute("aria-label", "Response actions");
+293: button.dataset.tooltip = item.label;
+311: toolbar.appendChild(button);
+314: return toolbar;
+348: '<div class="lorvya-code-toolbar">' +
+350: '<button type="button" class="lorvya-code-copy" ' +
+408: chat?.addEventListener("click", async (event) => {
+413: if (!button || !chat.contains(button)) return;
+427: chat?.addEventListener("click", async (event) => {
+428: const button = event.target.closest(".user-response-toolbar .response-action");
+429: if (!button || !chat.contains(button)) return;
+431: const toolbar = button.closest(".user-response-toolbar");
+432: const message = toolbar?.previousElementSibling;
+433: if (!toolbar || !message?.classList.contains("user-message")) return;
+440: button.dataset.tooltip = "Copied";
+447: button.dataset.tooltip = "Copied to clipboard";
+456: button.dataset.tooltip = "Edit in composer";
+465: chat?.addEventListener("click", async (event) => {
+467: if (!button || !chat.contains(button)) return;
+469: const toolbar = button.closest(".response-toolbar");
+470: const message = toolbar?.previousElementSibling;
+471: if (!toolbar || !message?.classList.contains("agent-message")) return;
+477: let note = toolbar.querySelector(".response-feedback");
+482: toolbar.appendChild(note);
+492: toolbar.querySelectorAll('[data-action="like"], [data-action="dislike"]')
+529: const question = toolbar.dataset.originalTask;
+541: let menu = toolbar.querySelector(".response-more-menu");
+551: copyButton.addEventListener("click", async () => {
+561: toolbar.appendChild(menu);
+568: function clearChat() {
+570: window.lorvyaConversationHistory = [];
+576: if (!chat) return;
+578: // LORVYA-CHAT-TRANSITION-STEP11G
+580: chat.closest(".main")?.classList.remove("lv-chat-active");
+582: chat.innerHTML = `
+587: test, or work on your project.
+598: /* STEP 224 - Initial Recent Chats refresh */
+600: document.addEventListener("DOMContentLoaded", loadRecentConversations, { once: true });
+605: /* STEP 221 - Recent Chats loader */
+609: const list = document.getElementById("recentChatsList");
+610: const empty = document.getElementById("recentChatsEmpty");
+627: const response = await fetch("/api/conversations", {
+633: localStorage.removeItem("authToken");
+634: localStorage.removeItem("authUser");
+636: window.lorvyaConversationHistory = [];
+644: updateAccountUI();
+645: updateProfileMenu();
+646: updateProfileModal();
+683: button.addEventListener("click", () => {
+702: console.error("Recent Chats loading failed:", error);
+716: const chatPanel = document.getElementById("chat");
+717: if (!chatPanel) return;
+720: const response = await fetch(
+721: `/api/conversations/${encodeURIComponent(conversationId)}`,
+746: chatPanel.replaceChildren();
+773: window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+781: const active = button.dataset.navPage === "Chats";
+787: const recentProjects = document.querySelector(".recent-projects");
+788: if (recentProjects) recentProjects.hidden = true;
+790: chatPanel.hidden = false;
+824: const response = await fetch("/api/conversations", {
+850: window.lorvyaConversationHistory = window.lorvyaConversationHistory || [];
+910: const fileKeys = ["generatedFiles", "discoveredFiles", "files"];
+911: let files = [];
+913: for (const key of fileKeys) {
+915: files = value[key];
+930: const fileNames = files.map((file) => {
+931: if (typeof file === "string") {
+932: return file.split(/[\\/]/).pop() || file;
+935: if (file && typeof file === "object") {
+936: const name = file.name || file.filename ||
+937: file.fileName || file.path;
+947: if (fileNames.length) {
+949: "**" + (value.generatedFiles ? "Generated files" : "Related files") +
+950: "**\n" + fileNames.map((name) => "- " + name).join("\n")
+964: if (fileInput?.files?.length) {
+965: await uploadSelectedFiles();
+979: setAuthMode("login");
+980: openAccountModal();
+984: const conversationHistory = window.lorvyaConversationHistory.slice(-12);
+1002: if (chat) chat.appendChild(activity);
+1010: const response = await fetch("/api/agent", {
+1016: body: JSON.stringify({ task, history: conversationHistory })
+1028: localStorage.removeItem("authToken");
+1029: localStorage.removeItem("authUser");
+1031: updateAccountUI();
+1032: updateProfileMenu();
+1033: updateProfileModal();
+1040: setAuthMode("login");
+1041: openAccountModal();
+1051: const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+1052: if (previewMatch) {
+1053: window.lorvyaLatestGeneratedAppId = previewMatch[1];
+1055: detail: { appId: previewMatch[1] }
+1071: const latestAppId = previewMatch
+1072: ? previewMatch[1]
+1077: if (!previewMatch) {
+1083: window.lorvyaConversationHistory =
+1092: if (notificationsToggle?.checked) {
+1093: showNotification("Task completed");
+1122: NOTIFICATIONS
+1125: function showNotification(message) {
+1127: "Notification" in window &&
+1128: Notification.permission === "granted"
+1130: new Notification("LORVYA", {
+1137: THEME AND SETTINGS
+1140: function applyTheme(theme) {
+1141: document.body.classList.toggle("light-theme", theme === "light");
+1142: localStorage.setItem("theme", theme);
+1145: function loadSettings() {
+1146: const savedTheme = localStorage.getItem("theme") || "dark";
+1147: const savedModel = localStorage.getItem("model") || "gemini";
+1148: const savedNotifications = localStorage.getItem("notifications");
+1149: const savedAutonomous = localStorage.getItem("autonomous");
+1150: const savedAutoTests = localStorage.getItem("autoTests");
+1152: if (themeSelect) themeSelect.value = savedTheme;
+1153: if (modelSelect) modelSelect.value = savedModel;
+1155: applyTheme(savedTheme);
+1157: if (savedNotifications !== null && notificationsToggle) {
+1158: notificationsToggle.checked = savedNotifications === "true";
+1161: if (savedAutonomous !== null && autonomousToggle) {
+1162: autonomousToggle.checked = savedAutonomous === "true";
+1170: /* Settings events */
+1171: settingsButton?.addEventListener("click", openSettings);
+1172: closeSettings?.addEventListener("click", closeSettingsPanel);
+1174: themeSelect?.addEventListener("change", () => {
+1175: applyTheme(themeSelect.value);
+1178: modelSelect?.addEventListener("change", () => {
+1179: localStorage.setItem("model", modelSelect.value);
+1182: notificationsToggle?.addEventListener("change", () => {
+1183: localStorage.setItem("notifications", notificationsToggle.checked);
+1186: notificationsToggle.checked &&
+1187: "Notification" in window &&
+1188: Notification.permission === "default"
+1190: Notification.requestPermission();
+1194: autonomousToggle?.addEventListener("change", () => {
+1195: localStorage.setItem("autonomous", autonomousToggle.checked);
+1198: autoTestsToggle?.addEventListener("change", () => {
+1199: localStorage.setItem("autoTests", autoTestsToggle.checked);
+1202: clearChatButton?.addEventListener("click", clearChat);
+1204: clearDataButton?.addEventListener("click", () => {
+1206: "Reset LORVYA preferences? Your account and conversations will be preserved."
+1212: "theme",
+1213: "model",
+1214: "notifications",
+1215: "autonomous",
+1220: localStorage.removeItem(key);
+1227: LOGIN AND SIGNUP UI
+1234: if (authTitle) authTitle.textContent = "Create your account";
+1238: "Create an account for your LORVYA.";
+1244: emailAuthButton.textContent = "Create Account";
+1248: authSwitchText.textContent = "Already have an account?";
+1259: "Sign in to your LORVYA account.";
+1269: authSwitchText.textContent = "Don't have an account?";
+1279: ACCOUNT UI
+1282: function updateAccountUI() {
+1286: if (accountName) accountName.textContent = "Guest User";
+1287: if (accountEmail) accountEmail.textContent = "Not signed in";
+1288: if (sidebarAccountName) sidebarAccountName.textContent = "Account";
+1290: if (sidebarAccountEmail) {
+1291: sidebarAccountEmail.textContent = "Not signed in";
+1294: if (sidebarAccountIcon) sidebarAccountIcon.textContent = "ðŸ‘¤";
+1295: if (loginButton) loginButton.textContent = "Log In";
+1304: if (accountName) accountName.textContent = userName;
+1305: if (accountEmail) accountEmail.textContent = userEmail;
+1306: if (sidebarAccountName) sidebarAccountName.textContent = userName;
+1307: if (sidebarAccountEmail) sidebarAccountEmail.textContent = userEmail;
+1309: if (sidebarAccountIcon) {
+1310: sidebarAccountIcon.textContent = getUserInitials(userName);
+1313: if (loginButton) loginButton.textContent = "Log Out";
+1317: function updateProfileMenu() {
+1318: if (!profileMenu) return;
+1319: if (profileMenuPlan) profileMenuPlan.textContent = "Free plan";
+1324: if (profileMenuAvatar) profileMenuAvatar.textContent = "ðŸ‘¤";
+1325: if (profileMenuName) profileMenuName.textContent = "Guest User";
+1326: if (profileMenuEmail) profileMenuEmail.textContent = "Not signed in";
+1332: if (profileMenuAvatar) {
+1333: profileMenuAvatar.textContent = getUserInitials(userName);
+1336: if (profileMenuName) {
+1337: profileMenuName.textContent = userName;
+1340: if (profileMenuEmail) {
+1341: profileMenuEmail.textContent =
+1346: function updateProfileModal() {
+1347: if (!profileModal) return;
+1352: if (profileModalAvatar) profileModalAvatar.textContent = "ðŸ‘¤";
+1353: if (profileModalName) profileModalName.textContent = "Guest User";
+1354: if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+1355: if (profileDetailName) profileDetailName.textContent = "Guest User";
+1356: if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+1357: if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+1358: if (profileDetailCreated) profileDetailCreated.textContent = "â€”";
+1360: if (profileModalLogoutButton) {
+1361: profileModalLogoutButton.style.display = "none";
+1370: if (profileModalAvatar) {
+1371: profileModalAvatar.textContent = getUserInitials(userName);
+1374: if (profileModalName) profileModalName.textContent = userName;
+1375: if (profileModalEmail) profileModalEmail.textContent = userEmail;
+1376: if (profileDetailName) profileDetailName.textContent = userName;
+1377: if (profileDetailEmail) profileDetailEmail.textContent = userEmail;
+1378: if (profileDetailStatus) profileDetailStatus.textContent = "Active";
+1380: if (profileDetailCreated) {
+1381: profileDetailCreated.textContent =
+1385: if (profileModalLogoutButton) {
+1386: profileModalLogoutButton.style.display = "block";
+1398: updateAccountUI();
+1399: updateProfileMenu();
+1400: updateProfileModal();
+1405: const response = await fetch("/api/auth/me", {
+1412: localStorage.removeItem("authToken");
+1413: localStorage.removeItem("authUser");
+1418: localStorage.setItem(
+1423: localStorage.removeItem("authToken");
+1424: localStorage.removeItem("authUser");
+1434: updateAccountUI();
+1435: updateProfileMenu();
+1436: updateProfileModal();
+1467: ? "/api/auth/signup"
+1468: : "/api/auth/login";
+1475: const response = await fetch(endpoint, {
+1494: setAuthMode("login");
+1496: alert("Account created successfully. Please log in.");
+1500: localStorage.setItem("authToken", data.token);
+1501: localStorage.setItem("authUser", JSON.stringify(data.user));
+1503: closeAccountModalPanel();
+1504: updateAccountUI();
+1505: updateProfileMenu();
+1506: updateProfileModal();
+1522: authMode === "signup" ? "Create Account" : "Log In";
+1528: LOGOUT AND SOCIAL AUTH
+1531: async function logout() {
+1536: await fetch("/api/auth/logout", {
+1543: console.error("Logout request failed:", error);
+1547: localStorage.removeItem("authToken");
+1548: localStorage.removeItem("authUser");
+1550: window.lorvyaConversationHistory = [];
+1558: closeProfileMenu();
+1559: closeProfileModalPanel();
+1561: updateAccountUI();
+1562: updateProfileMenu();
+1563: updateProfileModal();
+1566: let googleSignInInitialized = false;
+1568: function loadGoogleIdentityServices() {
+1569: if (window.google?.accounts?.id) {
+1575: 'script[data-google-identity-services]'
+1579: reject(new Error("Google sign-in took too long to load."));
+1587: } else if (window.google?.accounts?.id) {
+1590: reject(new Error("Google sign-in could not be initialized."));
+1595: script.addEventListener("load", () => finish(), { once: true });
+1596: script.addEventListener(
+1598: () => finish(new Error("Could not load Google sign-in.")),
+1605: script.src = "https://accounts.google.com/gsi/client";
+1608: script.dataset.googleIdentityServices = "true";
+1611: finish(new Error("Could not load Google sign-in."));
+1617: async function completeGoogleAuthentication(response) {
+1619: throw new Error("Google did not return a valid sign-in credential.");
+1622: const result = await fetch("/api/auth/google", {
+1635: throw new Error(data.error || "Google sign-in failed.");
+1638: localStorage.setItem("authToken", data.token);
+1639: localStorage.setItem("authUser", JSON.stringify(data.user));
+1641: closeAccountModalPanel();
+1642: updateAccountUI();
+1643: updateProfileMenu();
+1644: updateProfileModal();
+1648: async function initializeGoogleSignIn() {
+1649: if (!googleAuthButton || googleSignInInitialized) {
+1654: const configResponse = await fetch("/api/auth/google/config", {
+1662: config.error || "Google sign-in is not configured."
+1666: await loadGoogleIdentityServices();
+1668: window.google.accounts.id.initialize({
+1672: await completeGoogleAuthentication(credentialResponse);
+1674: console.error("Google sign-in error:", error);
+1678: : "Google sign-in failed. Please try again."
+1686: Math.max(200, googleAuthButton.clientWidth || 320)
+1689: window.google.accounts.id.renderButton(googleAuthButton, {
+1691: theme: "outline",
+1699: googleSignInInitialized = true;
+1701: console.error("Google sign-in initialization error:", error);
+1703: googleAuthButton.textContent = "Google sign-in unavailable";
+1704: googleAuthButton.setAttribute("aria-disabled", "true");
+1705: googleAuthButton.title =
+1706: error instanceof Error ? error.message : "Google sign-in unavailable.";
+1716: initializeGoogleSignIn();
+1722: /* Account menu */
+1723: accountButton?.addEventListener("click", (event) => {
+1726: updateAccountUI();
+1727: updateProfileMenu();
+1729: profileMenu?.classList.toggle("open");
+1732: document.addEventListener("click", () => {
+1733: closeProfileMenu();
+1736: profileMenu?.addEventListener("click", (event) => {
+1753: upgradePlanButton?.addEventListener("click", () => {
+1754: closeProfileMenu();
+1758: closeUpgradePlan?.addEventListener("click", closeUpgradePlanPanel);
+1760: upgradePlanPanel?.addEventListener("click", (event) => {
+1764: personalizationButton?.addEventListener("click", () => {
+1765: closeProfileMenu();
+1766: openSettings();
+1767: themeSelect?.focus();
+1770: helpMenuButton?.addEventListener("click", () => {
+1771: closeProfileMenu();
+1772: window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+1774: profileButton?.addEventListener("click", () => {
+1775: closeProfileMenu();
+1776: openProfileModal();
+1779: profileSettingsButton?.addEventListener("click", () => {
+1780: closeProfileMenu();
+1781: openSettings();
+1784: profileLogoutButton?.addEventListener("click", async () => {
+1785: closeProfileMenu();
+1786: await logout();
+1789: /* Profile modal */
+1790: closeProfileModal?.addEventListener(
+1792: closeProfileModalPanel
+1795: profileModal?.addEventListener("click", (event) => {
+1796: if (event.target === profileModal) {
+1797: closeProfileModalPanel();
+1801: profileModalLogoutButton?.addEventListener("click", async () => {
+1802: await logout();
+1805: /* Account modal */
+1806: closeAccountModal?.addEventListener(
+1808: closeAccountModalPanel
+1811: loginButton?.addEventListener("click", async () => {
+1813: await logout();
+1817: setAuthMode("login");
+1818: openAccountModal();
+1821: signupButton?.addEventListener("click", () => {
+1823: openAccountModal();
+1826: emailAuthButton?.addEventListener("click", handleEmailAuth);
+1830: githubAuthButton?.addEventListener("click", () => {
+1834: authSwitchButton?.addEventListener("click", () => {
+1835: setAuthMode(authMode === "login" ? "signup" : "login");
+1838: accountModal?.addEventListener("click", (event) => {
+1839: if (event.target === accountModal) {
+1840: closeAccountModalPanel();
+1844: const uploadButton = document.getElementById("uploadButton");
+1845: const fileInput = document.getElementById("fileInput");
+1846: const selectedFilesDisplay = document.getElementById("selectedFiles");
+1848: function displaySelectedFiles() {
+1849: if (!fileInput || !selectedFilesDisplay) return;
+1851: const files = Array.from(fileInput.files || []);
+1852: selectedFilesDisplay.textContent = files.map(file => file.name).join(", ");
+1853: if (uploadButton) {
+1854: uploadButton.setAttribute("aria-label", files.length
+1855: ? "Open menu; " + files.length + (files.length === 1 ? " file selected" : " files selected")
+1856: : "Open attachment and tools menu");
+1857: uploadButton.title = "Add files or tools";
+1861: async function uploadSelectedFiles() {
+1862: const files = Array.from(fileInput?.files || []);
+1863: if (!files.length) {
+1864: fileInput?.click();
+1868: if (files.length > 10 || files.some(file => file.size > 5 * 1024 * 1024)) {
+1869: addMessage("Select up to 10 files, each no larger than 5 MB.", "agent");
+1875: addMessage("Please log in before uploading files.", "agent");
+1876: setAuthMode("login");
+1877: openAccountModal();
+1882: files.forEach(file => formData.append("files", file));
+1884: if (uploadButton) {
+1885: uploadButton.disabled = true;
+1886: uploadButton.textContent = "+";
+1890: const response = await fetch("/api/upload", {
+1898: localStorage.removeItem("authToken");
+1899: localStorage.removeItem("authUser");
+1900: updateAccountUI();
+1901: updateProfileMenu();
+1902: updateProfileModal();
+1904: setAuthMode("login");
+1905: openAccountModal();
+1910: throw new Error(data.error || "Upload failed.");
+1913: addMessage("Uploaded successfully: " + data.files.join(", "), "agent");
+1914: fileInput.value = "";
+1915: displaySelectedFiles();
+1917: addMessage("Upload failed: " + (error instanceof Error ? error.message : "Unexpected error."), "agent");
+1919: if (uploadButton) {
+1920: uploadButton.disabled = false;
+1921: uploadButton.textContent = "+";
+1928: fileInput?.addEventListener("change", displaySelectedFiles);
+1931: sendButton?.addEventListener("click", sendTask);
+1933: taskInput?.addEventListener("keydown", (event) => {
+1940: newTaskButton?.addEventListener("click", clearChat);
+1945: const chatPanel = document.getElementById("chat");
+1946: const recentProjects = document.querySelector(".recent-projects");
+1948: if (!navButtons.length || !chatPanel) return;
+1957: chatPanel.prepend(notice);
+1970: button.addEventListener("click", () => {
+1981: if (recentProjects) recentProjects.hidden = false;
+1982: chatPanel.hidden = false;
+1986: if (recentProjects) recentProjects.hidden = true;
+1987: chatPanel.hidden = false;
+1989: if (page === "Chats") {
+1997: "This section is not connected yet. Your existing chat and project features remain available from Home."
+2005: document.addEventListener("keydown", (event) => {
+2008: closeSettingsPanel();
+2009: closeAccountModalPanel();
+2010: closeProfileModalPanel();
+2011: closeProfileMenu();
+2018: loadSettings();
+2019: updateAccountUI();
+2020: updateProfileMenu();
+2021: updateProfileModal();
+2022: setAuthMode("login");
+2026: // STEP 129 - Mobile drawer visibility and account menu fix
+2031: const profileMenu = document.getElementById("profileMenu");
+2041: profileMenu?.classList.remove("open");
+2062: profileMenu?.classList.add("open");
+2063: if (typeof updateProfileMenu === "function") updateProfileMenu();
+2068: toggle.addEventListener("click", () => {
+2077: overlay.addEventListener("click", closeDrawer);
+2079: document.addEventListener("keydown", event => {
+2083: window.addEventListener("resize", () => {
+2105: const plusButton = document.getElementById("uploadButton");
+2107: const attachOption = document.getElementById("plusAttachFiles");
+2109: const picker = document.getElementById("fileInput");
+2119: plusButton.addEventListener("click", (event) => {
+2125: plusMenu.addEventListener("click", (event) => event.stopPropagation());
+2127: document.addEventListener("click", closeMenu);
+2128: document.addEventListener("keydown", (event) => {
+2132: attachOption.addEventListener("click", () => {
+2137: suggestOption.addEventListener("click", () => {
+2140: promptBox.value = "Help me plan the next steps for my project.";
+2148: const originalWelcome = document.querySelector("#chat .welcome");
+2149: const originalSuggestions = document.querySelector("#chat .suggestions");
+2153: button.addEventListener("click", () => {
+2166: document.getElementById("lorvyaSearchButton")?.addEventListener("click", () => document.getElementById("taskInput")?.focus());
+2167: document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => document.querySelector(".lorvya-current-project")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+2168: document.getElementById("lorvyaThemeButton")?.addEventListener("click", () => {
+2169: const selector = document.getElementById("themeSelect");
+2174: document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+2175: openSettings();
+2176: document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+2178: document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+2181: // STEP 243V - Create Project shortcut
+2182: document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+2185: input.value = "Help me create a new software project. First ask me for the project name, purpose, preferred technology, and required features. Then propose a safe implementation plan before making changes.";
+2191: document.getElementById("lorvyaAnalyzeCodeButton")?.addEventListener("click", () => {
+2194: input.value = "Analyze my software project. Review its architecture, identify potential bugs and security risks, and recommend improvements. Explain findings clearly before suggesting code changes.";
+2200: document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+2207: addMessage("Please log in before running project tests.", "agent");
+2208: setAuthMode("login");
+2209: openAccountModal();
+2213: if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+2219: addMessage("Running project tests in the sandbox. Please wait...", "agent");
+2222: const response = await fetch("/api/tools/run-tests", {
+2240: setAuthMode("login");
+2241: openAccountModal();
+2247: `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+2261: `Project tests ${passed ? "completed successfully" : "finished with failures"}.`,
+2286: document.getElementById("lorvyaExplainCodeButton")?.addEventListener("click", () => {
+2289: input.value = "Explain my LORVYA AI codebase step by step. Start with the main application flow, describe the important files and their responsibilities, and explain technical terms clearly. Do not modify files.";
+2295: document.getElementById("lorvyaGenerateImageButton")?.addEventListener("click", () => {
+2304: document.getElementById("lorvyaWebSearchButton")?.addEventListener("click", () => {
+2316: if (!root || root.dataset.toolbarReady === "true") return;
+2317: root.dataset.toolbarReady = "true";
+2320: const picker = document.getElementById("fileInput");
+2321: const plus = document.getElementById("uploadButton");
+2324: const tools = document.getElementById("composerToolsButton");
+2329: attach?.addEventListener("click", () => picker?.click());
+2331: tools?.addEventListener("click", () => {
+2338: button.addEventListener("click", () => {
+2371: // STEP 244W - Current Project Integration
+2373: const initializeCurrentProject = () => {
+2374: const card = document.getElementById("lorvyaCurrentProject");
+2379: const name = document.getElementById("lorvyaProjectName");
+2380: const projectPath = document.getElementById("lorvyaProjectPath");
+2381: const files = document.getElementById("lorvyaProjectFiles");
+2382: const tests = document.getElementById("lorvyaProjectTests");
+2383: const status = document.getElementById("lorvyaProjectStatus");
+2384: const live = document.getElementById("lorvyaProjectLive");
+2385: const openButton = document.getElementById("lorvyaProjectOpen");
+2386: const runButton = document.getElementById("lorvyaProjectRun");
+2387: const resultBox = document.getElementById("lorvyaProjectResult");
+2397: const loadProject = async () => {
+2399: const response = await fetch("/api/local-project", {
+2405: if (!response.ok) throw new Error("Local project information is unavailable.");
+2408: if (!data.success) throw new Error(data.error || "Project information unavailable.");
+2411: name.textContent = data.name || "Local Project";
+2412: projectPath.textContent = currentPath;
+2413: projectPath.title = currentPath;
+2414: files.textContent = Number(data.fileCount).toLocaleString();
+2415: tests.textContent = Number(data.testFileCount).toLocaleString();
+2424: name.textContent = "Project unavailable";
+2425: projectPath.textContent = error.message;
+2432: openButton.addEventListener("click", async () => {
+2437: showResult("Project folder path copied to clipboard.", "success");
+2447: runButton.addEventListener("click", async () => {
+2450: showResult("Running local project unit tests. Please wait...", "running");
+2453: const response = await fetch("/api/local-project/run-tests", {
+2479: showResult(error.message || "Could not run local project tests.", "error");
+2486: loadProject();
+2490: document.addEventListener("DOMContentLoaded", initializeCurrentProject, { once: true });
+2492: initializeCurrentProject();
+2513: document.addEventListener("click", (event) => {
+2536: document.addEventListener("keydown", (event) => {
+2596: toggle.addEventListener("click", () => {
+2611: const account = sidebar.querySelector("#accountButton");
+2612: if (account) account.title = "Account";
+2616: window.addEventListener("resize", () => {
+2642: const workspace = document.querySelector("#lorvyaToolsPanel");
+2685: localStorage.setItem(STORAGE_KEY, String(currentWidth));
+2693: const saved = localStorage.getItem(STORAGE_KEY);
+2773: handle.addEventListener("pointerdown", startDrag);
+2774: window.addEventListener("pointermove", moveDrag);
+2775: window.addEventListener("pointerup", finishDrag);
+2776: window.addEventListener("pointercancel", finishDrag);
+2777: window.addEventListener("blur", finishDrag);
+2779: handle.addEventListener("dblclick", (event) => {
+2786: handle.addEventListener("keydown", (event) => {
+2808: window.addEventListener("resize", syncState);
+
+========== FILE: src\web\panel-tabs.js ==========
+4: const panel = document.getElementById("lorvyaToolsPanel");
+21: const toolsHeading = panel.querySelector(".lorvya-tools-heading");
+22: const toolsDescription = panel.querySelector(".lorvya-tools-description");
+23: const toolsGrid = panel.querySelector(".lorvya-tools-grid");
+24: const projectCard = panel.querySelector(".lorvya-current-project");
+26: // Keep the current project card visible in every workspace view.
+27: // Quick Tools content is hidden when a workspace tab is selected.
+29: toolsHeading,
+30: toolsDescription,
+31: toolsGrid
+42: const chatArea = document.getElementById("chat");
+43: const blocks = chatArea
+44: ? Array.from(chatArea.querySelectorAll(".agent-message .lorvya-code-block"))
+49: card.className = "lorvya-panel-code-card lorvya-home-code-preview";
+51: const toolbar = document.createElement("div");
+52: toolbar.className = "lorvya-panel-code-toolbar";
+54: const filename = document.createElement("span");
+55: filename.textContent = "index.html";
+60: toolbar.append(filename, hint);
+84: card.append(toolbar, pre);
+87: note.className = "lorvya-code-preview-note";
+101: const toolbar = document.createElement("div");
+102: toolbar.className = "lorvya-panel-code-toolbar";
+115: copyButton.addEventListener("click", async () => {
+131: toolbar.append(language, copyButton);
+132: card.append(toolbar, pre);
+137: /* STEP 40 - LIVE FILES TAB */
+138: function renderFilesView() {
+142: heading.textContent = "Files";
+145: const chatArea = document.getElementById("chat");
+148: if (chatArea) {
+149: chatArea.querySelectorAll(".agent-message").forEach((message) => {
+151: let inFileSection = false;
+156: /* STEP 42 - FILE FORMAT SUPPORT */
+157: const inlineFiles = clean.match(/^Files\s*:\s*(.+)$/i);
+158: if (inlineFiles) {
+159: inlineFiles[1].split(",").forEach((entry) => {
+163: inFileSection = false;
+167: if (/^(Generated files|Related files)\s*:?\s*$/i.test(clean)) {
+168: inFileSection = true;
+172: if (inFileSection && !clean) return;
+174: if (inFileSection && /^[-*�]\s+/.test(clean)) {
+180: if (inFileSection) inFileSection = false;
+187: message.textContent = "No generated files are available in this conversation yet.";
+193: list.className = "lorvya-generated-files-list";
+204: /* STEP 68H - AUTHENTICATED GENERATED APP PREVIEW */
+205: let latestPreviewAppId = window.lorvyaLatestGeneratedAppId || null;
+207: window.addEventListener("lorvya:app-created", (event) => {
+209: latestPreviewAppId =
+215: tab.dataset.lorvyaPanelTab === "preview" &&
+219: if (activeTab && latestPreviewAppId) {
+220: renderPreviewView();
+224: async function renderPreviewView() {
+228: heading.textContent = "Preview";
+230: const toolbar = document.createElement("div");
+231: toolbar.className = "lorvya-preview-toolbar";
+234: status.className = "lorvya-preview-status";
+239: reload.className = "lorvya-preview-reload";
+240: reload.textContent = "Reload preview";
+243: frame.className = "lorvya-preview-frame";
+244: frame.title = "Generated application preview";
+248: const previewViewport = document.createElement("div");
+249: previewViewport.className = "lorvya-preview-viewport";
+252: emptyState.className = "lorvya-preview-empty";
+253: emptyState.innerHTML = "<div class='lorvya-preview-empty-icon'>?</div><strong>No preview available</strong><span>Create a web app with LORVYA AI to see it here.</span>";
+256: devices.className = "lorvya-preview-devices";
+266: button.className = "lorvya-preview-device";
+269: button.addEventListener("click", () => {
+285: const targetWidth = desktop ? previewViewport.clientWidth : Number.parseInt(selectedDevice.width, 10);
+286: const availableWidth = previewViewport.clientWidth;
+299: previewViewport.style.height = desktop
+302: previewViewport.style.overflowX = "hidden";
+305: const previewResizeObserver = new ResizeObserver(() => {
+308: previewResizeObserver.observe(previewViewport);
+313: toolbar.appendChild(reload);
+314: previewViewport.append(emptyState, frame);
+315: content.append(heading, devices, toolbar, status, previewViewport);
+317: async function loadPreview() {
+318: const appId = latestPreviewAppId;
+327: const token = localStorage.getItem("authToken");
+329: status.textContent = "Please sign in again to load your preview.";
+342: const base = `/api/preview/${encodeURIComponent(appId)}/`;
+346: fetch(base + "index.html", { headers }),
+347: fetch(base + "style.css", { headers }),
+348: fetch(base + "script.js", { headers })
+353: throw new Error(`Preview file request failed (${failed.status}).`);
+379: status.textContent = "Preview loaded. Reload whenever you update the generated app.";
+382: status.textContent = error instanceof Error ? error.message : "Unable to load preview.";
+388: reload.addEventListener("click", loadPreview);
+389: await loadPreview();
+392: /* STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+395: function renderHighlightedPreview(code, source, extension) {
+461: async function openLocalFilePreview(filePath) {
+465: header.className = "lorvya-file-preview-header";
+469: back.className = "lorvya-file-preview-back";
+470: back.textContent = "? Back to files";
+471: back.addEventListener("click", renderLocalWorkspace);
+474: title.textContent = filePath.split("/").pop() || "File preview";
+477: pathLabel.className = "lorvya-file-preview-path";
+478: pathLabel.textContent = filePath;
+481: actions.className = "lorvya-file-preview-actions";
+484: const extension = filePath.includes(".")
+485: ? filePath.split(".").pop().toLowerCase()
+500: copy.className = "lorvya-file-preview-copy";
+506: wrap.className = "lorvya-file-preview-wrap";
+510: wrap.addEventListener("click", () => {
+519: code.className = "lorvya-file-preview-code";
+520: code.textContent = "Loading file preview...";
+526: const response = await fetch(
+527: "/api/local-project/read?path=" + encodeURIComponent(filePath),
+538: throw new Error(data.error || "Could not load file preview.");
+543: renderHighlightedPreview(code, data.content, extension);
+546: copy.addEventListener("click", async () => {
+558: : "Could not load file preview.";
+569: description.textContent = "Local development project � Read-only";
+573: status.textContent = "Loading project files...";
+578: const response = await fetch("/api/local-project/files", {
+586: if (!response.ok || !data.success || !Array.isArray(data.files)) {
+587: throw new Error(data.error || "Could not load project files.");
+595: title.textContent = data.project || "Local Project";
+597: const toolbar = document.createElement("div");
+598: toolbar.className = "lorvya-workspace-toolbar";
+603: search.placeholder = "Search files and folders...";
+604: search.setAttribute("aria-label", "Search project files");
+616: toolbar.append(search, backupLabel);
+624: tree.setAttribute("aria-label", "Local project files");
+626: content.append(title, toolbar, count, tree);
+637: function fileIcon(name) {
+652: return icons[extension] || "FILE";
+657: name: data.project || "Project",
+700: const visibleEntries = data.files.filter((entry) => {
+770: row.className = "lorvya-workspace-file";
+772: row.title = "Preview " + node.path;
+773: row.dataset.filePath = node.path;
+776: icon.className = "lorvya-workspace-file-icon";
+777: icon.textContent = fileIcon(node.name);
+784: row.addEventListener("click", () => {
+785: openLocalFilePreview(node.path);
+801: count.textContent = visibleCount + " visible entries \u00B7 " + data.files.length + " total entries";
+807: ? "No files or folders match your search."
+808: : "No visible project files.";
+813: search.addEventListener("input", drawTree);
+814: backupToggle.addEventListener("change", drawTree);
+828: : "Could not load local project files.";
+833: retry.addEventListener("click", renderLocalWorkspace);
+838: /* END STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+844: preview: {
+845: title: "Preview",
+846: message: "A live preview is not connected yet. Preview content will appear here when a preview renderer is available."
+848: files: {
+849: title: "Files",
+850: message: "No generated files are available in this panel yet. File listing will be connected to real task results in a later step."
+855: const isChat = name === "chat";
+865: section.hidden = !isChat;
+868: content.hidden = isChat;
+870: if (!isChat) {
+871: if (name === "preview") {
+872: renderPreviewView();
+876: if (name === "files") {
+881: renderFilesView();
+905: /* STEP 246H - OPEN LOCAL PROJECT WORKSPACE */
+906: document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => {
+908: selectTab("files");
+910: /* END STEP 246H - OPEN LOCAL PROJECT WORKSPACE */
+911: tabList.addEventListener("click", (event) => {
+914: if (tab.dataset.lorvyaPanelTab === "files") localWorkspaceMode = false;
+918: tabList.addEventListener("keydown", (event) => {
+
+========== FILE: src\web\style.css ==========
+111: SETTINGS BUTTON
+115: .settings-button {
+137: .settings-button:hover {
+145: ACCOUNT BUTTON
+149: .account-button {
+187: .account-button:hover {
+197: .account-button-icon {
+223: .account-button-info {
+235: .account-button-name {
+251: .account-button-email {
+273: PROFILE MENU
+277: .profile-menu {
+319: .profile-menu.open {
+331: .profile-menu-user {
+343: .profile-menu-avatar {
+369: .profile-menu-user-info {
+379: .profile-menu-user-info strong {
+393: .profile-menu-user-info span {
+409: .profile-menu-divider {
+419: .profile-menu-item {
+447: .profile-menu-item:hover {
+453: .profile-menu-item.profile-logout {
+459: .profile-menu-item.profile-logout:hover {
+521: CHAT
+525: .chat {
+613: #projectPath {
+635: #projectPath::placeholder {
+641: #projectPath:focus,
+729: SETTINGS PANEL
+733: .settings-panel {
+761: .settings-panel.open {
+767: .settings-header {
+783: .settings-header h2 {
+791: .settings-header button {
+811: .settings-header button:hover {
+817: .settings-content {
+823: .settings-section {
+831: .settings-section > h2 {
+903: SETTINGS ACCOUNT
+907: .account-card {
+927: .account-avatar {
+947: .account-card h3 {
+957: .account-card p {
+965: .primary-settings-button,
+967: .secondary-settings-button {
+981: .primary-settings-button {
+991: .primary-settings-button:hover {
+997: .secondary-settings-button {
+1009: .secondary-settings-button:hover {
+1081: PROFILE MODAL
+1085: .profile-modal {
+1117: .profile-modal.open {
+1127: .profile-modal-card {
+1157: .profile-modal.open .profile-modal-card {
+1167: .profile-modal-close {
+1193: .profile-modal-close:hover {
+1199: .profile-modal-header {
+1207: .profile-modal-avatar {
+1233: .profile-modal-header h2 {
+1243: .profile-modal-header p {
+1253: .profile-modal-divider {
+1263: .profile-detail {
+1275: .profile-detail-label {
+1287: .profile-detail strong {
+1297: .profile-modal-logout {
+1319: .profile-modal-logout:hover {
+1327: ACCOUNT / LOGIN MODAL
+1331: .account-modal {
+1363: .account-modal.open {
+1373: .account-modal-card {
+1407: .account-modal.open .account-modal-card {
+1449: .login-view {
+1455: .login-logo {
+1481: .login-view h2 {
+1491: .login-view > p {
+1675: LIGHT THEME
+1679: body.light-theme {
+1687: body.light-theme .sidebar {
+1695: body.light-theme .main {
+1701: body.light-theme .topbar,
+1703: body.light-theme .input-area {
+1711: body.light-theme .logo,
+1713: body.light-theme .topbar h1,
+1715: body.light-theme .welcome h2,
+1717: body.light-theme .settings-header h2,
+1719: body.light-theme .setting-item h3,
+1721: body.light-theme .settings-section > h2,
+1723: body.light-theme .about-section h2 {
+1729: body.light-theme .welcome p,
+1731: body.light-theme .sidebar-bottom,
+1733: body.light-theme .setting-item p {
+1739: body.light-theme .new-task,
+1741: body.light-theme .settings-button {
+1751: body.light-theme .new-task:hover,
+1753: body.light-theme .settings-button:hover {
+1759: body.light-theme .account-button {
+1769: body.light-theme .account-button:hover {
+1775: body.light-theme .account-button-icon {
+1783: body.light-theme .account-button-name {
+1789: body.light-theme .account-button-email {
+1795: body.light-theme #projectPath,
+1797: body.light-theme #taskInput {
+1807: body.light-theme .user-message {
+1815: body.light-theme .agent-message {
+1827: LIGHT PROFILE MENU
+1831: body.light-theme .profile-menu {
+1843: body.light-theme .profile-menu-avatar {
+1851: body.light-theme .profile-menu-user-info strong {
+1857: body.light-theme .profile-menu-user-info span {
+1863: body.light-theme .profile-menu-divider {
+1869: body.light-theme .profile-menu-item {
+1875: body.light-theme .profile-menu-item:hover {
+1881: body.light-theme .profile-menu-item.profile-logout {
+1887: body.light-theme .profile-menu-item.profile-logout:hover {
+1895: LIGHT PROFILE MODAL
+1899: body.light-theme .profile-modal {
+1905: body.light-theme .profile-modal-card {
+1913: body.light-theme .profile-modal-avatar {
+1921: body.light-theme .profile-modal-header h2 {
+1927: body.light-theme .profile-modal-header p {
+1933: body.light-theme .profile-modal-divider {
+1939: body.light-theme .profile-detail strong {
+1945: body.light-theme .profile-detail-label {
+1951: body.light-theme .profile-modal-close {
+1961: body.light-theme .profile-modal-close:hover {
+1969: LIGHT SETTINGS
+1973: body.light-theme .settings-panel {
+1981: body.light-theme .settings-header {
+1987: body.light-theme .setting-item,
+1989: body.light-theme .settings-section {
+1995: body.light-theme .setting-item select,
+1997: body.light-theme .setting-item input[type="text"] {
+2007: body.light-theme .account-card {
+2015: body.light-theme .account-card h3 {
+2021: body.light-theme .account-avatar {
+2029: LIGHT LOGIN
+2033: body.light-theme .account-modal {
+2039: body.light-theme .account-modal-card {
+2047: body.light-theme .login-view h2 {
+2053: body.light-theme .auth-input,
+2055: body.light-theme .social-auth-button,
+2057: body.light-theme .secondary-settings-button {
+2067: body.light-theme .auth-input::placeholder {
+2073: body.light-theme .social-auth-button:hover,
+2075: body.light-theme .secondary-settings-button:hover {
+2081: body.light-theme .auth-switch button {
+2093: .chat::-webkit-scrollbar,
+2095: .settings-panel::-webkit-scrollbar,
+2097: .account-modal-card::-webkit-scrollbar {
+2103: .chat::-webkit-scrollbar-track,
+2105: .settings-panel::-webkit-scrollbar-track,
+2107: .account-modal-card::-webkit-scrollbar-track {
+2113: .chat::-webkit-scrollbar-thumb,
+2115: .settings-panel::-webkit-scrollbar-thumb,
+2117: .account-modal-card::-webkit-scrollbar-thumb {
+2125: .chat::-webkit-scrollbar-thumb:hover,
+2127: .settings-panel::-webkit-scrollbar-thumb:hover,
+2129: .account-modal-card::-webkit-scrollbar-thumb:hover {
+2167: .settings-panel {
+2175: .profile-menu {
+2189: .profile-modal-card {
+2197: .account-modal-card {
+2285: .new-task, .settings-button, .account-button, #projectPath, #taskInput,
+2289: .social-auth-button, .secondary-settings-button {
+2297: .new-task:hover, .settings-button:hover, .account-button:hover,
+2299: #projectPath:focus, #taskInput:focus, .setting-item select:focus,
+2303: .secondary-settings-button:hover {
+2311: .new-task:hover, .settings-button:hover { transform: translateY(-2px); }
+2313: .new-task:active, .settings-button:active, .account-button:active, #sendButton:active,
+2315: .primary-settings-button:active, .secondary-settings-button:active,
+2319: .account-button { background: linear-gradient(135deg,rgba(38,40,54,.96),rgba(25,27,36,.96)); border-color: rgba(255,255,255,.09); }
+2321: .account-button-icon, .profile-menu-avatar, .profile-modal-avatar, .account-avatar {
+2329: .profile-menu {
+2341: .profile-menu.open { animation: menu-enter var(--motion-medium) var(--ease-premium) both; transform: translateY(0) scale(1); }
+2343: .profile-menu-item { transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, padding-left var(--motion-fast) var(--ease-premium); }
+2345: .profile-menu-item:hover { padding-left: 14px; }
+2367: .chat { scroll-behavior: smooth; scrollbar-gutter: stable; }
+2387: #projectPath, #taskInput { background: rgba(24,27,36,.92); border-color: rgba(255,255,255,.095); }
+2389: #projectPath:focus, #taskInput:focus { border-color: rgba(155,140,255,.62); box-shadow: 0 0 0 4px rgba(155,140,255,.09),0 8px 28px rgba(0,0,0,.12); }
+2391: #sendButton, .primary-settings-button, .auth-primary-button {
+2397: #sendButton:hover:not(:disabled), .primary-settings-button:hover, .auth-primary-button:hover {
+2405: .settings-panel {
+2415: .settings-panel.open { box-shadow: -24px 0 90px rgba(0,0,0,.42); }
+2417: .settings-header { background: rgba(255,255,255,.015); border-bottom-color: rgba(255,255,255,.08); }
+2419: .settings-header button:hover, .profile-modal-close:hover, .modal-close:hover { transform: rotate(90deg); }
+2421: .settings-section, .setting-item { animation: section-enter 420ms var(--ease-premium) both; }
+2435: .account-card {
+2443: .account-card:hover { transform: translateY(-2px); border-color: rgba(155,140,255,.24); box-shadow: 0 12px 32px rgba(0,0,0,.15); }
+2445: .primary-settings-button, .secondary-settings-button, .danger-button, .profile-modal-logout {
+2453: .danger-button:hover, .profile-modal-logout:hover { border-color: rgba(255,100,120,.5); box-shadow: 0 7px 22px rgba(255,70,90,.08); transform: translateY(-1px); }
+2455: .profile-modal, .account-modal {
+2463: .profile-modal-card, .account-modal-card {
+2473: .profile-modal.open .profile-modal-card, .account-modal.open .account-modal-card { animation: modal-enter 360ms var(--ease-premium) both; }
+2475: .profile-modal-avatar, .login-logo { position: relative; overflow: hidden; }
+2477: .profile-modal-avatar::after, .login-logo::after {
+2497: body.light-theme {
+2505: body.light-theme .sidebar { background: linear-gradient(180deg,#fff,#f5f6fb); border-right-color: #e7e8f0; }
+2507: body.light-theme .logo, body.light-theme .welcome h2 {
+2513: body.light-theme .main { background: radial-gradient(ellipse at 52% 0%,rgba(120,101,255,.045),transparent 42%),#fbfbfe; }
+2515: body.light-theme .topbar, body.light-theme .input-area { background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+2517: body.light-theme .account-button, body.light-theme .account-card { background: linear-gradient(135deg,#fff,#f5f4ff); border-color: #e4e2f4; }
+2519: body.light-theme .profile-menu, body.light-theme .settings-panel {
+2525: body.light-theme .profile-modal-card, body.light-theme .account-modal-card {
+2531: body.light-theme #projectPath, body.light-theme #taskInput { background: rgba(255,255,255,.96); }
+2557: .chat { padding: 28px 14px; }
+2563: .settings-content { padding: 18px; }
+2633: .new-task, .settings-button, .account-button, #sendButton,
+2635: .primary-settings-button, .auth-primary-button {
+2643: .new-task::before, .settings-button::before, .account-button::before,
+2645: #sendButton::before, .primary-settings-button::before, .auth-primary-button::before {
+2663: .new-task:hover::before, .settings-button:hover::before, .account-button:hover::before,
+2665: #sendButton:hover:not(:disabled)::before, .primary-settings-button:hover::before,
+2669: .new-task, .settings-button {
+2677: .new-task:hover, .settings-button:hover {
+2767: #projectPath, #taskInput {
+2775: .settings-panel {
+2783: .settings-header {
+2813: .account-card {
+2821: .primary-settings-button, .secondary-settings-button, .danger-button,
+2823: .profile-modal-logout, .auth-primary-button, .social-auth-button {
+2831: .profile-menu { border-radius: 15px; padding: 9px; }
+2833: .profile-menu-item { min-height: 40px; }
+2835: .profile-modal-card, .account-modal-card { border-radius: 22px; }
+2841: body.light-theme {
+2853: body.light-theme .settings-panel {
+2859: body.light-theme .settings-header { background: rgba(255,255,255,.88); }
+2861: body.light-theme .new-task, body.light-theme .settings-button {
+2871: .profile-modal-card, .account-modal-card { border-radius: 18px; }
+2895: .chat {
+2909: .settings-button,
+2910: .account-button,
+2915: .settings-button:hover,
+2916: .account-button:hover {
+2947: LORVYA CHAT UI REFINEMENT 2026-10-19
+2948: ChatGPT-inspired layout; preserve existing controls.
+2977: .chat {
+3081: #uploadButton,
+3089: #uploadButton {
+3097: #uploadButton:hover {
+3128: .selected-files {
+3140: .chat {
+3157: #uploadButton {
+3172: .chat {
+3182: #uploadButton {
+3295: .settings-button:hover,
+3296: .account-button:hover {
+3307: .settings-button,
+3308: .account-button {
+3320: .account-button {
+3326: .account-button-info {
+3330: .account-button-name,
+3331: .account-button-email {
+3338: .account-button-name {
+3343: .account-button-email {
+3348: .profile-menu {
+3355: .profile-menu-item {
+3373: .response-toolbar {
+3458: .response-toolbar {
+3507: /* Keep the More dropdown anchored to its own toolbar */
+3508: .response-toolbar {
+3551: /* LORVYA ChatGPT-style icon hover tooltips */
+3552: .response-toolbar {
+3562: content: attr(data-tooltip);
+3592: .user-response-toolbar {
+3604: .user-response-toolbar .response-action {
+3619: .user-response-toolbar .response-action:hover,
+3620: .user-response-toolbar .response-action:focus-visible {
+3626: .user-response-toolbar .response-action::after {
+3627: content: attr(data-tooltip);
+3645: .user-response-toolbar .response-action:hover::after,
+3646: .user-response-toolbar .response-action:focus-visible::after {
+3650: /* STEP 50: user toolbar alignment */
+3658: .user-response-toolbar {
+3684: .user-message-group .user-response-toolbar {
+3691: /* STEP 53: precise user toolbar alignment */
+3692: .chat > .user-message-group {
+3703: .chat > .user-message-group > .user-message {
+3711: .chat > .user-message-group > .user-response-toolbar {
+3723: .chat > .user-message-group {
+3732: .chat > .user-message-group > .user-message {
+3737: .chat > .user-message-group > .user-response-toolbar {
+3741: /* STEP 106 - Account menu refinements */
+3742: .profile-menu-plan {
+3754: .profile-menu-item {
+3894: .profile-menu {
+3904: .profile-menu.open {
+4083: .recent-projects {
+4087: .recent-projects-heading {
+4094: .recent-projects-heading h2 {
+4099: .recent-projects-heading > span {
+4103: .recent-projects-grid {
+4108: .recent-project-card {
+4122: .recent-project-card:hover {
+4127: .recent-project-icon {
+4140: .recent-project-card strong,
+4141: .recent-project-card small {
+4144: .recent-project-card strong {
+4148: .recent-project-card small {
+4155: .recent-projects {
+4159: .recent-projects-grid {
+4162: .recent-projects-heading > span {
+4171: .chat {
+4181: .recent-projects {
+4186: .recent-projects {
+4198: .recent-projects {
+4253: #uploadButton {
+4278: .selected-files {
+4298: #uploadButton {
+4311: #uploadButton {
+4327: #uploadButton:hover {
+4359: body.light-theme .composer-plus-menu {
+4363: body.light-theme .composer-plus-menu button {
+4366: body.light-theme .composer-plus-menu button:hover {
+4395: body:not(.light-theme) {
+4400: body:not(.light-theme) .sidebar {
+4405: body:not(.light-theme) .main,
+4406: body:not(.light-theme) .topbar,
+4407: body:not(.light-theme) .input-area {
+4411: body:not(.light-theme) .input-row {
+4417: body:not(.light-theme) .recent-project-card,
+4418: body:not(.light-theme) .suggestion-card {
+4423: body:not(.light-theme) .new-task {
+4429: body:not(.light-theme) .new-task:hover {
+4433: body:not(.light-theme) :is(
+4434: .recent-project-card,
+4436: .account-button,
+4437: .settings-button
+4445: body:not(.light-theme) :is(
+4446: .recent-project-card,
+4452: body:not(.light-theme) :is(
+4463: body:not(.light-theme) .recent-project-card,
+4464: body:not(.light-theme) .suggestion-card {
+4472: body:not(.light-theme) .recent-project-card:hover,
+4473: body:not(.light-theme) .suggestion-card:hover {
+4480: body:not(.light-theme) .topbar {
+4484: body:not(.light-theme) .input-row {
+4489: body:not(.light-theme) #uploadButton {
+4495: body:not(.light-theme) #uploadButton:hover {
+4500: body:not(.light-theme) #sendButton {
+4505: body:not(.light-theme) .composer-plus-menu {
+4551: .sidebar-recent-chats {
+4570: body.light-theme .sidebar-nav-item { color: #454958; }
+4571: body.light-theme .sidebar-nav-item:hover { background: #f0edff; color: #272039; }
+4572: body.light-theme .sidebar-nav-item.active { background: #eee8ff; color: #5631b6; }
+4573: body.light-theme .sidebar-recent-chats { border-top-color: #e3e5ec; }
+4574: body.light-theme .sidebar-section-heading { color: #242735; }
+4575: body.light-theme .sidebar-recent-empty { color: #74798a; }
+4577: /* STEP 230 - Recent Chats list */
+4612: body.light-theme .sidebar-recent-item {
+4615: body.light-theme .sidebar-recent-item:hover {
+4626: body.light-theme .sidebar-recent-item.active {
+4632: /* STEP 243M - Reference-inspired right Tools panel */
+4633: .lorvya-tools-panel {
+4644: .lorvya-tools-heading {
+4650: .lorvya-tools-eyebrow {
+4657: .lorvya-tools-heading h2 {
+4662: .lorvya-tools-status {
+4670: .lorvya-tools-description {
+4676: .lorvya-tools-grid {
+4681: .lorvya-tool-card {
+4697: .lorvya-tool-icon {
+4708: .lorvya-tool-card strong {
+4712: .lorvya-tool-card small {
+4717: .lorvya-current-project {
+4724: .lorvya-project-heading {
+4729: .lorvya-project-heading h3 {
+4733: .lorvya-project-dot {
+4740: .lorvya-project-name {
+4745: .lorvya-project-path {
+4751: .lorvya-project-meta {
+4761: .lorvya-project-note {
+4767: body.light-theme .lorvya-tools-panel {
+4772: body.light-theme .lorvya-tool-card {
+4777: body.light-theme .lorvya-tool-card small,
+4778: body.light-theme .lorvya-tools-description,
+4779: body.light-theme .lorvya-project-path,
+4780: body.light-theme .lorvya-project-meta,
+4781: body.light-theme .lorvya-project-note {
+4784: body.light-theme .lorvya-current-project {
+4789: .lorvya-tools-panel {
+4796: .lorvya-tools-panel {
+4808: .lorvya-header-button,.lorvya-workspace-button,.lorvya-profile-button { display:inline-flex; align-items:center; justify-content:center; min-width:36px; height:36px; padding:0 9px; border:1px solid rgba(255,255,255,.1); border-radius:10px; color:#eeebff; background:rgba(255,255,255,.035); cursor:pointer; }
+4809: .lorvya-profile-button { border-radius:50%; color:white; background:#4c56df; }
+4815: /* STEP 243W.3 - Enabled Quick Tools cursor fix */
+4816: .lorvya-tool-card:not(:disabled) {
+4820: .lorvya-tool-card:disabled {
+4830: #uploadButton {
+4943: .lorvya-profile-button {
+4954: .recent-project-card,
+4956: .lorvya-tool-card {
+4963: .recent-project-card:hover,
+4965: .lorvya-tool-card:hover {
+4970: .lorvya-tools-panel {
+4975: .lorvya-current-project {
+5014: body.light-theme {
+5037: .lorvya-tools-panel {
+5044: .recent-project-card,
+5046: .lorvya-tool-card,
+5157: .recent-projects {
+5163: .recent-projects-grid {
+5167: .recent-project-card {
+5171: .chat {
+5202: .lorvya-tools-panel {
+5207: .lorvya-tool-card {
+5213: .recent-projects {
+5233: .recent-projects {
+5237: .recent-projects-grid,
+5257: /* LORVYA ACTIVE CHAT POLISH - STEP 243BS.14A.2 */
+5258: .chat > .message.agent-message {
+5270: .chat > .message.agent-message p:first-child {
+5274: .chat > .message.agent-message p:last-child {
+5278: .chat > .message.agent-message h1,
+5279: .chat > .message.agent-message h2,
+5280: .chat > .message.agent-message h3,
+5281: .chat > .message.agent-message h4 {
+5287: .chat > .message.agent-message ul,
+5288: .chat > .message.agent-message ol {
+5293: .chat > .message.agent-message li {
+5297: .chat > .message.agent-message code {
+5308: .chat > .user-message-group > .user-message {
+5313: .chat > .message.agent-message a {
+5318: .chat > .message.agent-message a:hover {
+5322: .chat > .message.agent-message :focus-visible,
+5323: .chat > .user-message-group .response-action:focus-visible {
+5329: .chat > .message.agent-message {
+5336: .chat > .user-message-group {
+5342: .chat .lorvya-code-block {
+5350: .chat .lorvya-code-toolbar {
+5360: .chat .lorvya-code-language {
+5366: .chat .lorvya-code-copy {
+5377: .chat .lorvya-code-copy:hover {
+5381: .chat .lorvya-code-block pre {
+5394: .chat .lorvya-code-block pre code {
+5406: .chat .lorvya-code-block pre {
+5412: /* END LORVYA ACTIVE CHAT POLISH - STEP 243BS.14A.2 */
+5436: .lorvya-tools-panel {
+5444: .chat .lorvya-code-block {
+5454: .chat .lorvya-code-toolbar {
+5466: .chat .lorvya-code-copy {
+5477: .chat .lorvya-code-copy:hover {
+5482: .chat .lorvya-code-block pre {
+5494: .chat .lorvya-code-block pre code {
+5503: .chat .lorvya-code-block {
+5507: .chat .lorvya-code-toolbar {
+5512: .chat .lorvya-code-block pre {
+5516: .chat .lorvya-code-block pre code {
+5580: [class*="tools-panel"], [id*="tools-panel"] {
+5584: [class*="tool-card"], [class*="quick-tool"],
+5585: [class*="file-card"], [class*="code-card"] {
+5591: [class*="tool-card"]:hover, [class*="quick-tool"]:hover,
+5592: [class*="file-card"]:hover, [class*="code-card"]:hover {
+5599: [class*="tools-panel"], [id*="tools-panel"] {
+5639: .lorvya-tool-icon {
+5670: #lorvyaToolsPanel {
+5674: #lorvyaToolsPanel .lorvya-tools-grid {
+5680: #lorvyaToolsPanel .lorvya-tool-card {
+5685: #lorvyaToolsPanel .lorvya-tool-card strong,
+5686: #lorvyaToolsPanel .lorvya-tool-card small {
+5698: #lorvyaToolsPanel {
+5703: #lorvyaToolsPanel .lorvya-tools-grid {
+5711: .lorvya-tool-icon {
+5724: .lorvya-tool-icon svg,
+5727: .lorvya-profile-button svg {
+5737: .lorvya-tool-card:nth-child(1) .lorvya-tool-icon {
+5742: .lorvya-tool-card:nth-child(2) .lorvya-tool-icon {
+5747: .lorvya-tool-card:nth-child(3) .lorvya-tool-icon {
+5752: .lorvya-tool-card:nth-child(4) .lorvya-tool-icon {
+5757: .lorvya-tool-card:nth-child(5) .lorvya-tool-icon {
+5762: .lorvya-tool-card:nth-child(6) .lorvya-tool-icon {
+5774: .lorvya-profile-button svg {
+5826: .composer-toolbar,
+5833: .composer-toolbar {
+5845: .composer-shell #uploadButton {
+5864: .composer-shell #uploadButton:hover {
+5892: .composer-shell #uploadButton {
+6053: .recent-projects {
+6057: #chat.chat {
+6069: #chat .welcome {
+6074: #chat .message,
+6075: #chat .user-message-group,
+6076: #chat .response-toolbar {
+6109: .composer-toolbar {
+6136: #lorvyaToolsPanel {
+6153: .lorvya-tools-heading {
+6161: .lorvya-tools-heading h2 {
+6168: .lorvya-tools-eyebrow,
+6169: .lorvya-tools-status,
+6170: .lorvya-tools-description {
+6174: .lorvya-tools-grid {
+6180: .lorvya-tool-card {
+6196: .lorvya-tool-icon {
+6207: .lorvya-tool-icon svg {
+6212: .lorvya-tool-card strong {
+6220: .lorvya-tool-card small {
+6230: .lorvya-current-project {
+6238: .lorvya-project-heading h3 {
+6243: .lorvya-project-heading {
+6247: .lorvya-project-name {
+6253: .lorvya-project-path {
+6260: .lorvya-project-meta {
+6268: .lorvya-project-note {
+6280: #lorvyaToolsPanel {
+6304: #chat.chat {
+6352: #lorvyaToolsPanel {
+6367: .sidebar-recent-chats {
+6373: .chat {
+6415: #lorvyaToolsPanel {
+6431: #lorvyaToolsPanel .lorvya-panel-tabs {
+6442: #lorvyaToolsPanel .lorvya-panel-tab {
+6457: #lorvyaToolsPanel .lorvya-panel-tab:hover {
+6462: #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+6469: #lorvyaToolsPanel .lorvya-panel-tab:focus-visible {
+6474: body.light-theme #lorvyaToolsPanel .lorvya-panel-tab {
+6479: body.light-theme #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+6485: #lorvyaToolsPanel [hidden] {
+6489: #lorvyaToolsPanel .lorvya-panel-tab-content {
+6498: #lorvyaToolsPanel .lorvya-panel-tab-content h3 {
+6505: #lorvyaToolsPanel .lorvya-panel-tab-content p {
+6513: body.light-theme #lorvyaToolsPanel .lorvya-panel-tab-content {
+6517: body.light-theme #lorvyaToolsPanel .lorvya-panel-tab-content h3 {
+6521: body.light-theme #lorvyaToolsPanel .lorvya-panel-tab-content p {
+6526: #lorvyaToolsPanel .lorvya-panel-code-card {
+6535: #lorvyaToolsPanel .lorvya-panel-code-toolbar {
+6546: #lorvyaToolsPanel .lorvya-panel-code-copy {
+6555: #lorvyaToolsPanel .lorvya-panel-code-card pre {
+6569: #lorvyaToolsPanel .lorvya-panel-code-card pre code {
+6574: body.light-theme #lorvyaToolsPanel .lorvya-panel-code-card {
+6578: body.light-theme #lorvyaToolsPanel .lorvya-panel-code-card pre {
+6582: /* STEP 68H - GENERATED APP PREVIEW */
+6583: #lorvyaToolsPanel .lorvya-preview-toolbar {
+6589: #lorvyaToolsPanel .lorvya-preview-reload {
+6598: #lorvyaToolsPanel .lorvya-preview-reload:disabled {
+6603: #lorvyaToolsPanel .lorvya-preview-status {
+6610: #lorvyaToolsPanel .lorvya-preview-frame {
+6620: #lorvyaToolsPanel .lorvya-preview-frame {
+6625: /* STEP 68M-D - EXPANDED GENERATED APP PREVIEW */
+6626: #lorvyaToolsPanel .lorvya-panel-tab-content:has(.lorvya-preview-frame) {
+6632: #lorvyaToolsPanel .lorvya-preview-frame {
+6642: #lorvyaToolsPanel .lorvya-preview-toolbar {
+6649: #lorvyaToolsPanel .lorvya-preview-frame {
+6657: /* STEP 68O-C - PREVIEW EMPTY STATE */
+6658: #lorvyaToolsPanel .lorvya-preview-empty {
+6672: #lorvyaToolsPanel .lorvya-preview-empty[hidden],
+6673: #lorvyaToolsPanel .lorvya-preview-frame[hidden] {
+6676: #lorvyaToolsPanel .lorvya-preview-empty-icon {
+6680: #lorvyaToolsPanel .lorvya-preview-empty span {
+6689: /* STEP 68P-D - RESPONSIVE PREVIEW DEVICES */
+6690: #lorvyaToolsPanel .lorvya-preview-devices {
+6696: #lorvyaToolsPanel .lorvya-preview-device {
+6705: #lorvyaToolsPanel .lorvya-preview-device:hover,
+6706: #lorvyaToolsPanel .lorvya-preview-device.is-active {
+6711: #lorvyaToolsPanel .lorvya-preview-device:focus-visible {
+6719: #lorvyaToolsPanel .lorvya-preview-viewport {
+6728: #lorvyaToolsPanel .lorvya-preview-frame {
+6732: #lorvyaToolsPanel .lorvya-preview-viewport .lorvya-preview-empty {
+6739: /* STEP 68P-K-B - FIT SCALED DEVICE PREVIEWS */
+6740: #lorvyaToolsPanel .lorvya-preview-viewport {
+6746: #lorvyaToolsPanel .lorvya-preview-frame {
+6752: /* STEP 244W - Current Project live card */
+6753: .lorvya-current-project {
+6759: .lorvya-project-heading,
+6760: .lorvya-project-title {
+6766: .lorvya-project-heading {
+6771: .lorvya-project-heading h3 {
+6776: .lorvya-project-live {
+6784: .lorvya-project-live[data-state="ready"] {
+6789: .lorvya-project-live[data-state="error"] {
+6793: .lorvya-project-identity {
+6800: .lorvya-project-folder-icon {
+6811: .lorvya-project-identity-text {
+6815: .lorvya-project-name {
+6822: .lorvya-project-path {
+6829: .lorvya-project-stats {
+6835: .lorvya-project-stat {
+6847: .lorvya-project-stat strong {
+6852: .lorvya-project-stat span {
+6857: .lorvya-project-actions {
+6863: .lorvya-project-actions button {
+6874: .lorvya-project-open {
+6879: .lorvya-project-run {
+6885: .lorvya-project-actions button:disabled {
+6890: .lorvya-project-result {
+6902: .lorvya-project-result[data-state="success"] { color: #4ade80; }
+6903: .lorvya-project-result[data-state="error"] { color: #fb7185; }
+6904: .lorvya-project-result[data-state="running"] { color: #c4b5fd; }
+6906: body.light-theme .lorvya-project-stat { background: #f8f7fc; }
+6907: body.light-theme .lorvya-project-path,
+6908: body.light-theme .lorvya-project-stat span { color: #6f6b81; }
+6911: /* STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+6912: #lorvyaToolsPanel .lorvya-panel-tab-content:has(.lorvya-workspace-tree) {
+6928: .lorvya-workspace-toolbar {
+6987: .lorvya-workspace-file {
+7023: .lorvya-workspace-file:hover {
+7032: .lorvya-workspace-file-icon {
+7062: body.light-theme .lorvya-workspace-search {
+7068: body.light-theme .lorvya-workspace-folder summary,
+7069: body.light-theme .lorvya-workspace-file {
+7073: body.light-theme .lorvya-workspace-description,
+7074: body.light-theme .lorvya-workspace-count,
+7075: body.light-theme .lorvya-workspace-backup-toggle {
+7078: /* END STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+7079: /* STEP 246M - READ ONLY LOCAL FILE PREVIEW */
+7080: .lorvya-file-preview-header {
+7089: .lorvya-file-preview-header h3 {
+7096: .lorvya-file-preview-back,
+7097: .lorvya-file-preview-copy {
+7108: .lorvya-file-preview-path {
+7115: .lorvya-file-preview-actions {
+7124: .lorvya-file-preview-copy:disabled {
+7129: .lorvya-file-preview-code {
+7146: body.light-theme .lorvya-file-preview-header h3 {
+7150: body.light-theme .lorvya-file-preview-code {
+7157: .lorvya-file-preview-code {
+7194: body.light-theme .lorvya-code-line-number {
+7200: body.light-theme .lorvya-token-keyword { color: #8546b5; }
+7201: body.light-theme .lorvya-token-string { color: #397b36; }
+7202: body.light-theme .lorvya-token-comment { color: #85818f; }
+7203: body.light-theme .lorvya-token-number { color: #bd542c; }
+7204: body.light-theme .lorvya-token-name { color: #315ca8; }
+7208: .lorvya-file-preview-actions {
+7212: .lorvya-file-preview-wrap {
+7223: .lorvya-file-preview-wrap:hover,
+7224: .lorvya-file-preview-wrap[aria-pressed="true"] {
+7229: .lorvya-file-preview-code {
+7253: .lorvya-file-preview-code.is-wrapped .lorvya-code-line {
+7258: .lorvya-file-preview-code.is-wrapped .lorvya-code-line-content {
+7266: .lorvya-file-preview-code.is-wrapped {
+7270: body.light-theme .lorvya-file-preview-wrap {
+7276: body.light-theme .lorvya-file-preview-wrap:hover,
+7277: body.light-theme .lorvya-file-preview-wrap[aria-pressed="true"] {
+7291: body.light-theme .lorvya-workspace-folder > summary:focus-visible {
+7296: /* STEP 248H - PREMIUM CHAT UI REFINEMENT */
+7297: #chat .user-message {
+7305: #chat .agent-message {
+7313: #chat .user-message-group {
+7317: #chat .response-toolbar {
+7321: #chat .response-action {
+7327: #chat .response-action:hover {
+7333: #chat .lorvya-code-block {
+7341: #chat .lorvya-code-toolbar {
+7346: #chat .lorvya-code-copy {
+7351: #chat .lorvya-code-copy:hover {
+7356: body.light-theme #chat .user-message {
+7363: body.light-theme #chat .agent-message {
+7370: body.light-theme #chat .response-action:hover {
+7376: body.light-theme #chat .lorvya-code-block {
+7382: body.light-theme #chat .lorvya-code-toolbar {
+7388: #chat .user-message,
+7389: #chat .agent-message {
+7394: #chat .response-toolbar {
+7482: .settings-button,
+7483: .account-button,
+7484: #projectPath,
+7489: .secondary-settings-button {
+7497: .settings-button:hover,
+7498: .account-button:hover,
+7499: .secondary-settings-button:hover {
+7504: .account-button {
+7508: .account-button-icon,
+7509: .profile-menu-avatar,
+7510: .profile-modal-avatar,
+7511: .account-avatar {
+7516: .profile-menu,
+7517: .settings-panel {
+7523: #chat .user-message {
+7531: #chat .agent-message {
+7539: #chat .response-action:hover {
+7545: #chat .lorvya-code-block {
+7551: #chat .lorvya-code-toolbar {
+7561: #projectPath,
+7567: #projectPath:focus,
+7576: .primary-settings-button,
+7584: .primary-settings-button:hover,
+7681: #lorvyaToolsPanel {
+7717: /* Quick Tools heading */
+7718: .lorvya-tools-heading {
+7722: .lorvya-tools-heading h2 {
+7729: .lorvya-tools-eyebrow {
+7734: .lorvya-tools-status {
+7740: /* Tool cards */
+7741: .lorvya-tool-card {
+7751: .lorvya-tool-card:hover:not(:disabled) {
+7757: .lorvya-tool-icon {
+7796: #lorvyaToolsPanel {
+7807: /* AUREN STEP 5 - CHAT EXPERIENCE POLISH */
+7810: #chat .welcome {
+7817: #chat .welcome h2 {
+7826: #chat .welcome p {
+7874: /* Recent projects: preserve existing hidden state */
+7875: .recent-project-card {
+7883: .recent-project-card:hover {
+7888: /* Chat messages */
+7889: #chat .message {
+7894: #chat .user-message {
+7902: #chat .agent-message {
+7909: /* Response action controls: retain existing tooltip behavior */
+7910: #chat .response-action {
+7916: #chat .response-action:hover {
+7922: #chat .agent-message p,
+7923: #chat .user-message p {
+7927: #chat .agent-message pre {
+7934: #chat .agent-message code {
+7940: #chat .welcome {
+7944: #chat .welcome h2 {
+7959: #chat .user-message {
+7967: .recent-project-card,
+7968: #chat .response-action {
+7973: .recent-project-card:hover {
+8031: /* Composer toolbar */
+8032: .composer-toolbar {
+8050: /* Tool buttons */
+8086: #uploadButton {
+8103: #uploadButton:hover {
+8114: /* Attachment and tools popup */
+8180: /* Selected file area */
+8181: .composer-shell .selected-files {
+8189: .composer-shell .selected-files:empty {
+8215: .composer-toolbar {
+8254: #lorvyaToolsPanel {
+8264: #lorvyaToolsPanel .lorvya-panel-tabs {
+8278: #lorvyaToolsPanel .lorvya-panel-tab {
+8295: #lorvyaToolsPanel .lorvya-panel-tab:hover {
+8300: #lorvyaToolsPanel .lorvya-panel-tab.is-active,
+8301: #lorvyaToolsPanel .lorvya-panel-tab[aria-selected="true"] {
+8308: #lorvyaToolsPanel .lorvya-panel-tab:focus-visible {
+8313: /* Quick Tools heading */
+8314: #lorvyaToolsPanel .lorvya-tools-heading {
+8319: #lorvyaToolsPanel .lorvya-tools-heading h2 {
+8326: /* Quick Tools grid */
+8327: #lorvyaToolsPanel .lorvya-tools-grid {
+8333: /* Quick Tools cards */
+8334: #lorvyaToolsPanel .lorvya-tool-card {
+8350: #lorvyaToolsPanel .lorvya-tool-card:not(:disabled):hover {
+8357: #lorvyaToolsPanel .lorvya-tool-card:focus-visible {
+8362: #lorvyaToolsPanel .lorvya-tool-card strong {
+8369: #lorvyaToolsPanel .lorvya-tool-card small {
+8375: /* Tool icon surfaces */
+8376: #lorvyaToolsPanel .lorvya-tool-icon {
+8383: #lorvyaToolsPanel .lorvya-tool-icon svg {
+8389: #lorvyaToolsPanel .lorvya-panel-tabs {
+8395: #lorvyaToolsPanel .lorvya-tools-grid {
+8399: #lorvyaToolsPanel .lorvya-tool-card {
+8407: #lorvyaToolsPanel .lorvya-panel-tab,
+8408: #lorvyaToolsPanel .lorvya-tool-card {
+8412: #lorvyaToolsPanel .lorvya-tool-card:not(:disabled):hover {
+8432: body:not(.light-theme) .app {
+8437: body:not(.light-theme) .sidebar {
+8443: body:not(.light-theme) .main {
+8448: body:not(.light-theme) .lorvya-topbar {
+8453: body:not(.light-theme) .sidebar-nav-item {
+8459: body:not(.light-theme) .sidebar-nav-item:hover {
+8464: body:not(.light-theme) .sidebar-nav-item.active,
+8465: body:not(.light-theme) .sidebar-nav-item[aria-current="page"] {
+8471: body:not(.light-theme) .lorvya-header-button,
+8472: body:not(.light-theme) .lorvya-workspace-button {
+8478: body:not(.light-theme) .lorvya-header-button:hover,
+8479: body:not(.light-theme) .lorvya-workspace-button:hover {
+8484: body:not(.light-theme) .lorvya-profile-button {
+8490: body:not(.light-theme) .composer-shell {
+8494: body:not(.light-theme) .composer-shell:focus-within {
+8499: body:not(.light-theme) :focus-visible {
+8503: body:not(.light-theme) #lorvyaToolsPanel {
+8508: body:not(.light-theme) .lorvya-tool-card:not(:disabled):hover,
+8509: body:not(.light-theme) .suggestion-card:hover,
+8510: body:not(.light-theme) .recent-project-card:hover {
+8515: body:not(.light-theme) button {
+8522: body:not(.light-theme) button {
+8532: body:not(.light-theme) .lorvya-tools-panel {
+8538: body:not(.light-theme) .lorvya-tools-heading h2,
+8539: body:not(.light-theme) .lorvya-project-title h3 {
+8544: body:not(.light-theme) .lorvya-tools-heading {
+8548: body:not(.light-theme) .lorvya-tools-grid {
+8552: body:not(.light-theme) .lorvya-tool-card {
+8559: body:not(.light-theme) .lorvya-tool-card:hover {
+8565: /* Current project */
+8566: body:not(.light-theme) .lorvya-current-project {
+8573: body:not(.light-theme) .lorvya-project-folder-icon {
+8579: body:not(.light-theme) .lorvya-project-open,
+8580: body:not(.light-theme) .lorvya-project-run {
+8585: body:not(.light-theme) .lorvya-project-run {
+8591: body:not(.light-theme) .lorvya-project-run:hover {
+8597: body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tabs {
+8605: body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tab {
+8611: body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tab.is-active,
+8612: body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tab[aria-selected="true"] {
+8618: /* Chat messages */
+8619: body:not(.light-theme) .message {
+8623: body:not(.light-theme) .user-message {
+8628: body:not(.light-theme) .agent-message {
+8632: body:not(.light-theme) .response-toolbar {
+8637: body:not(.light-theme) .message:hover + .response-toolbar,
+8638: body:not(.light-theme) .response-toolbar:hover {
+8643: body:not(.light-theme) .composer-shell {
+8650: body:not(.light-theme) .composer-shell:focus-within {
+8655: body:not(.light-theme) .composer-shell #sendButton {
+8662: body:not(.light-theme) .composer-shell #sendButton:hover:not(:disabled) {
+8668: body:not(.light-theme) .sidebar-nav-item {
+8672: body:not(.light-theme) .sidebar-nav-item.active {
+8679: body:not(.light-theme) .lorvya-tool-card,
+8680: body:not(.light-theme) .lorvya-project-run,
+8681: body:not(.light-theme) .composer-shell,
+8682: body:not(.light-theme) .composer-shell #sendButton {
+8715: body:not(.light-theme) {
+8720: body:not(.light-theme) .app {
+8724: body:not(.light-theme) .sidebar {
+8730: body:not(.light-theme) .main {
+8735: body:not(.light-theme) .topbar {
+8744: body:not(.light-theme) .new-task,
+8745: body:not(.light-theme) .settings-button,
+8746: body:not(.light-theme) .account-button {
+8754: body:not(.light-theme) .new-task:hover,
+8755: body:not(.light-theme) .settings-button:hover,
+8756: body:not(.light-theme) .account-button:hover {
+8762: body:not(.light-theme) .sidebar-nav-item {
+8768: body:not(.light-theme) .sidebar-nav-item:hover {
+8773: body:not(.light-theme) .sidebar-nav-item.active,
+8774: body:not(.light-theme) .sidebar-nav-item[aria-current="page"] {
+8781: body:not(.light-theme) .sidebar-bottom {
+8785: body:not(.light-theme) .account-button-icon {
+8791: body:not(.light-theme) .welcome h2 {
+8797: body:not(.light-theme) .welcome p {
+8802: body:not(.light-theme) .suggestion-card {
+8811: body:not(.light-theme) .suggestion-card:hover {
+8820: body:not(.light-theme) .input-area {
+8825: body:not(.light-theme) .composer-shell {
+8833: body:not(.light-theme) .composer-shell:focus-within {
+8839: body:not(.light-theme) #taskInput {
+8846: body:not(.light-theme) #taskInput::placeholder {
+8850: body:not(.light-theme) .composer-toolbar button,
+8851: body:not(.light-theme) .composer-actions button,
+8852: body:not(.light-theme) #uploadButton,
+8853: body:not(.light-theme) #composerAttachButton,
+8854: body:not(.light-theme) #composerToolsButton {
+8861: body:not(.light-theme) .composer-toolbar button:hover,
+8862: body:not(.light-theme) .composer-actions button:hover,
+8863: body:not(.light-theme) #uploadButton:hover,
+8864: body:not(.light-theme) #composerAttachButton:hover,
+8865: body:not(.light-theme) #composerToolsButton:hover {
+8873: body:not(.light-theme) #sendButton {
+8881: body:not(.light-theme) #sendButton:hover {
+8887: body:not(.light-theme) #sendButton:disabled {
+8893: body:not(.light-theme) .lorvya-tools-panel {
+8900: body:not(.light-theme) .lorvya-panel-tabs {
+8907: body:not(.light-theme) .lorvya-panel-tab {
+8915: body:not(.light-theme) .lorvya-panel-tab:hover {
+8920: body:not(.light-theme) .lorvya-panel-tab.active,
+8921: body:not(.light-theme) .lorvya-panel-tab[aria-selected="true"] {
+8928: body:not(.light-theme) .lorvya-tools-grid > *,
+8929: body:not(.light-theme) .lorvya-current-project {
+8936: body:not(.light-theme) .lorvya-tools-grid > *:hover {
+8942: body:not(.light-theme) .lorvya-project-actions button {
+8946: /* ---------- CHAT MESSAGES ---------- */
+8948: body:not(.light-theme) .chat > .message.agent-message code {
+8955: body:not(.light-theme) .chat > .message.agent-message a {
+8959: body:not(.light-theme) .chat > .message.agent-message a:hover {
+8963: body:not(.light-theme) .chat > .message.agent-message :focus-visible,
+8964: body:not(.light-theme) .chat > .user-message-group .response-action:focus-visible {
+8971: body:not(.light-theme) .chat .lorvya-code-block {
+8978: body:not(.light-theme) .chat .lorvya-code-toolbar {
+8983: body:not(.light-theme) .chat .lorvya-code-language {
+8987: body:not(.light-theme) .chat .lorvya-code-copy {
+8994: body:not(.light-theme) .chat .lorvya-code-copy:hover {
+9000: body:not(.light-theme) button:focus-visible,
+9001: body:not(.light-theme) input:focus-visible,
+9002: body:not(.light-theme) textarea:focus-visible,
+9003: body:not(.light-theme) select:focus-visible {
+9010: body:not(.light-theme) .chat::-webkit-scrollbar-thumb,
+9011: body:not(.light-theme) .settings-panel::-webkit-scrollbar-thumb,
+9012: body:not(.light-theme) .lorvya-tools-panel::-webkit-scrollbar-thumb {
+9017: body:not(.light-theme) .chat::-webkit-scrollbar-thumb:hover,
+9018: body:not(.light-theme) .settings-panel::-webkit-scrollbar-thumb:hover,
+9019: body:not(.light-theme) .lorvya-tools-panel::-webkit-scrollbar-thumb:hover {
+9023: /* ---------- LIGHT THEME SAFETY ---------- */
+9025: body.light-theme .app,
+9026: body.light-theme .main {
+9030: body.light-theme .sidebar {
+9034: body.light-theme .topbar,
+9035: body.light-theme .input-area {
+9056: .lorvya-tools-panel {
+9069: .lorvya-tools-panel {
+9101: .lorvya-tools-panel {
+9105: .chat .lorvya-code-block pre {
+9116: .settings-button,
+9117: .account-button,
+9152: #lorvyaToolsPanel {
+9166: #lorvyaToolsPanel {
+9180: #lorvyaToolsPanel {
+9186: .lorvya-tools-grid {
+9190: .lorvya-current-project {
+9202: .sidebar-recent-chats {
+9210: #lorvyaToolsPanel {
+9226: #lorvyaToolsPanel {
+9246: body:not(.light-theme) #lorvyaToolsPanel {
+9257: body:not(.light-theme) #lorvyaToolsPanel > * {
+9262: body:not(.light-theme) .lorvya-tools-heading {
+9268: body:not(.light-theme) .lorvya-tools-eyebrow {
+9273: body:not(.light-theme) .lorvya-tools-description {
+9278: body:not(.light-theme) .lorvya-tools-status {
+9286: body:not(.light-theme) #lorvyaPanelTabs {
+9298: body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab {
+9311: body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab:hover {
+9316: body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab.active,
+9317: body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab[aria-selected="true"] {
+9325: CURRENT PROJECT CARD
+9328: body:not(.light-theme) #lorvyaCurrentProject {
+9336: body:not(.light-theme) #lorvyaCurrentProject .lorvya-project-heading {
+9341: body:not(.light-theme) #lorvyaCurrentProject .lorvya-project-title {
+9346: body:not(.light-theme) #lorvyaCurrentProject .lorvya-project-identity {
+9350: body:not(.light-theme) #lorvyaCurrentProject #lorvyaProjectName,
+9351: body:not(.light-theme) #lorvyaCurrentProject #lorvyaProjectPath {
+9355: body:not(.light-theme) #lorvyaCurrentProject #lorvyaProjectPath {
+9360: body:not(.light-theme) .lorvya-project-stats {
+9367: body:not(.light-theme) .lorvya-project-stats > * {
+9375: body:not(.light-theme) .lorvya-project-actions {
+9382: body:not(.light-theme) .lorvya-project-actions button {
+9388: body:not(.light-theme) #lorvyaProjectOpen {
+9394: body:not(.light-theme) #lorvyaProjectRun {
+9400: body:not(.light-theme) #lorvyaProjectRun:hover {
+9405: QUICK TOOLS
+9408: body:not(.light-theme) .lorvya-tools-grid {
+9414: body:not(.light-theme) .lorvya-tools-grid > * {
+9424: body:not(.light-theme) .lorvya-tools-grid > *:hover {
+9434: body:not(.light-theme) #lorvyaPanelTabContent {
+9442: body:not(.light-theme) #lorvyaPanelTabContent h1,
+9443: body:not(.light-theme) #lorvyaPanelTabContent h2,
+9444: body:not(.light-theme) #lorvyaPanelTabContent h3,
+9445: body:not(.light-theme) #lorvyaPanelTabContent h4 {
+9450: body:not(.light-theme) #lorvyaPanelTabContent p {
+9455: body:not(.light-theme) #lorvyaPanelTabContent button {
+9461: body:not(.light-theme) #lorvyaPanelTabContent button:hover {
+9469: body:not(.light-theme) #lorvyaPanelTabContent pre {
+9484: body:not(.light-theme) #lorvyaPanelTabContent pre code {
+9492: body:not(.light-theme) #lorvyaPanelTabContent code {
+9497: body:not(.light-theme) #lorvyaPanelTabContent textarea {
+9507: body:not(.light-theme) #lorvyaPanelTabContent textarea:focus {
+9514: FILES VIEW
+9517: body:not(.light-theme) #lorvyaPanelTabContent [class*="file"],
+9518: body:not(.light-theme) #lorvyaPanelTabContent [class*="folder"] {
+9523: body:not(.light-theme) #lorvyaPanelTabContent [class*="file"]:hover,
+9524: body:not(.light-theme) #lorvyaPanelTabContent [class*="folder"]:hover {
+9529: PREVIEW VIEW
+9532: body:not(.light-theme) #lorvyaPanelTabContent iframe {
+9542: body:not(.light-theme) #lorvyaPanelTabContent [class*="preview"] {
+9551: body:not(.light-theme) #lorvyaPanelTabContent [class*="empty"] {
+9555: body:not(.light-theme) #lorvyaPanelTabContent [class*="error"] {
+9563: body:not(.light-theme) #lorvyaToolsPanel::-webkit-scrollbar,
+9564: body:not(.light-theme) #lorvyaPanelTabContent::-webkit-scrollbar {
+9569: body:not(.light-theme) #lorvyaToolsPanel::-webkit-scrollbar-thumb,
+9570: body:not(.light-theme) #lorvyaPanelTabContent::-webkit-scrollbar-thumb {
+9575: body:not(.light-theme) #lorvyaToolsPanel::-webkit-scrollbar-thumb:hover,
+9576: body:not(.light-theme) #lorvyaPanelTabContent::-webkit-scrollbar-thumb:hover {
+9581: LIGHT THEME COMPATIBILITY
+9584: body.light-theme #lorvyaToolsPanel {
+9589: body.light-theme #lorvyaPanelTabs {
+9594: body.light-theme #lorvyaPanelTabs .lorvya-panel-tab.active,
+9595: body.light-theme #lorvyaPanelTabs .lorvya-panel-tab[aria-selected="true"] {
+9601: body.light-theme #lorvyaCurrentProject {
+9607: body.light-theme #lorvyaPanelTabContent {
+9611: body.light-theme #lorvyaPanelTabContent pre {
+9622: body:not(.light-theme) #lorvyaToolsPanel {
+9629: body:not(.light-theme) #lorvyaToolsPanel {
+9633: body:not(.light-theme) #lorvyaPanelTabContent pre {
+9639: body:not(.light-theme) #lorvyaToolsPanel {
+9646: body:not(.light-theme) #lorvyaPanelTabs {
+9650: body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab {
+9656: body:not(.light-theme) .lorvya-project-stats {
+9660: body:not(.light-theme) #lorvyaPanelTabContent pre {
+9671: body:not(.light-theme) #lorvyaToolsPanel *,
+9672: body:not(.light-theme) #lorvyaPanelTabContent * {
+9703: body:not(.light-theme) {
+9810: .lorvya-profile-button {
+9819: #chat.chat {
+9834: #chat .lorvya-home-welcome {
+9861: #chat .lorvya-home-welcome h2 {
+9870: #chat .lorvya-home-welcome h2 span {
+9874: #chat .lorvya-welcome-description {
+9882: #chat .lorvya-home-actions {
+9891: #chat .lorvya-home-actions .suggestion-card {
+9910: #chat .lorvya-home-actions .suggestion-card:hover {
+9927: #chat .lorvya-home-actions .suggestion-card strong {
+9933: #chat .lorvya-home-actions .suggestion-card > span:last-child {
+9983: .composer-toolbar {
+10042: #lorvyaToolsPanel {
+10091: #lorvyaToolsPanel .lorvya-tools-heading {
+10095: #lorvyaToolsPanel .lorvya-tools-heading h2 {
+10100: #lorvyaToolsPanel .lorvya-tools-eyebrow,
+10101: #lorvyaToolsPanel .lorvya-tools-status,
+10102: #lorvyaToolsPanel .lorvya-tools-description {
+10106: #lorvyaToolsPanel .lorvya-tools-grid {
+10110: #lorvyaToolsPanel .lorvya-current-project {
+10119: #lorvyaToolsPanel .lorvya-project-heading h3 {
+10123: #lorvyaToolsPanel .lorvya-project-identity {
+10131: #lorvyaToolsPanel .lorvya-project-folder-icon {
+10142: #lorvyaToolsPanel .lorvya-project-name {
+10147: #lorvyaToolsPanel .lorvya-project-path {
+10153: #lorvyaToolsPanel .lorvya-project-stats {
+10157: #lorvyaToolsPanel .lorvya-project-actions {
+10189: .lorvya-panel-code-toolbar {
+10217: .lorvya-code-preview-note {
+10223: /* Keep the existing local explorer and preview layouts scrollable. */
+10225: #lorvyaPanelTabContent .lorvya-preview-viewport {
+10230: body.light-theme .app {
+10234: body.light-theme .main {
+10238: body.light-theme #lorvyaToolsPanel {
+10242: body.light-theme .composer-shell,
+10243: body.light-theme #lorvyaToolsPanel .lorvya-current-project,
+10244: body.light-theme .lorvya-panel-code-card {
+10249: body.light-theme .lorvya-panel-code-card pre {
+10254: body.light-theme #chat .lorvya-home-welcome h2 {
+10258: body.light-theme #chat .lorvya-welcome-description {
+10262: body.light-theme #chat .lorvya-home-actions .suggestion-card {
+10268: body.light-theme #taskInput {
+10278: #lorvyaToolsPanel {
+10282: #chat .lorvya-home-actions {
+10286: #chat .lorvya-home-actions .suggestion-card {
+10296: #chat .lorvya-home-actions {
+10301: #chat .lorvya-home-actions .suggestion-card {
+10324: #lorvyaToolsPanel {
+10332: #chat .lorvya-home-welcome h2 {
+10336: #chat .lorvya-home-actions {
+10343: #chat .lorvya-home-actions {
+10348: #chat .lorvya-home-actions .suggestion-card {
+10357: #chat .lorvya-home-welcome h2 {
+10398: #chat .lorvya-home-actions .suggestion-card {
+10404: /* Google Identity Services button container */
+10405: .google-auth-container {
+10415: .google-auth-container iframe {
+
+========== FILE: src\server\server.ts ==========
+8: import { runTests } from "../tools/testRunner";
+10: import googleAuthRoutes from "../auth/googleAuthRoutes";
+16: import { scanProject } from "../tools/projectScanner";
+17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+18: import { uploadHandler } from "./uploadHandler";
+40: res.sendFile(path.join(webPath, "index.html"));
+44: app.use("/api/auth", authRoutes);
+45: app.use("/api/auth", googleAuthRoutes);
+48: app.get("/api/health", (_req, res) => {
+56: /* Local development project information â€” loopback only */
+57: app.get("/api/local-project", (req, res) => {
+70: error: "Local project information is available only on this computer.",
+75: const projectPath = path.resolve(process.cwd());
+76: const packageFile = path.join(projectPath, "package.json");
+77: const testsPath = path.join(projectPath, "tests");
+79: const files = scanProject(projectPath).filter(
+80: (item) => item.type === "file",
+83: const testFiles = fs.existsSync(testsPath)
+84: ? fs.readdirSync(testsPath, { withFileTypes: true }).filter(
+86: entry.isFile() &&
+95: name: path.basename(projectPath),
+96: path: projectPath,
+97: fileCount: files,
+98: testFileCount: testFiles,
+99: status: fs.existsSync(packageFile) ? "Ready" : "Setup needed",
+104: error: "Could not read local project information.",
+108: /* Local development project file listing — loopback only */
+109: app.get("/api/local-project/files", (req, res) => {
+122: error: "Local project files are available only on this computer.",
+127: const projectPath = path.resolve(process.cwd());
+128: const files = scanProject(projectPath).map((item) => ({
+130: path: path.relative(projectPath, item.path).split(path.sep).join("/"),
+138: project: path.basename(projectPath),
+139: files,
+144: error: "Could not read local project files.",
+148: /* Local development project read-only file preview — loopback only */
+149: app.get("/api/local-project/read", (req, res) => {
+162: error: "Local project preview is available only on this computer.",
+172: error: "A relative file path is required.",
+184: error: "Invalid project file path.",
+193: ".agent-history.json",
+207: error: "This file is not available for preview.",
+211: const projectRoot = fs.realpathSync(path.resolve(process.cwd()));
+212: const targetPath = path.resolve(projectRoot, ...parts);
+213: const relativePath = path.relative(projectRoot, targetPath);
+223: error: "File path is outside the local project.",
+227: let currentPath = projectRoot;
+235: error: "File not found.",
+244: error: "Symbolic links cannot be previewed.",
+251: if (!stats.isFile()) {
+254: error: "Only regular files can be previewed.",
+258: const MAX_PREVIEW_BYTES = 256 * 1024;
+260: if (stats.size > MAX_PREVIEW_BYTES) {
+263: error: "File is too large for preview (maximum 256 KB).",
+267: const buffer = fs.readFileSync(targetPath);
+272: error: "Binary files cannot be previewed as text.",
+289: error: "Could not read the requested project file.",
+293: /* Local development project test runner — loopback only */
+294: app.post("/api/local-project/run-tests", async (req, res) => {
+307: error: "Local project actions are available only on this computer.",
+312: const result = await runLocalProjectTests();
+318: error: "Could not run local project tests.",
+334: /* Upload request rate limiter */
+335: const uploadRateLimit = rateLimit({
+342: error: "Too many upload requests. Please try again later.",
+346: /* Authenticated conversation history */
+347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+469: /* Authenticated project file uploads */
+470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+471: /* Authenticated project test runner */
+473: "/api/tools/run-tests",
+485: const projectPath = getUserWorkspace(req.userId);
+486: const packageFile = path.join(projectPath, "package.json");
+489: !fs.existsSync(projectPath) ||
+490: !fs.statSync(projectPath).isDirectory() ||
+491: !fs.existsSync(packageFile) ||
+492: !fs.statSync(packageFile).isFile()
+496: error: "No project package.json found in your workspace. Upload or create a project first.",
+500: const rawResult = await runTests(projectPath);
+515: "Project test request failed:",
+520: error: "Could not run project tests.",
+527: "/api/agent",
+559: // Never trust a project path supplied by the browser.
+560: const projectPath = getUserWorkspace(req.userId);
+562: const conversationHistory = Array.isArray(req.body?.history)
+564: ? req.body.history
+591: projectPath,
+592: conversationHistory,
+621: app.get("/api/approvals/pending", requireAuth, async (req: AuthenticatedRequest, res) => {
+634: app.post("/api/approvals/:id/decision", requireAuth, async (req: AuthenticatedRequest, res) => {
+658: /* Authenticated, workspace-isolated generated-app preview files */
+660: "/api/preview/:appId/:filename",
+666: const filename = String(req.params.filename ?? "");
+684: if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+685: res.status(400).json({ error: "Unsupported preview filename." });
+700: res.status(403).json({ error: "Preview path rejected." });
+712: res.status(403).json({ error: "Preview path rejected." });
+718: res.status(403).json({ error: "Preview path rejected." });
+722: const filePath = path.resolve(appReal, filename);
+723: if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+724: res.status(404).json({ error: "Preview file not found." });
+728: const fileStats = fs.lstatSync(filePath);
+729: if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+730: res.status(403).json({ error: "Preview file rejected." });
+734: const fileReal = fs.realpathSync(filePath);
+735: if (path.dirname(fileReal) !== appReal) {
+736: res.status(403).json({ error: "Preview file rejected." });
+743: res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+745: res.status(404).json({ error: "Preview file unavailable." });
+751: // Start the server only when this file is run directly.
+752: const entryFile = process.argv[1]
+756: const currentFile = path.resolve(__filename);
+758: if (entryFile === currentFile) {
+
+========== FILE: src\server\approvalManager.ts ==========
+3: export interface ApprovalFile {
+12: files: ApprovalFile[];
+55: !Array.isArray(proposal.files) ||
+56: proposal.files.length === 0 ||
+57: proposal.files.length > 20 ||
+58: proposal.files.some(file =>
+59: !file ||
+60: typeof file.path !== "string" ||
+61: typeof file.before !== "string" ||
+62: typeof file.after !== "string"
+
+========== FILE: package.json ==========
+{
+    "name": "ai-software-engineer",
+    "version": "1.0.0",
+    "description": "AI Software Engineer Agent",
+    "main": "src/agent/index.ts",
+    "scripts": {
+        "dev": "tsx src/agent/index.ts",
+        "test": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\"",
+        "start": "tsx src/server/server.ts",
+        "test:unit": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\""
+    },
+    "dependencies": {
+        "@google/genai": "^2.30.0",
+        "bcryptjs": "^3.0.3",
+        "dotenv": "^17.4.2",
+        "express": "^5.2.1",
+        "express-rate-limit": "^8.7.1",
+        "google-auth-library": "^11.3.4",
+        "multer": "^2.4.0"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/express": "^5.0.6",
+        "@types/multer": "^2.3.0",
+        "@types/supertest": "^7.2.1",
+        "@vitest/coverage-v8": "^4.1.11",
+        "supertest": "^7.3.0",
+        "tsx": "^4.20.3",
+        "typescript": "^5.0.0",
+        "vitest": "^4.1.11"
+    }
+}
+
+========== HTML CONTROL INVENTORY ==========
+<button id="newTaskButton" class="new-task">
+<button class="sidebar-nav-item active" type="button" data-nav-page="Home">
+<button class="sidebar-nav-item" type="button" data-nav-page="Chats">
+<button class="sidebar-nav-item" type="button" data-nav-page="Projects">
+<button class="sidebar-nav-item" type="button" data-nav-page="Templates">
+<button class="sidebar-nav-item" type="button" data-nav-page="Tools">
+<button class="sidebar-nav-item" type="button" data-nav-page="Explore">
+<button class="sidebar-nav-item" type="button" data-nav-page="Settings">
+<button
+                    id="accountButton"
+                    class="account-button"
+                >
+<button id="upgradePlanButton" class="profile-menu-item">
+<button id="personalizationButton" class="profile-menu-item">
+<button id="profileButton" class="profile-menu-item">
+<button id="profileSettingsButton" class="profile-menu-item">
+<button id="helpMenuButton" class="profile-menu-item">
+<button id="profileLogoutButton" class="profile-menu-item profile-logout">
+<button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+<button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings">
+<button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account">
+<button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+<button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+<button type="button" class="suggestion-card" data-prompt="Help me plan and build a complete application from my idea.">
+<button type="button" class="suggestion-card" data-prompt="Help me generate, explain and improve code for my project.">
+<button type="button" class="suggestion-card" data-prompt="Analyze my project, debug errors and help me fix them.">
+<button type="button" class="suggestion-card" data-prompt="Help me prepare my project for deployment.">
+<textarea id="taskInput"
+            placeholder="Ask LORVYA AI..."
+            rows="1"
+            aria-label="Message LORVYA AI">
+<button id="uploadButton" type="button"
+                        aria-label="Open attachment and tools menu"
+                        aria-expanded="false" aria-controls="plusMenu">
+<button id="plusAttachFiles" type="button">
+<button id="plusSuggestPrompt" type="button">
+<button class="composer-action" id="composerAttachButton"
+                    type="button" title="Attach files">
+<button class="composer-action" id="composerToolsButton"
+                    type="button" title="Open tools menu">
+<button class="composer-action" data-composer-mode="web-search"
+                    type="button" title="Prepare a web search">
+<button class="composer-action" data-composer-mode="code"
+                    type="button" title="Prepare a coding request">
+<button class="composer-action" data-composer-mode="image"
+                    type="button" title="Prepare an image-generation request">
+<button id="sendButton" type="button"
+                aria-label="Send message" title="Send message">
+<input id="fileInput" type="file" multiple hidden
+            aria-label="Choose files to upload"/>
+<button type="button" class="lorvya-panel-tab is-active" role="tab"
+        aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">
+<button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">
+<button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">
+<button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">
+<button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card">
+<button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card">
+<button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card">
+<button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card">
+<button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card">
+<button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card">
+<button type="button" class="lorvya-project-open" id="lorvyaProjectOpen">
+<button type="button" class="lorvya-project-run" id="lorvyaProjectRun">
+<button id="closeSettings">
+<button
+                        id="loginButton"
+                        class="primary-settings-button"
+                    >
+<button
+                        id="signupButton"
+                        class="secondary-settings-button"
+                    >
+<select id="themeSelect">
+<select id="modelSelect">
+<input
+                            id="autonomousToggle"
+                            type="checkbox"
+                            checked
+                        >
+<input
+                            id="autoTestsToggle"
+                            type="checkbox"
+                            checked
+                        >
+<input
+                            id="notificationsToggle"
+                            type="checkbox"
+                            checked
+                        >
+<button
+                        id="clearChatButton"
+                        class="danger-button"
+                    >
+<button
+                        id="clearDataButton"
+                        class="danger-button"
+                    >
+<button
+                    id="closeProfileModal"
+                    class="profile-modal-close"
+                >
+<button
+                    id="profileModalLogoutButton"
+                    class="profile-modal-logout"
+                >
+<button
+                    id="closeAccountModal"
+                    class="modal-close"
+                >
+<input
+                        id="authName"
+                        class="auth-input"
+                        type="text"
+                        placeholder="Your name"
+                        style="display: none;"
+                    >
+<input
+                        id="authEmail"
+                        class="auth-input"
+                        type="email"
+                        placeholder="Email"
+                    >
+<input
+                        id="authPassword"
+                        class="auth-input"
+                        type="password"
+                        placeholder="Password"
+                    >
+<button
+                        id="emailAuthButton"
+                        class="auth-primary-button"
+                    >
+<button
+                        id="githubAuthButton"
+                        class="social-auth-button"
+                    >
+<button id="authSwitchButton">
+<button id="closeUpgradePlan" type="button" aria-label="Close upgrade plan">
+<button class="upgrade-plan-action" type="button" disabled>
+<button class="upgrade-plan-action" type="button" disabled>
+
+========== GIT STATUS ==========
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentContext.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/agent/toolExecutor.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/gemini.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? AI-Software-Engineer'
+?? LORVYA-CHAT-SAVE-DIAGNOSTIC.txt
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-RECOVERY-INSPECTION-20261027-195451.txt
+?? LORVYA-STEP20G-ROUTING-20261027-195530.txt
+?? LORVYA-STEP20K-CREATION-PATH-20261027-200309.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? LORVYA_APPROVAL_AGENT_FLOW_20261122-160301.txt
+?? LORVYA_APPROVAL_FINAL_DESIGN_CHECK_20261122-155951.txt
+?? LORVYA_APPROVAL_IMPLEMENTATION_REVIEW_20261122-160157.txt
+?? LORVYA_APPROVAL_IMPLEMENTATION_SOURCE_20261122-161030.txt
+?? LORVYA_APPROVAL_INTEGRATION_CHECK_20261122-155903.txt
+?? LORVYA_APPROVAL_INTEGRATION_MAP.txt
+?? LORVYA_APPROVAL_INTEGRATION_PREFLIGHT_20261122-160834.txt
+?? LORVYA_APPROVAL_PREPATCH_CHECK_20261122-155824.txt
+?? LORVYA_APPROVAL_SEARCH_DIAGNOSTIC_20261122-160129.txt
+?? LORVYA_APPROVAL_SOURCE_DETAILS.txt
+?? LORVYA_APPROVED_PATCH_MANIFEST.json
+?? LORVYA_APP_CREATION_APPROVAL_REVIEW_20261122-160407.txt
+?? LORVYA_AUTH_BACKEND_DEEP_AUDIT.txt
+?? LORVYA_AUTONOMOUS_SAFETY_REVIEW.txt
+?? LORVYA_CONFIG_APPLY_20261122-162118.txt
+?? LORVYA_CONFIG_APPLY_20261122-162910.txt
+?? LORVYA_CONFIG_APPLY_20261122-163806.txt
+?? LORVYA_CONFIG_SOURCE_REVIEW_20261122-153541.txt
+?? LORVYA_EXTREME_FULL_AUDIT_20261122-140848.txt
+?? LORVYA_EXTREME_SITE_OPTIONS_AUDIT_20261122-145035.txt
+?? LORVYA_FILE02_APPLIER_REVIEW.txt
+?? LORVYA_FILE_EDIT_APPROVAL_AUDIT.txt
+?? LORVYA_FILE_EDIT_APPROVAL_AUDIT_20261122-155723.txt
+?? LORVYA_FINAL_VALIDATION_20261122-162440.txt
+?? LORVYA_FINAL_VALIDATION_20261122-163050.txt
+?? LORVYA_FINAL_VALIDATION_20261122-163857.txt
+?? LORVYA_FINAL_VALIDATION_20261122-165039.txt
+?? LORVYA_FINAL_VALIDATION_20261122-165339.txt
+?? LORVYA_MODEL_INTEGRATION_REVIEW.txt
+?? LORVYA_PHASE1A_AI_EXECUTION_TRACE_20261122-145325.txt
+?? LORVYA_PHASE1B_BACKEND_INSPECTION_20261122-145502.txt
+?? LORVYA_PHASE1C_AGENT_FLOW_20261122-145713.txt
+?? LORVYA_PHASE1D_INTEGRATION_AUDIT_20261122-145800.txt
+?? LORVYA_PHASE1E_AUTONOMOUS_INTEGRATION_AUDIT_20261122-145946.txt
+?? LORVYA_PHASE1F_SAFETY_INSPECTION_20261122-150534.txt
+?? LORVYA_PHASE1G_INTEGRATION_PREFLIGHT_20261122-151617.txt
+?? LORVYA_PHASE1_SETTINGS_PREFLIGHT_20261122-145202.txt
+?? LORVYA_PHASE2_LIVE_SOURCE_CHECK.txt
+?? LORVYA_PHASE2_SETTINGS_DEEP_AUDIT_20261122-141236.txt
+?? LORVYA_PHASE3B_INSPECTION_20261122-115807.txt
+?? LORVYA_PHASE3_AUDIT_20261122-115336.txt
+?? LORVYA_PHASE4A_WORKSPACE_AUDIT_20261122-120343.txt
+?? LORVYA_SETTINGS_REQUEST_REVIEW.txt
+?? LORVYA_SITE_AUDIT_20261122-152353.txt
+?? LORVYA_SITE_AUDIT_20261122-153229.txt
+?? LORVYA_STEP11B_CHAT_TRANSITION_INSPECTION.txt
+?? LORVYA_STEP11C_SOURCE_INSPECTION.txt
+?? LORVYA_STEP11F_LAYOUT.txt
+?? LORVYA_STEP2A_PREFLIGHT.ps1
+?? LORVYA_STEP2_DEEP_SOURCE_20261115-195439.txt
+?? LORVYA_STEP68F_PREVIEW_MODULE_AUDIT_20261122-120557.txt
+?? LORVYA_STEP68G_PREVIEW_PREFLIGHT_20261122-120857.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121007.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121013.txt
+?? LORVYA_STEP68I_PREVIEW_FILES_20261122-121123.txt
+?? LORVYA_UI_ERROR_AUDIT_20261117-210110.txt
+?? LORVYA_ULTRAFLASH_INSPECTION_20261115-195324.txt
+?? LORVYA_VALIDATION_20261122-141316.txt
+?? LORVYA_WEBSITE_OPTIONS_AUDIT_20261122-171217.txt
+?? STEP23-CREATION-WORKFLOW-AUDIT-20261028-201313.txt
+?? backups/
+?? logs/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? reports/
+?? scripts/
+?? src/agent/appCreator.ts
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/auth/googleAuthRoutes.ts
+?? src/server/approvalManager.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/tools/localProjectTestRunner.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/lorvya-ui-refresh.css
+?? src/web/panel-tabs.js
+?? src/web/style.css.bak-before-right-panel-fix-20261113-062031
+?? src/web/suggestions.js
+?? step117-details.txt
+?? step68-preview-integration.ps1
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+?? vitest-full-report-249V.txt
+?? vitest.config.ts

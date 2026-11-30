@@ -132,6 +132,20 @@ export function runCommand(
     try {
       safeProjectPath = validateProjectPath(projectPath);
       commandArgs = getCommandArgs(normalizedCommand);
+      const testCommands = new Set([
+        "npm test",
+        "npm run test",
+        "npm run test:unit",
+      ]);
+
+      if (
+        testCommands.has(normalizedCommand) &&
+        !fs.existsSync(path.join(safeProjectPath, "package.json"))
+      ) {
+        throw new Error(
+          "No package.json found in the project workspace. Upload or create a project before running tests.",
+        );
+      }
     } catch (error) {
       reject(error);
       return;

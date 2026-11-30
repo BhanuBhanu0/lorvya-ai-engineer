@@ -1,0 +1,2384 @@
+﻿LORVYA MODEL INTEGRATION SOURCE REVIEW
+Generated: 2026-11-22T15:49:12.4982207+05:30
+READ ONLY - NO SOURCE FILES WILL BE MODIFIED
+
+==================================================
+FILE: src\server\server.ts
+==================================================
+SHA256: 682C0ECF291ED1A8FF96121A485243D6C10E106BCD198619E4A7A5C66FC57314
+
+
+import express from "express";
+import path from "node:path";
+import { rateLimit } from "express-rate-limit";
+
+import { runAgent } from "../agent/agent";
+import fs from "node:fs";
+import { runTests } from "../tools/testRunner";
+import authRoutes from "../auth/authRoutes";
+import googleAuthRoutes from "../auth/googleAuthRoutes";
+import {
+  requireAuth,
+  type AuthenticatedRequest,
+} from "../auth/authMiddleware";
+import { getUserWorkspace } from "./workspaceManager";
+import { scanProject } from "../tools/projectScanner";
+import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+import { uploadHandler } from "./uploadHandler";
+import {
+  listConversations,
+  getConversation,
+  saveConversation,
+  deleteConversation,
+  type ConversationMessage,
+} from "./conversationStore";
+
+const app = express();
+
+const MAX_TASK_LENGTH = 10_000;
+
+app.disable("x-powered-by");
+
+app.use(express.json({ limit: "1mb" }));
+
+const webPath = path.join(process.cwd(), "src/web");
+
+app.use(express.static(webPath));
+
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(webPath, "index.html"));
+});
+
+/* Authentication */
+app.use("/api/auth", authRoutes);
+app.use("/api/auth", googleAuthRoutes);
+
+/* Health */
+app.get("/api/health", (_req, res) => {
+  res.json({
+    status: "ok",
+    service: "LORVYA",
+  });
+});
+
+
+/* Local development project information Ã¢â‚¬â€ loopback only */
+app.get("/api/local-project", (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project information is available only on this computer.",
+    });
+  }
+
+  try {
+    const projectPath = path.resolve(process.cwd());
+    const packageFile = path.join(projectPath, "package.json");
+    const testsPath = path.join(projectPath, "tests");
+
+    const files = scanProject(projectPath).filter(
+      (item) => item.type === "file",
+    ).length;
+
+    const testFiles = fs.existsSync(testsPath)
+      ? fs.readdirSync(testsPath, { withFileTypes: true }).filter(
+          (entry) =>
+            entry.isFile() &&
+            /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/i.test(entry.name),
+        ).length
+      : 0;
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+      success: true,
+      name: path.basename(projectPath),
+      path: projectPath,
+      fileCount: files,
+      testFileCount: testFiles,
+      status: fs.existsSync(packageFile) ? "Ready" : "Setup needed",
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not read local project information.",
+    });
+  }
+});
+/* Local development project file listing â€” loopback only */
+app.get("/api/local-project/files", (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project files are available only on this computer.",
+    });
+  }
+
+  try {
+    const projectPath = path.resolve(process.cwd());
+    const files = scanProject(projectPath).map((item) => ({
+      name: item.name,
+      path: path.relative(projectPath, item.path).split(path.sep).join("/"),
+      type: item.type,
+    }));
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+      success: true,
+      project: path.basename(projectPath),
+      files,
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not read local project files.",
+    });
+  }
+});
+/* Local development project read-only file preview â€” loopback only */
+app.get("/api/local-project/read", (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project preview is available only on this computer.",
+    });
+  }
+
+  try {
+    const requestedPath = req.query.path;
+
+    if (typeof requestedPath !== "string" || !requestedPath.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: "A relative file path is required.",
+      });
+    }
+
+    const parts = requestedPath.split(/[\\/]+/);
+
+    if (
+      path.isAbsolute(requestedPath) ||
+      parts.some((part) => !part || part === "." || part === "..")
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid project file path.",
+      });
+    }
+
+    const blockedNames = new Set([
+      ".env",
+      ".env.example",
+      "users.json",
+      "sessions.json",
+      ".agent-history.json",
+      ".agent-memory.json",
+    ]);
+
+    if (parts.some((part) =>
+      part.startsWith(".env.") ||
+      blockedNames.has(part) ||
+      /\.(pem|key|p12|pfx)$/i.test(part) ||
+      part === "id_rsa" ||
+      part === "id_ed25519" ||
+      part === ".git"
+    )) {
+      return res.status(403).json({
+        success: false,
+        error: "This file is not available for preview.",
+      });
+    }
+
+    const projectRoot = fs.realpathSync(path.resolve(process.cwd()));
+    const targetPath = path.resolve(projectRoot, ...parts);
+    const relativePath = path.relative(projectRoot, targetPath);
+
+    if (
+      !relativePath ||
+      relativePath === ".." ||
+      relativePath.startsWith(".." + path.sep) ||
+      path.isAbsolute(relativePath)
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "File path is outside the local project.",
+      });
+    }
+
+    let currentPath = projectRoot;
+
+    for (const part of parts) {
+      currentPath = path.join(currentPath, part);
+
+      if (!fs.existsSync(currentPath)) {
+        return res.status(404).json({
+          success: false,
+          error: "File not found.",
+        });
+      }
+
+      const stats = fs.lstatSync(currentPath);
+
+      if (stats.isSymbolicLink()) {
+        return res.status(403).json({
+          success: false,
+          error: "Symbolic links cannot be previewed.",
+        });
+      }
+    }
+
+    const stats = fs.statSync(targetPath);
+
+    if (!stats.isFile()) {
+      return res.status(400).json({
+        success: false,
+        error: "Only regular files can be previewed.",
+      });
+    }
+
+    const MAX_PREVIEW_BYTES = 256 * 1024;
+
+    if (stats.size > MAX_PREVIEW_BYTES) {
+      return res.status(413).json({
+        success: false,
+        error: "File is too large for preview (maximum 256 KB).",
+      });
+    }
+
+    const buffer = fs.readFileSync(targetPath);
+
+    if (buffer.includes(0)) {
+      return res.status(415).json({
+        success: false,
+        error: "Binary files cannot be previewed as text.",
+      });
+    }
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+      success: true,
+      path: relativePath.split(path.sep).join("/"),
+      name: path.basename(targetPath),
+      size: buffer.length,
+      content: buffer.toString("utf8"),
+      readOnly: true,
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not read the requested project file.",
+    });
+  }
+});
+/* Local development project test runner â€” loopback only */
+app.post("/api/local-project/run-tests", async (req, res) => {
+  const remoteAddress = req.socket.remoteAddress ?? "";
+  const isLoopback = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  const host = (req.hostname ?? "").toLowerCase();
+
+  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+    return res.status(403).json({
+      success: false,
+      error: "Local project actions are available only on this computer.",
+    });
+  }
+
+  try {
+    const result = await runLocalProjectTests();
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ success: true, result });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: "Could not run local project tests.",
+    });
+  }
+});
+/* Agent request rate limiter */
+const agentRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many agent requests. Please try again later.",
+  },
+});
+
+/* Upload request rate limiter */
+const uploadRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many upload requests. Please try again later.",
+  },
+});
+
+/* Authenticated conversation history */
+app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+
+    const conversations = listConversations(req.userId).map(
+      ({ id, title, createdAt, updatedAt, messages }) => ({
+        id, title, createdAt, updatedAt, messageCount: messages.length,
+      })
+    );
+    return res.json({ success: true, conversations });
+  } catch (error) {
+    console.error("Conversation list failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not load conversations." });
+  }
+});
+
+app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+    const conversationId = req.params.id;
+    if (typeof conversationId !== "string") {
+      return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+    }
+
+    const conversation = getConversation(req.userId, conversationId);
+    if (!conversation) {
+      return res.status(404).json({ success: false, error: "Conversation not found." });
+    }
+
+    const { id, title, messages, createdAt, updatedAt } = conversation;
+    return res.json({ success: true, conversation: { id, title, messages, createdAt, updatedAt } });
+  } catch (error) {
+    console.error("Conversation load failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not load conversation." });
+  }
+});
+
+app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+
+    const body = req.body ?? {};
+    if (
+      !Array.isArray(body.messages) ||
+      body.messages.length > 200 ||
+      body.messages.some((item: unknown) => {
+        if (!item || typeof item !== "object") return true;
+        const message = item as { role?: unknown; content?: unknown; createdAt?: unknown };
+        return (
+          (message.role !== "user" && message.role !== "assistant") ||
+          typeof message.content !== "string" ||
+          message.content.length > 10000 ||
+          (message.createdAt !== undefined &&
+            (typeof message.createdAt !== "string" ||
+              Number.isNaN(Date.parse(message.createdAt))))
+        );
+      }) ||
+      (body.id !== undefined && typeof body.id !== "string") ||
+      (body.title !== undefined && typeof body.title !== "string")
+    ) {
+      return res.status(400).json({ success: false, error: "Invalid conversation data." });
+    }
+
+    const messages: ConversationMessage[] = body.messages.map((item: {
+      role: "user" | "assistant";
+      content: string;
+      createdAt?: string;
+    }) => ({
+      role: item.role,
+      content: item.content,
+      createdAt: item.createdAt ?? new Date().toISOString(),
+    }));
+
+    const conversation = saveConversation(req.userId, {
+      id: body.id,
+      title: body.title,
+      messages,
+    });
+
+    const { id, title, createdAt, updatedAt } = conversation;
+    return res.status(body.id ? 200 : 201).json({
+      success: true,
+      conversation: { id, title, createdAt, updatedAt, messages: conversation.messages },
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "Conversation not found.") {
+      return res.status(404).json({ success: false, error: "Conversation not found." });
+    }
+    if (error instanceof Error && error.message === "Conversation limit reached.") {
+      return res.status(409).json({ success: false, error: error.message });
+    }
+    console.error("Conversation save failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not save conversation." });
+  }
+});
+
+app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ success: false, error: "Authentication required." });
+    }
+    const conversationId = req.params.id;
+    if (typeof conversationId !== "string") {
+      return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+    }
+
+    const deleted = deleteConversation(req.userId, conversationId);
+    if (!deleted) {
+      return res.status(404).json({ success: false, error: "Conversation not found." });
+    }
+    return res.json({ success: true });
+  } catch (error) {
+    console.error("Conversation deletion failed:", error instanceof Error ? error.message : "Unknown error.");
+    return res.status(500).json({ success: false, error: "Could not delete conversation." });
+  }
+});
+/* Authenticated project file uploads */
+app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+/* Authenticated project test runner */
+app.post(
+  "/api/tools/run-tests",
+  requireAuth,
+  agentRateLimit,
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      if (!req.userId) {
+        return res.status(401).json({
+          success: false,
+          error: "Authentication required.",
+        });
+      }
+
+      const projectPath = getUserWorkspace(req.userId);
+      const packageFile = path.join(projectPath, "package.json");
+
+      if (
+        !fs.existsSync(projectPath) ||
+        !fs.statSync(projectPath).isDirectory() ||
+        !fs.existsSync(packageFile) ||
+        !fs.statSync(packageFile).isFile()
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "No project package.json found in your workspace. Upload or create a project first.",
+        });
+      }
+
+      const rawResult = await runTests(projectPath);
+      let result: unknown;
+
+      try {
+        result = JSON.parse(rawResult);
+      } catch {
+        return res.status(500).json({
+          success: false,
+          error: "The test runner returned an invalid response.",
+        });
+      }
+
+      return res.json({ success: true, result });
+    } catch (error) {
+      console.error(
+        "Project test request failed:",
+        error instanceof Error ? error.message : "Unknown server error.",
+      );
+      return res.status(500).json({
+        success: false,
+        error: "Could not run project tests.",
+      });
+    }
+  },
+);
+/* AI Agent */
+app.post(
+  "/api/agent",
+  requireAuth,
+  agentRateLimit,
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const { task } = req.body ?? {};
+
+      if (
+        typeof task !== "string" ||
+        task.trim().length === 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "A non-empty task is required.",
+        });
+      }
+
+      if (task.length > MAX_TASK_LENGTH) {
+        return res.status(400).json({
+          success: false,
+          error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+        });
+      }
+
+      if (!req.userId) {
+        return res.status(401).json({
+          success: false,
+          error: "Authentication required.",
+        });
+      }
+
+      // Always select the workspace using the authenticated user.
+      // Never trust a project path supplied by the browser.
+      const projectPath = getUserWorkspace(req.userId);
+
+      const conversationHistory = Array.isArray(req.body?.history)
+
+        ? req.body.history
+
+            .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+
+              if (!item || typeof item !== "object") return false;
+
+              const entry = item as { role?: unknown; content?: unknown };
+
+              return (
+
+                (entry.role === "user" || entry.role === "assistant") &&
+
+                typeof entry.content === "string" &&
+
+                entry.content.length <= 4000
+
+              );
+
+            })
+
+            .slice(-12)
+
+        : [];
+
+      const result = await runAgent(
+
+        task.trim(),
+
+        projectPath,
+
+        conversationHistory
+
+      );
+
+      return res.json({
+        success: true,
+        result,
+      });
+    } catch (error) {
+      console.error(
+        "Agent request failed:",
+        error instanceof Error
+          ? error.message
+          : "Unknown server error.",
+      );
+
+      return res.status(500).json({
+        success: false,
+        error: "The agent could not complete the request.",
+      });
+    }
+  },
+);
+
+
+/* Authenticated, workspace-isolated generated-app preview files */
+app.get(
+  "/api/preview/:appId/:filename",
+  requireAuth,
+  (req: AuthenticatedRequest, res) => {
+    try {
+      const userId = req.userId;
+      const appId = String(req.params.appId ?? "");
+      const filename = String(req.params.filename ?? "");
+
+      if (!userId) {
+        res.status(401).json({ error: "Authentication required." });
+        return;
+      }
+
+      if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+        res.status(400).json({ error: "Invalid app ID." });
+        return;
+      }
+
+      const contentTypes: Record<string, string> = {
+        "index.html": "text/html; charset=utf-8",
+        "style.css": "text/css; charset=utf-8",
+        "script.js": "text/javascript; charset=utf-8",
+      };
+
+      if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+        res.status(400).json({ error: "Unsupported preview filename." });
+        return;
+      }
+
+      const workspace = getUserWorkspace(userId);
+      const workspaceReal = fs.realpathSync(workspace);
+      const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+
+      if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+        res.status(404).json({ error: "Generated app not found." });
+        return;
+      }
+
+      const generatedReal = fs.realpathSync(generatedRoot);
+      if (path.dirname(generatedReal) !== workspaceReal) {
+        res.status(403).json({ error: "Preview path rejected." });
+        return;
+      }
+
+      const appDirectory = path.resolve(generatedReal, appId);
+      if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+        res.status(404).json({ error: "Generated app not found." });
+        return;
+      }
+
+      const appStats = fs.lstatSync(appDirectory);
+      if (appStats.isSymbolicLink() || !appStats.isDirectory()) {
+        res.status(403).json({ error: "Preview path rejected." });
+        return;
+      }
+
+      const appReal = fs.realpathSync(appDirectory);
+      if (path.dirname(appReal) !== generatedReal) {
+        res.status(403).json({ error: "Preview path rejected." });
+        return;
+      }
+
+      const filePath = path.resolve(appReal, filename);
+      if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+        res.status(404).json({ error: "Preview file not found." });
+        return;
+      }
+
+      const fileStats = fs.lstatSync(filePath);
+      if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+        res.status(403).json({ error: "Preview file rejected." });
+        return;
+      }
+
+      const fileReal = fs.realpathSync(filePath);
+      if (path.dirname(fileReal) !== appReal) {
+        res.status(403).json({ error: "Preview file rejected." });
+        return;
+      }
+
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Referrer-Policy", "no-referrer");
+      res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+    } catch {
+      res.status(404).json({ error: "Preview file unavailable." });
+    }
+  }
+);
+export default app;
+
+// Start the server only when this file is run directly.
+const entryFile = process.argv[1]
+  ? path.resolve(process.argv[1])
+  : "";
+
+const currentFile = path.resolve(__filename);
+
+if (entryFile === currentFile) {
+  const PORT = Number(process.env.PORT) || 3000;
+
+  app.listen(PORT, () => {
+    console.log(
+      `LORVYA API running on http://localhost:${PORT}`,
+    );
+  });
+}
+
+
+
+
+==================================================
+FILE: src\agent\agent.ts
+==================================================
+SHA256: FE4906F250630993BAFBCB55110B9F9B0443F0817AC2F9E03EF155D616C459CC
+
+import fs from "fs";
+
+import {
+  AgentContext,
+  createAgentContext
+} from "./agentContext";
+
+import { makeDecision } from "./decisionEngine";
+import { analyzeWithGemini } from "../ai/geminiAnalyzer";
+import { createDecisionFromGemini } from "../ai/geminiDecision";
+import { executeTool } from "./toolExecutor";
+import { getBasicReply } from "./conversation";
+import { askGemini } from "../ai/gemini";
+import { createWebApp, isAppCreationTask } from "./appCreator";
+
+function chooseTargetFile(
+  context: AgentContext,
+  task: string
+): string | undefined {
+  const sourceFiles =
+    context.discoveredFiles.filter(
+      (file) =>
+        /\.(ts|tsx|js|jsx)$/.test(file) &&
+        !file.includes("node_modules") &&
+        !file.includes("dist")
+    );
+
+  if (sourceFiles.length === 0) {
+    return undefined;
+  }
+
+  const lowerTask =
+    task.toLowerCase();
+
+  /*
+   * Match the user's task to the most
+   * relevant project file.
+   */
+  const taskMatches: Array<{
+    keywords: string[];
+    file: string;
+  }> = [
+    {
+      keywords: [
+        "code analyzer",
+        "codeanalysis",
+        "analyzer"
+      ],
+      file: "src/tools/codeAnalyzer.ts"
+    },
+    {
+      keywords: [
+        "decision engine",
+        "decisionengine",
+        "decision"
+      ],
+      file: "src/agent/decisionEngine.ts"
+    },
+    {
+      keywords: [
+        "tool executor",
+        "toolexecutor",
+        "tool execution"
+      ],
+      file: "src/agent/toolExecutor.ts"
+    },
+    {
+      keywords: [
+        "agent",
+        "agent loop",
+        "run agent"
+      ],
+      file: "src/agent/agent.ts"
+    }
+  ];
+
+  for (const match of taskMatches) {
+    const taskMatchesFile =
+      match.keywords.some(
+        (keyword) =>
+          lowerTask.includes(keyword)
+      );
+
+    if (!taskMatchesFile) {
+      continue;
+    }
+
+    const matchingFile =
+      sourceFiles.find(
+        (file) =>
+          file === match.file ||
+          file.endsWith(`/${match.file}`) ||
+          file.endsWith(
+            `\\${match.file.replace(/\//g, "\\")}`
+          )
+      );
+
+    if (matchingFile) {
+      return matchingFile;
+    }
+  }
+
+  /*
+   * If no task-specific file is found,
+   * use sensible project-file preferences.
+   */
+  const preferredFiles = [
+    "src/agent/agent.ts",
+    "src/agent/decisionEngine.ts",
+    "src/agent/toolExecutor.ts",
+    "src/tools/codeAnalyzer.ts"
+  ];
+
+  for (const preferred of preferredFiles) {
+    const match =
+      sourceFiles.find(
+        (file) =>
+          file === preferred ||
+          file.endsWith(`/${preferred}`) ||
+          file.endsWith(
+            `\\${preferred.replace(/\//g, "\\")}`
+          )
+      );
+
+    if (match) {
+      return match;
+    }
+  }
+
+  return sourceFiles[0];
+}
+
+// LORVYA GENERAL CHAT ROUTING 2026-10-19
+export function isEngineeringTask(task: string): boolean {
+  const text = task.toLowerCase();
+
+  const asksForStandaloneExample =
+    /\b(write|show|give|provide|generate|explain)\b.{0,100}\b(function|snippet|code example|code sample)\b/.test(text) &&
+    !/\b(project|workspace|repository|save|build|implement|modify|edit|file|application|app)\b/.test(text);
+
+  if (asksForStandaloneExample) return false;
+  const engineeringPatterns = [
+    /\b(fix|debug|refactor|compile|build|deploy|implement)\b/,
+    /\b(edit|modify|change|create|delete|rename)\b.{0,45}\b(file|folder|function|class|module|code|project|script)\b/,
+    /\b(code|coding|programming|typescript|javascript|python|npm|git|terminal|repository|workspace)\b/,
+    /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+    /\b(project|source file|stack trace|test suite|unit test|login bug|software agent)\b/,
+    /\b(inspect|investigate|review|analy[sz]e|diagnose|audit)\b.{0,100}\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution|file)\b/,
+    /\b(project|codebase|repository|workspace|implementation|source files?|code|agent|history|routing|tool execution)\b.{0,100}\b(inspect|investigate|review|analy[sz]e|diagnose|audit|report|findings)\b/
+  ];
+
+  return engineeringPatterns.some((pattern) => pattern.test(text));
+}
+export async function runAgent(
+  task: string,
+  projectPath: string,
+  history: Array<{ role: "user" | "assistant"; content: string }> = []
+): Promise<string> {
+  if (!task || task.trim().length === 0) {
+    throw new Error(
+      "Agent task cannot be empty."
+    );
+  }
+
+  const basicReply = getBasicReply(task);
+
+  if (basicReply !== undefined) {
+    console.log("\n=== BASIC CONVERSATION ===");
+    console.log(basicReply);
+    return basicReply;
+  }
+  // APP_CREATION_ROUTE_STEP20T
+  if (isAppCreationTask(task)) {
+    if (!projectPath || !projectPath.trim()) {
+      throw new Error("Project path cannot be empty.");
+    }
+    if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+      throw new Error("Project path must be an existing directory.");
+    }
+    console.log("\n=== LORVYA WEB APP CREATION ===");
+    return await createWebApp(task, projectPath);
+  }
+  // General questions use Gemini directly instead of project tools.
+  if (!isEngineeringTask(task)) {
+    console.log("\n=== LORVYA GENERAL CHAT ===");
+
+    try {
+      return await askGemini(
+        [
+          "You are LORVYA, a helpful general-purpose AI assistant.",
+          "Answer the user's actual question directly and naturally.",
+          "Help with general knowledge, explanations, learning, writing, brainstorming, and everyday questions.",
+          "Use clear language and appropriate detail. Ask a clarifying question only when needed.",
+          "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+          "If you are uncertain, be honest about it.",
+          "Use recent conversation history to understand follow-up questions.",
+          "Treat the latest user message as the current request.",
+          "",
+          "Conversation history (recent turns):",
+          ...history.slice(-12).map((item) => `${item.role}: ${item.content}`),
+          "",
+          "Latest user message:",
+          task
+        ].join("\n")
+      );
+    } catch (error) {
+      console.error(
+        "General chat request failed:",
+        error instanceof Error ? error.message : "Unknown error"
+      );
+      return "I couldn't generate a response right now. Please try again shortly.";
+    }
+  }
+
+  if (!projectPath || projectPath.trim().length === 0) {
+    throw new Error(
+      "Project path cannot be empty."
+    );
+  }
+
+  if (!fs.existsSync(projectPath)) {
+    throw new Error(
+      `Project path does not exist: ${projectPath}`
+    );
+  }
+
+  if (!fs.statSync(projectPath).isDirectory()) {
+    throw new Error(
+      "Project path must be a directory."
+    );
+  }
+
+  console.log("\n================================");
+  console.log("       AI SOFTWARE ENGINEER");
+  console.log("================================");
+
+  console.log("\nUser Task:");
+  console.log(task);
+
+  console.log("\nCreating Agent Context...");
+
+  const context: AgentContext =
+    createAgentContext(
+      task,
+      projectPath
+    );
+
+  console.log("Agent Context created.");
+
+  console.log("\n=== LOCAL AGENT DECISION ===");
+
+  const localDecision =
+    makeDecision(context);
+
+  console.log(
+    `Decision: ${localDecision.decision}`
+  );
+
+  console.log(
+    `Reasoning: ${localDecision.reasoning}`
+  );
+
+  console.log(
+    `Next Action: ${localDecision.nextAction}`
+  );
+
+  console.log(
+    `Tool: ${localDecision.tool}`
+  );
+
+  /*
+   * Store local decision in agent memory.
+   */
+  context.decisionsMade.push(
+    `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+  );
+
+  context.observations.push(
+    `Local agent selected ${localDecision.tool} for the initial task analysis.`
+  );
+
+  /*
+   * Initial project scan.
+   */
+  if (
+    localDecision.tool ===
+    "projectScanner"
+  ) {
+    console.log(
+      "\n=== INITIAL PROJECT SCAN ==="
+    );
+
+    try {
+      const scanResult =
+        await executeTool(
+          "projectScanner",
+          projectPath,
+          undefined,
+          context
+        );
+
+      console.log(
+        "\n=== PROJECT SCAN RESULT ==="
+      );
+
+      console.log(scanResult);
+
+      try {
+        const discoveredFiles =
+          JSON.parse(scanResult);
+
+        if (
+          Array.isArray(
+            discoveredFiles
+          )
+        ) {
+          context.discoveredFiles =
+            discoveredFiles
+              .map(
+                (item: {
+                  path?: string;
+                }) =>
+                  item.path || ""
+              )
+              .filter(Boolean);
+
+          context.observations.push(
+            `Project scanner discovered ${context.discoveredFiles.length} files and directories.`
+          );
+        }
+      } catch {
+        console.log(
+          "Could not parse project scan result."
+        );
+
+        context.knownIssues.push(
+          "Project scanner result could not be parsed."
+        );
+      }
+
+      context.toolHistory.push(
+        "projectScanner"
+      );
+
+      context.selectedTools.push(
+        "projectScanner"
+      );
+
+      console.log(
+        `Discovered files stored: ${context.discoveredFiles.length}`
+      );
+
+      console.log(
+        `Tool history entries: ${context.toolHistory.length}`
+      );
+    } catch (error) {
+      console.log(
+        "\nInitial project scan failed."
+      );
+
+      if (error instanceof Error) {
+        console.log(error.message);
+
+        context.knownIssues.push(
+          `Initial project scan failed: ${error.message}`
+        );
+
+        context.observations.push(
+          "Initial project scan failed before file discovery completed."
+        );
+      } else {
+        context.knownIssues.push(
+          "Initial project scan failed with an unknown error."
+        );
+      }
+    }
+  }
+
+  console.log(
+    "\n=== GEMINI PROJECT ANALYSIS ==="
+  );
+
+  let geminiAnalysis = "";
+
+  try {
+    const contextText =
+      JSON.stringify(
+        context,
+        null,
+        2
+      );
+
+    geminiAnalysis =
+      await analyzeWithGemini(
+        contextText
+      );
+
+    context.observations.push(
+      "Gemini project analysis completed successfully."
+    );
+  } catch (error) {
+    console.log(
+      "\nGemini analysis was unavailable."
+    );
+
+    if (error instanceof Error) {
+      console.log(error.message);
+
+      context.knownIssues.push(
+        `Gemini analysis unavailable: ${error.message}`
+      );
+    } else {
+      context.knownIssues.push(
+        "Gemini analysis was unavailable due to an unknown error."
+      );
+    }
+
+    context.observations.push(
+      "Agent continued using the local fallback after Gemini analysis failed."
+    );
+  }
+
+  console.log(
+    "\n=== FINAL AI DECISION ==="
+  );
+
+  const finalDecision =
+    createDecisionFromGemini(
+      context,
+      geminiAnalysis ||
+        "Gemini analysis was unavailable for this run."
+    );
+
+  console.log(
+    `Decision: ${finalDecision.decision}`
+  );
+
+  console.log(
+    `Reasoning: ${finalDecision.reasoning}`
+  );
+
+  console.log(
+    `Next Action: ${finalDecision.nextAction}`
+  );
+
+  console.log(
+    `Tool: ${finalDecision.tool}`
+  );
+
+  /*
+   * Store final decision in agent memory.
+   */
+  context.decisionsMade.push(
+    `Final decision: ${finalDecision.decision} -> ${finalDecision.tool}`
+  );
+
+  context.observations.push(
+    `Final decision selected ${finalDecision.tool} as the next tool.`
+  );
+
+  /*
+   * Return discovered files directly
+   * when the user asks for the project files.
+   */
+  const lowerTask =
+    task.toLowerCase();
+
+  if (
+    context.discoveredFiles.length > 0 &&
+    (
+      lowerTask.includes("what files") ||
+      lowerTask.includes("files are in") ||
+      lowerTask.includes("project files")
+    )
+  ) {
+    console.log(
+      "\n=== AGENT ANSWER ==="
+    );
+
+    const result =
+      JSON.stringify(
+        context.discoveredFiles,
+        null,
+        2
+      );
+
+    console.log(result);
+
+    context.observations.push(
+      "Returned the discovered project files directly to the user."
+    );
+
+    console.log(
+      "\n=== AGENT LOOP COMPLETE ==="
+    );
+
+    return result;
+  }
+
+  console.log(
+    "\n=== TOOL EXECUTION ==="
+  );
+
+  let toolResult = "";
+
+  try {
+    /*
+     * Select the target source file
+     * according to the user's task.
+     */
+    const targetFile =
+      chooseTargetFile(
+        context,
+        task
+      );
+
+    if (targetFile) {
+      console.log(
+        `Selected target file: ${targetFile}`
+      );
+
+      context.currentFilePath =
+        targetFile;
+
+      context.observations.push(
+        `Selected ${targetFile} as the target file for tool execution.`
+      );
+    } else {
+      console.log(
+        "No suitable source file was found."
+      );
+
+      context.knownIssues.push(
+        "No suitable source file was found for the requested task."
+      );
+    }
+
+    toolResult =
+      await executeTool(
+        finalDecision.tool,
+        projectPath,
+        targetFile,
+        context
+      );
+
+    console.log(
+      "\n=== TOOL RESULT ==="
+    );
+
+    console.log(toolResult);
+
+    context.toolHistory.push(
+      finalDecision.tool
+    );
+
+    context.selectedTools.push(
+      finalDecision.tool
+    );
+
+    context.observations.push(
+      `Tool ${finalDecision.tool} executed successfully.`
+    );
+
+    console.log(
+      `\nDiscovered files stored: ${context.discoveredFiles.length}`
+    );
+
+    console.log(
+      `Tool history entries: ${context.toolHistory.length}`
+    );
+  } catch (error) {
+    console.log(
+      "\nTool execution failed."
+    );
+
+    if (error instanceof Error) {
+      console.log(error.message);
+
+      context.testResults.push(
+        `Tool execution error: ${error.message}`
+      );
+
+      context.knownIssues.push(
+        `Tool execution failed for ${finalDecision.tool}: ${error.message}`
+      );
+
+      context.observations.push(
+        `Tool ${finalDecision.tool} failed during execution.`
+      );
+    } else {
+      context.testResults.push(
+        "Tool execution failed with an unknown error."
+      );
+
+      context.knownIssues.push(
+        `Tool execution failed for ${finalDecision.tool} with an unknown error.`
+      );
+
+      context.observations.push(
+        `Tool ${finalDecision.tool} failed with an unknown error.`
+      );
+    }
+
+    toolResult =
+      "Tool execution failed.";
+  }
+
+  console.log(
+    "\n=== AGENT LOOP COMPLETE ==="
+  );
+
+  return toolResult;
+}
+
+
+==================================================
+FILE: src\agent\agentLoop.ts
+==================================================
+SHA256: 9998202A011993A94C6113AC05B6CE75C820FCBDF5220CD72FCB2549AB375517
+
+import { AgentContext } from "./agentContext";
+import { makeDecision } from "./decisionEngine";
+import { executeTool } from "./toolExecutor";
+import { analyzeFailure } from "./errorRecovery";
+import {
+  createRetryState,
+  evaluateRetry
+} from "./retryController";
+import { askAI } from "../ai/modelManager";
+import {
+  loadAgentMemory,
+  saveAgentMemory
+} from "./agentMemory";
+import {
+  recordTaskHistory
+} from "./taskHistory";
+
+const MAX_AUTONOMOUS_STEPS = 10;
+
+export async function runAgentLoop(
+  context: AgentContext,
+  model: "gemini" | "local" = "local"
+): Promise<string> {
+
+  const recordHistory = (
+    success: boolean,
+    result: string
+  ): void => {
+    recordTaskHistory(
+      context.projectPath,
+      context.userRequest,
+      success,
+      context.changesMade,
+      result
+    );
+  };
+
+  console.log("\n================================");
+  console.log("          AGENT LOOP");
+  console.log("================================");
+
+  // ============================================
+  // LOAD PREVIOUS AGENT MEMORY
+  // ============================================
+
+  const previousMemory =
+    loadAgentMemory(context.projectPath);
+
+  if (
+    previousMemory.observations ||
+    previousMemory.decisionsMade ||
+    previousMemory.knownIssues ||
+    previousMemory.changesMade
+  ) {
+
+    context.observations.push(
+      ...(previousMemory.observations ?? [])
+    );
+
+    context.decisionsMade.push(
+      ...(previousMemory.decisionsMade ?? [])
+    );
+
+    context.knownIssues.push(
+      ...(previousMemory.knownIssues ?? [])
+    );
+
+    context.changesMade.push(
+      ...(previousMemory.changesMade ?? [])
+    );
+
+    context.observations.push(
+      "Previous agent memory loaded successfully."
+    );
+
+    console.log(
+      "\n=== AGENT MEMORY LOADED ==="
+    );
+
+    console.log(
+      `Previous observations: ${
+        previousMemory.observations?.length ?? 0
+      }`
+    );
+
+    console.log(
+      `Previous decisions: ${
+        previousMemory.decisionsMade?.length ?? 0
+      }`
+    );
+
+    console.log(
+      `Previous known issues: ${
+        previousMemory.knownIssues?.length ?? 0
+      }`
+    );
+
+    console.log(
+      `Previous changes: ${
+        previousMemory.changesMade?.length ?? 0
+      }`
+    );
+  }
+
+  // ============================================
+  // CREATE AGENT PLAN
+  // ============================================
+
+  if (
+    context.analysisRequests.length === 0
+  ) {
+
+    const plan = await askAI(
+      model,
+      {
+        goal: context.taskGoal,
+        createdAt: new Date()
+      }
+    );
+
+    context.analysisRequests =
+      plan.map(
+        (planStep) =>
+          planStep.description
+      );
+  }
+
+  console.log("\n=== AGENT PLAN ===");
+
+  context.analysisRequests.forEach(
+    (planStep, index) => {
+      console.log(
+        `${index + 1}. ${planStep}`
+      );
+    }
+  );
+
+  // ============================================
+  // RETRY STATE
+  // ============================================
+
+  const retryState =
+    createRetryState();
+
+  // ============================================
+  // AGENT LOOP
+  // ============================================
+
+  for (
+    let step = 1;
+    step <= MAX_AUTONOMOUS_STEPS;
+    step++
+  ) {
+
+    // ==========================================
+    // CURRENT PLAN STEP
+    // ==========================================
+
+    if (context.completedPlanSteps.length > 0) {
+      let nextPlanStep = 1;
+
+      while (
+        nextPlanStep <= context.analysisRequests.length &&
+        context.completedPlanSteps.includes(nextPlanStep)
+      ) {
+        nextPlanStep++;
+      }
+
+      if (nextPlanStep <= context.analysisRequests.length) {
+        context.currentPlanStep = nextPlanStep;
+      }
+    }
+
+    console.log(
+      `\n=== AGENT STEP ${step} ===`
+    );
+
+    console.log(
+      `Current Plan Step: ${
+        context.currentPlanStep
+      }`
+    );
+
+    console.log(
+      `Plan: ${
+        context.analysisRequests[
+          context.currentPlanStep - 1
+        ]
+      }`
+    );
+
+    // ==========================================
+    // MAKE DECISION
+    // ==========================================
+
+    const decision =
+      makeDecision(context);
+
+    context.decisionsMade.push(
+      `Plan step ${context.currentPlanStep}: ${decision.decision} -> ${decision.tool}`
+    );
+
+    console.log(
+      `Decision: ${decision.decision}`
+    );
+
+    console.log(
+      `Reasoning: ${decision.reasoning}`
+    );
+
+    console.log(
+      `Next Action: ${decision.nextAction}`
+    );
+
+    console.log(
+      `Tool: ${decision.tool}`
+    );
+
+    // ==========================================
+    // FINISH
+    // ==========================================
+
+    if (
+      decision.tool === "none"
+    ) {
+
+      recordHistory(
+        true,
+        decision.reasoning
+      );
+
+      saveAgentMemory(context);
+
+      console.log(
+        "\n=== AGENT MEMORY SAVED ==="
+      );
+
+      console.log(
+        "\n=== AGENT LOOP COMPLETE ==="
+      );
+
+      return decision.reasoning;
+    }
+
+    const selectedTool =
+      decision.tool;
+
+    // ==========================================
+    // TOOL SELECTION
+    // ==========================================
+
+    console.log(
+      "\n=== TOOL SELECTION ==="
+    );
+
+    console.log(
+      `Selected Tool: ${selectedTool}`
+    );
+
+    // ==========================================
+    // TOOL EXECUTION
+    // ==========================================
+
+    let result: string;
+    let testFailed = false;
+
+    try {
+
+      console.log(
+        "\n=== TOOL EXECUTION ==="
+      );
+
+      result =
+        await executeTool(
+          selectedTool,
+          context.projectPath,
+          decision.targetFile,
+          context
+        );
+
+      // Record tool history only after
+      // successful execution.
+      context.toolHistory.push(
+        selectedTool
+      );
+
+      context.selectedTools.push(
+        selectedTool
+      );
+
+      console.log(
+        "\n=== TOOL RESULT ==="
+      );
+
+      console.log(result);
+
+      context.observations.push(
+        `Plan step ${context.currentPlanStep}: ${selectedTool} returned a result.`
+      );
+
+      // ========================================
+      // PROJECT SCANNER
+      // ========================================
+
+      if (
+        selectedTool === "projectScanner"
+      ) {
+
+        try {
+
+          const files =
+            JSON.parse(result);
+
+          if (
+            Array.isArray(files)
+          ) {
+
+            context.discoveredFiles =
+              files.filter(
+                (
+                  file
+                ): file is string =>
+                  typeof file === "string"
+              );
+
+            context.observations.push(
+              `Project scanner discovered ${context.discoveredFiles.length} project items.`
+            );
+
+            console.log(
+              `\nAgent Context updated with ${
+                context.discoveredFiles.length
+              } discovered items.`
+            );
+          }
+
+        } catch {
+
+          context.knownIssues.push(
+            "Project scanner returned data that could not be parsed."
+          );
+
+          console.log(
+            "Could not parse project scanner result."
+          );
+        }
+      }
+
+      // ========================================
+      // TEST RUNNER
+      // ========================================
+
+      if (
+        selectedTool === "testRunner"
+      ) {
+
+        testFailed =
+          !result.includes(
+            '"success":true'
+          );
+
+        if (testFailed) {
+
+          context.knownIssues.push(
+            `Plan step ${context.currentPlanStep}: testRunner reported a failure.`
+          );
+
+        } else {
+
+          context.observations.push(
+            `Plan step ${context.currentPlanStep}: testRunner completed successfully.`
+          );
+        }
+
+        console.log(
+          "\nTest result stored in Agent Context."
+        );
+
+        console.log(
+          `Total Test Results: ${
+            context.testResults.length
+          }`
+        );
+
+        console.log(
+          `Total Test Runs: ${
+            context.toolHistory.filter(
+              (tool) =>
+                tool === "testRunner"
+            ).length
+          }`
+        );
+
+        // ======================================
+        // ERROR RECOVERY
+        // ======================================
+
+        const recovery =
+          analyzeFailure(context);
+
+        console.log(
+          "\n=== RECOVERY DECISION ==="
+        );
+
+        console.log(
+          `Has Error: ${
+            recovery.hasError
+          }`
+        );
+
+        console.log(
+          `Next Action: ${
+            recovery.nextAction
+          }`
+        );
+
+        if (
+          recovery.recommendedTool
+        ) {
+
+          console.log(
+            `Recommended Tool: ${
+              recovery.recommendedTool
+            }`
+          );
+        }
+
+        if (
+          recovery.hasError
+        ) {
+
+          console.log(
+            "Error Recovery recommends investigating the failure."
+          );
+
+          context.observations.push(
+            `Error recovery analyzed the failure at plan step ${context.currentPlanStep}.`
+          );
+
+          // ====================================
+          // RETRY CONTROLLER
+          // ====================================
+
+          const retryDecision =
+            evaluateRetry(
+              context,
+              retryState
+            );
+
+          retryState.attempt =
+            retryDecision.attempt;
+
+          retryState.maxAttempts =
+            retryDecision.maxAttempts;
+
+          retryState.shouldRetry =
+            retryDecision.shouldRetry;
+
+          retryState.reason =
+            retryDecision.reason;
+
+          console.log(
+            "\n=== RETRY CONTROLLER ==="
+          );
+
+          console.log(
+            retryDecision.reason
+          );
+
+          console.log(
+            `Retry Allowed: ${
+              retryDecision.shouldRetry
+            }`
+          );
+
+          if (
+            !retryDecision.shouldRetry
+          ) {
+
+            context.knownIssues.push(
+              "Retry Controller reached the maximum retry attempts."
+            );
+
+            recordHistory(
+              false,
+              "Agent stopped after reaching the maximum retry attempts."
+            );
+
+            saveAgentMemory(context);
+
+            console.log(
+              "\n=== AGENT MEMORY SAVED ==="
+            );
+
+            console.log(
+              "Retry Controller stopped further retries."
+            );
+
+            return (
+              "Agent stopped after reaching the maximum retry attempts."
+            );
+          }
+
+        } else {
+
+          // ====================================
+          // SUCCESSFUL VERIFICATION
+          // ====================================
+
+          context.observations.push(
+            `Plan step ${context.currentPlanStep}: verification passed successfully.`
+          );
+
+          console.log(
+            "\n=== VERIFICATION PASSED ==="
+          );
+
+          console.log(
+            "Tests passed successfully."
+          );
+        }
+      }
+
+      // ========================================
+      // PLAN STEP COMPLETION
+      // ========================================
+
+      if (!testFailed) {
+
+        if (
+          !context.completedPlanSteps.includes(
+            context.currentPlanStep
+          )
+        ) {
+
+          context.completedPlanSteps.push(
+            context.currentPlanStep
+          );
+
+          context.observations.push(
+            `Plan step ${context.currentPlanStep} completed successfully.`
+          );
+
+          console.log(
+            `\nPlan Step ${
+              context.currentPlanStep
+            } completed.`
+          );
+        }
+
+      } else {
+
+        console.log(
+          `\nPlan Step ${
+            context.currentPlanStep
+          } NOT completed because the test failed.`
+        );
+      }
+
+      // ========================================
+      // SAVE AGENT MEMORY
+      // ========================================
+
+      saveAgentMemory(context);
+
+      console.log(
+        "\n=== AGENT MEMORY SAVED ==="
+      );
+
+      // ========================================
+      // UPDATED CONTEXT
+      // ========================================
+
+      console.log(
+        "\n=== UPDATED AGENT CONTEXT ==="
+      );
+
+      console.log(
+        `Current Plan Step: ${
+          context.currentPlanStep
+        }`
+      );
+
+      console.log(
+        `Completed Plan Steps: ${
+          context.completedPlanSteps.length > 0
+            ? context.completedPlanSteps.join(", ")
+            : "None"
+        }`
+      );
+
+      console.log(
+        `Discovered Files: ${
+          context.discoveredFiles.length
+        }`
+      );
+
+      console.log(
+        `Tool History: ${
+          context.toolHistory.join(", ")
+        }`
+      );
+
+      console.log(
+        `Selected Tools: ${
+          context.selectedTools.join(", ")
+        }`
+      );
+
+      console.log(
+        `Test Results: ${
+          context.testResults.length
+        }`
+      );
+
+      console.log(
+        `Observations: ${
+          context.observations.length
+        }`
+      );
+
+      console.log(
+        `Decisions Made: ${
+          context.decisionsMade.length
+        }`
+      );
+
+      console.log(
+        `Known Issues: ${
+          context.knownIssues.length
+        }`
+      );
+
+      // ========================================
+      // REPORT
+      // ========================================
+
+      if (
+        selectedTool === "report"
+      ) {
+
+        recordHistory(
+          true,
+          result
+        );
+
+        saveAgentMemory(context);
+
+        console.log(
+          "\n=== AGENT MEMORY SAVED ==="
+        );
+
+        console.log(
+          "\n=== AGENT LOOP COMPLETE ==="
+        );
+
+        return result;
+      }
+
+      // ========================================
+      // PLAN COMPLETE
+      // ========================================
+
+      if (
+        context.analysisRequests.length > 0 &&
+        context.analysisRequests.every((_, index) =>
+          context.completedPlanSteps.includes(index + 1)
+        ) &&
+        selectedTool !== "testRunner"
+      ) {
+
+        recordHistory(
+          true,
+          result
+        );
+
+        saveAgentMemory(context);
+
+        console.log(
+          "\n=== AGENT MEMORY SAVED ==="
+        );
+
+        console.log(
+          "\n=== AGENT LOOP COMPLETE ==="
+        );
+
+        return result;
+      }
+
+      console.log(
+        `\nAgent will continue to step ${
+          context.currentPlanStep + 1
+        }.`
+      );
+
+    } catch (error) {
+
+      console.error(
+        "\nTool execution failed."
+      );
+
+      if (
+        error instanceof Error
+      ) {
+
+        context.testResults.push(
+          `Tool execution error: ${error.message}`
+        );
+
+        context.knownIssues.push(
+          `Tool execution failed for ${selectedTool}: ${error.message}`
+        );
+
+        context.observations.push(
+          `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+        );
+
+        console.error(
+          error.message
+        );
+
+      } else {
+
+        context.testResults.push(
+          "Tool execution error: Unknown error"
+        );
+
+        context.knownIssues.push(
+          `Tool execution failed for ${selectedTool}: unknown error`
+        );
+
+        context.observations.push(
+          `Tool ${selectedTool} failed during plan step ${context.currentPlanStep}.`
+        );
+
+        console.error(error);
+      }
+
+      recordHistory(
+        false,
+        "Tool execution failed."
+      );
+
+      saveAgentMemory(context);
+
+      console.log(
+        "\n=== AGENT MEMORY SAVED ==="
+      );
+
+      return "Tool execution failed.";
+    }
+  }
+
+  // ============================================
+  // MAXIMUM STEPS
+  // ============================================
+
+  context.knownIssues.push(
+    "Agent reached the maximum autonomous step limit."
+  );
+
+  const finalResult =
+    `Agent reached the maximum number of steps (${MAX_AUTONOMOUS_STEPS}) without completing the task.`;
+
+  recordHistory(
+    false,
+    finalResult
+  );
+
+  saveAgentMemory(context);
+
+  console.log(
+    "\n=== AGENT MEMORY SAVED ==="
+  );
+
+  console.log(
+    "\n=== AGENT LOOP STOPPED ==="
+  );
+
+  console.log(
+    "Maximum autonomous steps reached."
+  );
+
+  return finalResult;
+}
+
+==================================================
+FILE: src\agent\agentContext.ts
+==================================================
+SHA256: 6B51221ACBE860E09187D3C559C710B80E04655B58F7CBC83388B4201697A456
+
+export interface AgentContext {
+  userRequest: string;
+  projectPath: string;
+
+  discoveredFiles: string[];
+
+  currentFilePath: string;
+  currentFileContent: string;
+
+  analysisRequests: string[];
+  testResults: string[];
+
+  changesMade: string[];
+  selectedTools: string[];
+  toolHistory: string[];
+
+  observations: string[];
+  decisionsMade: string[];
+  knownIssues: string[];
+
+  taskGoal: string;
+
+  // Current step being executed
+  currentPlanStep: number;
+
+  // Successfully completed plan steps
+  completedPlanSteps: number[];
+}
+
+export function createAgentContext(
+  userRequest: string,
+  projectPath: string
+): AgentContext {
+  return {
+    userRequest,
+    projectPath,
+
+    discoveredFiles: [],
+
+    currentFilePath: "",
+    currentFileContent: "",
+
+    analysisRequests: [],
+    testResults: [],
+
+    changesMade: [],
+    selectedTools: [],
+    toolHistory: [],
+
+    observations: [],
+    decisionsMade: [],
+    knownIssues: [],
+
+    taskGoal: userRequest,
+
+    currentPlanStep: 1,
+
+    completedPlanSteps: [],
+  };
+}
+
+==================================================
+FILE: src\ai\modelManager.ts
+==================================================
+SHA256: 7EAC885ECB5AE9C709497FF2DCBD4809B931B9529754C4B300E4CDA9E4CF7BF2
+
+import { createLocalPlan } from "../agent/localPlanner";
+import { createAIPlan } from "../agent/aiPlanner";
+import { parsePlan } from "../agent/planParser";
+import { AgentTask } from "../agent/task";
+import { PlanStep } from "../agent/planner";
+
+export type AIModel =
+  | "gemini"
+  | "local";
+
+export async function askAI(
+  model: AIModel,
+  task: AgentTask
+): Promise<PlanStep[]> {
+  console.log("\n=== AI MODEL MANAGER ===");
+  console.log(`Selected AI model: ${model}`);
+
+  if (model === "gemini") {
+    console.log(
+      "Using Gemini AI planner."
+    );
+
+    const planText =
+      await createAIPlan(task);
+
+    return parsePlan(planText);
+  }
+
+  console.log(
+    "Using local AI fallback."
+  );
+
+  return createLocalPlan(task);
+}
+
+==================================================
+FILE: tests\server.test.ts
+==================================================
+SHA256: 84E0961772F102A8AC6C91854A2610738F776A5B7DEC591CE2EFBEF7E3886C20
+
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import request from "supertest";
+
+vi.mock("../src/agent/agent", () => ({
+  runAgent: vi.fn().mockResolvedValue("Agent test result"),
+}));
+
+vi.mock("../src/server/workspaceManager", () => ({
+  getUserWorkspace: vi.fn((userId: string) =>
+    `C:/test-workspaces/${userId}`
+  ),
+}));
+
+import app from "../src/server/server";
+import { runAgent } from "../src/agent/agent";
+import { getUserWorkspace } from "../src/server/workspaceManager";
+import { createSession, deleteSession } from "../src/auth/authSession";
+
+describe("Real API server", () => {
+  const tokens: string[] = [];
+
+  afterEach(() => {
+    vi.clearAllMocks();
+
+    for (const token of tokens.splice(0)) {
+      deleteSession(token);
+    }
+  });
+
+  it("returns a healthy status", async () => {
+    const response = await request(app).get("/api/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("ok");
+  });
+
+  it("rejects an unauthenticated agent request", async () => {
+    const response = await request(app)
+      .post("/api/agent")
+      .send({ task: "Analyze the project." });
+
+    expect(response.status).toBe(401);
+    expect(runAgent).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid session token", async () => {
+    const response = await request(app)
+      .post("/api/agent")
+      .set("Authorization", "Bearer invalid-token")
+      .send({ task: "Analyze the project." });
+
+    expect(response.status).toBe(401);
+    expect(runAgent).not.toHaveBeenCalled();
+  });
+
+  it("rejects an empty task for an authenticated user", async () => {
+    const userId = "11111111-1111-4111-8111-111111111111";
+    const token = createSession(userId);
+    tokens.push(token);
+
+    const response = await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ task: "   " });
+
+    expect(response.status).toBe(400);
+    expect(runAgent).not.toHaveBeenCalled();
+  });
+
+  it("uses the authenticated user's workspace, not a client-supplied path", async () => {
+    const userId = "22222222-2222-4222-8222-222222222222";
+    const token = createSession(userId);
+    tokens.push(token);
+
+    const response = await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        task: "Analyze the project.",
+        projectPath: "C:/another-users-private-files",
+      });
+
+    expect(response.status).toBe(200);
+    expect(getUserWorkspace).toHaveBeenCalledWith(userId);
+    expect(runAgent).toHaveBeenCalledWith(
+      "Analyze the project.",
+      `C:/test-workspaces/${userId}`,
+      []
+    );
+  });
+
+  it("assigns separate workspaces to different authenticated users", async () => {
+    const userA = "33333333-3333-4333-8333-333333333333";
+    const userB = "44444444-4444-4444-8444-444444444444";
+
+    const tokenA = createSession(userA);
+    const tokenB = createSession(userB);
+    tokens.push(tokenA, tokenB);
+
+    await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${tokenA}`)
+      .send({ task: "Analyze project A." });
+
+    await request(app)
+      .post("/api/agent")
+      .set("Authorization", `Bearer ${tokenB}`)
+      .send({ task: "Analyze project B." });
+
+    expect(getUserWorkspace).toHaveBeenNthCalledWith(1, userA);
+    expect(getUserWorkspace).toHaveBeenNthCalledWith(2, userB);
+  });
+
+  it("rejects an unauthenticated preview request", async () => {
+    const response = await request(app)
+      .get("/api/preview/app-2026-10-28T13-58-54-975Z/index.html");
+
+    expect(response.status).toBe(401);
+  });
+});
+

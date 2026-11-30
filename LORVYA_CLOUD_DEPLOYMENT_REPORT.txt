@@ -1,0 +1,57 @@
+======================================================================
+LORVYA CLOUD DEPLOYMENT REPORT
+Generated: 2026-11-30 17:05:07
+======================================================================
+
+1. FILES INSPECTED
+- package.json, tsconfig.json, .env (keys verified)
+- src/server/server.ts
+- src/web/index.html, src/web/lorvya-ui-refresh.css
+
+2. FILES MODIFIED & CREATED
+- Modified: src/server/server.ts (sanitized 0x1A EOF byte, added trust proxy & CORS headers)
+- Created: Dockerfile (Node 20 Alpine production container with /api/health check)
+- Created: .dockerignore (excludes node_modules, _backups*, reports, .env, local workspaces)
+- Created: render.yaml (Render Blueprint with free *.onrender.com subdomain)
+
+3. BACKUPS CREATED
+- Timestamped backup directory created at: _backups_deploy_*
+
+4. CLOUD PROVIDER SELECTED & REASON
+- Selected Compute Provider: Render (Free Web Service using Docker runtime)
+- Reason: Native support for Node.js/TypeScript full-stack Express servers, automatic HTTPS public subdomain (*.onrender.com) with zero custom domain purchase required, built-in /api/health monitoring, and Blueprint (render.yaml) support.
+
+5. DEPLOYMENT CONFIGURATION COMPLETED
+- Production start script: npm start (tsx src/server/server.ts)
+- Express trust proxy enabled for HTTPS reverse-proxy cookies/rate-limiting
+- CORS middleware configured via ALLOWED_ORIGIN
+- Health check endpoint verified at GET /api/health
+- All AI API keys (GEMINI_API_KEY, TAVILY_API_KEY) remain strictly server-side
+
+6. FREE-TIER LIMITATIONS & PERSISTENT STORAGE WARNING
+- Sleep Policy: Render Free Web Services spin down after 15 minutes of inactivity (~30-60s cold start on next request).
+- Monthly Limits: 750 free instance hours/month, 512 MB RAM, 0.1 CPU.
+- Ephemeral Disk Warning: Free-tier container disks wipe on restart/redeploy. To persist generated apps, user accounts, and conversations permanently across deploys without paying, connect a free Supabase/Neon PostgreSQL database or Cloudflare R2 bucket, or attach a Render Persistent Disk (.25/GB/mo on Starter tier).
+
+7. ENVIRONMENT VARIABLES TO CONFIGURE IN RENDER DASHBOARD
+- GEMINI_API_KEY
+- TAVILY_API_KEY
+- GOOGLE_CLIENT_ID
+- LORVYA_ADMIN_EMAILS
+- GEMINI_MODEL (default: gemini-2.5-flash)
+- GEMINI_FALLBACK_MODELS (default: gemini-2.5-flash-lite)
+- ALLOWED_ORIGIN (set to your generated https://<service>.onrender.com URL)
+
+8. PUBLIC URL & EXACT REMAINING DEPLOYMENT STEPS
+- Status: NOT YET EXTERNALLY DEPLOYED (requires your cloud account login).
+- Step 1: Push this project folder to a private GitHub repository.
+- Step 2: Sign in at https://dashboard.render.com -> New -> Blueprint -> select your repo (render.yaml is auto-detected).
+- Step 3: Paste your secret environment variables (GEMINI_API_KEY, TAVILY_API_KEY, GOOGLE_CLIENT_ID, LORVYA_ADMIN_EMAILS).
+- Step 4: Click Apply. Render will build the Docker image and assign your permanent public URL (https://lorvya-ai-engineer.onrender.com).
+- Step 5: Add that exact https://*.onrender.com URL to Authorized JavaScript Origins and Redirect URIs in Google Cloud Console for GOOGLE_CLIENT_ID.
+
+9. TESTS PASSED & FAILED
+- TypeScript Check (npx tsc --noEmit): Exit code 0
+- Automated Test Suite (npm test): Exit code 1
+- Local Health Check (GET /api/health): PASSED ({"status":"ok","service":"LORVYA"})
+======================================================================

@@ -1,0 +1,1723 @@
+﻿==========================================================================================
+PHASE 4A - WORKSPACE AUDIT (READ ONLY)
+
+==========================================================================================
+A. COMPLETE WORKSPACE HTML
+==========================================================================================
+id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+            <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+    <button type="button" class="lorvya-panel-tab is-active" role="tab"
+        aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">Code</button>
+    <button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+    <button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+    <button type="button" class="lorvya-panel-tab" role="tab"
+        aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+</div>
+            <div class="lorvya-tools-heading">
+                <div>
+                    <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+                    <h2>Workspace</h2>
+                </div>
+                <span class="lorvya-tools-status">PREVIEW</span>
+            </div>
+
+            <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+
+            <div class="lorvya-tools-grid">
+                <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 7.7v8.6L12 21.2 3 16.3V7.7Z"/><path d="m3.4 7.9 8.6 5 8.6-5M12 13v8"/></svg>
+</span>
+                    <strong>Create Project</strong>
+                    <small>Start a new workspace</small>
+                </button>
+                <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+</span>
+                    <strong>Analyze Code</strong>
+                    <small>Review code quality</small>
+                </button>
+                <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l15-8.5Z" fill="currentColor" stroke="none"/></svg>
+</span>
+                    <strong>Run Tests</strong>
+                    <small>Check project health</small>
+                </button>
+                <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5Z"/><path d="M14.5 3.8v4h4M8 12h8M8 16h6"/></svg>
+</span>
+                    <strong>Explain Code</strong>
+                    <small>Understand a codebase</small>
+                </button>
+                <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg>
+</span>
+                    <strong>Generate Image</strong>
+                    <small>Create visual concepts</small>
+                </button>
+                <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3M3.8 10.8h14M10.8 3.6c2 2 2.8 4.4 2.8 7.2s-.8 5.2-2.8 7.2M10.8 3.6C8.8 5.6 8 8 8 10.8s.8 5.2 2.8 7.2"/></svg>
+</span>
+                    <strong>Web Search</strong>
+                    <small>Research information</small>
+                </button>
+            </div>
+
+            <section class="lorvya-current-project" id="lorvyaCurrentProject">
+                <div class="lorvya-project-heading">
+                    <div class="lorvya-project-title">
+                        <span class="lorvya-project-dot"></span>
+                        <h3>Current Project</h3>
+                    </div>
+                    <span class="lorvya-project-live" id="lorvyaProjectLive">Connecting...</span>
+                </div>
+                <div class="lorvya-project-identity">
+                    <div class="lorvya-project-folder-icon" aria-hidden="true">DIR</div>
+                    <div class="lorvya-project-identity-text">
+                        <p class="lorvya-project-name" id="lorvyaProjectName">Loading project...</p>
+                        <p class="lorvya-project-path" id="lorvyaProjectPath">Reading local workspace</p>
+                    </div>
+                </div>
+                <div class="lorvya-project-stats">
+                    <div class="lorvya-project-stat"><strong id="lorvyaProjectFiles">&#8212;</strong><span>Files</span></div>
+                    <div class="lorvya-project-stat"><strong id="lorvyaProjectTests">&#8212;</strong><span>Test files</span></div>
+                    <div class="lorvya-project-stat"><strong id="lorvyaProjectStatus">&#8212;</strong><span>Status</span></div>
+                </div>
+                <div class="lorvya-project-actions">
+                    <button type="button" class="lorvya-project-open" id="lorvyaProjectOpen">Copy Folder Path</button>
+                    <button type="button" class="lorvya-project-run" id="lorvyaProjectRun">Run Tests</button>
+                </div>
+                <div class="lorvya-project-result" id="lorvyaProjectResult" role="status" aria-live="polite" hidden></div>
+            </section>
+        </aside
+
+==========================================================================================
+B. WORKSPACE JAVASCRIPT MATCHES
+==========================================================================================
+
+  src\web\app.js:760:            else item.removeAttribute("aria-current");
+  src\web\app.js:761:        });
+  src\web\app.js:762:        window.lorvyaFullConversationMessages = messages.map((message) => ({
+  src\web\app.js:763:            role: message.role,
+  src\web\app.js:764:            content: message.content
+  src\web\app.js:765:        }));
+  src\web\app.js:766:        const restoredText = messages.map(message => message.content).join("\n");
+  src\web\app.js:767:        const restoredMatch = restoredText.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+> src\web\app.js:768:        window.lorvyaLatestGeneratedAppId = restoredMatch ? restoredMatch[1] : null;
+  src\web\app.js:769:        window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+> src\web\app.js:770:            detail: { appId: window.lorvyaLatestGeneratedAppId }
+  src\web\app.js:771:        }));
+  src\web\app.js:772:
+  src\web\app.js:773:        window.lorvyaConversationHistory = window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  src\web\app.js:774:            role: message.role,
+  src\web\app.js:775:            content: message.content
+  src\web\app.js:776:        }));
+  src\web\app.js:777:
+  src\web\app.js:778:        document.getElementById("navigationNotice")?.remove();
+  src\web\app.js:779:
+  src\web\app.js:780:        document.querySelectorAll(".sidebar-nav-item").forEach((button) => {
+  src\web\app.js:781:            const active = button.dataset.navPage === "Chats";
+  src\web\app.js:782:            button.classList.toggle("active", active);
+  src\web\app.js:783:            if (active) button.setAttribute("aria-current", "page");
+  src\web\app.js:784:            else button.removeAttribute("aria-current");
+  src\web\app.js:785:        });
+  src\web\app.js:846:/* =========================================================
+  src\web\app.js:847:   SEND TASK TO BACKEND
+  src\web\app.js:848:   ========================================================= */
+  src\web\app.js:849:
+  src\web\app.js:850:window.lorvyaConversationHistory = window.lorvyaConversationHistory || [];
+  src\web\app.js:851:window.lorvyaFullConversationMessages = window.lorvyaFullConversationMessages || [];
+  src\web\app.js:852:
+  src\web\app.js:853:/* LORVYA-ULTRAFLASH-RESPONSE-FORMATTER */
+> src\web\app.js:854:function formatAgentResult(result) {
+  src\web\app.js:855:    let value = result;
+  src\web\app.js:856:
+  src\web\app.js:857:    if (typeof value === "string") {
+  src\web\app.js:858:        const trimmed = value.trim();
+  src\web\app.js:859:
+  src\web\app.js:860:        if (!trimmed) return "The agent returned an empty response.";
+  src\web\app.js:861:
+  src\web\app.js:862:        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+  src\web\app.js:863:            try {
+  src\web\app.js:864:                const parsed = JSON.parse(trimmed);
+  src\web\app.js:865:                if (parsed && typeof parsed === "object") {
+> src\web\app.js:866:                    return formatAgentResult(parsed);
+  src\web\app.js:867:                }
+  src\web\app.js:868:            } catch {
+  src\web\app.js:869:                // Ordinary text that resembles JSON should remain readable.
+  src\web\app.js:870:            }
+  src\web\app.js:871:        }
+  src\web\app.js:872:
+  src\web\app.js:873:        return value;
+  src\web\app.js:874:    }
+  src\web\app.js:875:
+  src\web\app.js:876:    if (!value || typeof value !== "object") {
+  src\web\app.js:877:        return value == null
+  src\web\app.js:878:            ? "The agent did not return a response."
+  src\web\app.js:879:            : String(value);
+  src\web\app.js:880:    }
+  src\web\app.js:881:
+  src\web\app.js:1041:            openAccountModal();
+  src\web\app.js:1042:            return;
+  src\web\app.js:1043:        }
+  src\web\app.js:1044:
+  src\web\app.js:1045:        if (!response.ok) {
+  src\web\app.js:1046:            throw new Error(data.error || "Request failed.");
+  src\web\app.js:1047:        }
+  src\web\app.js:1048:
+> src\web\app.js:1049:        const result = formatAgentResult(data.result);
+  src\web\app.js:1050:        addMessage(result, "agent");
+  src\web\app.js:1051:        const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+  src\web\app.js:1052:        if (previewMatch) {
+> src\web\app.js:1053:            window.lorvyaLatestGeneratedAppId = previewMatch[1];
+  src\web\app.js:1054:            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+  src\web\app.js:1055:                detail: { appId: previewMatch[1] }
+  src\web\app.js:1056:            }));
+  src\web\app.js:1057:        }
+  src\web\app.js:1058:        window.lorvyaFullConversationMessages.push(
+  src\web\app.js:1059:            { role: "user", content: task },
+  src\web\app.js:1060:            { role: "assistant", content: result }
+  src\web\app.js:1061:        );
+  src\web\app.js:1062:
+  src\web\app.js:1063:        const conversationText = window.lorvyaFullConversationMessages
+  src\web\app.js:1064:            .map((message) => message.content)
+  src\web\app.js:1065:            .join("\n");
+  src\web\app.js:1066:
+  src\web\app.js:1067:        const restoredMatch = conversationText.match(
+  src\web\app.js:1068:            /Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i
+  src\web\app.js:1069:        );
+  src\web\app.js:1070:
+> src\web\app.js:1071:        const latestAppId = previewMatch
+  src\web\app.js:1072:            ? previewMatch[1]
+  src\web\app.js:1073:            : (restoredMatch ? restoredMatch[1] : null);
+  src\web\app.js:1074:
+> src\web\app.js:1075:        window.lorvyaLatestGeneratedAppId = latestAppId;
+  src\web\app.js:1076:
+  src\web\app.js:1077:        if (!previewMatch) {
+  src\web\app.js:1078:            window.dispatchEvent(new CustomEvent("lorvya:app-created", {
+> src\web\app.js:1079:                detail: { appId: latestAppId }
+  src\web\app.js:1080:            }));
+  src\web\app.js:1081:        }
+  src\web\app.js:1082:
+  src\web\app.js:1083:        window.lorvyaConversationHistory =
+  src\web\app.js:1084:            window.lorvyaFullConversationMessages.slice(-12).map((message) => ({
+  src\web\app.js:1085:                role: message.role,
+  src\web\app.js:1086:                content: message.content
+  src\web\app.js:1087:            }));
+  src\web\app.js:1088:
+  src\web\app.js:1089:        await saveCurrentConversation();
+  src\web\app.js:1090:        requestSucceeded = true;
+  src\web\app.js:1091:
+  src\web\app.js:1092:        if (notificationsToggle?.checked) {
+  src\web\app.js:1093:            showNotification("Task completed");
+  src\web\app.js:1094:        }
+  src\web\app.js:2633:
+  src\web\app.js:2634:    const DEFAULT_WIDTH = 215;
+  src\web\app.js:2635:    const MIN_WIDTH = 180;
+  src\web\app.js:2636:    const ABSOLUTE_MAX_WIDTH = 600;
+  src\web\app.js:2637:    const STORAGE_KEY = "lorvya.sidebar.width.v1";
+  src\web\app.js:2638:
+  src\web\app.js:2639:    const app = document.querySelector(".app");
+  src\web\app.js:2640:    const sidebar = document.querySelector(".sidebar");
+> src\web\app.js:2641:    const workspace = document.querySelector("#lorvyaToolsPanel");
+  src\web\app.js:2642:
+  src\web\app.js:2643:    if (!app || !sidebar) {
+  src\web\app.js:2644:        console.warn("[LORVYA] Sidebar resize: app or sidebar not found.");
+  src\web\app.js:2645:        return;
+  src\web\app.js:2646:    }
+  src\web\app.js:2647:
+  src\web\app.js:2648:    let currentWidth = DEFAULT_WIDTH;
+  src\web\app.js:2649:    let dragging = false;
+  src\web\app.js:2650:
+  src\web\app.js:2651:    const isDesktop = () => window.innerWidth >= 851;
+  src\web\app.js:2652:
+  src\web\app.js:2653:    function getMaximumWidth() {
+  src\web\app.js:2654:        const appWidth = app.getBoundingClientRect().width;
+  src\web\app.js:2655:        const workspaceWidth =
+  src\web\app.js:2656:            workspace && getComputedStyle(workspace).display !== "none"
+
+
+
+
+==========================================================================================
+C. SERVER PREVIEW ROUTE
+==========================================================================================
+
+  src\server\server.ts:136:    return res.json({
+  src\server\server.ts:137:      success: true,
+  src\server\server.ts:138:      project: path.basename(projectPath),
+  src\server\server.ts:139:      files,
+  src\server\server.ts:140:    });
+  src\server\server.ts:141:  } catch {
+  src\server\server.ts:142:    return res.status(500).json({
+  src\server\server.ts:143:      success: false,
+  src\server\server.ts:144:      error: "Could not read local project files.",
+  src\server\server.ts:145:    });
+  src\server\server.ts:146:  }
+  src\server\server.ts:147:});
+> src\server\server.ts:148:/* Local development project read-only file preview â€” loopback only */
+  src\server\server.ts:149:app.get("/api/local-project/read", (req, res) => {
+  src\server\server.ts:150:  const remoteAddress = req.socket.remoteAddress ?? "";
+  src\server\server.ts:151:  const isLoopback = [
+  src\server\server.ts:152:    "127.0.0.1",
+  src\server\server.ts:153:    "::1",
+  src\server\server.ts:154:    "::ffff:127.0.0.1",
+  src\server\server.ts:155:  ].includes(remoteAddress);
+  src\server\server.ts:156:
+  src\server\server.ts:157:  const host = (req.hostname ?? "").toLowerCase();
+  src\server\server.ts:158:
+  src\server\server.ts:159:  if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+  src\server\server.ts:160:    return res.status(403).json({
+  src\server\server.ts:161:      success: false,
+> src\server\server.ts:162:      error: "Local project preview is available only on this computer.",
+  src\server\server.ts:163:    });
+  src\server\server.ts:164:  }
+  src\server\server.ts:165:
+  src\server\server.ts:166:  try {
+  src\server\server.ts:167:    const requestedPath = req.query.path;
+  src\server\server.ts:168:
+  src\server\server.ts:169:    if (typeof requestedPath !== "string" || !requestedPath.trim()) {
+  src\server\server.ts:170:      return res.status(400).json({
+  src\server\server.ts:171:        success: false,
+  src\server\server.ts:172:        error: "A relative file path is required.",
+  src\server\server.ts:173:      });
+  src\server\server.ts:174:    }
+  src\server\server.ts:175:
+  src\server\server.ts:176:    const parts = requestedPath.split(/[\\/]+/);
+  src\server\server.ts:177:
+  src\server\server.ts:178:    if (
+  src\server\server.ts:179:      path.isAbsolute(requestedPath) ||
+  src\server\server.ts:180:      parts.some((part) => !part || part === "." || part === "..")
+  src\server\server.ts:181:    ) {
+  src\server\server.ts:182:      return res.status(400).json({
+  src\server\server.ts:183:        success: false,
+  src\server\server.ts:184:        error: "Invalid project file path.",
+  src\server\server.ts:185:      });
+  src\server\server.ts:186:    }
+  src\server\server.ts:187:
+  src\server\server.ts:195:    ]);
+  src\server\server.ts:196:
+  src\server\server.ts:197:    if (parts.some((part) =>
+  src\server\server.ts:198:      part.startsWith(".env.") ||
+  src\server\server.ts:199:      blockedNames.has(part) ||
+  src\server\server.ts:200:      /\.(pem|key|p12|pfx)$/i.test(part) ||
+  src\server\server.ts:201:      part === "id_rsa" ||
+  src\server\server.ts:202:      part === "id_ed25519" ||
+  src\server\server.ts:203:      part === ".git"
+  src\server\server.ts:204:    )) {
+  src\server\server.ts:205:      return res.status(403).json({
+  src\server\server.ts:206:        success: false,
+> src\server\server.ts:207:        error: "This file is not available for preview.",
+  src\server\server.ts:208:      });
+  src\server\server.ts:209:    }
+  src\server\server.ts:210:
+  src\server\server.ts:211:    const projectRoot = fs.realpathSync(path.resolve(process.cwd()));
+  src\server\server.ts:212:    const targetPath = path.resolve(projectRoot, ...parts);
+  src\server\server.ts:213:    const relativePath = path.relative(projectRoot, targetPath);
+  src\server\server.ts:214:
+  src\server\server.ts:215:    if (
+  src\server\server.ts:216:      !relativePath ||
+  src\server\server.ts:217:      relativePath === ".." ||
+  src\server\server.ts:218:      relativePath.startsWith(".." + path.sep) ||
+  src\server\server.ts:219:      path.isAbsolute(relativePath)
+  src\server\server.ts:220:    ) {
+  src\server\server.ts:221:      return res.status(400).json({
+  src\server\server.ts:222:        success: false,
+  src\server\server.ts:223:        error: "File path is outside the local project.",
+  src\server\server.ts:224:      });
+  src\server\server.ts:225:    }
+  src\server\server.ts:226:
+  src\server\server.ts:227:    let currentPath = projectRoot;
+  src\server\server.ts:228:
+  src\server\server.ts:229:    for (const part of parts) {
+  src\server\server.ts:230:      currentPath = path.join(currentPath, part);
+  src\server\server.ts:231:
+  src\server\server.ts:232:      if (!fs.existsSync(currentPath)) {
+  src\server\server.ts:233:        return res.status(404).json({
+  src\server\server.ts:234:          success: false,
+  src\server\server.ts:235:          error: "File not found.",
+  src\server\server.ts:236:        });
+  src\server\server.ts:237:      }
+  src\server\server.ts:238:
+  src\server\server.ts:239:      const stats = fs.lstatSync(currentPath);
+  src\server\server.ts:240:
+  src\server\server.ts:241:      if (stats.isSymbolicLink()) {
+  src\server\server.ts:242:        return res.status(403).json({
+  src\server\server.ts:243:          success: false,
+> src\server\server.ts:244:          error: "Symbolic links cannot be previewed.",
+  src\server\server.ts:245:        });
+  src\server\server.ts:246:      }
+  src\server\server.ts:247:    }
+  src\server\server.ts:248:
+  src\server\server.ts:249:    const stats = fs.statSync(targetPath);
+  src\server\server.ts:250:
+  src\server\server.ts:251:    if (!stats.isFile()) {
+  src\server\server.ts:252:      return res.status(400).json({
+  src\server\server.ts:253:        success: false,
+> src\server\server.ts:254:        error: "Only regular files can be previewed.",
+  src\server\server.ts:255:      });
+  src\server\server.ts:256:    }
+  src\server\server.ts:257:
+> src\server\server.ts:258:    const MAX_PREVIEW_BYTES = 256 * 1024;
+  src\server\server.ts:259:
+> src\server\server.ts:260:    if (stats.size > MAX_PREVIEW_BYTES) {
+  src\server\server.ts:261:      return res.status(413).json({
+  src\server\server.ts:262:        success: false,
+> src\server\server.ts:263:        error: "File is too large for preview (maximum 256 KB).",
+  src\server\server.ts:264:      });
+  src\server\server.ts:265:    }
+  src\server\server.ts:266:
+  src\server\server.ts:267:    const buffer = fs.readFileSync(targetPath);
+  src\server\server.ts:268:
+  src\server\server.ts:269:    if (buffer.includes(0)) {
+  src\server\server.ts:270:      return res.status(415).json({
+  src\server\server.ts:271:        success: false,
+> src\server\server.ts:272:        error: "Binary files cannot be previewed as text.",
+  src\server\server.ts:273:      });
+  src\server\server.ts:274:    }
+  src\server\server.ts:275:
+  src\server\server.ts:276:    res.setHeader("Cache-Control", "no-store");
+  src\server\server.ts:277:
+  src\server\server.ts:278:    return res.json({
+  src\server\server.ts:279:      success: true,
+  src\server\server.ts:280:      path: relativePath.split(path.sep).join("/"),
+  src\server\server.ts:281:      name: path.basename(targetPath),
+  src\server\server.ts:282:      size: buffer.length,
+  src\server\server.ts:283:      content: buffer.toString("utf8"),
+  src\server\server.ts:284:      readOnly: true,
+  src\server\server.ts:285:    });
+  src\server\server.ts:286:  } catch {
+  src\server\server.ts:287:    return res.status(500).json({
+  src\server\server.ts:288:      success: false,
+  src\server\server.ts:289:      error: "Could not read the requested project file.",
+  src\server\server.ts:290:    });
+  src\server\server.ts:291:  }
+  src\server\server.ts:292:});
+  src\server\server.ts:293:/* Local development project test runner â€” loopback only */
+  src\server\server.ts:294:app.post("/api/local-project/run-tests", async (req, res) => {
+  src\server\server.ts:295:  const remoteAddress = req.socket.remoteAddress ?? "";
+  src\server\server.ts:296:  const isLoopback = [
+  src\server\server.ts:297:    "127.0.0.1",
+  src\server\server.ts:607:          : "Unknown server error.",
+  src\server\server.ts:608:      );
+  src\server\server.ts:609:
+  src\server\server.ts:610:      return res.status(500).json({
+  src\server\server.ts:611:        success: false,
+  src\server\server.ts:612:        error: "The agent could not complete the request.",
+  src\server\server.ts:613:      });
+  src\server\server.ts:614:    }
+  src\server\server.ts:615:  },
+  src\server\server.ts:616:);
+  src\server\server.ts:617:
+  src\server\server.ts:618:
+> src\server\server.ts:619:/* Authenticated, workspace-isolated generated-app preview files */
+  src\server\server.ts:620:app.get(
+> src\server\server.ts:621:  "/api/preview/:appId/:filename",
+  src\server\server.ts:622:  requireAuth,
+  src\server\server.ts:623:  (req: AuthenticatedRequest, res) => {
+  src\server\server.ts:624:    try {
+  src\server\server.ts:625:      const userId = req.userId;
+  src\server\server.ts:626:      const appId = String(req.params.appId ?? "");
+  src\server\server.ts:627:      const filename = String(req.params.filename ?? "");
+  src\server\server.ts:628:
+  src\server\server.ts:629:      if (!userId) {
+  src\server\server.ts:630:        res.status(401).json({ error: "Authentication required." });
+  src\server\server.ts:631:        return;
+  src\server\server.ts:632:      }
+  src\server\server.ts:633:
+  src\server\server.ts:634:      if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+  src\server\server.ts:635:        res.status(400).json({ error: "Invalid app ID." });
+  src\server\server.ts:636:        return;
+  src\server\server.ts:637:      }
+  src\server\server.ts:638:
+  src\server\server.ts:639:      const contentTypes: Record<string, string> = {
+  src\server\server.ts:640:        "index.html": "text/html; charset=utf-8",
+  src\server\server.ts:641:        "style.css": "text/css; charset=utf-8",
+  src\server\server.ts:642:        "script.js": "text/javascript; charset=utf-8",
+  src\server\server.ts:643:      };
+  src\server\server.ts:644:
+  src\server\server.ts:645:      if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+> src\server\server.ts:646:        res.status(400).json({ error: "Unsupported preview filename." });
+  src\server\server.ts:647:        return;
+  src\server\server.ts:648:      }
+  src\server\server.ts:649:
+  src\server\server.ts:650:      const workspace = getUserWorkspace(userId);
+  src\server\server.ts:651:      const workspaceReal = fs.realpathSync(workspace);
+  src\server\server.ts:652:      const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+  src\server\server.ts:653:
+  src\server\server.ts:654:      if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+  src\server\server.ts:655:        res.status(404).json({ error: "Generated app not found." });
+  src\server\server.ts:656:        return;
+  src\server\server.ts:657:      }
+  src\server\server.ts:658:
+  src\server\server.ts:659:      const generatedReal = fs.realpathSync(generatedRoot);
+  src\server\server.ts:660:      if (path.dirname(generatedReal) !== workspaceReal) {
+> src\server\server.ts:661:        res.status(403).json({ error: "Preview path rejected." });
+  src\server\server.ts:662:        return;
+  src\server\server.ts:663:      }
+  src\server\server.ts:664:
+  src\server\server.ts:665:      const appDirectory = path.resolve(generatedReal, appId);
+  src\server\server.ts:666:      if (path.dirname(appDirectory) !== generatedReal || !fs.existsSync(appDirectory)) {
+  src\server\server.ts:667:        res.status(404).json({ error: "Generated app not found." });
+  src\server\server.ts:668:        return;
+  src\server\server.ts:669:      }
+  src\server\server.ts:670:
+  src\server\server.ts:671:      const appStats = fs.lstatSync(appDirectory);
+  src\server\server.ts:672:      if (appStats.isSymbolicLink() || !appStats.isDirectory()) {
+> src\server\server.ts:673:        res.status(403).json({ error: "Preview path rejected." });
+  src\server\server.ts:674:        return;
+  src\server\server.ts:675:      }
+  src\server\server.ts:676:
+  src\server\server.ts:677:      const appReal = fs.realpathSync(appDirectory);
+  src\server\server.ts:678:      if (path.dirname(appReal) !== generatedReal) {
+> src\server\server.ts:679:        res.status(403).json({ error: "Preview path rejected." });
+  src\server\server.ts:680:        return;
+  src\server\server.ts:681:      }
+  src\server\server.ts:682:
+  src\server\server.ts:683:      const filePath = path.resolve(appReal, filename);
+  src\server\server.ts:684:      if (path.dirname(filePath) !== appReal || !fs.existsSync(filePath)) {
+> src\server\server.ts:685:        res.status(404).json({ error: "Preview file not found." });
+  src\server\server.ts:686:        return;
+  src\server\server.ts:687:      }
+  src\server\server.ts:688:
+  src\server\server.ts:689:      const fileStats = fs.lstatSync(filePath);
+  src\server\server.ts:690:      if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
+> src\server\server.ts:691:        res.status(403).json({ error: "Preview file rejected." });
+  src\server\server.ts:692:        return;
+  src\server\server.ts:693:      }
+  src\server\server.ts:694:
+  src\server\server.ts:695:      const fileReal = fs.realpathSync(filePath);
+  src\server\server.ts:696:      if (path.dirname(fileReal) !== appReal) {
+> src\server\server.ts:697:        res.status(403).json({ error: "Preview file rejected." });
+  src\server\server.ts:698:        return;
+  src\server\server.ts:699:      }
+  src\server\server.ts:700:
+  src\server\server.ts:701:      res.setHeader("X-Content-Type-Options", "nosniff");
+  src\server\server.ts:702:      res.setHeader("Cache-Control", "no-store");
+  src\server\server.ts:703:      res.setHeader("Referrer-Policy", "no-referrer");
+  src\server\server.ts:704:      res.type(contentTypes[filename]).send(fs.readFileSync(fileReal, "utf8"));
+  src\server\server.ts:705:    } catch {
+> src\server\server.ts:706:      res.status(404).json({ error: "Preview file unavailable." });
+  src\server\server.ts:707:    }
+  src\server\server.ts:708:  }
+  src\server\server.ts:709:);
+  src\server\server.ts:710:export default app;
+  src\server\server.ts:711:
+  src\server\server.ts:712:// Start the server only when this file is run directly.
+  src\server\server.ts:713:const entryFile = process.argv[1]
+  src\server\server.ts:714:  ? path.resolve(process.argv[1])
+  src\server\server.ts:715:  : "";
+  src\server\server.ts:716:
+  src\server\server.ts:717:const currentFile = path.resolve(__filename);
+  src\server\server.ts:718:
+  src\server\server.ts:719:if (entryFile === currentFile) {
+  src\server\server.ts:720:  const PORT = Number(process.env.PORT) || 3000;
+  src\server\server.ts:721:
+  src\server\server.ts:722:  app.listen(PORT, () => {
+  src\server\server.ts:723:    console.log(
+  src\server\server.ts:724:      `LORVYA API running on http://localhost:${PORT}`,
+  src\server\server.ts:725:    );
+  src\server\server.ts:726:  });
+  src\server\server.ts:727:}
+  src\server\server.ts:728:
+  src\server\server.ts:729:
+  src\server\server.ts:730:
+
+
+
+
+==========================================================================================
+D. WORKSPACE CSS
+==========================================================================================
+
+  src\web\style.css:4630:}
+  src\web\style.css:4631:/* END STEP 239B */
+  src\web\style.css:4632:/* STEP 243M - Reference-inspired right Tools panel */
+> src\web\style.css:4633:.lorvya-tools-panel {
+  src\web\style.css:4634:    box-sizing: border-box;
+  src\web\style.css:4635:    width: 292px;
+  src\web\style.css:4636:    flex: 0 0 292px;
+  src\web\style.css:4637:    height: 100%;
+  src\web\style.css:4638:    overflow-y: auto;
+  src\web\style.css:4639:    padding: 24px 18px;
+  src\web\style.css:4640:    color: #f2f0ff;
+  src\web\style.css:4641:    background: linear-gradient(180deg, #171722 0%, #111118 100%);
+  src\web\style.css:4642:    border-left: 1px solid rgba(166, 148, 255, .16);
+  src\web\style.css:4643:}
+> src\web\style.css:4644:.lorvya-tools-heading {
+  src\web\style.css:4645:    display: flex;
+  src\web\style.css:4646:    align-items: center;
+  src\web\style.css:4647:    justify-content: space-between;
+  src\web\style.css:4648:    gap: 8px;
+  src\web\style.css:4649:}
+> src\web\style.css:4650:.lorvya-tools-eyebrow {
+  src\web\style.css:4651:    margin: 0 0 6px;
+  src\web\style.css:4652:    color: #a99aff;
+  src\web\style.css:4653:    font-size: 10px;
+  src\web\style.css:4654:    font-weight: 800;
+  src\web\style.css:4655:    letter-spacing: .16em;
+  src\web\style.css:4656:}
+> src\web\style.css:4657:.lorvya-tools-heading h2 {
+  src\web\style.css:4658:    margin: 0;
+  src\web\style.css:4659:    font-size: 21px;
+  src\web\style.css:4660:    letter-spacing: -.04em;
+  src\web\style.css:4661:}
+> src\web\style.css:4662:.lorvya-tools-status {
+  src\web\style.css:4663:    padding: 5px 7px;
+  src\web\style.css:4664:    border: 1px solid rgba(169, 154, 255, .3);
+  src\web\style.css:4665:    border-radius: 7px;
+  src\web\style.css:4666:    color: #c6bbff;
+  src\web\style.css:4667:    font-size: 9px;
+  src\web\style.css:4668:    letter-spacing: .08em;
+  src\web\style.css:4669:}
+> src\web\style.css:4670:.lorvya-tools-description {
+  src\web\style.css:4671:    margin: 12px 0 20px;
+  src\web\style.css:4672:    color: #a5a3b5;
+  src\web\style.css:4673:    font-size: 12px;
+  src\web\style.css:4674:    line-height: 1.6;
+  src\web\style.css:4675:}
+> src\web\style.css:4676:.lorvya-tools-grid {
+  src\web\style.css:4677:    display: grid;
+  src\web\style.css:4678:    grid-template-columns: repeat(2, minmax(0, 1fr));
+  src\web\style.css:4679:    gap: 10px;
+  src\web\style.css:4680:}
+  src\web\style.css:4681:.lorvya-tool-card {
+  src\web\style.css:4682:    display: flex;
+  src\web\style.css:4683:    min-width: 0;
+  src\web\style.css:4684:    min-height: 116px;
+  src\web\style.css:4764:    font-size: 10px;
+  src\web\style.css:4765:    line-height: 1.5;
+  src\web\style.css:4766:}
+> src\web\style.css:4767:body.light-theme .lorvya-tools-panel {
+  src\web\style.css:4768:    color: #252139;
+  src\web\style.css:4769:    background: #f7f6fc;
+  src\web\style.css:4770:    border-left-color: #e5e0f5;
+  src\web\style.css:4771:}
+  src\web\style.css:4772:body.light-theme .lorvya-tool-card {
+  src\web\style.css:4773:    color: #252139;
+  src\web\style.css:4774:    background: #fff;
+  src\web\style.css:4775:    border-color: #e6e1f3;
+  src\web\style.css:4776:}
+  src\web\style.css:4777:body.light-theme .lorvya-tool-card small,
+> src\web\style.css:4778:body.light-theme .lorvya-tools-description,
+  src\web\style.css:4779:body.light-theme .lorvya-project-path,
+  src\web\style.css:4780:body.light-theme .lorvya-project-meta,
+  src\web\style.css:4781:body.light-theme .lorvya-project-note {
+  src\web\style.css:4782:    color: #6f6b81;
+  src\web\style.css:4783:}
+  src\web\style.css:4784:body.light-theme .lorvya-current-project {
+  src\web\style.css:4785:    background: #f0edff;
+  src\web\style.css:4786:    border-color: #ded6ff;
+  src\web\style.css:4787:}
+  src\web\style.css:4788:@media (max-width: 1100px) {
+> src\web\style.css:4789:    .lorvya-tools-panel {
+  src\web\style.css:4790:        width: 252px;
+  src\web\style.css:4791:        flex-basis: 252px;
+  src\web\style.css:4792:        padding: 20px 12px;
+  src\web\style.css:4793:    }
+  src\web\style.css:4794:}
+  src\web\style.css:4795:@media (max-width: 850px) {
+> src\web\style.css:4796:    .lorvya-tools-panel {
+  src\web\style.css:4797:        display: none;
+  src\web\style.css:4798:    }
+  src\web\style.css:4799:}
+  src\web\style.css:4800:
+  src\web\style.css:4801:/* STEP 243T - LORVYA header */
+  src\web\style.css:4802:.lorvya-topbar { box-sizing:border-box; min-height:60px; padding:8px 18px; gap:16px; background:#11111a; border-bottom:1px solid rgba(255,255,255,.08); }
+  src\web\style.css:4803:.lorvya-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  src\web\style.css:4804:.lorvya-brand-mark { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid #8c70ff; border-radius:10px; color:white; background:linear-gradient(145deg,#8745ff,#4d20d8); 
+font-weight:800; }
+  src\web\style.css:4967:  transform: translateY(-1px);
+  src\web\style.css:4968:}
+  src\web\style.css:4969:
+> src\web\style.css:4970:.lorvya-tools-panel {
+  src\web\style.css:4971:  background: #0d0e14;
+  src\web\style.css:4972:  border-left: 1px solid var(--lorvya-ui-border);
+  src\web\style.css:4973:}
+  src\web\style.css:4974:
+  src\web\style.css:4975:.lorvya-current-project {
+  src\web\style.css:4976:  background: var(--lorvya-ui-surface);
+  src\web\style.css:4977:  border: 1px solid var(--lorvya-ui-border);
+  src\web\style.css:4978:  border-radius: var(--lorvya-ui-radius);
+  src\web\style.css:5034:    flex: 1 1 auto;
+  src\web\style.css:5035:  }
+  src\web\style.css:5036:
+> src\web\style.css:5037:  .lorvya-tools-panel {
+  src\web\style.css:5038:    flex-shrink: 0;
+  src\web\style.css:5039:  }
+  src\web\style.css:5040:}
+  src\web\style.css:5041:
+  src\web\style.css:5042:@media (prefers-reduced-motion: reduce) {
+  src\web\style.css:5043:  .sidebar-nav-item,
+  src\web\style.css:5044:  .recent-project-card,
+  src\web\style.css:5045:  .suggestion-card,
+  src\web\style.css:5199:    max-width: 100%;
+  src\web\style.css:5200:}
+  src\web\style.css:5201:
+> src\web\style.css:5202:.lorvya-tools-panel {
+  src\web\style.css:5203:    flex-shrink: 0;
+  src\web\style.css:5204:    min-width: 0;
+  src\web\style.css:5205:}
+  src\web\style.css:5206:
+  src\web\style.css:5207:.lorvya-tool-card {
+  src\web\style.css:5208:    min-width: 0;
+  src\web\style.css:5209:    overflow-wrap: anywhere;
+  src\web\style.css:5210:}
+  src\web\style.css:5433:        min-width: 0;
+  src\web\style.css:5434:    }
+  src\web\style.css:5435:
+> src\web\style.css:5436:    .lorvya-tools-panel {
+  src\web\style.css:5437:        box-sizing: border-box;
+  src\web\style.css:5438:        flex: 0 0 300px;
+  src\web\style.css:5439:        width: 300px;
+  src\web\style.css:5440:        min-width: 0;
+  src\web\style.css:5441:    }
+  src\web\style.css:5442:}
+  src\web\style.css:5443:/* LORVYA DAY 1 STEP 12 CODE CARD REFINEMENT */
+  src\web\style.css:5444:.chat .lorvya-code-block {
+  src\web\style.css:5671:    box-sizing: border-box;
+  src\web\style.css:5672:  }
+  src\web\style.css:5673:
+> src\web\style.css:5674:  #lorvyaToolsPanel .lorvya-tools-grid {
+  src\web\style.css:5675:    display: grid;
+  src\web\style.css:5676:    grid-template-columns: repeat(2, minmax(0, 1fr));
+  src\web\style.css:5677:    gap: 8px;
+  src\web\style.css:5678:  }
+  src\web\style.css:5679:
+  src\web\style.css:5680:  #lorvyaToolsPanel .lorvya-tool-card {
+  src\web\style.css:5681:    min-width: 0;
+  src\web\style.css:5682:    box-sizing: border-box;
+  src\web\style.css:5700:    max-width: 100%;
+  src\web\style.css:5701:  }
+  src\web\style.css:5702:
+> src\web\style.css:5703:  #lorvyaToolsPanel .lorvya-tools-grid {
+  src\web\style.css:5704:    grid-template-columns: repeat(2, minmax(0, 1fr));
+  src\web\style.css:5705:  }
+  src\web\style.css:5706:}
+  src\web\style.css:5707:/* END LORVYA-ULTRAFLASH-REFERENCE-LAYOUT-V2 */
+  src\web\style.css:5708:
+  src\web\style.css:5709:
+  src\web\style.css:5710:/* LORVYA-ULTRAFLASH-SVG-ICON-STYLES */
+  src\web\style.css:5711:.lorvya-tool-icon {
+  src\web\style.css:5981:/* STEP 23D - LORVYA reference layout overrides */
+  src\web\style.css:5982::root {
+  src\web\style.css:5983:    color-scheme: dark;
+> src\web\style.css:5984:    --lorvya-panel-border: rgba(148, 163, 184, 0.16);
+> src\web\style.css:5985:    --lorvya-panel-bg: #0b0e14;
+  src\web\style.css:5986:    --lorvya-card-bg: #11151d;
+  src\web\style.css:5987:    --lorvya-purple: #632cff;
+  src\web\style.css:5988:}
+  src\web\style.css:5989:
+  src\web\style.css:5990:html,
+  src\web\style.css:5991:body {
+  src\web\style.css:5992:    width: 100%;
+  src\web\style.css:5993:    min-width: 320px;
+  src\web\style.css:6019:    overflow-x: hidden;
+  src\web\style.css:6020:    overflow-y: auto;
+  src\web\style.css:6021:    background: #0b0e14;
+> src\web\style.css:6022:    border-right: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6023:}
+  src\web\style.css:6024:
+  src\web\style.css:6025:.main {
+  src\web\style.css:6026:    grid-column: 2;
+  src\web\style.css:6027:    grid-row: 1;
+  src\web\style.css:6028:    display: flex;
+  src\web\style.css:6029:    flex-direction: column;
+  src\web\style.css:6030:    width: auto;
+  src\web\style.css:6043:    box-sizing: border-box;
+  src\web\style.css:6044:    padding: 0 16px;
+  src\web\style.css:6045:    background: rgba(10, 13, 19, 0.96);
+> src\web\style.css:6046:    border-bottom: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6047:}
+  src\web\style.css:6048:
+  src\web\style.css:6049:.lorvya-brand-copy h1 {
+  src\web\style.css:6050:    margin: 0;
+  src\web\style.css:6051:}
+  src\web\style.css:6052:
+  src\web\style.css:6053:.recent-projects {
+  src\web\style.css:6054:    display: none !important;
+  src\web\style.css:6147:    overflow-y: auto;
+  src\web\style.css:6148:    padding: 16px 13px;
+  src\web\style.css:6149:    background: #0b0e14;
+> src\web\style.css:6150:    border-left: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6151:}
+  src\web\style.css:6152:
+> src\web\style.css:6153:.lorvya-tools-heading {
+  src\web\style.css:6154:    display: flex;
+  src\web\style.css:6155:    align-items: center;
+  src\web\style.css:6156:    justify-content: space-between;
+  src\web\style.css:6157:    gap: 8px;
+  src\web\style.css:6158:    margin-bottom: 14px;
+  src\web\style.css:6159:}
+  src\web\style.css:6160:
+> src\web\style.css:6161:.lorvya-tools-heading h2 {
+  src\web\style.css:6162:    margin: 0;
+  src\web\style.css:6163:    font-size: 15px;
+  src\web\style.css:6164:    font-weight: 650;
+  src\web\style.css:6165:    letter-spacing: -0.02em;
+  src\web\style.css:6166:}
+  src\web\style.css:6167:
+> src\web\style.css:6168:.lorvya-tools-eyebrow,
+> src\web\style.css:6169:.lorvya-tools-status,
+> src\web\style.css:6170:.lorvya-tools-description {
+  src\web\style.css:6171:    display: none;
+  src\web\style.css:6172:}
+  src\web\style.css:6173:
+> src\web\style.css:6174:.lorvya-tools-grid {
+  src\web\style.css:6175:    display: grid;
+  src\web\style.css:6176:    grid-template-columns: repeat(2, minmax(0, 1fr));
+  src\web\style.css:6177:    gap: 8px;
+  src\web\style.css:6178:}
+  src\web\style.css:6179:
+  src\web\style.css:6180:.lorvya-tool-card {
+  src\web\style.css:6181:    display: grid;
+  src\web\style.css:6182:    grid-template-columns: 32px minmax(0, 1fr);
+  src\web\style.css:6188:    min-height: 56px;
+  src\web\style.css:6189:    padding: 10px;
+  src\web\style.css:6190:    text-align: left;
+> src\web\style.css:6191:    border: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6192:    border-radius: 11px;
+  src\web\style.css:6193:    background: linear-gradient(145deg, #131821, #0f131a);
+  src\web\style.css:6194:}
+  src\web\style.css:6195:
+  src\web\style.css:6196:.lorvya-tool-icon {
+  src\web\style.css:6197:    grid-column: 1;
+  src\web\style.css:6198:    grid-row: 1 / span 2;
+  src\web\style.css:6199:    display: grid;
+  src\web\style.css:6230:.lorvya-current-project {
+  src\web\style.css:6231:    margin-top: 18px;
+  src\web\style.css:6232:    padding: 12px;
+> src\web\style.css:6233:    border: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6234:    border-radius: 12px;
+  src\web\style.css:6235:    background: #10141c;
+  src\web\style.css:6236:}
+  src\web\style.css:6237:
+  src\web\style.css:6238:.lorvya-project-heading h3 {
+  src\web\style.css:6239:    margin: 0;
+  src\web\style.css:6240:    font-size: 14px;
+  src\web\style.css:6241:}
+  src\web\style.css:6428:/* END STEP 28 */
+  src\web\style.css:6429:
+  src\web\style.css:6430:/* STEP 31 - REFERENCE PANEL TABS */
+> src\web\style.css:6431:#lorvyaToolsPanel .lorvya-panel-tabs {
+  src\web\style.css:6432:    display: grid;
+  src\web\style.css:6433:    grid-template-columns: repeat(4, minmax(0, 1fr));
+  src\web\style.css:6434:    gap: 5px;
+  src\web\style.css:6435:    width: 100%;
+  src\web\style.css:6436:    padding: 0 0 14px;
+  src\web\style.css:6437:    margin: 0 0 14px;
+> src\web\style.css:6438:    border-bottom: 1px solid var(--lorvya-panel-border, #272b36);
+  src\web\style.css:6439:    flex: 0 0 auto;
+  src\web\style.css:6440:}
+  src\web\style.css:6441:
+> src\web\style.css:6442:#lorvyaToolsPanel .lorvya-panel-tab {
+  src\web\style.css:6443:    min-width: 0;
+  src\web\style.css:6444:    min-height: 32px;
+  src\web\style.css:6445:    padding: 6px 3px;
+> src\web\style.css:6446:    border: 1px solid var(--lorvya-panel-border, #272b36);
+  src\web\style.css:6447:    border-radius: 9px;
+  src\web\style.css:6448:    background: #11141b;
+  src\web\style.css:6449:    color: #c8cad5;
+  src\web\style.css:6450:    font: inherit;
+  src\web\style.css:6451:    font-size: 10px;
+  src\web\style.css:6452:    line-height: 1.2;
+  src\web\style.css:6453:    cursor: pointer;
+  src\web\style.css:6454:    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  src\web\style.css:6455:}
+  src\web\style.css:6456:
+> src\web\style.css:6457:#lorvyaToolsPanel .lorvya-panel-tab:hover {
+  src\web\style.css:6458:    border-color: rgba(139, 92, 246, .65);
+  src\web\style.css:6459:    color: #fff;
+  src\web\style.css:6460:}
+  src\web\style.css:6461:
+> src\web\style.css:6462:#lorvyaToolsPanel .lorvya-panel-tab.is-active {
+  src\web\style.css:6463:    background: #5428ee;
+  src\web\style.css:6464:    border-color: #754cff;
+  src\web\style.css:6465:    color: #fff;
+  src\web\style.css:6466:    box-shadow: 0 0 14px rgba(109, 63, 255, .16);
+  src\web\style.css:6467:}
+  src\web\style.css:6468:
+> src\web\style.css:6469:#lorvyaToolsPanel .lorvya-panel-tab:focus-visible {
+  src\web\style.css:6470:    outline: 2px solid #a78bfa;
+  src\web\style.css:6471:    outline-offset: 2px;
+  src\web\style.css:6472:}
+  src\web\style.css:6473:
+> src\web\style.css:6474:body.light-theme #lorvyaToolsPanel .lorvya-panel-tab {
+  src\web\style.css:6475:    background: #fff;
+  src\web\style.css:6476:    color: #38334c;
+  src\web\style.css:6477:}
+  src\web\style.css:6478:
+> src\web\style.css:6479:body.light-theme #lorvyaToolsPanel .lorvya-panel-tab.is-active {
+  src\web\style.css:6480:    background: #5428ee;
+  src\web\style.css:6481:    color: #fff;
+  src\web\style.css:6482:}
+  src\web\style.css:6483:/* END STEP 31 */
+  src\web\style.css:6484:/* STEP 36 - TAB CONTENT */
+  src\web\style.css:6485:#lorvyaToolsPanel [hidden] {
+  src\web\style.css:6486:    display: none !important;
+  src\web\style.css:6487:}
+  src\web\style.css:6488:
+> src\web\style.css:6489:#lorvyaToolsPanel .lorvya-panel-tab-content {
+  src\web\style.css:6490:    box-sizing: border-box;
+  src\web\style.css:6491:    padding: 16px 13px;
+  src\web\style.css:6492:    margin: 0 0 14px;
+> src\web\style.css:6493:    border: 1px solid var(--lorvya-panel-border, #272b36);
+  src\web\style.css:6494:    border-radius: 12px;
+  src\web\style.css:6495:    background: rgba(20, 22, 32, .8);
+  src\web\style.css:6496:}
+  src\web\style.css:6497:
+> src\web\style.css:6498:#lorvyaToolsPanel .lorvya-panel-tab-content h3 {
+  src\web\style.css:6499:    margin: 0 0 10px;
+  src\web\style.css:6500:    color: #f2efff;
+  src\web\style.css:6501:    font-size: 13px;
+  src\web\style.css:6502:    font-weight: 650;
+  src\web\style.css:6503:}
+  src\web\style.css:6504:
+> src\web\style.css:6505:#lorvyaToolsPanel .lorvya-panel-tab-content p {
+  src\web\style.css:6506:    margin: 0;
+  src\web\style.css:6507:    color: #aaa9bb;
+  src\web\style.css:6508:    font-size: 11px;
+  src\web\style.css:6509:    line-height: 1.65;
+  src\web\style.css:6510:    overflow-wrap: anywhere;
+  src\web\style.css:6511:}
+  src\web\style.css:6512:
+> src\web\style.css:6513:body.light-theme #lorvyaToolsPanel .lorvya-panel-tab-content {
+  src\web\style.css:6514:    background: #fff;
+  src\web\style.css:6515:}
+  src\web\style.css:6516:
+> src\web\style.css:6517:body.light-theme #lorvyaToolsPanel .lorvya-panel-tab-content h3 {
+  src\web\style.css:6518:    color: #252139;
+  src\web\style.css:6519:}
+  src\web\style.css:6520:
+> src\web\style.css:6521:body.light-theme #lorvyaToolsPanel .lorvya-panel-tab-content p {
+  src\web\style.css:6522:    color: #625d72;
+  src\web\style.css:6523:}
+  src\web\style.css:6524:/* END STEP 36 */
+  src\web\style.css:6525:/* STEP 45 - CODE TAB STYLING */
+> src\web\style.css:6526:#lorvyaToolsPanel .lorvya-panel-code-card {
+  src\web\style.css:6527:    min-width: 0;
+  src\web\style.css:6528:    margin-top: 12px;
+  src\web\style.css:6529:    overflow: hidden;
+> src\web\style.css:6530:    border: 1px solid var(--lorvya-panel-border, #272b36);
+  src\web\style.css:6531:    border-radius: 10px;
+  src\web\style.css:6532:    background: rgba(12, 14, 21, .78);
+  src\web\style.css:6533:}
+  src\web\style.css:6534:
+> src\web\style.css:6535:#lorvyaToolsPanel .lorvya-panel-code-toolbar {
+  src\web\style.css:6536:    display: flex;
+  src\web\style.css:6537:    align-items: center;
+  src\web\style.css:6538:    justify-content: space-between;
+  src\web\style.css:6539:    gap: 8px;
+  src\web\style.css:6540:    padding: 8px 10px;
+  src\web\style.css:6541:    border-bottom: 1px solid rgba(145, 145, 170, .16);
+  src\web\style.css:6542:    color: #bcb7d0;
+  src\web\style.css:6543:    font-size: 11px;
+  src\web\style.css:6544:}
+  src\web\style.css:6545:
+> src\web\style.css:6546:#lorvyaToolsPanel .lorvya-panel-code-copy {
+  src\web\style.css:6547:    padding: 5px 9px;
+  src\web\style.css:6548:    border: 1px solid rgba(145, 145, 170, .25);
+  src\web\style.css:6549:    border-radius: 7px;
+  src\web\style.css:6550:    color: inherit;
+  src\web\style.css:6551:    background: rgba(120, 90, 255, .14);
+  src\web\style.css:6552:    cursor: pointer;
+  src\web\style.css:6553:}
+  src\web\style.css:6554:
+> src\web\style.css:6555:#lorvyaToolsPanel .lorvya-panel-code-card pre {
+  src\web\style.css:6556:    max-width: 100%;
+  src\web\style.css:6557:    max-height: 320px;
+  src\web\style.css:6558:    margin: 0;
+  src\web\style.css:6559:    padding: 10px;
+  src\web\style.css:6560:    overflow: auto;
+  src\web\style.css:6561:    white-space: pre;
+  src\web\style.css:6562:    overflow-wrap: normal;
+  src\web\style.css:6563:    color: #e6e3f3;
+  src\web\style.css:6566:    tab-size: 2;
+  src\web\style.css:6567:}
+  src\web\style.css:6568:
+> src\web\style.css:6569:#lorvyaToolsPanel .lorvya-panel-code-card pre code {
+  src\web\style.css:6570:    font: inherit;
+  src\web\style.css:6571:    color: inherit;
+  src\web\style.css:6572:}
+  src\web\style.css:6573:
+> src\web\style.css:6574:body.light-theme #lorvyaToolsPanel .lorvya-panel-code-card {
+  src\web\style.css:6575:    background: #fff;
+  src\web\style.css:6576:}
+  src\web\style.css:6577:
+> src\web\style.css:6578:body.light-theme #lorvyaToolsPanel .lorvya-panel-code-card pre {
+  src\web\style.css:6579:    color: #282438;
+  src\web\style.css:6580:}
+  src\web\style.css:6581:/* END STEP 45 */
+  src\web\style.css:6582:/* STEP 68H - GENERATED APP PREVIEW */
+  src\web\style.css:6583:#lorvyaToolsPanel .lorvya-preview-toolbar {
+  src\web\style.css:6584:    display: flex;
+  src\web\style.css:6585:    justify-content: flex-end;
+  src\web\style.css:6586:    margin: 0 0 10px;
+  src\web\style.css:6607:    overflow-wrap: anywhere;
+  src\web\style.css:6608:}
+  src\web\style.css:6609:
+> src\web\style.css:6610:#lorvyaToolsPanel .lorvya-preview-frame {
+  src\web\style.css:6611:    display: block;
+  src\web\style.css:6612:    width: 100%;
+  src\web\style.css:6613:    min-height: 430px;
+> src\web\style.css:6614:    border: 1px solid var(--lorvya-panel-border, #353545);
+  src\web\style.css:6615:    border-radius: 12px;
+  src\web\style.css:6616:    background: #fff;
+  src\web\style.css:6617:}
+  src\web\style.css:6618:
+  src\web\style.css:6619:@media (max-width: 700px) {
+> src\web\style.css:6620:    #lorvyaToolsPanel .lorvya-preview-frame {
+  src\web\style.css:6621:        min-height: 340px;
+  src\web\style.css:6622:    }
+  src\web\style.css:6623:}
+  src\web\style.css:6624:/* END STEP 68H */
+  src\web\style.css:6625:/* STEP 68M-D - EXPANDED GENERATED APP PREVIEW */
+> src\web\style.css:6626:#lorvyaToolsPanel .lorvya-panel-tab-content:has(.lorvya-preview-frame) {
+  src\web\style.css:6627:    display: flex;
+  src\web\style.css:6628:    flex-direction: column;
+  src\web\style.css:6629:    min-height: 0;
+  src\web\style.css:6630:}
+  src\web\style.css:6631:
+> src\web\style.css:6632:#lorvyaToolsPanel .lorvya-preview-frame {
+  src\web\style.css:6633:    width: 100%;
+  src\web\style.css:6634:    height: clamp(520px, 68vh, 900px);
+  src\web\style.css:6635:    min-height: 520px;
+  src\web\style.css:6636:    flex: 1 0 auto;
+  src\web\style.css:6637:    box-sizing: border-box;
+  src\web\style.css:6638:    border-radius: 12px;
+  src\web\style.css:6639:    background: #fff;
+  src\web\style.css:6640:}
+  src\web\style.css:6646:}
+  src\web\style.css:6647:
+  src\web\style.css:6648:@media (max-width: 700px) {
+> src\web\style.css:6649:    #lorvyaToolsPanel .lorvya-preview-frame {
+  src\web\style.css:6650:        height: 520px;
+  src\web\style.css:6651:        min-height: 520px;
+  src\web\style.css:6652:    }
+  src\web\style.css:6653:}
+  src\web\style.css:6654:/* END STEP 68M-D */
+  src\web\style.css:6655:
+  src\web\style.css:6656:
+  src\web\style.css:6657:/* STEP 68O-C - PREVIEW EMPTY STATE */
+  src\web\style.css:6670:    text-align: center;
+  src\web\style.css:6671:}
+  src\web\style.css:6672:#lorvyaToolsPanel .lorvya-preview-empty[hidden],
+> src\web\style.css:6673:#lorvyaToolsPanel .lorvya-preview-frame[hidden] {
+  src\web\style.css:6674:    display: none !important;
+  src\web\style.css:6675:}
+  src\web\style.css:6676:#lorvyaToolsPanel .lorvya-preview-empty-icon {
+  src\web\style.css:6677:    color: #a78bfa;
+  src\web\style.css:6678:    font-size: 42px;
+  src\web\style.css:6679:}
+  src\web\style.css:6680:#lorvyaToolsPanel .lorvya-preview-empty span {
+  src\web\style.css:6681:    max-width: 220px;
+  src\web\style.css:6695:}
+  src\web\style.css:6696:#lorvyaToolsPanel .lorvya-preview-device {
+  src\web\style.css:6697:    padding: 7px 12px;
+> src\web\style.css:6698:    border: 1px solid var(--lorvya-panel-border, #353545);
+  src\web\style.css:6699:    border-radius: 8px;
+  src\web\style.css:6700:    background: rgba(120, 90, 255, .08);
+  src\web\style.css:6701:    color: #c8c2dc;
+  src\web\style.css:6702:    cursor: pointer;
+  src\web\style.css:6703:    font-size: 11px;
+  src\web\style.css:6704:}
+  src\web\style.css:6705:#lorvyaToolsPanel .lorvya-preview-device:hover,
+  src\web\style.css:6706:#lorvyaToolsPanel .lorvya-preview-device.is-active {
+  src\web\style.css:6725:    scrollbar-width: thin;
+  src\web\style.css:6726:    scrollbar-color: #7654d8 #171522;
+  src\web\style.css:6727:}
+> src\web\style.css:6728:#lorvyaToolsPanel .lorvya-preview-frame {
+  src\web\style.css:6729:    display: block;
+  src\web\style.css:6730:    box-sizing: border-box;
+  src\web\style.css:6731:}
+  src\web\style.css:6732:#lorvyaToolsPanel .lorvya-preview-viewport .lorvya-preview-empty {
+  src\web\style.css:6733:    width: 100%;
+  src\web\style.css:6734:    box-sizing: border-box;
+  src\web\style.css:6735:}
+  src\web\style.css:6736:/* END STEP 68P-G */
+  src\web\style.css:6743:    min-width: 0;
+  src\web\style.css:6744:    position: relative;
+  src\web\style.css:6745:}
+> src\web\style.css:6746:#lorvyaToolsPanel .lorvya-preview-frame {
+  src\web\style.css:6747:    transform-origin: top left;
+  src\web\style.css:6748:}
+  src\web\style.css:6749:/* END STEP 68P-K-B */
+  src\web\style.css:6750:
+  src\web\style.css:6751:
+  src\web\style.css:6752:/* STEP 244W - Current Project live card */
+  src\web\style.css:6753:.lorvya-current-project {
+  src\web\style.css:6754:    display: flex;
+  src\web\style.css:6775:
+  src\web\style.css:6776:.lorvya-project-live {
+  src\web\style.css:6777:    padding: 4px 8px;
+> src\web\style.css:6778:    border: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6779:    border-radius: 20px;
+  src\web\style.css:6780:    font-size: 9px;
+  src\web\style.css:6781:    color: #a5a3b5;
+  src\web\style.css:6782:}
+  src\web\style.css:6783:
+  src\web\style.css:6784:.lorvya-project-live[data-state="ready"] {
+  src\web\style.css:6785:    color: #4ade80;
+  src\web\style.css:6786:    border-color: rgba(74, 222, 128, .3);
+  src\web\style.css:6838:    gap: 4px;
+  src\web\style.css:6839:    min-width: 0;
+  src\web\style.css:6840:    padding: 9px 5px;
+> src\web\style.css:6841:    border: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6842:    border-radius: 9px;
+  src\web\style.css:6843:    background: rgba(255, 255, 255, .025);
+  src\web\style.css:6844:    text-align: center;
+  src\web\style.css:6845:}
+  src\web\style.css:6846:
+  src\web\style.css:6847:.lorvya-project-stat strong {
+  src\web\style.css:6848:    font-size: 14px;
+  src\web\style.css:6849:    overflow-wrap: anywhere;
+  src\web\style.css:6864:    min-width: 0;
+  src\web\style.css:6865:    min-height: 34px;
+  src\web\style.css:6866:    padding: 7px 8px;
+> src\web\style.css:6867:    border: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6868:    border-radius: 8px;
+  src\web\style.css:6869:    font-size: 10px;
+  src\web\style.css:6870:    font-weight: 650;
+  src\web\style.css:6871:    cursor: pointer;
+  src\web\style.css:6872:}
+  src\web\style.css:6873:
+  src\web\style.css:6874:.lorvya-project-open {
+  src\web\style.css:6875:    color: inherit;
+  src\web\style.css:6891:    max-height: 150px;
+  src\web\style.css:6892:    overflow: auto;
+  src\web\style.css:6893:    padding: 9px;
+> src\web\style.css:6894:    border: 1px solid var(--lorvya-panel-border);
+  src\web\style.css:6895:    border-radius: 8px;
+  src\web\style.css:6896:    font-size: 10px;
+  src\web\style.css:6897:    line-height: 1.5;
+  src\web\style.css:6898:    white-space: pre-wrap;
+  src\web\style.css:6899:    overflow-wrap: anywhere;
+  src\web\style.css:6900:}
+  src\web\style.css:6901:
+  src\web\style.css:6902:.lorvya-project-result[data-state="success"] { color: #4ade80; }
+  src\web\style.css:6909:/* END STEP 244W */
+  src\web\style.css:6910:
+  src\web\style.css:6911:/* STEP 246K - PROFESSIONAL LOCAL FILE EXPLORER */
+> src\web\style.css:6912:#lorvyaToolsPanel .lorvya-panel-tab-content:has(.lorvya-workspace-tree) {
+  src\web\style.css:6913:    display: flex;
+  src\web\style.css:6914:    flex-direction: column;
+  src\web\style.css:6915:    min-height: 0;
+  src\web\style.css:6916:    max-height: calc(100vh - 190px);
+  src\web\style.css:6917:    overflow: hidden;
+  src\web\style.css:6918:    gap: 9px;
+  src\web\style.css:6919:}
+  src\web\style.css:6920:
+  src\web\style.css:7685:    box-shadow: none;
+  src\web\style.css:7686:}
+  src\web\style.css:7687:
+> src\web\style.css:7688:.lorvya-panel-tabs {
+  src\web\style.css:7689:    background: #111720;
+  src\web\style.css:7690:    border: 1px solid #293442;
+  src\web\style.css:7691:    border-radius: 10px;
+  src\web\style.css:7692:    padding: 4px;
+  src\web\style.css:7693:    gap: 3px;
+  src\web\style.css:7694:}
+  src\web\style.css:7695:
+> src\web\style.css:7696:.lorvya-panel-tab {
+  src\web\style.css:7697:    color: #929EAD;
+  src\web\style.css:7698:    background: transparent;
+  src\web\style.css:7699:    border: 1px solid transparent;
+  src\web\style.css:7700:    border-radius: 7px;
+  src\web\style.css:7701:    transition: color 160ms ease, background 160ms ease,
+  src\web\style.css:7702:        border-color 160ms ease;
+  src\web\style.css:7703:}
+  src\web\style.css:7704:
+> src\web\style.css:7705:.lorvya-panel-tab:hover {
+  src\web\style.css:7706:    color: #E7EDF5;
+  src\web\style.css:7707:    background: #202936;
+  src\web\style.css:7708:}
+  src\web\style.css:7709:
+> src\web\style.css:7710:.lorvya-panel-tab.is-active,
+> src\web\style.css:7711:.lorvya-panel-tab[aria-selected="true"] {
+  src\web\style.css:7712:    color: #E7EDF5;
+  src\web\style.css:7713:    background: #26364A;
+  src\web\style.css:7714:    border-color: #43566F;
+  src\web\style.css:7715:}
+  src\web\style.css:7716:
+  src\web\style.css:7717:/* Quick Tools heading */
+> src\web\style.css:7718:.lorvya-tools-heading {
+  src\web\style.css:7719:    margin-bottom: 16px;
+  src\web\style.css:7720:}
+  src\web\style.css:7721:
+> src\web\style.css:7722:.lorvya-tools-heading h2 {
+  src\web\style.css:7723:    color: #E7EDF5;
+  src\web\style.css:7724:    font-size: 16px;
+  src\web\style.css:7725:    font-weight: 650;
+  src\web\style.css:7726:    letter-spacing: -.025em;
+  src\web\style.css:7727:}
+  src\web\style.css:7728:
+> src\web\style.css:7729:.lorvya-tools-eyebrow {
+  src\web\style.css:7730:    color: #8FA7C6;
+  src\web\style.css:7731:    letter-spacing: .13em;
+  src\web\style.css:7732:}
+  src\web\style.css:7733:
+> src\web\style.css:7734:.lorvya-tools-status {
+  src\web\style.css:7735:    color: #B6C7DC;
+  src\web\style.css:7736:    background: #182434;
+  src\web\style.css:7737:    border-color: #34465B;
+  src\web\style.css:7738:}
+  src\web\style.css:7739:
+  src\web\style.css:7740:/* Tool cards */
+  src\web\style.css:7741:.lorvya-tool-card {
+  src\web\style.css:7742:    color: #DCE4EF;
+  src\web\style.css:8261:}
+  src\web\style.css:8262:
+  src\web\style.css:8263:/* Workspace tab container */
+> src\web\style.css:8264:#lorvyaToolsPanel .lorvya-panel-tabs {
+  src\web\style.css:8265:    position: sticky;
+  src\web\style.css:8266:    top: 0;
+  src\web\style.css:8267:    z-index: 3;
+  src\web\style.css:8268:    display: grid;
+  src\web\style.css:8269:    grid-template-columns: repeat(4, minmax(0, 1fr));
+  src\web\style.css:8270:    gap: 4px;
+  src\web\style.css:8271:    padding: 5px;
+  src\web\style.css:8272:    background: #111720;
+  src\web\style.css:8275:}
+  src\web\style.css:8276:
+  src\web\style.css:8277:/* Individual workspace tabs */
+> src\web\style.css:8278:#lorvyaToolsPanel .lorvya-panel-tab {
+  src\web\style.css:8279:    min-width: 0;
+  src\web\style.css:8280:    min-height: 35px;
+  src\web\style.css:8281:    padding: 7px 4px;
+  src\web\style.css:8282:    color: #929EAD;
+  src\web\style.css:8283:    background: transparent;
+  src\web\style.css:8284:    border: 1px solid transparent;
+  src\web\style.css:8285:    border-radius: 7px;
+  src\web\style.css:8286:    font-size: 11px;
+  src\web\style.css:8292:        border-color 160ms ease;
+  src\web\style.css:8293:}
+  src\web\style.css:8294:
+> src\web\style.css:8295:#lorvyaToolsPanel .lorvya-panel-tab:hover {
+  src\web\style.css:8296:    color: #E7EDF5;
+  src\web\style.css:8297:    background: #202936;
+  src\web\style.css:8298:}
+  src\web\style.css:8299:
+> src\web\style.css:8300:#lorvyaToolsPanel .lorvya-panel-tab.is-active,
+> src\web\style.css:8301:#lorvyaToolsPanel .lorvya-panel-tab[aria-selected="true"] {
+  src\web\style.css:8302:    color: #E7EDF5;
+  src\web\style.css:8303:    background: #26364A;
+  src\web\style.css:8304:    border-color: #43566F;
+  src\web\style.css:8305:    box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  src\web\style.css:8306:}
+  src\web\style.css:8307:
+> src\web\style.css:8308:#lorvyaToolsPanel .lorvya-panel-tab:focus-visible {
+  src\web\style.css:8309:    outline: 2px solid #8BA9D8;
+  src\web\style.css:8310:    outline-offset: 2px;
+  src\web\style.css:8311:}
+  src\web\style.css:8312:
+  src\web\style.css:8313:/* Quick Tools heading */
+> src\web\style.css:8314:#lorvyaToolsPanel .lorvya-tools-heading {
+  src\web\style.css:8315:    margin: 18px 0 14px;
+  src\web\style.css:8316:    align-items: center;
+  src\web\style.css:8317:}
+  src\web\style.css:8318:
+> src\web\style.css:8319:#lorvyaToolsPanel .lorvya-tools-heading h2 {
+  src\web\style.css:8320:    color: #E7EDF5;
+  src\web\style.css:8321:    font-size: 16px;
+  src\web\style.css:8322:    font-weight: 650;
+  src\web\style.css:8323:    letter-spacing: -.025em;
+  src\web\style.css:8324:}
+  src\web\style.css:8325:
+  src\web\style.css:8326:/* Quick Tools grid */
+> src\web\style.css:8327:#lorvyaToolsPanel .lorvya-tools-grid {
+  src\web\style.css:8328:    display: grid;
+  src\web\style.css:8329:    grid-template-columns: repeat(2, minmax(0, 1fr));
+  src\web\style.css:8330:    gap: 9px;
+  src\web\style.css:8331:}
+  src\web\style.css:8332:
+  src\web\style.css:8333:/* Quick Tools cards */
+  src\web\style.css:8334:#lorvyaToolsPanel .lorvya-tool-card {
+  src\web\style.css:8335:    min-width: 0;
+  src\web\style.css:8386:
+  src\web\style.css:8387:/* Narrow screens: keep the panel usable */
+  src\web\style.css:8388:@media (max-width: 1100px) {
+> src\web\style.css:8389:    #lorvyaToolsPanel .lorvya-panel-tabs {
+  src\web\style.css:8390:        position: relative;
+  src\web\style.css:8391:    }
+  src\web\style.css:8392:}
+  src\web\style.css:8393:
+  src\web\style.css:8394:@media (max-width: 700px) {
+> src\web\style.css:8395:    #lorvyaToolsPanel .lorvya-tools-grid {
+  src\web\style.css:8396:        gap: 8px;
+  src\web\style.css:8397:    }
+  src\web\style.css:8398:
+  src\web\style.css:8399:    #lorvyaToolsPanel .lorvya-tool-card {
+  src\web\style.css:8400:        min-height: 60px;
+  src\web\style.css:8401:        padding: 9px;
+  src\web\style.css:8402:    }
+  src\web\style.css:8403:}
+  src\web\style.css:8404:
+  src\web\style.css:8405:/* Respect reduced-motion preferences */
+  src\web\style.css:8406:@media (prefers-reduced-motion: reduce) {
+> src\web\style.css:8407:    #lorvyaToolsPanel .lorvya-panel-tab,
+  src\web\style.css:8408:    #lorvyaToolsPanel .lorvya-tool-card {
+  src\web\style.css:8409:        transition: none;
+  src\web\style.css:8410:    }
+  src\web\style.css:8411:
+  src\web\style.css:8412:    #lorvyaToolsPanel .lorvya-tool-card:not(:disabled):hover {
+  src\web\style.css:8413:        transform: none;
+  src\web\style.css:8414:    }
+  src\web\style.css:8415:}
+  src\web\style.css:8529:/* LORVYA REFERENCE WORKSPACE - STEP 10B */
+  src\web\style.css:8530:
+  src\web\style.css:8531:/* Right workspace */
+> src\web\style.css:8532:body:not(.light-theme) .lorvya-tools-panel {
+  src\web\style.css:8533:    background: #100e17;
+  src\web\style.css:8534:    border-left: 1px solid rgba(255,255,255,.075);
+  src\web\style.css:8535:    color: #f1edfa;
+  src\web\style.css:8536:}
+  src\web\style.css:8537:
+> src\web\style.css:8538:body:not(.light-theme) .lorvya-tools-heading h2,
+  src\web\style.css:8539:body:not(.light-theme) .lorvya-project-title h3 {
+  src\web\style.css:8540:    color: #f5f1ff;
+  src\web\style.css:8541:    letter-spacing: -.025em;
+  src\web\style.css:8542:}
+  src\web\style.css:8543:
+> src\web\style.css:8544:body:not(.light-theme) .lorvya-tools-heading {
+  src\web\style.css:8545:    margin-bottom: 14px;
+  src\web\style.css:8546:}
+  src\web\style.css:8547:
+> src\web\style.css:8548:body:not(.light-theme) .lorvya-tools-grid {
+  src\web\style.css:8549:    gap: 10px;
+  src\web\style.css:8550:}
+  src\web\style.css:8551:
+  src\web\style.css:8552:body:not(.light-theme) .lorvya-tool-card {
+  src\web\style.css:8553:    background: #191622;
+  src\web\style.css:8554:    border: 1px solid rgba(255,255,255,.075);
+  src\web\style.css:8555:    border-radius: 13px;
+  src\web\style.css:8556:    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  src\web\style.css:8594:}
+  src\web\style.css:8595:
+  src\web\style.css:8596:/* Workspace tabs */
+> src\web\style.css:8597:body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tabs {
+  src\web\style.css:8598:    background: #17141f;
+  src\web\style.css:8599:    border: 1px solid rgba(255,255,255,.07);
+  src\web\style.css:8600:    border-radius: 11px;
+  src\web\style.css:8601:    padding: 4px;
+  src\web\style.css:8602:    gap: 3px;
+  src\web\style.css:8603:}
+  src\web\style.css:8604:
+> src\web\style.css:8605:body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tab {
+  src\web\style.css:8606:    border-radius: 8px;
+  src\web\style.css:8607:    color: #a9a1b9;
+  src\web\style.css:8608:    transition: background .18s ease, color .18s ease;
+  src\web\style.css:8609:}
+  src\web\style.css:8610:
+> src\web\style.css:8611:body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tab.is-active,
+> src\web\style.css:8612:body:not(.light-theme) #lorvyaToolsPanel .lorvya-panel-tab[aria-selected="true"] {
+  src\web\style.css:8613:    background: linear-gradient(120deg,#7040ff,#8959f5);
+  src\web\style.css:8614:    color: #fff;
+  src\web\style.css:8615:    box-shadow: 0 3px 12px rgba(112,64,255,.2);
+  src\web\style.css:8616:}
+  src\web\style.css:8617:
+  src\web\style.css:8618:/* Chat messages */
+  src\web\style.css:8619:body:not(.light-theme) .message {
+  src\web\style.css:8620:    border-radius: 14px;
+  src\web\style.css:8890:
+  src\web\style.css:8891:/* ---------- RIGHT WORKSPACE ---------- */
+  src\web\style.css:8892:
+> src\web\style.css:8893:body:not(.light-theme) .lorvya-tools-panel {
+  src\web\style.css:8894:    background: #111419 !important;
+  src\web\style.css:8895:    border-left: 1px solid var(--lorvya-border) !important;
+  src\web\style.css:8896:    box-shadow: none !important;
+  src\web\style.css:8897:    min-width: 0;
+  src\web\style.css:8898:}
+  src\web\style.css:8899:
+> src\web\style.css:8900:body:not(.light-theme) .lorvya-panel-tabs {
+  src\web\style.css:8901:    background: #171a20 !important;
+  src\web\style.css:8902:    border: 1px solid var(--lorvya-border) !important;
+  src\web\style.css:8903:    border-radius: 10px !important;
+  src\web\style.css:8904:    box-shadow: none !important;
+  src\web\style.css:8905:}
+  src\web\style.css:8906:
+> src\web\style.css:8907:body:not(.light-theme) .lorvya-panel-tab {
+  src\web\style.css:8908:    background: transparent !important;
+  src\web\style.css:8909:    color: var(--lorvya-text-muted) !important;
+  src\web\style.css:8910:    border: 1px solid transparent !important;
+  src\web\style.css:8911:    box-shadow: none !important;
+  src\web\style.css:8912:    transition: background .18s ease, color .18s ease;
+  src\web\style.css:8913:}
+  src\web\style.css:8914:
+> src\web\style.css:8915:body:not(.light-theme) .lorvya-panel-tab:hover {
+  src\web\style.css:8916:    background: var(--lorvya-surface-hover) !important;
+  src\web\style.css:8917:    color: var(--lorvya-text) !important;
+  src\web\style.css:8918:}
+  src\web\style.css:8919:
+> src\web\style.css:8920:body:not(.light-theme) .lorvya-panel-tab.active,
+> src\web\style.css:8921:body:not(.light-theme) .lorvya-panel-tab[aria-selected="true"] {
+  src\web\style.css:8922:    background: #292d35 !important;
+  src\web\style.css:8923:    color: #ffffff !important;
+  src\web\style.css:8924:    border-color: #3b414c !important;
+  src\web\style.css:8925:    box-shadow: none !important;
+  src\web\style.css:8926:}
+  src\web\style.css:8927:
+> src\web\style.css:8928:body:not(.light-theme) .lorvya-tools-grid > *,
+  src\web\style.css:8929:body:not(.light-theme) .lorvya-current-project {
+  src\web\style.css:8930:    background: var(--lorvya-surface) !important;
+  src\web\style.css:8931:    border: 1px solid var(--lorvya-border) !important;
+  src\web\style.css:8932:    border-radius: var(--lorvya-radius) !important;
+  src\web\style.css:8933:    box-shadow: none !important;
+  src\web\style.css:8934:}
+  src\web\style.css:8935:
+> src\web\style.css:8936:body:not(.light-theme) .lorvya-tools-grid > *:hover {
+  src\web\style.css:8937:    background: var(--lorvya-surface-hover) !important;
+  src\web\style.css:8938:    border-color: var(--lorvya-border-strong) !important;
+  src\web\style.css:8939:    box-shadow: none !important;
+  src\web\style.css:8940:}
+  src\web\style.css:8941:
+  src\web\style.css:8942:body:not(.light-theme) .lorvya-project-actions button {
+  src\web\style.css:8943:    box-shadow: none !important;
+  src\web\style.css:8944:}
+  src\web\style.css:9009:
+  src\web\style.css:9010:body:not(.light-theme) .chat::-webkit-scrollbar-thumb,
+  src\web\style.css:9011:body:not(.light-theme) .settings-panel::-webkit-scrollbar-thumb,
+> src\web\style.css:9012:body:not(.light-theme) .lorvya-tools-panel::-webkit-scrollbar-thumb {
+  src\web\style.css:9013:    background: #343a44;
+  src\web\style.css:9014:    border-radius: 20px;
+  src\web\style.css:9015:}
+  src\web\style.css:9016:
+  src\web\style.css:9017:body:not(.light-theme) .chat::-webkit-scrollbar-thumb:hover,
+  src\web\style.css:9018:body:not(.light-theme) .settings-panel::-webkit-scrollbar-thumb:hover,
+> src\web\style.css:9019:body:not(.light-theme) .lorvya-tools-panel::-webkit-scrollbar-thumb:hover {
+  src\web\style.css:9020:    background: #4a5260;
+  src\web\style.css:9021:}
+  src\web\style.css:9022:
+  src\web\style.css:9023:/* ---------- LIGHT THEME SAFETY ---------- */
+  src\web\style.css:9024:
+  src\web\style.css:9025:body.light-theme .app,
+  src\web\style.css:9026:body.light-theme .main {
+  src\web\style.css:9027:    background: #ffffff;
+  src\web\style.css:9053:        min-width: 0;
+  src\web\style.css:9054:    }
+  src\web\style.css:9055:
+> src\web\style.css:9056:    .lorvya-tools-panel {
+  src\web\style.css:9057:        flex-shrink: 0;
+  src\web\style.css:9058:        min-width: 0;
+  src\web\style.css:9059:    }
+  src\web\style.css:9060:}
+  src\web\style.css:9061:
+  src\web\style.css:9062:/* ---------- TABLET ---------- */
+  src\web\style.css:9063:
+  src\web\style.css:9064:@media (max-width: 1100px) {
+  src\web\style.css:9066:        min-width: 0;
+  src\web\style.css:9067:    }
+  src\web\style.css:9068:
+> src\web\style.css:9069:    .lorvya-tools-panel {
+  src\web\style.css:9070:        min-width: 0;
+  src\web\style.css:9071:    }
+  src\web\style.css:9072:
+  src\web\style.css:9073:    .welcome {
+  src\web\style.css:9074:        max-width: min(700px, calc(100% - 36px));
+  src\web\style.css:9075:    }
+  src\web\style.css:9076:}
+  src\web\style.css:9077:
+  src\web\style.css:9098:        border-radius: 13px !important;
+  src\web\style.css:9099:    }
+  src\web\style.css:9100:
+> src\web\style.css:9101:    .lorvya-tools-panel {
+  src\web\style.css:9102:        max-width: 100%;
+  src\web\style.css:9103:    }
+  src\web\style.css:9104:
+  src\web\style.css:9105:    .chat .lorvya-code-block pre {
+  src\web\style.css:9106:        max-width: 100%;
+  src\web\style.css:9107:        overflow-x: auto;
+  src\web\style.css:9108:    }
+  src\web\style.css:9109:}
+  src\web\style.css:9116:    .settings-button,
+  src\web\style.css:9117:    .account-button,
+  src\web\style.css:9118:    .composer-shell,
+> src\web\style.css:9119:    .lorvya-panel-tab,
+  src\web\style.css:9120:    #sendButton {
+  src\web\style.css:9121:        animation: none !important;
+  src\web\style.css:9122:        transition: none !important;
+  src\web\style.css:9123:    }
+  src\web\style.css:9124:}
+  src\web\style.css:9125:
+  src\web\style.css:9126:/* END LORVYA_DARK_MINIMAL_MASTER_V1 */
+  src\web\style.css:9127:
+  src\web\style.css:9183:        overflow-x: hidden;
+  src\web\style.css:9184:    }
+  src\web\style.css:9185:
+> src\web\style.css:9186:    .lorvya-tools-grid {
+  src\web\style.css:9187:        gap: 12px;
+  src\web\style.css:9188:    }
+  src\web\style.css:9189:
+  src\web\style.css:9190:    .lorvya-current-project {
+  src\web\style.css:9191:        margin-top: 18px;
+  src\web\style.css:9192:    }
+  src\web\style.css:9193:
+  src\web\style.css:9194:    .sidebar-navigation {
+  src\web\style.css:9259:    box-sizing: border-box;
+  src\web\style.css:9260:}
+  src\web\style.css:9261:
+> src\web\style.css:9262:body:not(.light-theme) .lorvya-tools-heading {
+  src\web\style.css:9263:    color: #eceef2;
+  src\web\style.css:9264:    font-weight: 650;
+  src\web\style.css:9265:    letter-spacing: -.25px;
+  src\web\style.css:9266:}
+  src\web\style.css:9267:
+> src\web\style.css:9268:body:not(.light-theme) .lorvya-tools-eyebrow {
+  src\web\style.css:9269:    color: #8d95a2;
+  src\web\style.css:9270:    letter-spacing: .8px;
+  src\web\style.css:9271:}
+  src\web\style.css:9272:
+> src\web\style.css:9273:body:not(.light-theme) .lorvya-tools-description {
+  src\web\style.css:9274:    color: #929aa6;
+  src\web\style.css:9275:    line-height: 1.55;
+  src\web\style.css:9276:}
+  src\web\style.css:9277:
+> src\web\style.css:9278:body:not(.light-theme) .lorvya-tools-status {
+  src\web\style.css:9279:    color: #b9c1cb;
+  src\web\style.css:9280:}
+  src\web\style.css:9281:
+  src\web\style.css:9282:/* ------------------------------------------------
+  src\web\style.css:9283:   FOUR-TAB WORKSPACE NAVIGATION
+  src\web\style.css:9284:------------------------------------------------ */
+  src\web\style.css:9285:
+  src\web\style.css:9286:body:not(.light-theme) #lorvyaPanelTabs {
+  src\web\style.css:9295:    box-shadow: none !important;
+  src\web\style.css:9296:}
+  src\web\style.css:9297:
+> src\web\style.css:9298:body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab {
+  src\web\style.css:9299:    min-width: 0;
+  src\web\style.css:9300:    min-height: 36px;
+  src\web\style.css:9301:    padding: 7px 5px;
+  src\web\style.css:9302:    background: transparent !important;
+  src\web\style.css:9303:    color: #89919e !important;
+  src\web\style.css:9304:    border: 1px solid transparent !important;
+  src\web\style.css:9305:    border-radius: 8px !important;
+  src\web\style.css:9306:    box-shadow: none !important;
+  src\web\style.css:9308:    transition: background .16s ease, color .16s ease;
+  src\web\style.css:9309:}
+  src\web\style.css:9310:
+> src\web\style.css:9311:body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab:hover {
+  src\web\style.css:9312:    background: #22262d !important;
+  src\web\style.css:9313:    color: #f0f1f4 !important;
+  src\web\style.css:9314:}
+  src\web\style.css:9315:
+> src\web\style.css:9316:body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab.active,
+> src\web\style.css:9317:body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab[aria-selected="true"] {
+  src\web\style.css:9318:    background: #292e37 !important;
+  src\web\style.css:9319:    color: #ffffff !important;
+  src\web\style.css:9320:    border-color: #3a414d !important;
+  src\web\style.css:9321:    box-shadow: none !important;
+  src\web\style.css:9322:}
+  src\web\style.css:9323:
+  src\web\style.css:9324:/* ------------------------------------------------
+  src\web\style.css:9325:   CURRENT PROJECT CARD
+  src\web\style.css:9405:   QUICK TOOLS
+  src\web\style.css:9406:------------------------------------------------ */
+  src\web\style.css:9407:
+> src\web\style.css:9408:body:not(.light-theme) .lorvya-tools-grid {
+  src\web\style.css:9409:    display: grid;
+  src\web\style.css:9410:    grid-template-columns: repeat(2, minmax(0, 1fr));
+  src\web\style.css:9411:    gap: 9px;
+  src\web\style.css:9412:}
+  src\web\style.css:9413:
+> src\web\style.css:9414:body:not(.light-theme) .lorvya-tools-grid > * {
+  src\web\style.css:9415:    min-width: 0;
+  src\web\style.css:9416:    min-height: 70px;
+  src\web\style.css:9417:    background: #171b21 !important;
+  src\web\style.css:9418:    border: 1px solid #2e343e !important;
+  src\web\style.css:9419:    border-radius: 11px !important;
+  src\web\style.css:9420:    box-shadow: none !important;
+  src\web\style.css:9421:    transition: background .16s ease, border-color .16s ease;
+  src\web\style.css:9422:}
+  src\web\style.css:9423:
+> src\web\style.css:9424:body:not(.light-theme) .lorvya-tools-grid > *:hover {
+  src\web\style.css:9425:    background: #20252d !important;
+  src\web\style.css:9426:    border-color: #424a57 !important;
+  src\web\style.css:9427:    box-shadow: none !important;
+  src\web\style.css:9428:}
+  src\web\style.css:9429:
+  src\web\style.css:9430:/* ------------------------------------------------
+  src\web\style.css:9431:   PANEL CONTENT â€” COMMON LAYOUT
+  src\web\style.css:9432:------------------------------------------------ */
+  src\web\style.css:9591:    border-color: #e1e3e8;
+  src\web\style.css:9592:}
+  src\web\style.css:9593:
+> src\web\style.css:9594:body.light-theme #lorvyaPanelTabs .lorvya-panel-tab.active,
+> src\web\style.css:9595:body.light-theme #lorvyaPanelTabs .lorvya-panel-tab[aria-selected="true"] {
+  src\web\style.css:9596:    background: #ffffff;
+  src\web\style.css:9597:    color: #24262b;
+  src\web\style.css:9598:    border-color: #d9dce2;
+  src\web\style.css:9599:}
+  src\web\style.css:9600:
+  src\web\style.css:9601:body.light-theme #lorvyaCurrentProject {
+  src\web\style.css:9602:    background: #ffffff;
+  src\web\style.css:9603:    border-color: #e2e4e9;
+  src\web\style.css:9647:        gap: 3px;
+  src\web\style.css:9648:    }
+  src\web\style.css:9649:
+> src\web\style.css:9650:    body:not(.light-theme) #lorvyaPanelTabs .lorvya-panel-tab {
+  src\web\style.css:9651:        padding-left: 3px;
+  src\web\style.css:9652:        padding-right: 3px;
+  src\web\style.css:9653:        font-size: 11px;
+  src\web\style.css:9654:    }
+  src\web\style.css:9655:
+  src\web\style.css:9656:    body:not(.light-theme) .lorvya-project-stats {
+  src\web\style.css:9657:        gap: 5px;
+  src\web\style.css:9658:    }
+  src\web\style.css:10056:    border-left: 1px solid var(--lv7-border);
+  src\web\style.css:10057:}
+  src\web\style.css:10058:
+> src\web\style.css:10059:.lorvya-panel-tabs {
+  src\web\style.css:10060:    display: grid;
+  src\web\style.css:10061:    grid-template-columns: repeat(4, minmax(0, 1fr));
+  src\web\style.css:10062:    flex: 0 0 auto;
+  src\web\style.css:10063:    width: 100%;
+  src\web\style.css:10064:    min-width: 0;
+  src\web\style.css:10065:    gap: 5px;
+  src\web\style.css:10066:    margin-bottom: 25px;
+  src\web\style.css:10067:    padding: 5px;
+  src\web\style.css:10070:    background: rgba(255,255,255,.025);
+  src\web\style.css:10071:}
+  src\web\style.css:10072:
+> src\web\style.css:10073:.lorvya-panel-tab {
+  src\web\style.css:10074:    min-width: 0;
+  src\web\style.css:10075:    min-height: 43px;
+  src\web\style.css:10076:    padding: 7px 4px;
+  src\web\style.css:10077:    border: 1px solid transparent;
+  src\web\style.css:10078:    border-radius: 10px;
+  src\web\style.css:10079:    color: #c3bfd2;
+  src\web\style.css:10080:    background: transparent;
+  src\web\style.css:10081:    font-size: 12px;
+  src\web\style.css:10082:    cursor: pointer;
+  src\web\style.css:10083:}
+  src\web\style.css:10084:
+> src\web\style.css:10085:.lorvya-panel-tab.is-active {
+  src\web\style.css:10086:    color: #fff;
+  src\web\style.css:10087:    border-color: rgba(185,174,220,.2);
+  src\web\style.css:10088:    background: #292738;
+  src\web\style.css:10089:}
+  src\web\style.css:10090:
+> src\web\style.css:10091:#lorvyaToolsPanel .lorvya-tools-heading {
+  src\web\style.css:10092:    margin: 0 0 16px;
+  src\web\style.css:10093:}
+  src\web\style.css:10094:
+> src\web\style.css:10095:#lorvyaToolsPanel .lorvya-tools-heading h2 {
+  src\web\style.css:10096:    font-size: 21px;
+  src\web\style.css:10097:    letter-spacing: -.025em;
+  src\web\style.css:10098:}
+  src\web\style.css:10099:
+> src\web\style.css:10100:#lorvyaToolsPanel .lorvya-tools-eyebrow,
+> src\web\style.css:10101:#lorvyaToolsPanel .lorvya-tools-status,
+> src\web\style.css:10102:#lorvyaToolsPanel .lorvya-tools-description {
+  src\web\style.css:10103:    display: none !important;
+  src\web\style.css:10104:}
+  src\web\style.css:10105:
+> src\web\style.css:10106:#lorvyaToolsPanel .lorvya-tools-grid {
+  src\web\style.css:10107:    display: none !important;
+  src\web\style.css:10108:}
+  src\web\style.css:10109:
+  src\web\style.css:10110:#lorvyaToolsPanel .lorvya-current-project {
+  src\web\style.css:10111:    flex: 0 0 auto;
+  src\web\style.css:10112:    margin: 0 0 22px;
+  src\web\style.css:10113:    padding: 18px;
+  src\web\style.css:10114:    border: 1px solid var(--lv7-border);
+  src\web\style.css:10178:    font-size: 19px;
+  src\web\style.css:10179:}
+  src\web\style.css:10180:
+> src\web\style.css:10181:.lorvya-panel-code-card {
+  src\web\style.css:10182:    min-width: 0;
+  src\web\style.css:10183:    overflow: hidden;
+  src\web\style.css:10184:    border: 1px solid var(--lv7-border);
+  src\web\style.css:10185:    border-radius: 17px;
+  src\web\style.css:10186:    background: #171722;
+  src\web\style.css:10187:}
+  src\web\style.css:10188:
+> src\web\style.css:10189:.lorvya-panel-code-toolbar {
+  src\web\style.css:10190:    display: flex;
+  src\web\style.css:10191:    align-items: center;
+  src\web\style.css:10192:    justify-content: space-between;
+  src\web\style.css:10193:    min-height: 48px;
+  src\web\style.css:10194:    padding: 0 14px;
+  src\web\style.css:10195:    border-bottom: 1px solid var(--lv7-border);
+  src\web\style.css:10196:    color: #e9e5f6;
+  src\web\style.css:10197:    font-size: 13px;
+  src\web\style.css:10198:}
+  src\web\style.css:10199:
+> src\web\style.css:10200:.lorvya-panel-code-card pre {
+  src\web\style.css:10201:    max-height: 370px;
+  src\web\style.css:10202:    margin: 0;
+  src\web\style.css:10203:    padding: 14px;
+  src\web\style.css:10204:    overflow: auto;
+  src\web\style.css:10205:    color: #d8d5e5;
+  src\web\style.css:10206:    background: #11111a;
+  src\web\style.css:10207:    font-family: Consolas, "Cascadia Code", monospace;
+  src\web\style.css:10208:    font-size: 12px;
+  src\web\style.css:10210:    tab-size: 2;
+  src\web\style.css:10211:}
+  src\web\style.css:10212:
+> src\web\style.css:10213:.lorvya-panel-code-card code {
+  src\web\style.css:10214:    white-space: pre;
+  src\web\style.css:10215:}
+  src\web\style.css:10216:
+  src\web\style.css:10217:.lorvya-code-preview-note {
+  src\web\style.css:10218:    margin: 0;
+  src\web\style.css:10219:    color: var(--lv7-muted);
+  src\web\style.css:10220:    font-size: 11px;
+  src\web\style.css:10221:}
+  src\web\style.css:10241:
+  src\web\style.css:10242:body.light-theme .composer-shell,
+  src\web\style.css:10243:body.light-theme #lorvyaToolsPanel .lorvya-current-project,
+> src\web\style.css:10244:body.light-theme .lorvya-panel-code-card {
+  src\web\style.css:10245:    background: #fff;
+  src\web\style.css:10246:    border-color: #e4def2;
+  src\web\style.css:10247:}
+  src\web\style.css:10248:
+> src\web\style.css:10249:body.light-theme .lorvya-panel-code-card pre {
+  src\web\style.css:10250:    color: #292638;
+  src\web\style.css:10251:    background: #f6f4fa;
+  src\web\style.css:10252:}
+  src\web\style.css:10253:
+  src\web\style.css:10254:body.light-theme #chat .lorvya-home-welcome h2 {
+  src\web\style.css:10255:    color: #252136;
+  src\web\style.css:10256:}
+  src\web\style.css:10257:
+
+
+
+
+==========================================================================================
+E. PACKAGE SCRIPTS
+==========================================================================================
+{
+    "name": "ai-software-engineer",
+    "version": "1.0.0",
+    "description": "AI Software Engineer Agent",
+    "main": "src/agent/index.ts",
+    "scripts": {
+        "dev": "tsx src/agent/index.ts",
+        "test": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\"",
+        "start": "tsx src/server/server.ts",
+        "test:unit": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\""
+    },
+    "dependencies": {
+        "@google/genai": "^2.30.0",
+        "bcryptjs": "^3.0.3",
+        "dotenv": "^17.4.2",
+        "express": "^5.2.1",
+        "express-rate-limit": "^8.7.1",
+        "google-auth-library": "^11.3.4",
+        "multer": "^2.4.0"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/express": "^5.0.6",
+        "@types/multer": "^2.3.0",
+        "@types/supertest": "^7.2.1",
+        "@vitest/coverage-v8": "^4.1.11",
+        "supertest": "^7.3.0",
+        "tsx": "^4.20.3",
+        "typescript": "^5.0.0",
+        "vitest": "^4.1.11"
+    }
+}
+

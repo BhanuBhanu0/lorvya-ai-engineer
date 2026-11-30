@@ -1,0 +1,63 @@
+﻿LORVYA AI - DAY 1 BASELINE
+Backup: F:\Chrome\files\AI-Software-Engineer\src\web\style.css.day1-baseline-20261026-184406.bak
+Source files edited: NO
+Git commits created: NO
+GIT: ## master
+GIT:  M .gitignore
+GIT:  M package-lock.json
+GIT:  M package.json
+GIT:  M src/agent/agent.ts
+GIT:  M src/agent/agentLoop.ts
+GIT:  M src/agent/decisionEngine.ts
+GIT:  M src/agent/planParser.ts
+GIT:  M src/ai/gemini.ts
+GIT:  M src/server/server.ts
+GIT:  M src/tools/commandRunner.ts
+GIT:  M src/web/app.js
+GIT:  M src/web/index.html
+GIT:  M src/web/style.css
+GIT:  M tests/agentLoop.test.ts
+GIT:  M tests/commandRunner.security.test.ts
+GIT:  M tests/decisionEngine.test.ts
+GIT:  M tests/planParser.test.ts
+GIT:  M tests/server.test.ts
+GIT: ?? backups/
+GIT: ?? lorvya-day1-cascade-audit-20261026-183913.txt
+GIT: ?? lorvya-day1-desktop-layout-20261026-184234.txt
+GIT: ?? lorvya-day1-final-css-rules-20261026-184048.txt
+GIT: ?? lorvya-day1-layout-details-20261026-183601.txt
+GIT: ?? lorvya-day1-layout-plan-20261026-184151.txt
+GIT: ?? lorvya-day1-ui-inspection-20261026-182827.txt
+GIT: ?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+GIT: ?? lorvya-final-release-20261025-191316.txt
+GIT: ?? lorvya-menu-diagnostic.js
+GIT: ?? lorvya-profile-final-diagnosis-20261025-193245.txt
+GIT: ?? lorvya-profile-handler-review-20261025-193046.txt
+GIT: ?? lorvya-profile-icon-inspection-20261025-194749.txt
+GIT: ?? lorvya-release-recheck-20261025-192118.txt
+GIT: ?? lorvya-ui-functionality-audit-20261025-192515.txt
+GIT: ?? lorvya-ui-source-audit-20261025-192633.txt
+GIT: ?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+GIT: ?? scripts/
+GIT: ?? src/agent/conversation.ts
+GIT: ?? src/ai/webSearch.ts
+GIT: ?? src/server/conversationStore.ts
+GIT: ?? src/server/uploadHandler.ts
+GIT: ?? src/web/app.js.step10-backup
+GIT: ?? src/web/app.js.verified-backup
+GIT: ?? src/web/index.html.backup-profile-close-20261025-195703
+GIT: ?? src/web/suggestions.js
+GIT: ?? step117-details.txt
+GIT: ?? tests/agent-routing-live.test.ts
+GIT: ?? tests/agent-routing.test.ts
+GIT: ?? tests/agent-routing.test.ts.backup-20261025-174525
+GIT: ?? tests/conversation.test.ts
+GIT: ?? tests/conversationRoutes.test.ts
+GIT: ?? tests/conversationStore.test.ts
+GIT: ?? tests/markdownRenderer.test.ts
+GIT: ?? tests/runTestsRoute.test.ts
+GIT: ?? tests/testRunner.test.ts
+GIT: ?? tests/uploadHandler.test.ts
+GIT: ?? ui-final-verification-20261025-184829.txt
+GIT: ?? upload-diagnostic-20261025-192015.txt
+npm test exit code: 1

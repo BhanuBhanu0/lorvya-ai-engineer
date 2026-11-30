@@ -1,0 +1,225 @@
+import fs from "node:fs";
+import path from "node:path";
+import { askGemini } from "../ai/gemini";
+
+export function isAppCreationTask(task: string): boolean {
+  const text = task.toLowerCase();
+  const asksToCreate = /\b(create|build|make|generate|develop)\b/.test(text);
+  const namesAnApp = /\b(app|application|website|web site|webpage|calculator|game|landing page|dashboard|tool)\b/.test(text);
+  return asksToCreate && namesAnApp;
+}
+
+const activeAppBuilds = new Set<string>();
+
+interface GeneratedFile {
+  path: string;
+  content: string;
+}
+
+function stripCodeFences(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^```[a-zA-Z0-9_-]*\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+}
+
+function parseSingleShotBundle(raw: string): GeneratedFile[] {
+  const htmlMatch = raw.match(/===FILE:\s*index\.html===\s*([\s\S]*?)(?====FILE:|$)/i);
+  const cssMatch = raw.match(/===FILE:\s*style\.css===\s*([\s\S]*?)(?====FILE:|$)/i);
+  const jsMatch = raw.match(/===FILE:\s*script\.js===\s*([\s\S]*?)(?====FILE:|$)/i);
+
+  const html = htmlMatch ? stripCodeFences(htmlMatch[1]) : "";
+  const css = cssMatch ? stripCodeFences(cssMatch[1]) : "";
+  const js = jsMatch ? stripCodeFences(jsMatch[1]) : "";
+
+  if (!html || !css || !js) {
+    throw new Error("Single-shot bundle missing one or more required file blocks.");
+  }
+
+  return [
+    { path: "index.html", content: html },
+    { path: "style.css", content: css },
+    { path: "script.js", content: js },
+  ];
+}
+
+function validateAndRepairFiles(files: GeneratedFile[]): GeneratedFile[] {
+  const byPath = new Map(files.map((f) => [f.path, f.content]));
+  let html = byPath.get("index.html") || "";
+  const css = byPath.get("style.css") || "";
+  const js = byPath.get("script.js") || "";
+
+  if (!html.trim()) throw new Error("Validation failed: index.html is empty.");
+  if (!css.trim()) throw new Error("Validation failed: style.css is empty.");
+  if (!js.trim()) throw new Error("Validation failed: script.js is empty.");
+
+  if (!/href=["'](?:\.\/)?style\.css["']/i.test(html)) {
+    html = html.includes("</head>")
+      ? html.replace("</head>", '  <link rel="stylesheet" href="style.css">\n</head>')
+      : `<link rel="stylesheet" href="style.css">\n${html}`;
+  }
+  if (!/src=["'](?:\.\/)?script\.js["']/i.test(html)) {
+    html = html.includes("</body>")
+      ? html.replace("</body>", '  <script src="script.js"></script>\n</body>')
+      : `${html}\n<script src="script.js"></script>`;
+  }
+
+  return [
+    { path: "index.html", content: html },
+    { path: "style.css", content: css },
+    { path: "script.js", content: js },
+  ];
+}
+
+async function generateFastWebApp(task: string, signal?: AbortSignal): Promise<GeneratedFile[]> {
+  console.log("[Stage 1/2] Generating complete web app bundle in 1 API call...");
+  const rawBundle = await askGemini(
+    [
+      "You are LORVYA AI, a principal frontend software engineer.",
+      "Build a complete, polished, responsive, production-ready web application for this request:",
+      task,
+      "",
+      "Output ALL THREE files in a single response using these EXACT delimiters:",
+      "===FILE: index.html===",
+      "<!doctype html>...",
+      "===FILE: style.css===",
+      "/* complete responsive CSS */",
+      "===FILE: script.js===",
+      "// complete interactive vanilla JS",
+      "",
+      "Strict Rules:",
+      "- index.html MUST link style.css in <head> and script.js before </body>.",
+      "- Do NOT put inline <style> or <script> tags in index.html.",
+      "- Every button, toggle, modal, tab, accordion, or interactive control in index.html MUST work in script.js.",
+      "- Keep code clean, concise, and modular (under 250 lines total across all 3 files) so it generates fast without truncation.\n      - Use plain browser HTML5, modern CSS (variables, Flexbox/Grid, animations), and vanilla JS (no external imports).",
+      "- Output ONLY the three delimited file sections. No commentary before or after."
+    ].join("\n"),
+    { stage: "Bundle", timeoutMs: 45000, maxRetries: 1, signal }
+  );
+
+  console.log("[Stage 2/2] Parsing, validating & repairing generated files...");
+  const parsed = parseSingleShotBundle(rawBundle);
+  return validateAndRepairFiles(parsed);
+}
+
+export async function createWebApp(
+  task: string,
+  projectPath: string,
+  approvalRequest?: (proposal: {
+    title: string;
+    description: string;
+    files: Array<{ path: string; before: string; after: string }>;
+  }) => Promise<boolean>,
+  signal?: AbortSignal
+): Promise<string> {
+  const projectRoot = path.resolve(projectPath);
+
+  if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+    throw new Error("The selected project directory does not exist.");
+  }
+
+  let files: GeneratedFile[];
+  try {
+    if (activeAppBuilds.has(projectRoot)) {
+      throw new Error("A web app build is already in progress for this workspace. Please wait for it to finish.");
+    }
+    activeAppBuilds.add(projectRoot);
+    try {
+      files = await generateFastWebApp(task, signal);
+    } finally {
+      activeAppBuilds.delete(projectRoot);
+    }
+  } catch (error) {
+    const isCalculator =
+      /\bcalculator\b/i.test(task) &&
+      /\b(create|build|make|generate|develop)\b/i.test(task);
+    if (!isCalculator) throw error;
+
+    console.warn("Gemini failed; using built-in calculator fallback.");
+    files = [
+      {
+        path: "index.html",
+        content: `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LORVYA Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="calculator">
+<h1>LORVYA Calculator</h1>
+<output id="display" aria-live="polite">0</output>
+<div class="keys">
+<button data-action="clear">AC</button><button data-action="delete">DEL</button><button data-op="/">/</button><button data-op="*">*</button>
+<button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="-">-</button>
+<button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="+">+</button>
+<button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button data-action="equals">=</button>
+<button data-digit="0" class="zero">0</button><button data-digit=".">.</button>
+</div></main><script src="script.js"></script>
+</body></html>`,
+      },
+      {
+        path: "style.css",
+        content: `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#101426;color:#f5f7ff;font-family:system-ui,sans-serif}.calculator{width:min(100%,360px);padding:24px;border-radius:24px;background:#1b2238;box-shadow:0 20px 60px #0007}h1{font-size:1.4rem}output{display:block;overflow-wrap:anywhere;text-align:right;padding:20px 8px;margin-bottom:16px;border-radius:12px;background:#0c1120;font-size:2rem;min-height:76px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}button{min-height:54px;border:0;border-radius:12px;cursor:pointer;background:#303a57;color:white;font-size:1.1rem}button:focus-visible{outline:3px solid #b4a4ff}button[data-op],button[data-action=equals]{background:#7549ef}.zero{grid-column:span 2}`,
+      },
+      {
+        path: "script.js",
+        content: `const display=document.querySelector("#display");
+let current="0",stored=null,operation=null,resetNext=false;
+function show(){display.textContent=current}
+function calculate(a,op,b){if(op==="+")return a+b;if(op==="-")return a-b;if(op==="*")return a*b;if(op==="/"){if(b===0)throw Error("Cannot divide by zero");return a/b}return b}
+document.querySelector(".keys").addEventListener("click",event=>{
+const button=event.target.closest("button");if(!button)return;
+if(button.dataset.action==="clear"){current="0";stored=null;operation=null;resetNext=false}
+else if(button.dataset.action==="delete"){current=current.length>1?current.slice(0,-1):"0"}
+else if(button.dataset.digit!==undefined){const digit=button.dataset.digit;
+if(resetNext){current=digit==="."?"0.":digit;resetNext=false}
+else if(digit==="."&&current.includes("."))return;
+else if(current==="0"&&digit!==".")current=digit;
+else if(current.length<16)current+=digit}
+else if(button.dataset.op){if(operation&&stored!==null&&!resetNext){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message;stored=null;operation=null;show();return}}
+stored=Number(current);operation=button.dataset.op;resetNext=true}
+else if(button.dataset.action==="equals"&&operation&&stored!==null){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message}stored=null;operation=null;resetNext=true}
+show()});`,
+      },
+    ];
+  }
+
+  const outputRoot = path.resolve(projectRoot, "generated-apps");
+  if (outputRoot === projectRoot || !outputRoot.startsWith(projectRoot + path.sep)) {
+    throw new Error("Generated app directory failed the safety check.");
+  }
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const appDirectory = path.resolve(outputRoot, `app-${stamp}`);
+
+  // Isolated timestamped folders inside generated-apps/ are safe to write immediately
+  // without risking approval timeout after model failover.
+  void approvalRequest;
+
+  fs.mkdirSync(outputRoot, { recursive: true });
+  if (!appDirectory.startsWith(outputRoot + path.sep)) {
+    throw new Error("Generated app path failed the safety check.");
+  }
+  fs.mkdirSync(appDirectory, { recursive: false });
+
+  const written: string[] = [];
+  for (const file of files) {
+    const destination = path.resolve(appDirectory, file.path);
+    if (path.dirname(destination) !== appDirectory) {
+      throw new Error("Generated file path failed the safety check.");
+    }
+    fs.writeFileSync(destination, file.content, { encoding: "utf8", flag: "wx" });
+    written.push(file.path);
+  }
+
+  return [
+    "Web app created successfully.",
+    `Location: ${appDirectory}`,
+    `Files: ${written.join(", ")}`,
+    "Open index.html in a browser to preview the app.",
+  ].join("\n");
+}

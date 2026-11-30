@@ -1,0 +1,54 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261025192118
+Username: DESKTOP-ABHG9BF\keerthana bhanu
+RunAs User: DESKTOP-ABHG9BF\keerthana bhanu
+Configuration Name: 
+Machine: DESKTOP-ABHG9BF (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "f:\Chrome\Microsoft VS Code\e646868227\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 20488
+PSVersion: 5.1.19041.7802
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.7802
+BuildVersion: 10.0.19041.7802
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is F:\Chrome\files\AI-Software-Engineer\lorvya-release-recheck-20261025-192118.txt
+
+=== LORVYA AI RELEASE RECHECK ===
+Report: F:\Chrome\files\AI-Software-Engineer\lorvya-release-recheck-20261025-192118.txt
+
+[1/5] JavaScript syntax
+
+
+
+[2/5] TypeScript validation
+
+PASS: TypeScript
+
+[3/5] Focused upload tests
+
+
+[4/5] Complete regression suite
+
+
+[5/5] HTTP health check
+{
+    "status":  "ok",
+    "service":  "LORVYA"
+}
+
+=== FINAL RESULT ===
+ALL AUTOMATED RECHECKS PASSED
+
+=== GIT STATUS (READ ONLY) ===
+
+
+No source files edited. No commit created.
+**********************
+Windows PowerShell transcript end
+End time: 20261025192151
+**********************

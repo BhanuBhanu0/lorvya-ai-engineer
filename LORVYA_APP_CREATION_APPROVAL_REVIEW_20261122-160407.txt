@@ -1,0 +1,290 @@
+﻿LORVYA GENERATED APP APPROVAL REVIEW
+Generated: 2026-11-22T16:04:08.4685365+05:30
+READ ONLY — NO SOURCE MODIFICATIONS
+
+================================================================================
+FILE: src\agent\appCreator.ts
+    1: import fs from "node:fs";
+    2: import path from "node:path";
+    3: import { askGemini } from "../ai/gemini";
+    4: 
+    5: export function isAppCreationTask(task: string): boolean {
+    6:   const text = task.toLowerCase();
+    7:   const asksToCreate =
+    8:     /\b(create|build|make|generate|develop)\b/.test(text);
+    9:   const namesAnApp =
+   10:     /\b(app|application|website|web site|webpage|calculator|game)\b/.test(text);
+   11: 
+   12:   return asksToCreate && namesAnApp;
+   13: }
+   14: 
+   15: interface GeneratedFile {
+   16:   path: string;
+   17:   content: string;
+   18: }
+   19: 
+   20: function parseGeneratedFiles(response: string): GeneratedFile[] {
+   21:   const cleaned = response
+   22:     .trim()
+   23:     .replace(/^```(?:json)?\s*/i, "")
+   24:     .replace(/\s*```$/, "");
+   25: 
+   26:   let parsed: unknown;
+   27:   try {
+   28:     parsed = JSON.parse(cleaned);
+   29:   } catch {
+   30:     throw new Error("Gemini did not return valid JSON for the app files.");
+   31:   }
+   32: 
+   33:   if (
+   34:     !parsed ||
+   35:     typeof parsed !== "object" ||
+   36:     !("files" in parsed) ||
+   37:     !Array.isArray((parsed as { files: unknown }).files)
+   38:   ) {
+   39:     throw new Error('Gemini response must contain a "files" array.');
+   40:   }
+   41: 
+   42:   const files = (parsed as { files: unknown[] }).files;
+   43:   const allowed = new Set(["index.html", "style.css", "script.js"]);
+   44:   const seen = new Set<string>();
+   45: 
+   46:   for (const item of files) {
+   47:     if (!item || typeof item !== "object") {
+   48:       throw new Error("Gemini returned an invalid file entry.");
+   49:     }
+   50: 
+   51:     const candidate = item as Record<string, unknown>;
+   52:     if (
+   53:       typeof candidate.path !== "string" ||
+   54:       typeof candidate.content !== "string" ||
+   55:       !allowed.has(candidate.path) ||
+   56:       seen.has(candidate.path)
+   57:     ) {
+   58:       throw new Error("Only unique index.html, style.css, and script.js files are allowed.");
+   59:     }
+   60: 
+   61:     seen.add(candidate.path);
+   62:   }
+   63: 
+   64:   for (const required of allowed) {
+   65:     if (!seen.has(required)) {
+   66:       throw new Error(`Gemini omitted the required file: ${required}`);
+   67:     }
+   68:   }
+   69: 
+   70:   return files as GeneratedFile[];
+   71: }
+   72: 
+   73: export async function createWebApp(
+   74:   task: string,
+   75:   projectPath: string,
+   76: ): Promise<string> {
+   77:   const projectRoot = path.resolve(projectPath);
+   78: 
+   79:   if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+   80:     throw new Error("The selected project directory does not exist.");
+   81:   }
+   82: 
+   83:   const prompt = [
+   84:     "You are LORVYA AI, an expert web application developer.",
+   85:     "Create a complete, polished, responsive web app for this request:",
+   86:     task,
+   87:     "",
+   88:     "Return ONLY valid JSON with this exact shape:",
+   89:     '{"files":[{"path":"index.html","content":"..."},{"path":"style.css","content":"..."},{"path":"script.js","content":"..."}]}',
+   90:     "Include all three files. Use plain HTML, CSS, and browser JavaScript.",
+   91:     "Link style.css and script.js correctly from index.html.",
+   92:     "Do not use markdown fences, explanations, additional filenames, or external dependencies.",
+   93:     "Make the app functional, accessible, responsive, and visually polished.",
+   94:   ].join("\n");
+   95: 
+   96:   let files: GeneratedFile[];
+   97:   try {
+   98:     const response = await askGemini(prompt);
+   99:     files = parseGeneratedFiles(response);
+  100:   } catch (error) {
+  101:     const isCalculator =
+  102:       /\bcalculator\b/i.test(task) &&
+  103:       /\b(create|build|make|generate|develop)\b/i.test(task);
+  104:     if (!isCalculator) throw error;
+  105: 
+  106:     console.warn("Gemini failed; using built-in calculator fallback.");
+  107:     files = [
+  108:       {
+  109:         path: "index.html",
+  110:         content: `<!doctype html>
+  111: <html lang="en">
+  112: <head>
+  113: <meta charset="UTF-8">
+  114: <meta name="viewport" content="width=device-width,initial-scale=1">
+  115: <title>LORVYA Calculator</title>
+  116: <link rel="stylesheet" href="style.css">
+  117: </head>
+  118: <body>
+  119: <main class="calculator">
+  120: <h1>LORVYA Calculator</h1>
+  121: <output id="display" aria-live="polite">0</output>
+  122: <div class="keys">
+  123: <button data-action="clear">AC</button><button data-action="delete">DEL</button><button data-op="/">Ã·</button><button data-op="*">Ã—</button>
+  124: <button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="-">âˆ’</button>
+  125: <button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="+">+</button>
+  126: <button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button data-action="equals">=</button>
+  127: <button data-digit="0" class="zero">0</button><button data-digit=".">.</button>
+  128: </div></main><script src="script.js"></script>
+  129: </body></html>`,
+  130:       },
+  131:       {
+  132:         path: "style.css",
+  133:         content: `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#101426;color:#f5f7ff;font-family:system-ui,sans-serif}.calculator{width:min(100%,360px);padding:24px;border-radius:24px;background:#1b2238;box-shadow:0 20px 60px #0007}h1{font-size:1.4rem}output{display:block;overflow-wrap:anywhere;text-align:right;padding:20px 8px;margin-bottom:16px;border-radius:12px;background:#0c1120;font-size:2rem;min-height:76px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}button{min-height:54px;border:0;border-radius:12px;cursor:pointer;background:#303a57;color:white;font-size:1.1rem}button:focus-visible{outline:3px solid #b4a4ff}button[data-op],button[data-action=equals]{background:#7549ef}.zero{grid-column:span 2}`,
+  134:       },
+  135:       {
+  136:         path: "script.js",
+  137:         content: `const display=document.querySelector("#display");
+  138: let current="0",stored=null,operation=null,resetNext=false;
+  139: function show(){display.textContent=current}
+  140: function calculate(a,op,b){if(op==="+")return a+b;if(op==="-")return a-b;if(op==="*")return a*b;if(op==="/"){if(b===0)throw Error("Cannot divide by zero");return a/b}return b}
+  141: document.querySelector(".keys").addEventListener("click",event=>{
+  142: const button=event.target.closest("button");if(!button)return;
+  143: if(button.dataset.action==="clear"){current="0";stored=null;operation=null;resetNext=false}
+  144: else if(button.dataset.action==="delete"){current=current.length>1?current.slice(0,-1):"0"}
+  145: else if(button.dataset.digit!==undefined){const digit=button.dataset.digit;
+  146: if(resetNext){current=digit==="."?"0.":digit;resetNext=false}
+  147: else if(digit==="."&&current.includes("."))return;
+  148: else if(current==="0"&&digit!==".")current=digit;
+  149: else if(current.length<16)current+=digit}
+  150: else if(button.dataset.op){if(operation&&stored!==null&&!resetNext){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message;stored=null;operation=null;show();return}}
+  151: stored=Number(current);operation=button.dataset.op;resetNext=true}
+  152: else if(button.dataset.action==="equals"&&operation&&stored!==null){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message}stored=null;operation=null;resetNext=true}
+  153: show()});`,
+  154:       },
+  155:     ];
+  156:   }
+  157: 
+  158: 
+  159:   const outputRoot = path.resolve(projectRoot, "generated-apps");
+  160:   if (
+  161:     outputRoot === projectRoot ||
+  162:     !outputRoot.startsWith(projectRoot + path.sep)
+  163:   ) {
+  164:     throw new Error("Generated app directory failed the safety check.");
+  165:   }
+  166: 
+  167:   fs.mkdirSync(outputRoot, { recursive: true });
+  168: 
+  169:   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  170:   const appDirectory = path.resolve(outputRoot, `app-${stamp}`);
+  171: 
+  172:   if (!appDirectory.startsWith(outputRoot + path.sep)) {
+  173:     throw new Error("Generated app path failed the safety check.");
+  174:   }
+  175: 
+  176:   fs.mkdirSync(appDirectory, { recursive: false });
+  177: 
+  178:   const written: string[] = [];
+  179:   for (const file of files) {
+  180:     const destination = path.resolve(appDirectory, file.path);
+  181:     if (path.dirname(destination) !== appDirectory) {
+  182:       throw new Error("Generated file path failed the safety check.");
+  183:     }
+  184: 
+  185:     fs.writeFileSync(destination, file.content, {
+  186:       encoding: "utf8",
+  187:       flag: "wx",
+  188:     });
+  189:     written.push(file.path);
+  190:   }
+  191: 
+  192:   return [
+  193:     "Web app created successfully.",
+  194:     `Location: ${appDirectory}`,
+  195:     `Files: ${written.join(", ")}`,
+  196:     "Open index.html in a browser to preview the app.",
+  197:   ].join("\n");
+  198: }
+
+================================================================================
+FILE: tests\appCreator.test.ts
+FILE NOT FOUND
+
+================================================================================
+FILE: tests\agent-routing.test.ts
+    1: import { describe, it, expect } from "vitest";
+    2: import { isEngineeringTask } from "../src/agent/agent";
+    3: import { isAppCreationTask } from "../src/agent/appCreator";
+    4: 
+    5: describe("LORVYA task routing", () => {
+    6:   it("routes project inspection requests to engineering", () => {
+    7:     expect(
+    8:       isEngineeringTask(
+    9:         "Inspect the recent conversation history implementation, identify why LORVYA may forget earlier messages, and report findings. Do not modify files yet.",
+   10:       ),
+   11:     ).toBe(true);
+   12:   });
+   13: 
+   14:   it("routes codebase reviews to engineering", () => {
+   15:     expect(
+   16:       isEngineeringTask(
+   17:         "Review the repository and report your findings without changing files.",
+   18:       ),
+   19:     ).toBe(true);
+   20:   });
+   21: 
+   22:   it("routes standalone function examples to general chat", () => {
+   23:     expect(
+   24:       isEngineeringTask(
+   25:         'Write a JavaScript function named greet that returns "Hello from LORVYA AI". Show the code in a fenced JavaScript code block.',
+   26:       ),
+   27:     ).toBe(false);
+   28:   });
+   29: 
+   30:   it("routes calculator app requests to engineering", () => {
+   31:     const task = "Create a simple calculator app using HTML, CSS and JavaScript.";
+   32:     expect(isEngineeringTask(task)).toBe(true);
+   33:     expect(isAppCreationTask(task)).toBe(true);
+   34:   });
+   35: 
+   36:   it("does not classify general questions as engineering tasks", () => {
+   37:     expect(isEngineeringTask("What is the capital of Japan?")).toBe(false);
+   38:     expect(isAppCreationTask("What is the capital of Japan?")).toBe(false);
+   39:   });
+   40: });
+
+================================================================================
+FILE: tests\agent-routing-live.test.ts
+    1: import { describe, it, expect, vi } from "vitest";
+    2: 
+    3: vi.mock("../src/ai/gemini", () => ({
+    4:   askGemini: vi.fn().mockResolvedValue(
+    5:     '```javascript\nfunction greet() {\n  return "Hello from LORVYA AI";\n}\n```'
+    6:   )
+    7: }));
+    8: 
+    9: vi.mock("../src/ai/geminiAnalyzer", () => ({
+   10:   analyzeWithGemini: vi.fn()
+   11: }));
+   12: 
+   13: import { runAgent, isEngineeringTask } from "../src/agent/agent";
+   14: import { askGemini } from "../src/ai/gemini";
+   15: import { analyzeWithGemini } from "../src/ai/geminiAnalyzer";
+   16: 
+   17: describe("Live routing regression", () => {
+   18:   it("routes the exact standalone greet request to general chat", async () => {
+   19:     const task =
+   20:       'Write a JavaScript function named greet that returns "Hello from LORVYA AI". Show the code in a fenced JavaScript code block.';
+   21: 
+   22:     expect(isEngineeringTask(task)).toBe(false);
+   23: 
+   24:     const result = await runAgent(
+   25:       task,
+   26:       "F:\\Chrome\\files\\AI-Software-Engineer"
+   27:     );
+   28: 
+   29:     expect(askGemini).toHaveBeenCalledOnce();
+   30:     expect(analyzeWithGemini).not.toHaveBeenCalled();
+   31:     expect(result).toContain('function greet()');
+   32:     expect(result).toContain('Hello from LORVYA AI');
+   33:   });
+   34: });
+
+END — NO SOURCE MODIFICATIONS

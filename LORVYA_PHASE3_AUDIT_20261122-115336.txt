@@ -1,0 +1,382 @@
+LORVYA AI - PHASE 3 MASTER WEBSITE AUDIT
+Generated: 2026-11-22 11:53:36
+Project: F:\Chrome\files\AI-Software-Engineer
+Mode: READ-ONLY - NO SOURCE FILES MODIFIED
+==============================================================================
+
+[1] PROJECT CONFIGURATION
+Package name: ai-software-engineer
+Package version: 1.0.0
+Available npm scripts:
+  dev = tsx src/agent/index.ts
+  test = vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" --exclude "workspaces/**"
+  start = tsx src/server/server.ts
+  test:unit = vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude "tests/gemini.test.ts" --exclude "workspaces/**"
+
+Top-level folders:
+  backups
+  branding-backup-20261018-114121
+  coverage
+  data
+  logs
+  node_modules
+  reports
+  scripts
+  src
+  tests
+  workspaces
+
+[2] HTML INTERACTIVE CONTROLS
+Total button elements found: 59
+  ID=newTaskButton | type=(default) | aria= | text=+ New Task
+  ID=(no id) | type=button | aria= | text=Home
+  ID=(no id) | type=button | aria= | text=Chats
+  ID=(no id) | type=button | aria= | text=Projects
+  ID=(no id) | type=button | aria= | text=Templates
+  ID=(no id) | type=button | aria= | text=Tools
+  ID=(no id) | type=button | aria= | text=Explore
+  ID=(no id) | type=button | aria= | text=Settings
+  ID=accountButton | type=(default) | aria= | text=&#128100; Account Not signed in
+  ID=upgradePlanButton | type=(default) | aria= | text=&#9733; Upgrade plan
+  ID=personalizationButton | type=(default) | aria= | text=&#9881; Personalization
+  ID=profileButton | type=(default) | aria= | text=&#128100; Profile
+  ID=profileSettingsButton | type=(default) | aria= | text=&#9881; Settings
+  ID=helpMenuButton | type=(default) | aria= | text=&#63; Help
+  ID=profileLogoutButton | type=(default) | aria= | text=&#10162; Log Out
+  ID=mobileMenuToggle | type=button | aria=Open navigation | text=&#9776;
+  ID=lorvyaNotificationsButton | type=button | aria=Notification settings | text=
+  ID=lorvyaProfileButton | type=button | aria=Open account | text=
+  ID=(no id) | type=button | aria= | text=AI LORVYA AI Projects Plan, build, and improve software
+  ID=(no id) | type=button | aria= | text=YT AI Creator Studio Ideas, scripts, and content workflows
+  ID=(no id) | type=button | aria= | text=&lt;/&gt; Build an App Create a full application from your idea
+  ID=(no id) | type=button | aria= | text=&#10022; Write Code Generate, explain and improve code
+  ID=(no id) | type=button | aria= | text=&#9881; Debug &amp; Fix Find and resolve issues quickly
+  ID=(no id) | type=button | aria= | text=&#8599; Deploy Get your project live with guidance
+  ID=uploadButton | type=button | aria=Open attachment and tools menu | text=+
+  ID=plusAttachFiles | type=button | aria= | text=Attach files
+  ID=plusSuggestPrompt | type=button | aria= | text=Suggest a prompt
+  ID=composerAttachButton | type=button | aria= | text=Attach
+  ID=composerToolsButton | type=button | aria= | text=Tools
+  ID=(no id) | type=button | aria= | text=Web search
+  ID=(no id) | type=button | aria= | text=Code
+  ID=(no id) | type=button | aria= | text=Image
+  ID=sendButton | type=button | aria=Send message | text=
+  ID=(no id) | type=button | aria= | text=Code
+  ID=(no id) | type=button | aria= | text=Preview
+  ID=(no id) | type=button | aria= | text=Files
+  ID=(no id) | type=button | aria= | text=Chat
+  ID=lorvyaCreateProjectButton | type=button | aria= | text=Create Project Start a new workspace
+  ID=lorvyaAnalyzeCodeButton | type=button | aria= | text=Analyze Code Review code quality
+  ID=lorvyaRunTestsButton | type=button | aria= | text=Run Tests Check project health
+  ID=lorvyaExplainCodeButton | type=button | aria= | text=Explain Code Understand a codebase
+  ID=lorvyaGenerateImageButton | type=button | aria= | text=Generate Image Create visual concepts
+  ID=lorvyaWebSearchButton | type=button | aria= | text=Web Search Research information
+  ID=lorvyaProjectOpen | type=button | aria= | text=Copy Folder Path
+  ID=lorvyaProjectRun | type=button | aria= | text=Run Tests
+  ID=closeSettings | type=(default) | aria= | text=&#215;
+  ID=loginButton | type=(default) | aria= | text=Log In
+  ID=signupButton | type=(default) | aria= | text=Create Account
+  ID=clearChatButton | type=(default) | aria= | text=Clear Chat
+  ID=clearDataButton | type=(default) | aria= | text=Clear Local Settings
+  ID=closeProfileModal | type=(default) | aria= | text=&#215;
+  ID=profileModalLogoutButton | type=(default) | aria= | text=Log Out
+  ID=closeAccountModal | type=(default) | aria= | text=ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+  ID=emailAuthButton | type=(default) | aria= | text=Log In
+  ID=githubAuthButton | type=(default) | aria= | text=GH Continue with GitHub
+  ID=authSwitchButton | type=(default) | aria= | text=Sign Up
+  ID=closeUpgradePlan | type=button | aria=Close upgrade plan | text=X
+  ID=(no id) | type=button | aria= | text=Coming soon
+  ID=(no id) | type=button | aria= | text=Coming soon
+
+[3] HTML IDS AND DUPLICATES
+Total IDs: 88
+Duplicate IDs: none detected
+
+[4] JAVASCRIPT DOM LOOKUPS
+  selector: #accountButton
+  selector: #chat .suggestions
+  selector: #chat .welcome
+  selector: #lorvyaToolsPanel
+  selector: .account-button-icon
+  selector: .app
+  selector: .composer-shell
+  selector: .lorvya-brand
+  selector: .lorvya-current-project
+  selector: .lorvya-topbar
+  selector: .lorvya-workspace-button, [aria-label=
+  selector: .lv-sidebar-resizer
+  selector: .new-task
+  selector: .recent-projects
+  selector: .response-feedback
+  selector: .response-more-menu
+  selector: .sidebar
+  accountButton | HTML ID FOUND
+  accountEmail | HTML ID FOUND
+  accountModal | HTML ID FOUND
+  accountName | HTML ID FOUND
+  authEmail | HTML ID FOUND
+  authName | HTML ID FOUND
+  authPassword | HTML ID FOUND
+  authSubtitle | HTML ID FOUND
+  authSwitchButton | HTML ID FOUND
+  authSwitchText | HTML ID FOUND
+  authTitle | HTML ID FOUND
+  autonomousToggle | HTML ID FOUND
+  autoTestsToggle | HTML ID FOUND
+  chat | HTML ID FOUND
+  clearChatButton | HTML ID FOUND
+  clearDataButton | HTML ID FOUND
+  closeAccountModal | HTML ID FOUND
+  closeProfileModal | HTML ID FOUND
+  closeSettings | HTML ID FOUND
+  closeUpgradePlan | HTML ID FOUND
+  composerAttachButton | HTML ID FOUND
+  composerToolsButton | HTML ID FOUND
+  emailAuthButton | HTML ID FOUND
+  fileInput | HTML ID FOUND
+  githubAuthButton | HTML ID FOUND
+  googleAuthButton | HTML ID FOUND
+  helpMenuButton | HTML ID FOUND
+  loginButton | HTML ID FOUND
+  lorvyaAnalyzeCodeButton | HTML ID FOUND
+  lorvyaCreateProjectButton | HTML ID FOUND
+  lorvyaCurrentProject | HTML ID FOUND
+  lorvyaExplainCodeButton | HTML ID FOUND
+  lorvyaGenerateImageButton | HTML ID FOUND
+  lorvyaNotificationsButton | HTML ID FOUND
+  lorvyaProfileButton | HTML ID FOUND
+  lorvyaProjectFiles | HTML ID FOUND
+  lorvyaProjectLive | HTML ID FOUND
+  lorvyaProjectName | HTML ID FOUND
+  lorvyaProjectOpen | HTML ID FOUND
+  lorvyaProjectPath | HTML ID FOUND
+  lorvyaProjectResult | HTML ID FOUND
+  lorvyaProjectRun | HTML ID FOUND
+  lorvyaProjectStatus | HTML ID FOUND
+  lorvyaProjectTests | HTML ID FOUND
+  lorvyaRunTestsButton | HTML ID FOUND
+  lorvyaSearchButton | NOT FOUND AS HTML ID (may be dynamic/class selector)
+  lorvyaThemeButton | NOT FOUND AS HTML ID (may be dynamic/class selector)
+  lorvyaWebSearchButton | HTML ID FOUND
+  lorvyaWorkspaceButton | NOT FOUND AS HTML ID (may be dynamic/class selector)
+  mobileMenuToggle | HTML ID FOUND
+  mobileSidebarOverlay | HTML ID FOUND
+  modelSelect | HTML ID FOUND
+  navigationNotice | NOT FOUND AS HTML ID (may be dynamic/class selector)
+  newTaskButton | HTML ID FOUND
+  notificationsToggle | HTML ID FOUND
+  personalizationButton | HTML ID FOUND
+  plusAttachFiles | HTML ID FOUND
+  plusMenu | HTML ID FOUND
+  plusSuggestPrompt | HTML ID FOUND
+  selector: pre code
+  profileButton | HTML ID FOUND
+  profileDetailCreated | HTML ID FOUND
+  profileDetailEmail | HTML ID FOUND
+  profileDetailName | HTML ID FOUND
+  profileDetailStatus | HTML ID FOUND
+  profileLogoutButton | HTML ID FOUND
+  profileMenu | HTML ID FOUND
+  profileMenuAvatar | HTML ID FOUND
+  profileMenuEmail | HTML ID FOUND
+  profileMenuName | HTML ID FOUND
+  profileMenuPlan | HTML ID FOUND
+  profileModal | HTML ID FOUND
+  profileModalAvatar | HTML ID FOUND
+  profileModalEmail | HTML ID FOUND
+  profileModalLogoutButton | HTML ID FOUND
+  profileModalName | HTML ID FOUND
+  profileSettingsButton | HTML ID FOUND
+  recentChatsEmpty | HTML ID FOUND
+  recentChatsList | HTML ID FOUND
+  selector: script[data-google-identity-services]
+  selectedFiles | HTML ID FOUND
+  sendButton | HTML ID FOUND
+  settingsButton | NOT FOUND AS HTML ID (may be dynamic/class selector)
+  settingsPanel | HTML ID FOUND
+  sidebarAccountEmail | HTML ID FOUND
+  sidebarAccountName | HTML ID FOUND
+  signupButton | HTML ID FOUND
+  status | HTML ID FOUND
+  taskInput | HTML ID FOUND
+  themeSelect | HTML ID FOUND
+  upgradePlanButton | HTML ID FOUND
+  upgradePlanPanel | HTML ID FOUND
+  uploadButton | HTML ID FOUND
+
+[5] EVENT LISTENER LOCATIONS
+Total addEventListener occurrences: 84
+  line 408: chat?.addEventListener("click", async (event) => {
+  line 427: chat?.addEventListener("click", async (event) => {
+  line 465: chat?.addEventListener("click", async (event) => {
+  line 551: copyButton.addEventListener("click", async () => {
+  line 600: document.addEventListener("DOMContentLoaded", loadRecentConversations, { once: true });
+  line 683: button.addEventListener("click", () => {
+  line 1170: settingsButton?.addEventListener("click", openSettings);
+  line 1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+  line 1173: themeSelect?.addEventListener("change", () => {
+  line 1177: modelSelect?.addEventListener("change", () => {
+  line 1181: notificationsToggle?.addEventListener("change", () => {
+  line 1193: autonomousToggle?.addEventListener("change", () => {
+  line 1197: autoTestsToggle?.addEventListener("change", () => {
+  line 1201: clearChatButton?.addEventListener("click", clearChat);
+  line 1203: clearDataButton?.addEventListener("click", () => {
+  line 1594: script.addEventListener("load", () => finish(), { once: true });
+  line 1595: script.addEventListener(
+  line 1722: accountButton?.addEventListener("click", (event) => {
+  line 1731: document.addEventListener("click", () => {
+  line 1735: profileMenu?.addEventListener("click", (event) => {
+  line 1752: upgradePlanButton?.addEventListener("click", () => {
+  line 1757: closeUpgradePlan?.addEventListener("click", closeUpgradePlanPanel);
+  line 1759: upgradePlanPanel?.addEventListener("click", (event) => {
+  line 1763: personalizationButton?.addEventListener("click", () => {
+  line 1769: helpMenuButton?.addEventListener("click", () => {
+  line 1773: profileButton?.addEventListener("click", () => {
+  line 1778: profileSettingsButton?.addEventListener("click", () => {
+  line 1783: profileLogoutButton?.addEventListener("click", async () => {
+  line 1789: closeProfileModal?.addEventListener(
+  line 1794: profileModal?.addEventListener("click", (event) => {
+  line 1800: profileModalLogoutButton?.addEventListener("click", async () => {
+  line 1805: closeAccountModal?.addEventListener(
+  line 1810: loginButton?.addEventListener("click", async () => {
+  line 1820: signupButton?.addEventListener("click", () => {
+  line 1825: emailAuthButton?.addEventListener("click", handleEmailAuth);
+  line 1829: githubAuthButton?.addEventListener("click", () => {
+  line 1833: authSwitchButton?.addEventListener("click", () => {
+  line 1837: accountModal?.addEventListener("click", (event) => {
+  line 1927: fileInput?.addEventListener("change", displaySelectedFiles);
+  line 1930: sendButton?.addEventListener("click", sendTask);
+  line 1932: taskInput?.addEventListener("keydown", (event) => {
+  line 1939: newTaskButton?.addEventListener("click", clearChat);
+  line 1969: button.addEventListener("click", () => {
+  line 2004: document.addEventListener("keydown", (event) => {
+  line 2067: toggle.addEventListener("click", () => {
+  line 2076: overlay.addEventListener("click", closeDrawer);
+  line 2078: document.addEventListener("keydown", event => {
+  line 2082: window.addEventListener("resize", () => {
+  line 2118: plusButton.addEventListener("click", (event) => {
+  line 2124: plusMenu.addEventListener("click", (event) => event.stopPropagation());
+  line 2126: document.addEventListener("click", closeMenu);
+  line 2127: document.addEventListener("keydown", (event) => {
+  line 2131: attachOption.addEventListener("click", () => {
+  line 2136: suggestOption.addEventListener("click", () => {
+  line 2152: button.addEventListener("click", () => {
+  line 2165: document.getElementById("lorvyaSearchButton")?.addEventListener("click", () => document.getElementById("taskInput")?.focus());
+  line 2166: document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => document.querySelector(".lorvya-current-project")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  line 2167: document.getElementById("lorvyaThemeButton")?.addEventListener("click", () => {
+  line 2173: document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+  line 2177: document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+  line 2181: document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+  line 2190: document.getElementById("lorvyaAnalyzeCodeButton")?.addEventListener("click", () => {
+  line 2199: document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+  line 2285: document.getElementById("lorvyaExplainCodeButton")?.addEventListener("click", () => {
+  line 2294: document.getElementById("lorvyaGenerateImageButton")?.addEventListener("click", () => {
+  line 2303: document.getElementById("lorvyaWebSearchButton")?.addEventListener("click", () => {
+  line 2328: attach?.addEventListener("click", () => picker?.click());
+  line 2330: tools?.addEventListener("click", () => {
+  line 2337: button.addEventListener("click", () => {
+  line 2431: openButton.addEventListener("click", async () => {
+  line 2446: runButton.addEventListener("click", async () => {
+  line 2489: document.addEventListener("DOMContentLoaded", initializeCurrentProject, { once: true });
+  line 2512: document.addEventListener("click", (event) => {
+  line 2535: document.addEventListener("keydown", (event) => {
+  line 2595: toggle.addEventListener("click", () => {
+  line 2615: window.addEventListener("resize", () => {
+  line 2772: handle.addEventListener("pointerdown", startDrag);
+  line 2773: window.addEventListener("pointermove", moveDrag);
+  line 2774: window.addEventListener("pointerup", finishDrag);
+  line 2775: window.addEventListener("pointercancel", finishDrag);
+  line 2776: window.addEventListener("blur", finishDrag);
+  line 2778: handle.addEventListener("dblclick", (event) => {
+  line 2785: handle.addEventListener("keydown", (event) => {
+  line 2807: window.addEventListener("resize", syncState);
+
+[6] FEATURE REFERENCE COUNTS
+  accountButton: HTML=1, JS=4, CSS=0
+  profileMenu: HTML=5, JS=56, CSS=0
+  profileModal: HTML=6, JS=54, CSS=0
+  profileSettingsButton: HTML=1, JS=3, CSS=0
+  profileLogoutButton: HTML=1, JS=3, CSS=0
+  upgradePlanButton: HTML=1, JS=3, CSS=0
+  helpMenuButton: HTML=1, JS=3, CSS=0
+  notificationsToggle: HTML=1, JS=9, CSS=0
+  themeSelect: HTML=1, JS=8, CSS=0
+  modelSelect: HTML=1, JS=6, CSS=0
+  autonomousToggle: HTML=1, JS=6, CSS=0
+  autoTestsToggle: HTML=1, JS=6, CSS=0
+  clearChatButton: HTML=1, JS=3, CSS=0
+  clearDataButton: HTML=1, JS=3, CSS=0
+  newTask: HTML=1, JS=6, CSS=0
+  chatInput: HTML=0, JS=0, CSS=0
+  sendButton: HTML=1, JS=11, CSS=53
+  attach: HTML=6, JS=8, CSS=4
+  upload: HTML=2, JS=20, CSS=19
+  project: HTML=52, JS=53, CSS=146
+  template: HTML=2, JS=0, CSS=36
+  explore: HTML=4, JS=0, CSS=3
+  workspace: HTML=6, JS=27, CSS=66
+  preview: HTML=3, JS=7, CSS=59
+  notification: HTML=7, JS=25, CSS=0
+  settingsPanel: HTML=1, JS=7, CSS=0
+  googleAuthButton: HTML=1, JS=8, CSS=0
+
+[7] FRONTEND API REQUESTS
+  /api/agent
+  /api/auth/google
+  /api/auth/google/config
+  /api/auth/logout
+  /api/auth/me
+  /api/conversations
+  /api/health
+  /api/local-project
+  /api/local-project/run-tests
+  /api/tools/run-tests
+  /api/upload
+
+[8] SERVER ROUTE FILES
+  FILE: src\server\server.ts
+    line 39: app.get("/", (_req, res) => {
+    line 48: app.get("/api/health", (_req, res) => {
+    line 57: app.get("/api/local-project", (req, res) => {
+    line 109: app.get("/api/local-project/files", (req, res) => {
+    line 149: app.get("/api/local-project/read", (req, res) => {
+    line 294: app.post("/api/local-project/run-tests", async (req, res) => {
+    line 347: app.get("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+    line 365: app.get("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+    line 388: app.post("/api/conversations", requireAuth, (req: AuthenticatedRequest, res) => {
+    line 449: app.delete("/api/conversations/:id", requireAuth, (req: AuthenticatedRequest, res) => {
+    line 470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+    line 472: app.post(
+    line 526: app.post(
+    line 620: app.get(
+
+[9] PLACEHOLDERS, TODOs, AND DISABLED CONTROLS
+  src\web\index.html:203: placeholder="Ask LORVYA AI..."
+  src\web\index.html:602: placeholder="Your name"
+  src\web\index.html:610: placeholder="Email"
+  src\web\index.html:617: placeholder="Password"
+  src\web\index.html:695: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+  src\web\index.html:707: <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+  src\web\app.js:1661: config.error || "Google sign-in is not configured."
+  src\web\app.js:1771: window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+  src\web\app.js:2348: if (input) input.placeholder = "Ask LORVYA AI...";
+  src\web\app.js:2356: const placeholders = {
+  src\web\app.js:2363: input.placeholder = placeholders[mode] || "Ask LORVYA AI...";
+  src\web\style.css:635: #projectPath::placeholder {
+  src\web\style.css:685: #taskInput::placeholder {
+  src\web\style.css:1527: .auth-input::placeholder {
+  src\web\style.css:2067: body.light-theme .auth-input::placeholder {
+  src\web\style.css:3077: #taskInput::placeholder {
+  src\web\style.css:5002: #taskInput::placeholder {
+  src\web\style.css:5817: .composer-shell #taskInput::placeholder {
+  src\web\style.css:7786: .composer-shell #taskInput::placeholder {
+  src\web\style.css:8026: .composer-shell #taskInput::placeholder {
+  src\web\style.css:8846: body:not(.light-theme) #taskInput::placeholder {
+  src\web\style.css:9978: #taskInput::placeholder {
+
+[10] SAFE VALIDATION
+Running node --check src\web\app.js ...
+  RESULT: PASS
+
+Audit completed. No source files were edited.
+Next: review this report and create a targeted Phase 4 repair plan.

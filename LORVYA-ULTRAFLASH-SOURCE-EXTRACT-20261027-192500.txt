@@ -1,0 +1,1175 @@
+﻿LORVYA AI — CORRECTED UI SOURCE EXTRACTION
+Generated: 20261027-192500
+Project: F:\Chrome\files\AI-Software-Engineer
+
+========== HTML: BRAND MARKS AND SVG ==========
+File: F:\Chrome\files\AI-Software-Engineer\src\web\index.html
+   20:         <aside class="sidebar">
+   21:             <div class="logo lorvya-sidebar-logo">
+   22:     <span class="lorvya-sidebar-emblem" aria-hidden="true">
+   23:         <svg viewBox="0 0 40 40" focusable="false">
+   24:             <path d="M20 3 34 11 34 29 20 37 6 29 6 11Z" fill="#151020" stroke="#8b5cff" stroke-width="2"/>
+   25:             <path d="M20 8 28 13 28 21 20 26 12 21 12 13Z" fill="none" stroke="#bba8ff" stroke-width="2"/>
+   26:             <path d="M20 14 25 17 25 23 20 26 15 23 15 17Z" fill="#f5f0ff"/>
+   27:         </svg>
+   28:     </span>
+   29:     <span class="lorvya-sidebar-wordmark">LORVYA AI</span>
+   30: </div>
+   31: 
+   32:             <button id="newTaskButton" class="new-task">
+---
+   35: <!-- STEP 184 - Sidebar Navigation -->
+   36: <nav class="sidebar-navigation" aria-label="Main navigation">
+   37:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><span aria-hidden="true">&#8962;</span>Home</button>
+   38:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><span aria-hidden="true">&#9673;</span>Chats</button>
+   39:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><span aria-hidden="true">&#9635;</span>Projects</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><span aria-hidden="true">&#9634;</span>Templates</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><span aria-hidden="true">&#9881;</span>Tools</button>
+---
+   44: </nav>
+   45: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   46:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   47:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   48:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   49: </section>
+   50: <!-- END STEP 184 -->
+---
+   94:                     <div class="profile-menu-divider"></div>
+   95:                     <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+   96:                 </div>
+   97: 
+   98: </div>
+   99:         </aside>
+  100: 
+---
+  107:             <header class="topbar lorvya-topbar">
+  108: <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+  109: <div class="lorvya-brand">
+  110:     <span class="lorvya-brand-mark" aria-hidden="true">
+  111:         <svg viewBox="0 0 40 40" focusable="false">
+  112:             <path d="M20 2 36 11 36 29 20 38 4 29 4 11Z" fill="#171126" stroke="#8b5cff" stroke-width="1.4"/>
+  113:             <path d="M20 6 30 12 20 18 10 12Z" fill="#a58aff"/>
+  114:             <path d="M10 15 19 20 19 30 10 25Z" fill="#7545f5"/>
+  115:             <path d="M30 15 21 20 21 30 30 25Z" fill="#55d6e8"/>
+  116:             <path d="M20 22 27 26 20 30 13 26Z" fill="#c4b5fd"/>
+  117:         </svg>
+  118:     </span>
+  119:     <div class="lorvya-brand-copy">
+  120:         <h1>LORVYA AI</h1>
+  121:         <span>Your AI Software Engineer</span>
+  122:     </div>
+  123: </div>
+  124: <div class="lorvya-header-actions">
+  125: <button id="lorvyaSearchButton" class="lorvya-header-button" type="button" aria-label="Focus chat input">&#9906;</button>
+  126: <button id="lorvyaWorkspaceButton" class="lorvya-workspace-button" type="button">Workspace &#9662;</button>
+  127: <button id="lorvyaThemeButton" class="lorvya-header-button" type="button" aria-label="Switch theme">&#9788;</button>
+  128: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings">&#128276;</button>
+  129: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account">&#128100;</button>
+  130: <span id="status">Offline</span>
+  131: </div>
+  132: </header>
+  133: 
+  134:             <!-- CHAT -->
+  135:                 <section class="recent-projects" aria-label="Recent projects">
+  136:                     <div class="recent-projects-heading">
+  137:                         <h2>Recent projects</h2>
+  138:                         <span>Pick up where you left off</span>
+  139:                     </div>
+  140:                     <div class="recent-projects-grid">
+---
+  194:                     <div class="composer-plus-wrap">
+  195:                         <button id="uploadButton" type="button" aria-label="Open attachment and tools menu" aria-expanded="false" aria-controls="plusMenu">+</button>
+  196:                         <div id="plusMenu" class="composer-plus-menu" hidden>
+  197:                             <button id="plusAttachFiles" type="button">+ Attach files</button>
+  198:                             <button id="plusSuggestPrompt" type="button">* Suggest a prompt</button>
+  199:                         </div>
+  200:                     </div>
+---
+  206:                         hidden
+  207:                         aria-label="Choose files to upload"
+  208:                     />
+  209:                 </div>
+  210: 
+  211:                 <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+  212:             </div>
+---
+  216:         <!-- LORVYA TOOLS PANEL: STEP 243M -->
+  217:         <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA quick tools">
+  218:             <div class="lorvya-tools-heading">
+  219:                 <div>
+  220:                     <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+  221:                     <h2>Quick Tools</h2>
+  222:                 </div>
+---
+  495:                 <button
+  496:                     id="profileModalLogoutButton"
+  497:                     class="profile-modal-logout"
+  498:                 >
+  499:                     Log Out
+  500:                 </button>
+  501: 
+  502:             </div>
+---
+  518: 
+  519:                     <div class="login-logo">AI</div>
+  520: 
+  521:                     <h2 id="authTitle">Welcome back</h2>
+  522: 
+  523:                     <p id="authSubtitle">
+  524:                         Sign in to your LORVYA account.
+---
+  592:     <!-- UPGRADE PLAN PANEL -->
+  593:     <section id="upgradePlanPanel" class="settings-panel upgrade-plan-panel" aria-label="Upgrade plan" aria-hidden="true">
+  594:         <div class="settings-header upgrade-pricing-header">
+  595:             <div>
+  596:                 <p class="upgrade-plan-label">LORVYA AI</p>
+  597:                 <h2>Choose your plan</h2>
+  598:             </div>
+  599:             <button id="closeUpgradePlan" type="button" aria-label="Close upgrade plan">X</button>
+  600:         </div>
+  601:         <div class="upgrade-pricing-content">
+  602:             <p class="upgrade-plan-intro">Start free. Explore the plans designed for your workflow.</p>
+  603:             <div class="upgrade-pricing-grid">
+  604:                 <article class="upgrade-plan-card">
+---
+
+========== HTML: SIDEBAR AND NAVIGATION ==========
+File: F:\Chrome\files\AI-Software-Engineer\src\web\index.html
+   16:     <div class="app">
+   17: 
+   18:         <!-- SIDEBAR -->
+   19: <!-- LORVYA ICON ENCODING FIX 2026-10-19 -->
+   20:         <aside class="sidebar">
+   21:             <div class="logo lorvya-sidebar-logo">
+   22:     <span class="lorvya-sidebar-emblem" aria-hidden="true">
+   23:         <svg viewBox="0 0 40 40" focusable="false">
+   24:             <path d="M20 3 34 11 34 29 20 37 6 29 6 11Z" fill="#151020" stroke="#8b5cff" stroke-width="2"/>
+   25:             <path d="M20 8 28 13 28 21 20 26 12 21 12 13Z" fill="none" stroke="#bba8ff" stroke-width="2"/>
+   26:             <path d="M20 14 25 17 25 23 20 26 15 23 15 17Z" fill="#f5f0ff"/>
+   27:         </svg>
+   28:     </span>
+   29:     <span class="lorvya-sidebar-wordmark">LORVYA AI</span>
+   30: </div>
+   31: 
+   32:             <button id="newTaskButton" class="new-task">
+   33:                 + New Task
+   34:             </button>
+   35: <!-- STEP 184 - Sidebar Navigation -->
+   36: <nav class="sidebar-navigation" aria-label="Main navigation">
+   37:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><span aria-hidden="true">&#8962;</span>Home</button>
+   38:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><span aria-hidden="true">&#9673;</span>Chats</button>
+   39:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><span aria-hidden="true">&#9635;</span>Projects</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><span aria-hidden="true">&#9634;</span>Templates</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><span aria-hidden="true">&#9881;</span>Tools</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><span aria-hidden="true">&#8984;</span>Explore</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><span aria-hidden="true">&#9881;</span>Settings</button>
+   44: </nav>
+   45: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   46:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   47:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   48:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   49: </section>
+   50: <!-- END STEP 184 -->
+   51: 
+   52:             <div class="sidebar-bottom">
+   53: 
+   54:                 <button
+   55:                     id="accountButton"
+   56:                     class="account-button"
+---
+   60:                     <span class="account-button-info">
+   61:                         <span
+   62:                             id="sidebarAccountName"
+   63:                             class="account-button-name"
+   64:                         >
+   65:                             Account
+   66:                         </span>
+   67: 
+   68:                         <span
+   69:                             id="sidebarAccountEmail"
+   70:                             class="account-button-email"
+   71:                         >
+   72:                             Not signed in
+   73:                         </span>
+---
+   90:                     <div class="profile-menu-divider"></div>
+   91:                     <button id="profileButton" class="profile-menu-item">&#128100; Profile</button>
+   92:                     <button id="profileSettingsButton" class="profile-menu-item">&#9881; Settings</button>
+   93:                     <button id="helpMenuButton" class="profile-menu-item">&#63; Help</button>
+   94:                     <div class="profile-menu-divider"></div>
+   95:                     <button id="profileLogoutButton" class="profile-menu-item profile-logout">&#10162; Log Out</button>
+   96:                 </div>
+---
+   99:         </aside>
+  100: 
+  101:         <!-- MOBILE SIDEBAR OVERLAY -->
+  102: <div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+  103: 
+  104: <!-- MAIN -->
+  105:         <main class="main">
+  106: 
+  107:             <header class="topbar lorvya-topbar">
+  108: <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+  109: <div class="lorvya-brand">
+  110:     <span class="lorvya-brand-mark" aria-hidden="true">
+  111:         <svg viewBox="0 0 40 40" focusable="false">
+  112:             <path d="M20 2 36 11 36 29 20 38 4 29 4 11Z" fill="#171126" stroke="#8b5cff" stroke-width="1.4"/>
+---
+  126: <button id="lorvyaWorkspaceButton" class="lorvya-workspace-button" type="button">Workspace &#9662;</button>
+  127: <button id="lorvyaThemeButton" class="lorvya-header-button" type="button" aria-label="Switch theme">&#9788;</button>
+  128: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings">&#128276;</button>
+  129: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account">&#128100;</button>
+  130: <span id="status">Offline</span>
+  131: </div>
+  132: </header>
+  133: 
+  134:             <!-- CHAT -->
+  135:                 <section class="recent-projects" aria-label="Recent projects">
+  136:                     <div class="recent-projects-heading">
+  137:                         <h2>Recent projects</h2>
+  138:                         <span>Pick up where you left off</span>
+  139:                     </div>
+  140:                     <div class="recent-projects-grid">
+  141:                         <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+  142:                             <span class="recent-project-icon">AI</span>
+  143:                             <span><strong>LORVYA AI Projects</strong><small>Plan, build, and improve software</small></span>
+  144:                         </button>
+  145:                         <button class="recent-project-card" type="button" data-prompt="Help me create an AI-powered YouTube content workflow.">
+  146:                             <span class="recent-project-icon">YT</span>
+  147:                             <span><strong>AI Creator Studio</strong><small>Ideas, scripts, and content workflows</small></span>
+---
+  154: 
+  155:                     <p>
+  156:                         Ask me anything - get answers, explore ideas, write, learn, or build.
+  157:                     </p>
+  158: 
+  159:                     <!-- LORVYA SUGGESTION CARDS 2026-10-19 -->
+  160:                     <div class="suggestion-cards">
+  161:                         <button type="button" class="suggestion-card" data-prompt="Explain an interesting topic in simple words.">
+  162:                             <strong>Ask anything</strong>
+  163:                             <span>Explore a question or idea</span>
+  164:                         </button>
+  165:                         <button type="button" class="suggestion-card" data-prompt="Help me write a clear, engaging piece of content.">
+  166:                             <strong>Write something</strong>
+  167:                             <span>Create or improve your writing</span>
+---
+  273:             </section>
+  274:         </aside>
+  275:         <!-- SETTINGS PANEL -->
+  276:         <div id="settingsPanel" class="settings-panel">
+  277: 
+  278:             <div class="settings-header">
+  279:                 <h2>Settings</h2>
+  280:                 <button id="closeSettings">Ãƒâ€”</button>
+---
+
+========== HTML: RIGHT TOOLS PANEL ==========
+File: F:\Chrome\files\AI-Software-Engineer\src\web\index.html
+  215: 
+  216:         <!-- LORVYA TOOLS PANEL: STEP 243M -->
+  217:         <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA quick tools">
+  218:             <div class="lorvya-tools-heading">
+  219:                 <div>
+  220:                     <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+  221:                     <h2>Quick Tools</h2>
+  222:                 </div>
+---
+  227: 
+  228:             <div class="lorvya-tools-grid">
+  229:                 <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card">
+  230:                     <span class="lorvya-tool-icon">&#43;</span>
+  231:                     <strong>Create Project</strong>
+  232:                     <small>Start a new workspace</small>
+  233:                 </button>
+  234:                 <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card">
+  235:                     <span class="lorvya-tool-icon">&lt;/&gt;</span>
+  236:                     <strong>Analyze Code</strong>
+  237:                     <small>Review code quality</small>
+  238:                 </button>
+  239:                 <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card">
+  240:                     <span class="lorvya-tool-icon">&#9654;</span>
+  241:                     <strong>Run Tests</strong>
+  242:                     <small>Check project health</small>
+  243:                 </button>
+  244:                 <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card">
+  245:                     <span class="lorvya-tool-icon">&#9000;</span>
+  246:                     <strong>Explain Code</strong>
+  247:                     <small>Understand a codebase</small>
+  248:                 </button>
+  249:                 <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card">
+  250:                     <span class="lorvya-tool-icon">&#10024;</span>
+  251:                     <strong>Generate Image</strong>
+  252:                     <small>Create visual concepts</small>
+  253:                 </button>
+  254:                 <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card">
+  255:                     <span class="lorvya-tool-icon">&#9678;</span>
+  256:                     <strong>Web Search</strong>
+  257:                     <small>Research information</small>
+  258:                 </button>
+  259:             </div>
+  260: 
+  261:             <section class="lorvya-current-project">
+---
+  374:                     <div class="setting-item">
+  375:                         <div>
+  376:                             <h3>Auto Run Tests</h3>
+  377:                             <p>
+  378:                                 Automatically run tests
+  379:                                 after changes.
+  380:                             </p>
+  381:                         </div>
+  382: 
+  383:                         <input
+---
+
+========== HTML: COMPOSER CONTROLS ==========
+File: F:\Chrome\files\AI-Software-Engineer\src\web\index.html
+   39:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><span aria-hidden="true">&#9635;</span>Projects</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><span aria-hidden="true">&#9634;</span>Templates</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><span aria-hidden="true">&#9881;</span>Tools</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><span aria-hidden="true">&#8984;</span>Explore</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><span aria-hidden="true">&#9881;</span>Settings</button>
+   44: </nav>
+   45: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   46:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+---
+  172:                         </button>
+  173:                         <button type="button" class="suggestion-card" data-prompt="Help me plan and build a software project.">
+  174:                             <strong>Build with code</strong>
+  175:                             <span>Plan a project or solve a coding problem</span>
+  176:                         </button>
+  177:                     </div>
+  178:                 </div>
+  179:             </section>
+---
+  183:                 <div class="input-row">
+  184:                     <textarea
+  185:                         id="taskInput"
+  186:                         placeholder="Ask your LORVYA..."
+  187:                         rows="1"
+  188:                     ></textarea>
+  189: 
+  190:                     <button id="sendButton">
+---
+  192:                     </button>
+  193: 
+  194:                     <div class="composer-plus-wrap">
+  195:                         <button id="uploadButton" type="button" aria-label="Open attachment and tools menu" aria-expanded="false" aria-controls="plusMenu">+</button>
+  196:                         <div id="plusMenu" class="composer-plus-menu" hidden>
+  197:                             <button id="plusAttachFiles" type="button">+ Attach files</button>
+  198:                             <button id="plusSuggestPrompt" type="button">* Suggest a prompt</button>
+  199:                         </div>
+  200:                     </div>
+  201: 
+  202:                     <input
+---
+  205:                         multiple
+  206:                         hidden
+  207:                         aria-label="Choose files to upload"
+  208:                     />
+  209:                 </div>
+  210: 
+  211:                 <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+  212:             </div>
+---
+  214:         </main>
+  215: 
+  216:         <!-- LORVYA TOOLS PANEL: STEP 243M -->
+  217:         <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA quick tools">
+  218:             <div class="lorvya-tools-heading">
+  219:                 <div>
+  220:                     <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+  221:                     <h2>Quick Tools</h2>
+  222:                 </div>
+  223:                 <span class="lorvya-tools-status">PREVIEW</span>
+  224:             </div>
+  225: 
+  226:             <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+  227: 
+  228:             <div class="lorvya-tools-grid">
+  229:                 <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card">
+  230:                     <span class="lorvya-tool-icon">&#43;</span>
+  231:                     <strong>Create Project</strong>
+  232:                     <small>Start a new workspace</small>
+  233:                 </button>
+  234:                 <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card">
+  235:                     <span class="lorvya-tool-icon">&lt;/&gt;</span>
+  236:                     <strong>Analyze Code</strong>
+  237:                     <small>Review code quality</small>
+  238:                 </button>
+  239:                 <button id="lorvyaRunTestsButton" type="button" class="lorvya-tool-card">
+  240:                     <span class="lorvya-tool-icon">&#9654;</span>
+  241:                     <strong>Run Tests</strong>
+  242:                     <small>Check project health</small>
+  243:                 </button>
+  244:                 <button id="lorvyaExplainCodeButton" type="button" class="lorvya-tool-card">
+  245:                     <span class="lorvya-tool-icon">&#9000;</span>
+  246:                     <strong>Explain Code</strong>
+  247:                     <small>Understand a codebase</small>
+  248:                 </button>
+  249:                 <button id="lorvyaGenerateImageButton" type="button" class="lorvya-tool-card">
+  250:                     <span class="lorvya-tool-icon">&#10024;</span>
+  251:                     <strong>Generate Image</strong>
+  252:                     <small>Create visual concepts</small>
+  253:                 </button>
+  254:                 <button id="lorvyaWebSearchButton" type="button" class="lorvya-tool-card">
+  255:                     <span class="lorvya-tool-icon">&#9678;</span>
+  256:                     <strong>Web Search</strong>
+  257:                     <small>Research information</small>
+  258:                 </button>
+  259:             </div>
+  260: 
+  261:             <section class="lorvya-current-project">
+---
+  621:                     <ul>
+  622:                         <li>Planned expanded usage</li>
+  623:                         <li>Planned additional AI tools</li>
+  624:                         <li>Future workflow improvements</li>
+  625:                     </ul>
+  626:                     <button class="upgrade-plan-action" type="button" disabled>Coming soon</button>
+  627:                 </article>
+  628:                 <article class="upgrade-plan-card upgrade-plan-pro">
+---
+
+========== JS: LOGO AND ICON GENERATION ==========
+File: F:\Chrome\files\AI-Software-Engineer\src\web\app.js
+   45: const sidebarAccountName = document.getElementById("sidebarAccountName");
+   46: const sidebarAccountEmail = document.getElementById("sidebarAccountEmail");
+   47: const sidebarAccountIcon = document.querySelector(".account-button-icon");
+   48: 
+   49: /* Profile menu */
+   50: const profileMenu = document.getElementById("profileMenu");
+   51: const profileMenuAvatar = document.getElementById("profileMenuAvatar");
+---
+   54: const profileButton = document.getElementById("profileButton");
+   55: const profileSettingsButton = document.getElementById("profileSettingsButton");
+   56: const profileLogoutButton = document.getElementById("profileLogoutButton");
+   57: const profileMenuPlan = document.getElementById("profileMenuPlan");
+   58: const upgradePlanButton = document.getElementById("upgradePlanButton");
+   59: const personalizationButton = document.getElementById("personalizationButton");
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+---
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73: 
+   74: let authMode = "login";
+   75: 
+   76: /* =========================================================
+---
+  163: 
+  164:         if (status) {
+  165:             status.textContent = "Online";
+  166:             status.classList.remove("offline");
+  167:             status.classList.add("online");
+  168:         }
+  169:     } catch {
+  170:         if (status) {
+  171:             status.textContent = "Offline";
+  172:             status.classList.remove("online");
+  173:             status.classList.add("offline");
+  174:         }
+  175:     }
+---
+  180:    ========================================================= */
+  181: 
+  182: function addMessage(text, type) {
+  183:     if (!chat) return;
+  184: 
+  185:     const message = document.createElement("div");
+  186:     message.className = type === "user"
+  187:         ? "message user-message"
+  188:         : "message agent-message";
+  189: 
+  190:     message.innerHTML = renderBasicMarkdown(text);
+  191:     message.setAttribute("role", "article");
+  192:     message.classList.add("message-enter");
+  193:     if (type === "user") {
+  194:         const group = document.createElement("div");
+  195:         group.className = "user-message-group";
+  196:         group.appendChild(message);
+  197:         group.appendChild(createUserToolbar());
+  198:         chat.appendChild(group);
+---
+  210: 
+  211: function createUserToolbar() {
+  212:     const toolbar = document.createElement("div");
+  213:     toolbar.className = "response-toolbar user-response-toolbar";
+  214:     toolbar.setAttribute("aria-label", "Message actions");
+  215: 
+  216:     const actions = [
+---
+  233: 
+  234:     for (const item of actions) {
+  235:         const button = document.createElement("button");
+  236:         button.type = "button";
+  237:         button.className = "response-action";
+  238:         button.dataset.action = item.action;
+  239:         button.dataset.tooltip = item.label;
+  240:         button.setAttribute("aria-label", item.label);
+  241:         button.title = item.label;
+  242:         button.innerHTML =
+  243:             '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  244:             item.path + '</svg>';
+  245:         toolbar.appendChild(button);
+  246:     }
+  247: 
+  248:     return toolbar;
+  249: }
+  250: function createResponseToolbar() {
+  251:     const toolbar = document.createElement("div");
+  252:     toolbar.className = "response-toolbar";
+  253:     toolbar.setAttribute("aria-label", "Response actions");
+  254: 
+  255:     const actions = [
+---
+  264: 
+  265:     for (const item of actions) {
+  266:         const button = document.createElement("button");
+  267:         button.type = "button";
+  268:         button.className = "response-action";
+  269:         button.dataset.action = item.action;
+  270:         button.setAttribute("aria-label", item.label);
+  271:         button.dataset.tooltip = item.label;
+  272: 
+  273:         const ns = "http://www.w3.org/2000/svg";
+  274:         const svg = document.createElementNS(ns, "svg");
+  275:         svg.setAttribute("viewBox", "0 0 24 24");
+  276:         svg.setAttribute("width", "19");
+  277:         svg.setAttribute("height", "19");
+  278:         svg.setAttribute("fill", "none");
+  279:         svg.setAttribute("stroke", "currentColor");
+  280:         svg.setAttribute("stroke-width", "1.7");
+  281:         svg.setAttribute("stroke-linecap", "round");
+  282:         svg.setAttribute("stroke-linejoin", "round");
+  283:         svg.setAttribute("aria-hidden", "true");
+  284: 
+  285:         const group = document.createElementNS(ns, "g");
+  286:         group.innerHTML = item.path;
+  287:         svg.appendChild(group);
+  288:         button.appendChild(svg);
+  289:         toolbar.appendChild(button);
+  290:     }
+  291: 
+  292:     return toolbar;
+---
+  395: 
+  396:     try {
+  397:         await navigator.clipboard.writeText(code.textContent || "");
+  398:         button.textContent = "Copied";
+  399:         button.setAttribute("aria-label", "Code copied");
+  400:     } catch (error) {
+  401:         console.error("Code copy failed:", error);
+  402:         button.textContent = "Copy failed";
+  403:     }
+  404: });
+  405: chat?.addEventListener("click", async (event) => {
+  406:     const button = event.target.closest(".user-response-toolbar .response-action");
+---
+  411:     if (!toolbar || !message?.classList.contains("user-message")) return;
+  412: 
+  413:     const text = message.textContent.trim();
+  414: 
+  415:     try {
+  416:         if (button.dataset.action === "user-copy") {
+  417:             await navigator.clipboard.writeText(text);
+---
+  449:     if (!toolbar || !message?.classList.contains("agent-message")) return;
+  450: 
+  451:     const answer = message.textContent.trim();
+  452:     const action = button.dataset.action;
+  453: 
+  454:     const feedback = (text) => {
+  455:         let note = toolbar.querySelector(".response-feedback");
+  456:         if (!note) {
+  457:             note = document.createElement("span");
+  458:             note.className = "response-feedback";
+  459:             note.setAttribute("role", "status");
+  460:             toolbar.appendChild(note);
+  461:         }
+  462:         note.textContent = text;
+  463:     };
+  464: 
+  465:     try {
+  466:         if (action === "copy") {
+---
+  497:                 return;
+  498:             }
+  499:             if (typeof sendTask !== "function" || !taskInput) {
+  500:                 feedback("Regenerate is unavailable");
+  501:                 return;
+  502:             }
+  503:             taskInput.value = question;
+  504:             await sendTask();
+  505:         } else if (action === "more") {
+  506:             let menu = toolbar.querySelector(".response-more-menu");
+  507:             if (menu) {
+  508:                 menu.remove();
+---
+
+========== CSS: OUTER LAYOUT AND WIDTHS ==========
+File: F:\Chrome\files\AI-Software-Engineer\src\web\style.css
+   33: /* =========================
+   34: 
+   35:    SIDEBAR
+   36: 
+   37: ========================= */
+   38: 
+   39: .sidebar {
+   40: 
+   41:     width: 250px;
+   42: 
+   43:     background: #15171c;
+---
+   89: }
+   90: 
+   91: .sidebar-bottom {
+   92: 
+   93:     position: relative;
+   94: 
+   95:     margin-top: auto;
+---
+ 1685: }
+ 1686: 
+ 1687: body.light-theme .sidebar {
+ 1688: 
+ 1689:     background: #f7f7f8;
+ 1690: 
+ 1691:     border-color: #e5e5e5;
+---
+ 1729: body.light-theme .welcome p,
+ 1730: 
+ 1731: body.light-theme .sidebar-bottom,
+ 1732: 
+ 1733: body.light-theme .setting-item p {
+ 1734: 
+ 1735:     color: #777777;
+---
+ 2141: @media (max-width: 700px) {
+ 2142: 
+ 2143:     .sidebar {
+ 2144: 
+ 2145:         display: none;
+ 2146: 
+ 2147:     }
+---
+ 2263: .app { animation: app-enter 560ms var(--ease-premium) both; }
+ 2264: 
+ 2265: .sidebar {
+ 2266: 
+ 2267:   background: linear-gradient(180deg, rgba(23,25,34,.98), rgba(15,17,23,.98));
+ 2268: 
+ 2269:   border-right-color: rgba(255,255,255,.075);
+---
+ 2503: }
+ 2504: 
+ 2505: body.light-theme .sidebar { background: linear-gradient(180deg,#fff,#f5f6fb); border-right-color: #e7e8f0; }
+ 2506: 
+ 2507: body.light-theme .logo, body.light-theme .welcome h2 {
+ 2508: 
+ 2509:   background: linear-gradient(100deg,#292347,#6553cb 65%,#237a9a); -webkit-background-clip: text; background-clip: text; color: transparent;
+---
+ 2591: }
+ 2592: 
+ 2593: .sidebar {
+ 2594: 
+ 2595:     position: relative;
+ 2596: 
+ 2597:     background: linear-gradient(180deg, rgba(21,23,33,.98), rgba(13,15,22,.99));
+---
+ 2601: }
+ 2602: 
+ 2603: .sidebar::after {
+ 2604: 
+ 2605:     content: "";
+ 2606: 
+ 2607:     position: absolute;
+---
+ 2889: }
+ 2890: 
+ 2891: .sidebar {
+ 2892:     border-right-color: var(--lorvya-border);
+ 2893: }
+ 2894: 
+ 2895: .chat {
+---
+ 3197: .suggestion-cards {
+ 3198:     display: grid;
+ 3199:     grid-template-columns: repeat(2, minmax(0, 1fr));
+ 3200:     gap: 12px;
+ 3201:     width: min(620px, 100%);
+ 3202:     margin: 28px auto 0;
+ 3203:     text-align: left;
+---
+ 3244: @media (max-width: 700px) {
+ 3245:     .suggestion-cards {
+ 3246:         grid-template-columns: 1fr;
+ 3247:         gap: 8px;
+ 3248:         margin-top: 22px;
+ 3249:     }
+ 3250: 
+---
+ 3261: }
+ 3262: 
+ 3263: /* LORVYA SIDEBAR POLISH 2026-10-19 */
+ 3264: .sidebar {
+ 3265:     width: 260px;
+ 3266:     flex: 0 0 260px;
+ 3267:     padding: 22px 14px 14px;
+ 3268:     background: #171717;
+---
+ 3301: }
+ 3302: 
+ 3303: .sidebar-bottom {
+ 3304:     gap: 8px;
+ 3305: }
+ 3306: 
+ 3307: .settings-button,
+---
+ 3359: 
+ 3360: @media (max-width: 700px) {
+ 3361:     .sidebar {
+ 3362:         width: 230px;
+ 3363:         flex-basis: 230px;
+ 3364:         padding: 16px 10px;
+ 3365:     }
+ 3366: 
+ 3367:     .logo {
+---
+ 3759:     cursor: pointer;
+ 3760: }
+ 3761: /* STEP 121 - Responsive mobile sidebar drawer */
+ 3762: .mobile-menu-toggle {
+ 3763:     display: none;
+ 3764:     border: 1px solid var(--border-color, #383838);
+ 3765:     background: transparent;
+---
+ 3771:     cursor: pointer;
+ 3772: }
+ 3773: .mobile-sidebar-overlay { display: none; }
+ 3774: 
+ 3775: @media (max-width: 700px) {
+ 3776:     .topbar {
+ 3777:         display: flex;
+---
+ 3780:     }
+ 3781:     .mobile-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+ 3782:     .sidebar {
+ 3783:         position: fixed !important;
+ 3784:         inset: 0 auto 0 0 !important;
+ 3785:         width: min(285px, 85vw) !important;
+ 3786:         max-width: 85vw;
+---
+ 3792:         box-shadow: 12px 0 35px rgba(0,0,0,.25);
+ 3793:     }
+ 3794:     body.mobile-sidebar-open .sidebar { transform: translateX(0); }
+ 3795:     .mobile-sidebar-overlay {
+ 3796:         position: fixed;
+ 3797:         inset: 0;
+ 3798:         z-index: 5000;
+ 3799:         background: rgba(0,0,0,.55);
+ 3800:         backdrop-filter: blur(2px);
+ 3801:     }
+ 3802:     body.mobile-sidebar-open .mobile-sidebar-overlay { display: block; }
+ 3803:     body.mobile-sidebar-open { overflow: hidden; }
+ 3804: }
+ 3805: 
+ 3806: @media (prefers-reduced-motion: reduce) {
+ 3807:     .sidebar { transition: none !important; }
+ 3808: }
+ 3809: /* STEP 126 - Mobile drawer visibility fix */
+ 3810: @media (max-width: 700px) {
+ 3811:     .sidebar {
+ 3812:         position: fixed !important;
+ 3813:         top: 0 !important;
+ 3814:         bottom: 0 !important;
+ 3815:         left: 0 !important;
+---
+ 3826:     }
+ 3827: 
+ 3828:     body.mobile-sidebar-open .sidebar {
+ 3829:         transform: translateX(0) !important;
+ 3830:     }
+ 3831: 
+ 3832:     .mobile-sidebar-overlay {
+ 3833:         position: fixed !important;
+ 3834:         inset: 0 !important;
+ 3835:         z-index: 5001 !important;
+ 3836:         background: rgba(0, 0, 0, .48) !important;
+---
+ 3839:     }
+ 3840: 
+ 3841:     body.mobile-sidebar-open .mobile-sidebar-overlay {
+ 3842:         display: block !important;
+ 3843:     }
+ 3844: 
+ 3845:     .mobile-menu-toggle {
+---
+ 3850: /* STEP 140 - Final mobile drawer rules */
+ 3851: @media (max-width: 700px) {
+ 3852:     .sidebar {
+ 3853:         display: flex !important;
+ 3854:         position: fixed !important;
+ 3855:         top: 0 !important;
+ 3856:         left: 0 !important;
+---
+ 3871:     }
+ 3872: 
+ 3873:     body.mobile-sidebar-open .sidebar {
+ 3874:         transform: translateX(0) !important;
+ 3875:     }
+ 3876: 
+ 3877:     .mobile-sidebar-overlay {
+ 3878:         position: fixed !important;
+ 3879:         inset: 0 !important;
+ 3880:         z-index: 6001 !important;
+ 3881:         background: rgba(0, 0, 0, .5) !important;
+ 3882:     }
+ 3883: 
+ 3884:     body.mobile-sidebar-open .mobile-sidebar-overlay {
+ 3885:         display: block !important;
+ 3886:     }
+ 3887: 
+ 3888:     .mobile-menu-toggle {
+---
+ 4018: .upgrade-pricing-grid {
+ 4019:     display: grid;
+ 4020:     grid-template-columns: repeat(3, minmax(0, 1fr));
+ 4021:     gap: 20px;
+ 4022:     align-items: stretch;
+ 4023: }
+ 4024: .upgrade-pricing-grid .upgrade-plan-card {
+---
+ 4073:     }
+ 4074:     .upgrade-pricing-grid {
+ 4075:         grid-template-columns: 1fr;
+ 4076:         gap: 14px;
+ 4077:     }
+ 4078:     .upgrade-pricing-grid .upgrade-plan-card {
+ 4079:         padding: 22px;
+---
+ 4103: .recent-projects-grid {
+ 4104:     display: grid;
+ 4105:     grid-template-columns: repeat(2, minmax(0, 1fr));
+ 4106:     gap: 12px;
+ 4107: }
+ 4108: .recent-project-card {
+ 4109:     display: flex;
+---
+ 4158:     }
+ 4159:     .recent-projects-grid {
+ 4160:         grid-template-columns: 1fr;
+ 4161:     }
+ 4162:     .recent-projects-heading > span {
+ 4163:         display: none;
+ 4164:     }
+---
+ 4398: }
+ 4399: 
+ 4400: body:not(.light-theme) .sidebar {
+ 4401:     background-color: var(--lv-bg);
+ 4402:     border-right-color: var(--lv-border);
+ 4403: }
+ 4404: 
+---
+ 4509: }
+ 4510: /* END STEP 182 */
+ 4511: /* STEP 184 - Sidebar Navigation */
+ 4512: .sidebar-navigation {
+ 4513:     display: flex;
+ 4514:     flex-direction: column;
+ 4515:     gap: 4px;
+---
+
+========== CSS: ICONS AND COMPOSER ==========
+File: F:\Chrome\files\AI-Software-Engineer\src\web\style.css
+   53: }
+   54: 
+   55: .logo {
+   56: 
+   57:     font-size: 18px;
+   58: 
+   59:     font-weight: 700;
+---
+  195: }
+  196: 
+  197: .account-button-icon {
+  198: 
+  199:     width: 30px;
+  200: 
+  201:     height: 30px;
+---
+  451: }
+  452: 
+  453: .profile-menu-item.profile-logout {
+  454: 
+  455:     color: #ff8585;
+  456: 
+  457: }
+  458: 
+  459: .profile-menu-item.profile-logout:hover {
+  460: 
+  461:     background: #321f22;
+  462: 
+  463: }
+---
+  641: #projectPath:focus,
+  642: 
+  643: #taskInput:focus {
+  644: 
+  645:     border-color: #626975;
+  646: 
+  647: }
+---
+  659: }
+  660: 
+  661: #taskInput {
+  662: 
+  663:     flex: 1;
+  664: 
+  665:     resize: none;
+---
+  683: }
+  684: 
+  685: #taskInput::placeholder {
+  686: 
+  687:     color: #707681;
+  688: 
+  689: }
+  690: 
+  691: #sendButton {
+  692: 
+  693:     align-self: flex-end;
+  694: 
+  695:     border: none;
+---
+  709: }
+  710: 
+  711: #sendButton:hover {
+  712: 
+  713:     background: #dcdcdc;
+  714: 
+  715: }
+  716: 
+  717: #sendButton:disabled {
+  718: 
+  719:     background: #454952;
+  720: 
+  721:     color: #d5d5d5;
+---
+ 1295: }
+ 1296: 
+ 1297: .profile-modal-logout {
+ 1298: 
+ 1299:     width: 100%;
+ 1300: 
+ 1301:     padding: 12px;
+---
+ 1317: }
+ 1318: 
+ 1319: .profile-modal-logout:hover {
+ 1320: 
+ 1321:     background: #351d20;
+ 1322: 
+ 1323: }
+---
+ 1453: }
+ 1454: 
+ 1455: .login-logo {
+ 1456: 
+ 1457:     width: 54px;
+ 1458: 
+ 1459:     height: 54px;
+---
+ 1709: }
+ 1710: 
+ 1711: body.light-theme .logo,
+ 1712: 
+ 1713: body.light-theme .topbar h1,
+ 1714: 
+ 1715: body.light-theme .welcome h2,
+---
+ 1773: }
+ 1774: 
+ 1775: body.light-theme .account-button-icon {
+ 1776: 
+ 1777:     background: #e5e5e5;
+ 1778: 
+ 1779:     color: #1f1f1f;
+---
+ 1795: body.light-theme #projectPath,
+ 1796: 
+ 1797: body.light-theme #taskInput {
+ 1798: 
+ 1799:     background: #ffffff;
+ 1800: 
+ 1801:     color: #1f1f1f;
+---
+ 1879: }
+ 1880: 
+ 1881: body.light-theme .profile-menu-item.profile-logout {
+ 1882: 
+ 1883:     color: #d84a4a;
+ 1884: 
+ 1885: }
+ 1886: 
+ 1887: body.light-theme .profile-menu-item.profile-logout:hover {
+ 1888: 
+ 1889:     background: #f9e7e7;
+ 1890: 
+ 1891: }
+---
+ 2273: }
+ 2274: 
+ 2275: .logo {
+ 2276: 
+ 2277:   letter-spacing: -.035em;
+ 2278: 
+ 2279:   background: linear-gradient(100deg,#fff 15%,#c8c1ff 58%,#9be7ff 100%);
+---
+ 2283: }
+ 2284: 
+ 2285: .new-task, .settings-button, .account-button, #projectPath, #taskInput,
+ 2286: 
+ 2287: .setting-item select, .setting-item input[type="text"], .auth-input,
+ 2288: 
+ 2289: .social-auth-button, .secondary-settings-button {
+---
+ 2297: .new-task:hover, .settings-button:hover, .account-button:hover,
+ 2298: 
+ 2299: #projectPath:focus, #taskInput:focus, .setting-item select:focus,
+ 2300: 
+ 2301: .setting-item input[type="text"]:focus, .auth-input:focus, .social-auth-button:hover,
+ 2302: 
+ 2303: .secondary-settings-button:hover {
+---
+ 2311: .new-task:hover, .settings-button:hover { transform: translateY(-2px); }
+ 2312: 
+ 2313: .new-task:active, .settings-button:active, .account-button:active, #sendButton:active,
+ 2314: 
+ 2315: .primary-settings-button:active, .secondary-settings-button:active,
+ 2316: 
+ 2317: .auth-primary-button:active, .social-auth-button:active { transform: scale(.985); }
+---
+ 2319: .account-button { background: linear-gradient(135deg,rgba(38,40,54,.96),rgba(25,27,36,.96)); border-color: rgba(255,255,255,.09); }
+ 2320: 
+ 2321: .account-button-icon, .profile-menu-avatar, .profile-modal-avatar, .account-avatar {
+ 2322: 
+ 2323:   background: linear-gradient(135deg,#7865ff,#35b8d6);
+ 2324: 
+ 2325:   box-shadow: 0 5px 20px rgba(120,101,255,.18);
+---
+ 2385: .input-area { background: linear-gradient(180deg,rgba(15,17,23,.82),rgba(17,19,27,.98)); border-top-color: rgba(255,255,255,.08); }
+ 2386: 
+ 2387: #projectPath, #taskInput { background: rgba(24,27,36,.92); border-color: rgba(255,255,255,.095); }
+ 2388: 
+ 2389: #projectPath:focus, #taskInput:focus { border-color: rgba(155,140,255,.62); box-shadow: 0 0 0 4px rgba(155,140,255,.09),0 8px 28px rgba(0,0,0,.12); }
+ 2390: 
+ 2391: #sendButton, .primary-settings-button, .auth-primary-button {
+ 2392: 
+ 2393:   background: linear-gradient(135deg,#f5f3ff,#c9c2ff); color: #171426; box-shadow: 0 5px 18px rgba(120,101,255,.12);
+ 2394: 
+ 2395: }
+ 2396: 
+ 2397: #sendButton:hover:not(:disabled), .primary-settings-button:hover, .auth-primary-button:hover {
+ 2398: 
+ 2399:   background: linear-gradient(135deg,#fff,#ddd8ff); box-shadow: 0 8px 26px rgba(120,101,255,.22); transform: translateY(-2px);
+ 2400: 
+ 2401: }
+ 2402: 
+ 2403: #sendButton:disabled { opacity: .55; box-shadow: none; }
+ 2404: 
+ 2405: .settings-panel {
+ 2406: 
+ 2407:   background: rgba(19,21,29,.97); border-left-color: rgba(255,255,255,.09);
+---
+ 2443: .account-card:hover { transform: translateY(-2px); border-color: rgba(155,140,255,.24); box-shadow: 0 12px 32px rgba(0,0,0,.15); }
+ 2444: 
+ 2445: .primary-settings-button, .secondary-settings-button, .danger-button, .profile-modal-logout {
+ 2446: 
+ 2447:   transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease,
+ 2448: 
+ 2449:     box-shadow var(--motion-medium) ease, transform var(--motion-medium) var(--ease-premium);
+---
+ 2451: }
+ 2452: 
+ 2453: .danger-button:hover, .profile-modal-logout:hover { border-color: rgba(255,100,120,.5); box-shadow: 0 7px 22px rgba(255,70,90,.08); transform: translateY(-1px); }
+ 2454: 
+ 2455: .profile-modal, .account-modal {
+ 2456: 
+ 2457:   background: rgba(4,5,10,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+---
+ 2473: .profile-modal.open .profile-modal-card, .account-modal.open .account-modal-card { animation: modal-enter 360ms var(--ease-premium) both; }
+ 2474: 
+ 2475: .profile-modal-avatar, .login-logo { position: relative; overflow: hidden; }
+ 2476: 
+ 2477: .profile-modal-avatar::after, .login-logo::after {
+ 2478: 
+ 2479:   content: ""; position: absolute; inset: -60%;
+ 2480: 
+ 2481:   background: linear-gradient(110deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%);
+---
+ 2505: body.light-theme .sidebar { background: linear-gradient(180deg,#fff,#f5f6fb); border-right-color: #e7e8f0; }
+ 2506: 
+ 2507: body.light-theme .logo, body.light-theme .welcome h2 {
+ 2508: 
+ 2509:   background: linear-gradient(100deg,#292347,#6553cb 65%,#237a9a); -webkit-background-clip: text; background-clip: text; color: transparent;
+ 2510: 
+ 2511: }
+---
+ 2529: }
+ 2530: 
+ 2531: body.light-theme #projectPath, body.light-theme #taskInput { background: rgba(255,255,255,.96); }
+ 2532: 
+ 2533: @keyframes app-enter { from { opacity: 0; } to { opacity: 1; } }
+ 2534: 
+ 2535: @keyframes welcome-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+---
+ 2621: }
+ 2622: 
+ 2623: .logo {
+ 2624: 
+ 2625:     width: fit-content;
+ 2626: 
+ 2627:     letter-spacing: -.055em;
+---
+ 2631: }
+ 2632: 
+ 2633: .new-task, .settings-button, .account-button, #sendButton,
+ 2634: 
+ 2635: .primary-settings-button, .auth-primary-button {
+ 2636: 
+ 2637:     position: relative;
+---
+ 2643: .new-task::before, .settings-button::before, .account-button::before,
+ 2644: 
+ 2645: #sendButton::before, .primary-settings-button::before, .auth-primary-button::before {
+ 2646: 
+ 2647:     content: "";
+ 2648: 
+ 2649:     position: absolute;
+---
+ 2663: .new-task:hover::before, .settings-button:hover::before, .account-button:hover::before,
+ 2664: 
+ 2665: #sendButton:hover:not(:disabled)::before, .primary-settings-button:hover::before,
+ 2666: 
+ 2667: .auth-primary-button:hover::before { transform: translateX(130%); }
+ 2668: 
+ 2669: .new-task, .settings-button {
+---
+ 2747: }
+ 2748: 
+ 2749: #sendButton {
+ 2750: 
+ 2751:     min-width: 88px;
+ 2752: 
+ 2753:     background: linear-gradient(135deg, #e9e5ff, #b7acff);
+---
+ 2757: }
+ 2758: 
+ 2759: #sendButton:hover:not(:disabled) {
+ 2760: 
+ 2761:     box-shadow: 0 10px 32px rgba(120,101,255,.27);
+ 2762: 
+ 2763:     transform: translateY(-2px);
+---

@@ -1,0 +1,742 @@
+﻿LORVYA PHASE 1 SETTINGS PREFLIGHT
+Created: 2026-11-22T14:52:02.7125815+05:30
+Mode: READ ONLY
+Source modifications: NONE
+
+
+================================================================================
+FILE: src\web\index.html
+================================================================================
+345:                     <button type="button" class="lorvya-project-run" id="lorvyaProjectRun">Run Tests</button>
+346:                 </div>
+347:                 <div class="lorvya-project-result" id="lorvyaProjectResult" role="status" aria-live="polite" hidden></div>
+348:             </section>
+349:         </aside>
+350:         <!-- SETTINGS PANEL -->
+351:         <div id="settingsPanel" class="settings-panel">
+352: 
+353:             <div class="settings-header">
+354:                 <h2>Settings</h2>
+355:                 <button id="closeSettings">&#215;</button>
+356:             </div>
+357: 
+358:             <div class="settings-content">
+359: 
+360:                 <!-- ACCOUNT -->
+361:                 <div class="settings-section">
+362:                     <h2>Account</h2>
+363: 
+364:                     <div class="account-card">
+365:                         <div class="account-avatar">B</div>
+366: 
+367:                         <div>
+368:                             <h3 id="accountName">Guest User</h3>
+369:                             <p id="accountEmail">Not signed in</p>
+370:                         </div>
+371:                     </div>
+372: 
+373:                     <button
+374:                         id="loginButton"
+375:                         class="primary-settings-button"
+376:                     >
+377:                         Log In
+378:                     </button>
+379: 
+380:                     <button
+381:                         id="signupButton"
+382:                         class="secondary-settings-button"
+383:                     >
+384:                         Create Account
+385:                     </button>
+386:                 </div>
+387: 
+388:                 <!-- APPEARANCE -->
+389:                 <div class="settings-section">
+390:                     <h2>Appearance</h2>
+391: 
+392:                     <div class="setting-item">
+393:                         <div>
+394:                             <h3>Theme</h3>
+395:                             <p>
+396:                                 Choose the appearance
+397:                                 of the application.
+398:                             </p>
+399:                         </div>
+400: 
+401:                         <select id="themeSelect">
+402:                             <option value="dark">Dark</option>
+403:                             <option value="light">Light</option>
+404:                         </select>
+405:                     </div>
+406:                 </div>
+407: 
+408:                 <!-- AI -->
+409:                 <div class="settings-section">
+410:                     <h2>AI</h2>
+411: 
+412:                     <div class="setting-item">
+413:                         <div>
+414:                             <h3>AI Model</h3>
+415:                             <p>
+416:                                 Select the AI model
+417:                                 used by the agent.
+418:                             </p>
+419:                         </div>
+420: 
+421:                         <select id="modelSelect">
+422:                             <option value="gemini">Gemini</option>
+423:                             <option value="local">Local</option>
+424:                         </select>
+425:                     </div>
+426: 
+427:                     <div class="setting-item">
+428:                         <div>
+429:                             <h3>Autonomous Agent</h3>
+430:                             <p>
+431:                                 Allow the agent to continue
+432:                                 working through multiple
+433:                                 steps automatically.
+434:                             </p>
+435:                         </div>
+436: 
+437:                         <input
+438:                             id="autonomousToggle"
+439:                             type="checkbox"
+440:                             checked
+441:                         >
+442:                     </div>
+443:                 </div>
+444: 
+445:                 <!-- PROJECT -->
+446:                 <div class="settings-section">
+447:                     <h2>Project</h2>
+448: 
+449:                     <div class="setting-item">
+450:                         <div>
+451:                             <h3>Auto Run Tests</h3>
+452:                             <p>
+453:                                 Automatically run tests
+454:                                 after changes.
+455:                             </p>
+456:                         </div>
+457: 
+458:                         <input
+459:                             id="autoTestsToggle"
+460:                             type="checkbox"
+461:                             checked
+462:                         >
+463:                     </div>
+464:                 </div>
+465: 
+466:                 <!-- NOTIFICATIONS -->
+467:                 <div class="settings-section">
+468:                     <h2>Notifications</h2>
+469: 
+470:                     <div class="setting-item">
+471:                         <div>
+472:                             <h3>Task Notifications</h3>
+473:                             <p>
+474:                                 Show notifications when
+475:                                 tasks finish.
+476:                             </p>
+477:                         </div>
+478: 
+479:                         <input
+480:                             id="notificationsToggle"
+481:                             type="checkbox"
+482:                             checked
+483:                         >
+484:                     </div>
+485:                 </div>
+486: 
+487:                 <!-- PRIVACY & SECURITY -->
+488:                 <div class="settings-section">
+489:                     <h2>Privacy &amp; Security</h2>
+490: 
+491:                     <button
+492:                         id="clearChatButton"
+493:                         class="danger-button"
+494:                     >
+495:                         Clear Chat
+496:                     </button>
+497: 
+498:                     <button
+499:                         id="clearDataButton"
+500:                         class="danger-button"
+501:                     >
+502:                         Clear Local Settings
+503:                     </button>
+504:                 </div>
+505: 
+506:                 <!-- ABOUT -->
+507:                 <div class="about-section">
+508:                     <h2>About</h2>
+509:                     <p>LORVYA</p>
+510:                     <span>Local Agent &#8226; v1.0.0</span>
+511:                 </div>
+512: 
+513:             </div>
+514:         </div>
+515: 
+
+================================================================================
+FILE: src\web\app.js
+================================================================================
+15: /* Settings */
+16: const settingsButton = document.getElementById("settingsButton");
+17: const settingsPanel = document.getElementById("settingsPanel");
+18: const closeSettings = document.getElementById("closeSettings");
+19: const themeSelect = document.getElementById("themeSelect");
+20: const modelSelect = document.getElementById("modelSelect");
+21: const notificationsToggle = document.getElementById("notificationsToggle");
+22: const autonomousToggle = document.getElementById("autonomousToggle");
+23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+24: const clearChatButton = document.getElementById("clearChatButton");
+25: const clearDataButton = document.getElementById("clearDataButton");
+26: 
+27: /* Account */
+
+28: const accountButton = document.getElementById("accountButton");
+
+29: const accountModal = document.getElementById("accountModal");
+
+30: const closeAccountModal = document.getElementById("closeAccountModal");
+
+31: const loginButton = document.getElementById("loginButton");
+
+32: const signupButton = document.getElementById("signupButton");
+
+33: const authTitle = document.getElementById("authTitle");
+
+106:     profileModal?.classList.remove("open");
+107: }
+108: 
+109: function getStoredAuth() {
+110:     const token = localStorage.getItem("authToken");
+111:     const user = localStorage.getItem("authUser");
+112: 
+113:     if (!token || !user) return null;
+114: 
+115:     try {
+116:         return { token, user: JSON.parse(user) };
+117:     } catch {
+118:         localStorage.removeItem("authToken");
+
+119:         localStorage.removeItem("authUser");
+
+120:         return null;
+121:     }
+122: }
+123: 
+124: function getUserInitials(name) {
+125:     const cleanName = typeof name === "string" ? name.trim() : "";
+126: 
+
+127:     if (!cleanName) return "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+
+629:         });
+630: 
+631:         if (!response.ok) {
+632:             if (response.status === 401) {
+633:                 localStorage.removeItem("authToken");
+634:                 localStorage.removeItem("authUser");
+635:                 window.lorvyaCurrentConversationId = null;
+636:                 window.lorvyaConversationHistory = [];
+637:                 window.lorvyaFullConversationMessages = [];
+638:                 empty.textContent = "Your session has expired. Please log in again.";
+639:                 empty.hidden = false;
+640:                 document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+641:                     item.classList.remove("active");
+
+642:                     item.removeAttribute("aria-current");
+
+1024:             throw new Error("The server returned an invalid response.");
+1025:         }
+1026: 
+1027:         if (response.status === 401) {
+1028:             localStorage.removeItem("authToken");
+1029:             localStorage.removeItem("authUser");
+1030: 
+1031:             updateAccountUI();
+1032:             updateProfileMenu();
+1033:             updateProfileModal();
+1034: 
+1035:             addMessage(
+1036:                 "Your session has expired. Please log in again.",
+
+1037:                 "agent"
+
+1088: 
+1089:         await saveCurrentConversation();
+1090:         requestSucceeded = true;
+1091: 
+1092:         if (notificationsToggle?.checked) {
+1093:             showNotification("Task completed");
+1094:         }
+1095:     } catch (error) {
+1096:         addMessage(
+1097:             `Error: ${
+1098:                 error instanceof Error
+1099:                     ? error.message
+1100:                     : "An unexpected error occurred."
+
+1117:     }
+1118: }
+1119: 
+1120: /* =========================================================
+1121:    NOTIFICATIONS
+1122:    ========================================================= */
+1123: 
+1124: function showNotification(message) {
+1125:     if (
+1126:         "Notification" in window &&
+1127:         Notification.permission === "granted"
+1128:     ) {
+1129:         new Notification("LORVYA", {
+
+1135: /* =========================================================
+1136:    THEME AND SETTINGS
+1137:    ========================================================= */
+1138: 
+1139: function applyTheme(theme) {
+1140:     document.body.classList.toggle("light-theme", theme === "light");
+1141:     localStorage.setItem("theme", theme);
+1142: }
+1143: 
+1144: function loadSettings() {
+1145:     const savedTheme = localStorage.getItem("theme") || "dark";
+1146:     const savedModel = localStorage.getItem("model") || "gemini";
+1147:     const savedNotifications = localStorage.getItem("notifications");
+
+1148:     const savedAutonomous = localStorage.getItem("autonomous");
+1149:     const savedAutoTests = localStorage.getItem("autoTests");
+
+1150: 
+1151:     if (themeSelect) themeSelect.value = savedTheme;
+1152:     if (modelSelect) modelSelect.value = savedModel;
+
+1153: 
+
+1154:     applyTheme(savedTheme);
+
+1155: 
+
+1156:     if (savedNotifications !== null && notificationsToggle) {
+
+1157:         notificationsToggle.checked = savedNotifications === "true";
+
+1158:     }
+1159: 
+
+1160:     if (savedAutonomous !== null && autonomousToggle) {
+
+1161:         autonomousToggle.checked = savedAutonomous === "true";
+1162:     }
+
+1163: 
+1164:     if (savedAutoTests !== null && autoTestsToggle) {
+
+1165:         autoTestsToggle.checked = savedAutoTests === "true";
+
+1166:     }
+1167: }
+1168: 
+
+1169: /* Settings events */
+
+1170: settingsButton?.addEventListener("click", openSettings);
+1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+1172: 
+
+1173: themeSelect?.addEventListener("change", () => {
+
+1174:     applyTheme(themeSelect.value);
+1175: });
+1176: 
+1177: modelSelect?.addEventListener("change", () => {
+1178:     localStorage.setItem("model", modelSelect.value);
+1179: });
+1180: 
+1181: notificationsToggle?.addEventListener("change", () => {
+
+1182:     localStorage.setItem("notifications", notificationsToggle.checked);
+
+1183: 
+1184:     if (
+1185:         notificationsToggle.checked &&
+
+1186:         "Notification" in window &&
+
+1187:         Notification.permission === "default"
+1188:     ) {
+1189:         Notification.requestPermission();
+
+1190:     }
+
+1191: });
+1192: 
+1193: autonomousToggle?.addEventListener("change", () => {
+
+1194:     localStorage.setItem("autonomous", autonomousToggle.checked);
+1195: });
+1196: 
+1197: autoTestsToggle?.addEventListener("change", () => {
+1198:     localStorage.setItem("autoTests", autoTestsToggle.checked);
+1199: });
+1200: 
+1201: clearChatButton?.addEventListener("click", clearChat);
+
+1202: 
+
+1203: clearDataButton?.addEventListener("click", () => {
+1204:     const confirmed = window.confirm(
+1205:         "Reset LORVYA preferences? Your account and conversations will be preserved."
+
+1206:     );
+
+1207: 
+1208:     if (!confirmed) return;
+1209: 
+
+1210:     const preferenceKeys = [
+1211:         "theme",
+
+1212:         "model",
+1213:         "notifications",
+1214:         "autonomous",
+1215:         "autoTests"
+1216:     ];
+1217: 
+1218:     preferenceKeys.forEach((key) => {
+1219:         localStorage.removeItem(key);
+1220:     });
+1221: 
+
+1222:     location.reload();
+
+1223: });
+
+1224: 
+1225: /* =========================================================
+1226:    LOGIN AND SIGNUP UI
+1227:    ========================================================= */
+
+1407:             }
+1408:         });
+1409: 
+1410:         if (!response.ok) {
+1411:             localStorage.removeItem("authToken");
+1412:             localStorage.removeItem("authUser");
+1413:         } else {
+1414:             const data = await response.json();
+1415: 
+1416:             if (data.success && data.user) {
+1417:                 localStorage.setItem(
+1418:                     "authUser",
+1419:                     JSON.stringify(data.user)
+
+1420:                 );
+
+1421:             } else {
+1422:                 localStorage.removeItem("authToken");
+1423:                 localStorage.removeItem("authUser");
+1424:             }
+1425:         }
+
+1426:     } catch (error) {
+1427:         console.error(
+1428:             "Unable to validate authentication session:",
+1429:             error
+1430:         );
+
+1431:     }
+
+1495:             alert("Account created successfully. Please log in.");
+1496:             return;
+1497:         }
+1498: 
+1499:         localStorage.setItem("authToken", data.token);
+1500:         localStorage.setItem("authUser", JSON.stringify(data.user));
+1501: 
+1502:         closeAccountModalPanel();
+1503:         updateAccountUI();
+1504:         updateProfileMenu();
+1505:         updateProfileModal();
+1506:         loadRecentConversations();
+1507: 
+
+1508:         if (authEmail) authEmail.value = "";
+
+1542:             console.error("Logout request failed:", error);
+1543:         }
+1544:     }
+1545: 
+1546:     localStorage.removeItem("authToken");
+1547:     localStorage.removeItem("authUser");
+1548:     window.lorvyaCurrentConversationId = null;
+1549:     window.lorvyaConversationHistory = [];
+1550:     window.lorvyaFullConversationMessages = [];
+1551:     document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+1552:         item.classList.remove("active");
+1553:         item.removeAttribute("aria-current");
+1554:     });
+
+1555:     loadRecentConversations();
+
+1633:     if (!result.ok || !data.success || !data.token || !data.user) {
+1634:         throw new Error(data.error || "Google sign-in failed.");
+1635:     }
+1636: 
+1637:     localStorage.setItem("authToken", data.token);
+1638:     localStorage.setItem("authUser", JSON.stringify(data.user));
+1639: 
+1640:     closeAccountModalPanel();
+1641:     updateAccountUI();
+1642:     updateProfileMenu();
+1643:     updateProfileModal();
+1644:     loadRecentConversations();
+1645: }
+
+1646: 
+
+1762: 
+1763: personalizationButton?.addEventListener("click", () => {
+1764:     closeProfileMenu();
+1765:     openSettings();
+1766:     themeSelect?.focus();
+1767: });
+1768: 
+1769: helpMenuButton?.addEventListener("click", () => {
+1770:     closeProfileMenu();
+1771:     window.alert("LORVYA AI HELP\n\n1. Start a conversation: Enter your task in the message box and send it.\n\n2. Choose a model: Open Settings and select an available model.\n\n3. Personalization: Change your theme and preferences in Settings.\n\n4. Account: Open your profile to view account details or log out.\n\n5. Sidebar: Access recent conversations and navigation. Resize or collapse the sidebar on supported desktop layouts.\n\n6. Plans: Plans marked Coming soon are not available for purchase yet.\n\nSecurity: Never share passwords, API keys, or authentication tokens.");
+1772: });
+1773: profileButton?.addEventListener("click", () => {
+1774:     closeProfileMenu();
+
+1893:         });
+1894:         const data = await response.json();
+1895: 
+1896:         if (response.status === 401) {
+1897:             localStorage.removeItem("authToken");
+1898:             localStorage.removeItem("authUser");
+1899:             updateAccountUI();
+1900:             updateProfileMenu();
+1901:             updateProfileModal();
+1902:             addMessage("Your session has expired. Please log in again.", "agent");
+1903:             setAuthMode("login");
+1904:             openAccountModal();
+1905:             return;
+
+1906:         }
+
+2013: /* =========================================================
+2014:    STARTUP
+2015:    ========================================================= */
+2016: 
+2017: loadSettings();
+2018: updateAccountUI();
+2019: updateProfileMenu();
+2020: updateProfileModal();
+2021: setAuthMode("login");
+2022: checkServer();
+2023: validateSession();
+2024: 
+2025: // STEP 129 - Mobile drawer visibility and account menu fix
+
+2164: // STEP 243T - Header shortcuts
+2165: document.getElementById("lorvyaSearchButton")?.addEventListener("click", () => document.getElementById("taskInput")?.focus());
+2166: document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => document.querySelector(".lorvya-current-project")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+2167: document.getElementById("lorvyaThemeButton")?.addEventListener("click", () => {
+2168:     const selector = document.getElementById("themeSelect");
+2169:     if (!selector) return;
+2170:     selector.value = selector.value === "dark" ? "light" : "dark";
+2171:     selector.dispatchEvent(new Event("change", { bubbles: true }));
+2172: });
+2173: document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+2174:     openSettings();
+2175:     document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+2176: });
+
+2177: document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+2178: 
+2179: 
+2180: // STEP 243V - Create Project shortcut
+2181: document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+
+2182:     const input = document.getElementById("taskInput");
+2183:     if (!input) return;
+
+2680:     }
+2681: 
+2682:     function saveWidth() {
+2683:         try {
+2684:             localStorage.setItem(STORAGE_KEY, String(currentWidth));
+2685:         } catch (error) {
+2686:             console.warn("[LORVYA] Could not save sidebar width.", error);
+2687:         }
+2688:     }
+2689: 
+2690:     function readSavedWidth() {
+2691:         try {
+2692:             const saved = localStorage.getItem(STORAGE_KEY);
+
+2693:             return saved === null ? DEFAULT_WIDTH : clampWidth(saved);
+2694:         } catch {
+2695:             return DEFAULT_WIDTH;
+2696:         }
+2697:     }
+2698: 
+2699:     let handle = document.querySelector(".lv-sidebar-resizer");
+2700: 
+
+
+================================================================================
+FILE: src\ai\modelManager.ts
+================================================================================
+3: import { parsePlan } from "../agent/planParser";
+4: import { AgentTask } from "../agent/task";
+5: import { PlanStep } from "../agent/planner";
+6: 
+7: export type AIModel =
+8:   | "gemini"
+9:   | "local";
+10: 
+11: export async function askAI(
+12:   model: AIModel,
+13:   task: AgentTask
+14: ): Promise<PlanStep[]> {
+15:   console.log("\n=== AI MODEL MANAGER ===");
+
+16:   console.log(`Selected AI model: ${model}`);
+17: 
+18:   if (model === "gemini") {
+19:     console.log(
+20:       "Using Gemini AI planner."
+
+
+================================================================================
+FILE: src\ai\gemini.ts
+================================================================================
+56:     message.includes("aborted")
+57:   );
+58: }
+59: 
+60: export async function askGemini(
+61:   prompt: string
+62: ): Promise<string> {
+63:   console.log("\n=== GEMINI AI ===");
+64:   console.log("Sending request to Gemini...");
+65: 
+66:   const apiKey = process.env.GEMINI_API_KEY;
+67: 
+68:   if (!apiKey) {
+
+
+================================================================================
+FILE: src\server\server.ts
+================================================================================
+
+GIT STATUS - READ ONLY
+ M .gitignore
+ M package-lock.json
+ M package.json
+ M src/agent/agent.ts
+ M src/agent/agentLoop.ts
+ M src/agent/decisionEngine.ts
+ M src/agent/planParser.ts
+ M src/ai/gemini.ts
+ M src/server/server.ts
+ M src/tools/commandRunner.ts
+ M src/web/app.js
+ M src/web/index.html
+ M src/web/style.css
+ M tests/agentLoop.test.ts
+ M tests/commandRunner.security.test.ts
+ M tests/decisionEngine.test.ts
+ M tests/gemini.test.ts
+ M tests/planParser.test.ts
+ M tests/server.test.ts
+?? AI-Software-Engineer'
+?? LORVYA-CHAT-SAVE-DIAGNOSTIC.txt
+?? LORVYA-LOGO-ICON-AUDIT-20261027-192344.txt
+?? LORVYA-RECOVERY-INSPECTION-20261027-195451.txt
+?? LORVYA-STEP20G-ROUTING-20261027-195530.txt
+?? LORVYA-STEP20K-CREATION-PATH-20261027-200309.txt
+?? LORVYA-ULTRAFLASH-DAY1-20261027-190952.txt
+?? LORVYA-ULTRAFLASH-SOURCE-EXTRACT-20261027-192500.txt
+?? LORVYA_AUTH_BACKEND_DEEP_AUDIT.txt
+?? LORVYA_EXTREME_FULL_AUDIT_20261122-140848.txt
+?? LORVYA_EXTREME_SITE_OPTIONS_AUDIT_20261122-145035.txt
+?? LORVYA_PHASE2_SETTINGS_DEEP_AUDIT_20261122-141236.txt
+?? LORVYA_PHASE3B_INSPECTION_20261122-115807.txt
+?? LORVYA_PHASE3_AUDIT_20261122-115336.txt
+?? LORVYA_PHASE4A_WORKSPACE_AUDIT_20261122-120343.txt
+?? LORVYA_STEP11B_CHAT_TRANSITION_INSPECTION.txt
+?? LORVYA_STEP11C_SOURCE_INSPECTION.txt
+?? LORVYA_STEP11F_LAYOUT.txt
+?? LORVYA_STEP2A_PREFLIGHT.ps1
+?? LORVYA_STEP2_DEEP_SOURCE_20261115-195439.txt
+?? LORVYA_STEP68F_PREVIEW_MODULE_AUDIT_20261122-120557.txt
+?? LORVYA_STEP68G_PREVIEW_PREFLIGHT_20261122-120857.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121007.txt
+?? LORVYA_STEP68H_WORKSPACE_PATH_AUDIT_20261122-121013.txt
+?? LORVYA_STEP68I_PREVIEW_FILES_20261122-121123.txt
+?? LORVYA_UI_ERROR_AUDIT_20261117-210110.txt
+?? LORVYA_ULTRAFLASH_INSPECTION_20261115-195324.txt
+?? LORVYA_VALIDATION_20261122-141316.txt
+?? STEP23-CREATION-WORKFLOW-AUDIT-20261028-201313.txt
+?? backups/
+?? logs/
+?? lorvya-day1-baseline-20261026-184406.txt
+?? lorvya-day1-cascade-audit-20261026-183913.txt
+?? lorvya-day1-desktop-layout-20261026-184234.txt
+?? lorvya-day1-final-css-rules-20261026-184048.txt
+?? lorvya-day1-layout-details-20261026-183601.txt
+?? lorvya-day1-layout-plan-20261026-184151.txt
+?? lorvya-day1-ui-inspection-20261026-182827.txt
+?? lorvya-extreme-profile-release-audit-20261025-193546.txt
+?? lorvya-final-release-20261025-191316.txt
+?? lorvya-menu-diagnostic.js
+?? lorvya-profile-final-diagnosis-20261025-193245.txt
+?? lorvya-profile-handler-review-20261025-193046.txt
+?? lorvya-profile-icon-inspection-20261025-194749.txt
+?? lorvya-release-recheck-20261025-192118.txt
+?? lorvya-step13-inspection-20261027-190733.txt
+?? lorvya-ui-functionality-audit-20261025-192515.txt
+?? lorvya-ui-source-audit-20261025-192633.txt
+?? lorvya-ultraflash-ui-audit-20261025-190414.txt
+?? reports/
+?? scripts/
+?? src/agent/appCreator.ts
+?? src/agent/conversation.ts
+?? src/ai/webSearch.ts
+?? src/auth/googleAuthRoutes.ts
+?? src/server/conversationStore.ts
+?? src/server/uploadHandler.ts
+?? src/tools/localProjectTestRunner.ts
+?? src/web/app.js.step10-backup
+?? src/web/app.js.verified-backup
+?? src/web/index.html.backup-profile-close-20261025-195703
+?? src/web/lorvya-ui-refresh.css
+?? src/web/panel-tabs.js
+?? src/web/style.css.bak-before-right-panel-fix-20261113-062031
+?? src/web/suggestions.js
+?? step117-details.txt
+?? step68-preview-integration.ps1
+?? tests/agent-routing-live.test.ts
+?? tests/agent-routing.test.ts
+?? tests/agent-routing.test.ts.backup-20261025-174525
+?? tests/conversation.test.ts
+?? tests/conversationRoutes.test.ts
+?? tests/conversationStore.test.ts
+?? tests/markdownRenderer.test.ts
+?? tests/runTestsRoute.test.ts
+?? tests/testRunner.test.ts
+?? tests/uploadHandler.test.ts
+?? ui-final-verification-20261025-184829.txt
+?? upload-diagnostic-20261025-192015.txt
+?? vitest-full-report-249V.txt
+?? vitest.config.ts
+
+SAFETY: No source files modified.
+SAFETY: No Git commits, reset, or clean operations.

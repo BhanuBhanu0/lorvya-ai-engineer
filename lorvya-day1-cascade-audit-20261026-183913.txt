@@ -1,0 +1,17 @@
+﻿LORVYA AI - DAY 1 CASCADE AUDIT
+READ ONLY - no source edits or commits
+No duplicate double-quoted IDs found.
+.app : 6 possible rule starts
+.sidebar : 15 possible rule starts
+.main : 9 possible rule starts
+.topbar : 7 possible rule starts
+.chat : 13 possible rule starts
+.input-area : 9 possible rule starts
+.lorvya-tools-panel : 6 possible rule starts
+.recent-projects : 8 possible rule starts
+class="sidebar" : 1
+class="main" : 1
+class="topbar lorvya-topbar" : 1
+id="chat" : 1
+id="lorvyaToolsPanel" : 1
+class="input-area" : 1

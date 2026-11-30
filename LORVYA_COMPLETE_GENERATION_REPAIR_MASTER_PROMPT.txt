@@ -1,0 +1,298 @@
+﻿LORVYA COMPLETE GENERATION ENGINE REPAIR — MASTER TASK
+
+Act as a Principal AI Systems Engineer, Senior TypeScript Developer, Full-Stack Architect, and QA Engineer.
+
+PROJECT:
+F:\Chrome\files\AI-Software-Engineer
+
+OBJECTIVE:
+Fix the complete LORVYA application-generation engine. Generated applications must be complete, functional, responsive, tested, and reliable — not merely attractive HTML mockups.
+
+IMPORTANT: Inspect the actual repository before editing. Do not assume previously shared snippets represent the entire current source.
+
+==================================================
+1. INSPECT THE COMPLETE GENERATION PIPELINE
+==================================================
+
+Inspect:
+- src/agent/appCreator.ts
+- src/agent/agent.ts
+- src/ai/gemini.ts
+- src/server/server.ts
+- All related generation, validation, repair, preview, and file-writing modules.
+- Existing tests and package.json scripts.
+
+Trace:
+User request -> task classification -> requirements planning -> Gemini -> generation -> parsing -> validation -> functional testing -> repair -> file writing -> preview -> completion report.
+
+Identify root causes before editing.
+
+==================================================
+2. FIX DUPLICATE GENERATION
+==================================================
+
+In createWebApp():
+
+- Remove the accidental duplicate nested buildCustomWebAppWithGemini() call.
+- Create one clear generation orchestration flow.
+- Avoid repeating identical expensive Gemini requests unnecessarily.
+- Preserve AbortSignal cancellation.
+- Preserve the active workspace build lock.
+- Always release the lock in finally.
+- Prevent uncontrolled fallback loops and duplicate API calls.
+
+==================================================
+3. IMPLEMENT A COMPLETE GENERATION PIPELINE
+==================================================
+
+Implement these stages:
+
+1. Requirement analysis.
+2. Feature and data-model planning.
+3. Architecture planning.
+4. Complete application generation.
+5. File parsing.
+6. Structural validation.
+7. JavaScript syntax validation.
+8. Functional verification.
+9. Targeted AI repair.
+10. Re-verification.
+11. Safe file writing.
+12. Preview preparation.
+13. Truthful completion reporting.
+
+Never skip verification just because Gemini returned text.
+
+==================================================
+4. IMPROVE REQUIREMENT ANALYSIS
+==================================================
+
+Identify the application's:
+
+- Purpose and required pages.
+- Navigation.
+- Data models and entities.
+- Create, read, update, delete operations.
+- Forms and validation.
+- Search, sorting, and filtering.
+- Calculations and business rules.
+- Charts and analytics.
+- Settings.
+- Persistence requirements.
+- Authentication and backend requirements.
+- Responsive behavior.
+- Loading, empty, and error states.
+
+Do not rely exclusively on keyword detection.
+
+==================================================
+5. IMPLEMENT REAL FUNCTIONAL VERIFICATION
+==================================================
+
+Replace weak verification that merely counts event listeners or searches for localStorage.
+
+Structural tests:
+- Required files exist.
+- Files are not empty.
+- HTML references resolve.
+- File paths are safe.
+
+Syntax tests:
+- Validate JavaScript with Node.
+- Validate TypeScript where applicable.
+- Report real errors and exit codes.
+
+Functional tests:
+- Buttons and event handlers.
+- Forms and validation.
+- CRUD operations.
+- Search and filters.
+- Calculations.
+- Navigation.
+- Persistence across reloads when required.
+
+Runtime tests:
+- Browser console errors.
+- Uncaught JavaScript errors.
+- Failed resources.
+- Broken interactions.
+
+Use existing test infrastructure first. Check whether Playwright or another browser testing tool is already installed before adding dependencies.
+
+A localStorage string does not prove persistence works.
+An event listener does not prove a button works.
+
+==================================================
+6. IMPLEMENT TARGETED AI REPAIR
+==================================================
+
+When verification fails:
+
+- Identify exact failed requirements and tests.
+- Send relevant failures and current files to Gemini.
+- Repair only what is broken while preserving working functionality.
+- Re-run failed tests.
+- Use a sensible configurable repair limit.
+- Preserve diagnostic information.
+- Never silently swallow failures.
+
+If verification still fails, return an honest incomplete-build result.
+
+NEVER report an unverified application as successfully completed.
+
+==================================================
+7. FIX GEMINI MODEL AND RETRY RELIABILITY
+==================================================
+
+Inspect src/ai/gemini.ts.
+
+- Verify model identifiers against actual Google Gemini API availability.
+- Do not invent model names.
+- Do not assume configured models are supported.
+- Handle 404, 429, quota exhaustion, timeouts, network errors, and provider errors separately.
+- Do not retry permanently unavailable models.
+- Avoid unnecessary repeated API requests.
+- Respect cancellation.
+- Clean up timers and abort listeners.
+- Never expose API keys.
+- Keep fallback model selection configurable.
+- Log the generation stage and model being attempted.
+- Distinguish generation, parsing, and verification failures.
+
+Preserve working retry behavior unless replacing it with a tested implementation.
+
+==================================================
+8. IMPROVE GENERATED APPLICATION QUALITY
+==================================================
+
+Every generated application must have:
+
+- Real application-specific functionality.
+- Working buttons and navigation.
+- Functional forms.
+- Correct calculations.
+- Real CRUD behavior where requested.
+- Working search and filters where requested.
+- Real persistence when requested.
+- Responsive layouts.
+- Proper loading, empty, and error states.
+- Maintainable code.
+
+Do not create fake buttons, placeholder navigation, fake authentication, nonfunctional charts, or fake database claims.
+
+If the existing architecture cannot support a requested backend feature, report the limitation honestly.
+
+==================================================
+9. FIX COMPLETION-STATE REPORTING
+==================================================
+
+Inspect src/server/server.ts and all build-state consumers.
+
+Make these reflect actual evidence:
+
+- UI Complete
+- Functionality Complete
+- Backend Complete
+- Persistence Complete
+- Testing Complete
+
+Never hardcode success.
+Never mark persistence complete without testing it.
+Never mark testing complete without actual test execution.
+Distinguish passed, failed, pending, not required, and unsupported where appropriate.
+
+Preserve backward compatibility.
+
+==================================================
+10. SAFE FILE HANDLING
+==================================================
+
+- Back up every existing source file before modifying it.
+- Preserve path traversal protection.
+- Keep output inside the selected workspace.
+- Use unique generation directories.
+- Do not overwrite user files.
+- Do not publish partial output as a successful build.
+- Preserve existing output if generation fails.
+- Keep cancellation safe.
+- Never expose secrets.
+
+==================================================
+11. TEST EVERYTHING
+==================================================
+
+Run and report:
+
+- npx tsc --noEmit
+- Existing unit tests.
+- Generation pipeline tests.
+- Parser tests.
+- Missing-file tests.
+- Invalid JavaScript tests.
+- Functional verification tests.
+- Failed-generation tests.
+- Gemini fallback tests.
+- Cancellation tests.
+- File-writing safety tests.
+- Completion-state reporting tests.
+
+Add regression tests for every root cause discovered.
+
+Only report tests that actually ran. Include exit codes.
+
+==================================================
+12. STRICT CHANGE SAFETY
+==================================================
+
+- Create timestamped backups before modifying each existing source file.
+- Inspect code before replacing anything.
+- Make minimal, coherent changes.
+- Preserve unrelated LORVYA functionality.
+- Do not modify UI, branding, sidebar, or unrelated features.
+- Do not delete user data.
+- Do not run Git commits, resets, or destructive Git commands.
+- Do not replace entire files unnecessarily.
+- Do not install unnecessary dependencies.
+- Do not expose or modify .env secrets.
+
+==================================================
+13. EXECUTION ORDER
+==================================================
+
+FIRST:
+Return the root-cause report and affected files.
+
+SECOND:
+Implement repairs in controlled stages with backups.
+
+THIRD:
+Run all applicable tests.
+
+FOURTH:
+Review all changes for regressions.
+
+FIFTH:
+Return a report containing:
+
+1. Root causes discovered.
+2. Files modified.
+3. Backups created.
+4. Repairs implemented.
+5. Tests actually executed.
+6. Exact results and exit codes.
+7. Remaining limitations.
+8. Whether generation is verified.
+9. Whether browser preview testing remains necessary.
+10. Exact next steps.
+
+Do not stop after changing prompts or adding superficial checks.
+
+Do not claim completion while the generation pipeline remains unverified.
+
+FINAL SUCCESS CRITERION:
+
+When a user asks LORVYA to create a substantial finance manager, project manager, task manager, or dashboard, it must generate the requested real features, verify them, repair detectable failures, and honestly report what passed and what remains incomplete.
+
+Build a reliable AI SOFTWARE ENGINEER — NOT a fast HTML mockup generator.
+
+IMPORTANT: Work on the actual repository. Do not merely explain what should be changed.

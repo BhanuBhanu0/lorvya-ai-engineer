@@ -1,0 +1,160 @@
+﻿LORVYA AI - DAY 1 LAYOUT PLAN
+READ ONLY
+--motion-fast: 160ms;
+--motion-medium: 240ms;
+--motion-slow: 360ms;
+--ease-premium: cubic-bezier(.22, 1, .36, 1);
+--accent: #9b8cff;
+--accent-strong: #7865ff;
+--border-highlight: rgba(175,164,255,.25);
+--premium-lilac: #a99cff;
+--premium-cyan: #85e2f5;
+--premium-ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+--lorvya-violet: #8b7cff;
+--lorvya-cyan: #55d6e8;
+--lorvya-border: rgba(153, 143, 255, 0.18);
+--lv-bg: #0b0d12;
+--lv-panel: #141720;
+--lv-panel-raised: #1b1f2a;
+--lv-border: #292e3b;
+--lv-text: #f4f5fa;
+--lv-text-muted: #a3a9bb;
+--lv-accent: #7138ff;
+--lv-accent-hover: #8252ff;
+--lv-accent-soft: rgba(113, 56, 255, 0.16);
+--lv-focus: #9b83ff;
+--lv-radius-sm: 8px;
+--lv-radius-md: 12px;
+--lv-radius-lg: 18px;
+--lv-motion: 180ms ease;
+--lorvya-ui-bg: #090a0f;
+--lorvya-ui-surface: #101118;
+--lorvya-ui-surface-raised: #171823;
+--lorvya-ui-border: rgba(190, 184, 255, 0.13);
+--lorvya-ui-border-strong: rgba(190, 184, 255, 0.23);
+--lorvya-ui-violet: #7040ff;
+--lorvya-ui-violet-bright: #875cff;
+--lorvya-ui-text: #f6f5ff;
+--lorvya-ui-muted: #a3a2b7;
+--lorvya-ui-radius: 14px;
+--lorvya-ui-shadow: 0 12px 32px rgba(0, 0, 0, 0.20);
+--lorvya-ui-bg: #f6f6fb;
+--lorvya-ui-surface: #ffffff;
+--lorvya-ui-surface-raised: #f0edff;
+--lorvya-ui-text: #202033;
+--lorvya-ui-muted: #696980;
+@media (max-width: 1100px) {
+.lorvya-tools-panel {
+@media (max-width: 850px) {
+.lorvya-tools-panel {
+.lorvya-topbar { box-sizing:border-box; min-height:60px; padding:8px 18px; gap:16px; background:#11111a; border-bottom:1px solid rgba(255,255,255,.08); }
+.lorvya-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+.lorvya-brand-mark { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid #8c70ff; border-radius:10px; color:white; background:linear-gradient(145deg,#8745ff,#4d20d8); font-weight:800; }
+.lorvya-brand-copy h1 { margin:0; color:#f7f5ff; font-size:15px; font-weight:750; }
+.lorvya-brand-copy>span { display:block; margin-top:3px; color:#a5a2b5; font-size:11px; }
+.lorvya-topbar #status { white-space:nowrap; }
+@media(max-width:1050px) { .lorvya-brand-copy>span,#lorvyaWorkspaceButton { display:none; } .lorvya-topbar { padding-left:10px; padding-right:10px; } .lorvya-header-actions { gap:4px; } }
+@media(max-width:700px) { .lorvya-topbar { flex-wrap:wrap; } .lorvya-topbar #status { display:none; } }
+.lorvya-tool-card:not(:disabled) {
+.lorvya-tool-card:disabled {
+.app {
+.sidebar {
+.sidebar-nav-item {
+.sidebar-nav-item:hover {
+.sidebar-nav-item.active {
+.main {
+.lorvya-topbar {
+.lorvya-brand-copy h1 {
+.lorvya-brand-copy > span {
+.lorvya-brand-mark {
+.lorvya-tool-card {
+.lorvya-tool-card:hover {
+.lorvya-tools-panel {
+.input-area {
+@media (min-width: 1101px) {
+.app {
+.sidebar {
+.main {
+.lorvya-tools-panel {
+@media (prefers-reduced-motion: reduce) {
+.sidebar-nav-item,
+.lorvya-tool-card,
+.sidebar .lorvya-sidebar-logo {
+.lorvya-brand-mark svg {
+.lorvya-brand-mark {
+.lorvya-brand-copy h1 {
+.lorvya-brand-copy > span {
+.app {
+.sidebar {
+.main {
+.lorvya-topbar {
+.lorvya-brand {
+.recent-projects {
+.recent-projects-grid {
+.chat {
+.input-area {
+.lorvya-tools-panel {
+.lorvya-tool-card {
+@media (max-width: 1100px) {
+.recent-projects {
+@media (max-width: 700px) {
+.app {
+.main {
+.recent-projects {
+.recent-projects-grid,
+.lorvya-brand {
+.chat > .message.agent-message {
+.chat > .message.agent-message p:first-child {
+.chat > .message.agent-message p:last-child {
+.chat > .message.agent-message h1,
+.chat > .message.agent-message h2,
+.chat > .message.agent-message h3,
+.chat > .message.agent-message h4 {
+.chat > .message.agent-message ul,
+.chat > .message.agent-message ol {
+.chat > .message.agent-message li {
+.chat > .message.agent-message code {
+.chat > .user-message-group > .user-message {
+.chat > .message.agent-message a {
+.chat > .message.agent-message a:hover {
+.chat > .message.agent-message :focus-visible,
+.chat > .user-message-group .response-action:focus-visible {
+@media (max-width: 700px) {
+.chat > .message.agent-message {
+.chat > .user-message-group {
+.chat .lorvya-code-block {
+.chat .lorvya-code-toolbar {
+.chat .lorvya-code-language {
+.chat .lorvya-code-copy {
+.chat .lorvya-code-copy:hover {
+.chat .lorvya-code-block pre {
+.chat .lorvya-code-block pre code {
+@media (max-width: 700px) {
+.chat .lorvya-code-block pre {
+chat
+composer-plus-menu
+composer-plus-wrap
+input-area
+logo lorvya-sidebar-logo
+lorvya-brand
+lorvya-brand-copy
+lorvya-brand-mark
+lorvya-sidebar-emblem
+lorvya-sidebar-wordmark
+lorvya-tools-panel
+lorvya-workspace-button
+main
+mobile-sidebar-overlay
+recent-projects
+recent-projects-grid
+recent-projects-heading
+sidebar
+sidebar-bottom
+sidebar-navigation
+sidebar-nav-item
+sidebar-nav-item active
+sidebar-recent-chats
+sidebar-recent-empty
+sidebar-recent-list
+sidebar-section-heading
+topbar lorvya-topbar

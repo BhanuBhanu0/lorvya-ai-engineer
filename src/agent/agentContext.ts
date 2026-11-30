@@ -25,6 +25,7 @@ export interface AgentContext {
 
   // Successfully completed plan steps
   completedPlanSteps: number[];
+  requestApproval?: (proposal: { title: string; description: string; files: Array<{ path: string; before: string; after: string }> }) => Promise<boolean>;
 }
 
 export function createAgentContext(

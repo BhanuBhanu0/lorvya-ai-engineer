@@ -1,0 +1,236 @@
+===== LORVYA OPTIONS STEP 2 REPORT =====
+Date: 11/22/2026 19:39:56
+Project: F:\Chrome\files\AI-Software-Engineer
+Backup: F:\Chrome\files\AI-Software-Engineer\backups\LORVYA_OPTIONS_STEP2_20261122-193955
+
+===== FILE: src\web\index.html =====
+149: <span><strong>AI Creator Studio</strong><small>Ideas, scripts, and content workflows</small></span>
+268: aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+279: <span class="lorvya-tools-status">PREVIEW</span>
+335: <p class="lorvya-project-path" id="lorvyaProjectPath">Reading local workspace</p>
+401: <select id="themeSelect">
+421: <select id="modelSelect">
+422: <option value="gemini">Gemini</option>
+423: <option value="local">Local</option>
+438: id="autonomousToggle"
+459: id="autoTestsToggle"
+480: id="notificationsToggle"
+502: Clear Local Settings
+510: <span>Local Agent &#8226; v1.0.0</span>
+
+===== FILE: src\web\app.js =====
+19: const themeSelect = document.getElementById("themeSelect");
+20: const modelSelect = document.getElementById("modelSelect");
+21: const notificationsToggle = document.getElementById("notificationsToggle");
+22: const autonomousToggle = document.getElementById("autonomousToggle");
+23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+110: const token = localStorage.getItem("authToken");
+111: const user = localStorage.getItem("authUser");
+118: localStorage.removeItem("authToken");
+119: localStorage.removeItem("authUser");
+145: return date.toLocaleDateString(undefined, {
+534: if (typeof sendTask !== "function" || !taskInput) {
+539: await sendTask();
+633: localStorage.removeItem("authToken");
+634: localStorage.removeItem("authUser");
+960: async function sendTask() {
+1010: const response = await fetch("/api/agent", {
+1028: localStorage.removeItem("authToken");
+1029: localStorage.removeItem("authUser");
+1051: const previewMatch = result.match(/Web app created successfully\.[\s\S]*?Location:\s*[^\r\n]*?(app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/i);
+1052: if (previewMatch) {
+1053: window.lorvyaLatestGeneratedAppId = previewMatch[1];
+1055: detail: { appId: previewMatch[1] }
+1071: const latestAppId = previewMatch
+1072: ? previewMatch[1]
+1077: if (!previewMatch) {
+1092: if (notificationsToggle?.checked) {
+1142: localStorage.setItem("theme", theme);
+1146: const savedTheme = localStorage.getItem("theme") || "dark";
+1147: const savedModel = localStorage.getItem("model") || "gemini";
+1148: const savedNotifications = localStorage.getItem("notifications");
+1149: const savedAutonomous = localStorage.getItem("autonomous");
+1150: const savedAutoTests = localStorage.getItem("autoTests");
+1152: if (themeSelect) themeSelect.value = savedTheme;
+1153: if (modelSelect) modelSelect.value = savedModel;
+1157: if (savedNotifications !== null && notificationsToggle) {
+1158: notificationsToggle.checked = savedNotifications === "true";
+1161: if (savedAutonomous !== null && autonomousToggle) {
+1162: autonomousToggle.checked = savedAutonomous === "true";
+1165: if (savedAutoTests !== null && autoTestsToggle) {
+1166: autoTestsToggle.checked = savedAutoTests === "true";
+1174: themeSelect?.addEventListener("change", () => {
+1175: applyTheme(themeSelect.value);
+1178: modelSelect?.addEventListener("change", () => {
+1179: localStorage.setItem("model", modelSelect.value);
+1182: notificationsToggle?.addEventListener("change", () => {
+1183: localStorage.setItem("notifications", notificationsToggle.checked);
+1186: notificationsToggle.checked &&
+1194: autonomousToggle?.addEventListener("change", () => {
+1195: localStorage.setItem("autonomous", autonomousToggle.checked);
+1198: autoTestsToggle?.addEventListener("change", () => {
+1199: localStorage.setItem("autoTests", autoTestsToggle.checked);
+1220: localStorage.removeItem(key);
+1412: localStorage.removeItem("authToken");
+1413: localStorage.removeItem("authUser");
+1418: localStorage.setItem(
+1423: localStorage.removeItem("authToken");
+1424: localStorage.removeItem("authUser");
+1500: localStorage.setItem("authToken", data.token);
+1501: localStorage.setItem("authUser", JSON.stringify(data.user));
+1547: localStorage.removeItem("authToken");
+1548: localStorage.removeItem("authUser");
+1638: localStorage.setItem("authToken", data.token);
+1639: localStorage.setItem("authUser", JSON.stringify(data.user));
+1710: function handleSocialAuth(provider) {
+1712: `${provider} authentication will be connected after OAuth is configured.`
+1767: themeSelect?.focus();
+1898: localStorage.removeItem("authToken");
+1899: localStorage.removeItem("authUser");
+1931: sendButton?.addEventListener("click", sendTask);
+1936: sendTask();
+2169: const selector = document.getElementById("themeSelect");
+2176: document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+2222: const response = await fetch("/api/tools/run-tests", {
+2399: const response = await fetch("/api/local-project", {
+2405: if (!response.ok) throw new Error("Local project information is unavailable.");
+2411: name.textContent = data.name || "Local Project";
+2414: files.textContent = Number(data.fileCount).toLocaleString();
+2415: tests.textContent = Number(data.testFileCount).toLocaleString();
+2417: live.textContent = "Local";
+2450: showResult("Running local project unit tests. Please wait...", "running");
+2453: const response = await fetch("/api/local-project/run-tests", {
+2479: showResult(error.message || "Could not run local project tests.", "error");
+2685: localStorage.setItem(STORAGE_KEY, String(currentWidth));
+2693: const saved = localStorage.getItem(STORAGE_KEY);
+
+===== FILE: src\server\server.ts =====
+6: import { runAgent } from "../agent/agent";
+17: import { runLocalProjectTests } from "../tools/localProjectTestRunner";
+56: /* Local development project information â€” loopback only */
+57: app.get("/api/local-project", (req, res) => {
+67: if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+70: error: "Local project information is available only on this computer.",
+104: error: "Could not read local project information.",
+108: /* Local development project file listing — loopback only */
+109: app.get("/api/local-project/files", (req, res) => {
+119: if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+122: error: "Local project files are available only on this computer.",
+144: error: "Could not read local project files.",
+148: /* Local development project read-only file preview — loopback only */
+149: app.get("/api/local-project/read", (req, res) => {
+159: if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+162: error: "Local project preview is available only on this computer.",
+207: error: "This file is not available for preview.",
+223: error: "File path is outside the local project.",
+244: error: "Symbolic links cannot be previewed.",
+254: error: "Only regular files can be previewed.",
+258: const MAX_PREVIEW_BYTES = 256 * 1024;
+260: if (stats.size > MAX_PREVIEW_BYTES) {
+263: error: "File is too large for preview (maximum 256 KB).",
+272: error: "Binary files cannot be previewed as text.",
+293: /* Local development project test runner — loopback only */
+294: app.post("/api/local-project/run-tests", async (req, res) => {
+304: if (!isLoopback || !["localhost", "127.0.0.1", "::1"].includes(host)) {
+307: error: "Local project actions are available only on this computer.",
+312: const result = await runLocalProjectTests();
+318: error: "Could not run local project tests.",
+473: "/api/tools/run-tests",
+527: "/api/agent",
+589: const result = await runAgent(
+594: const { requestApproval } = await import("./approvalManager.js");
+595: return requestApproval(authenticatedUserId, proposal);
+658: /* Authenticated, workspace-isolated generated-app preview files */
+660: "/api/preview/:appId/:filename",
+685: res.status(400).json({ error: "Unsupported preview filename." });
+700: res.status(403).json({ error: "Preview path rejected." });
+712: res.status(403).json({ error: "Preview path rejected." });
+718: res.status(403).json({ error: "Preview path rejected." });
+724: res.status(404).json({ error: "Preview file not found." });
+730: res.status(403).json({ error: "Preview file rejected." });
+736: res.status(403).json({ error: "Preview file rejected." });
+745: res.status(404).json({ error: "Preview file unavailable." });
+763: `LORVYA API running on http://localhost:${PORT}`,
+
+===== FILE: src\agent\agent.ts =====
+9: import { analyzeWithGemini } from "../ai/geminiAnalyzer";
+10: import { createDecisionFromGemini } from "../ai/geminiDecision";
+13: import { askGemini } from "../ai/gemini";
+146: /\b(run|execute|write|add|remove|update)\b.{0,35}\b(tests?|commands?|dependencies|packages|api|endpoint|function|code|files?)\b/,
+154: export async function runAgent(
+183: // General questions use Gemini directly instead of project tools.
+188: return await askGemini(
+247: context.requestApproval = approvalRequest;
+251: console.log("\n=== LOCAL AGENT DECISION ===");
+253: const localDecision =
+257: `Decision: ${localDecision.decision}`
+261: `Reasoning: ${localDecision.reasoning}`
+265: `Next Action: ${localDecision.nextAction}`
+269: `Tool: ${localDecision.tool}`
+273: * Store local decision in agent memory.
+276: `Local decision: ${localDecision.decision} -> ${localDecision.tool}`
+280: `Local agent selected ${localDecision.tool} for the initial task analysis.`
+287: localDecision.tool ===
+381: "\n=== GEMINI PROJECT ANALYSIS ==="
+384: let geminiAnalysis = "";
+394: geminiAnalysis =
+395: await analyzeWithGemini(
+400: "Gemini project analysis completed successfully."
+404: "\nGemini analysis was unavailable."
+411: `Gemini analysis unavailable: ${error.message}`
+415: "Gemini analysis was unavailable due to an unknown error."
+420: "Agent continued using the local fallback after Gemini analysis failed."
+429: createDecisionFromGemini(
+431: geminiAnalysis ||
+432: "Gemini analysis was unavailable for this run."
+
+===== FILE: src\agent\agentContext.ts =====
+28: requestApproval?: (proposal: { title: string; description: string; files: Array<{ path: string; before: string; after: string }> }) => Promise<boolean>;
+
+===== FILE: src\agent\appCreator.ts =====
+3: import { askGemini } from "../ai/gemini";
+30: throw new Error("Gemini did not return valid JSON for the app files.");
+39: throw new Error('Gemini response must contain a "files" array.');
+48: throw new Error("Gemini returned an invalid file entry.");
+66: throw new Error(`Gemini omitted the required file: ${required}`);
+92: "Do not use markdown fences, explanations, additional filenames, or external dependencies.",
+98: const response = await askGemini(prompt);
+106: console.warn("Gemini failed; using built-in calculator fallback.");
+170: if (!approvalRequest) {
+174: const approved = await approvalRequest({
+214: "Open index.html in a browser to preview the app.",
+
+===== FILE: src\ai\gemini.ts =====
+60: export async function askGemini(
+63: console.log("\n=== GEMINI AI ===");
+64: console.log("Sending request to Gemini...");
+66: const apiKey = process.env.GEMINI_API_KEY;
+70: "GEMINI_API_KEY is not configured."
+92: `Gemini attempt ${attempt}/${MAX_RETRIES}...`
+97: model: "gemini-3.6-flash",
+105: "Gemini returned an empty response."
+110: "Gemini response received."
+116: `Gemini attempt ${attempt} failed.`
+140: "Gemini request failed after all retry attempts."
+144: "Gemini request failed permanently."
+
+===== FILE: package.json =====
+6: "scripts": {
+8: "test": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\"",
+10: "test:unit": "vitest run --exclude \"**/backups/**\" --exclude \"backups/**\" --exclude \"tests/gemini.test.ts\" --exclude \"workspaces/**\""
+12: "dependencies": {
+21: "devDependencies": {
+
+===== PACKAGE SCRIPTS =====
+
+
+dev       : tsx src/agent/index.ts
+test      : vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude 
+            "tests/gemini.test.ts" --exclude "workspaces/**"
+start     : tsx src/server/server.ts
+test:unit : vitest run --exclude "**/backups/**" --exclude "backups/**" --exclude 
+            "tests/gemini.test.ts" --exclude "workspaces/**"
+
+
+
+

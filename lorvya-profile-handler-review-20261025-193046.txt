@@ -1,0 +1,364 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261025193046
+Username: DESKTOP-ABHG9BF\keerthana bhanu
+RunAs User: DESKTOP-ABHG9BF\keerthana bhanu
+Configuration Name: 
+Machine: DESKTOP-ABHG9BF (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "f:\Chrome\Microsoft VS Code\e646868227\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 20488
+PSVersion: 5.1.19041.7802
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.7802
+BuildVersion: 10.0.19041.7802
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\lorvya-profile-handler-review-20261025-193046.txt
+=== PROFILE HANDLER REVIEW: READ ONLY ===
+
+--- app.js lines 1-100 ---
+    1:
+    2: "use strict";
+    3:
+    4: /* =========================================================
+    5:    LORVYA ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PREMIUM FRONTEND
+    6:    ========================================================= */
+    7:
+    8: /* DOM elements */
+    9: const chat = document.getElementById("chat");
+   10: const taskInput = document.getElementById("taskInput");
+   11: const sendButton = document.getElementById("sendButton");
+   12: const status = document.getElementById("status");
+   13: const newTaskButton = document.getElementById("newTaskButton");
+   14:
+   15: /* Settings */
+   16: const settingsButton = document.getElementById("settingsButton");
+   17: const settingsPanel = document.getElementById("settingsPanel");
+   18: const closeSettings = document.getElementById("closeSettings");
+   19: const themeSelect = document.getElementById("themeSelect");
+   20: const modelSelect = document.getElementById("modelSelect");
+   21: const notificationsToggle = document.getElementById("notificationsToggle");
+   22: const autonomousToggle = document.getElementById("autonomousToggle");
+   23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+   24: const clearChatButton = document.getElementById("clearChatButton");
+   25: const clearDataButton = document.getElementById("clearDataButton");
+   26:
+   27: /* Account */
+   28: const accountButton = document.getElementById("accountButton");
+   29: const accountModal = document.getElementById("accountModal");
+   30: const closeAccountModal = document.getElementById("closeAccountModal");
+   31: const loginButton = document.getElementById("loginButton");
+   32: const signupButton = document.getElementById("signupButton");
+   33: const authTitle = document.getElementById("authTitle");
+   34: const authSubtitle = document.getElementById("authSubtitle");
+   35: const authName = document.getElementById("authName");
+   36: const authEmail = document.getElementById("authEmail");
+   37: const authPassword = document.getElementById("authPassword");
+   38: const emailAuthButton = document.getElementById("emailAuthButton");
+   39: const googleAuthButton = document.getElementById("googleAuthButton");
+   40: const githubAuthButton = document.getElementById("githubAuthButton");
+   41: const authSwitchText = document.getElementById("authSwitchText");
+   42: const authSwitchButton = document.getElementById("authSwitchButton");
+   43: const accountName = document.getElementById("accountName");
+   44: const accountEmail = document.getElementById("accountEmail");
+   45: const sidebarAccountName = document.getElementById("sidebarAccountName");
+   46: const sidebarAccountEmail = document.getElementById("sidebarAccountEmail");
+   47: const sidebarAccountIcon = document.querySelector(".account-button-icon");
+   48:
+   49: /* Profile menu */
+   50: const profileMenu = document.getElementById("profileMenu");
+   51: const profileMenuAvatar = document.getElementById("profileMenuAvatar");
+   52: const profileMenuName = document.getElementById("profileMenuName");
+   53: const profileMenuEmail = document.getElementById("profileMenuEmail");
+   54: const profileButton = document.getElementById("profileButton");
+   55: const profileSettingsButton = document.getElementById("profileSettingsButton");
+   56: const profileLogoutButton = document.getElementById("profileLogoutButton");
+   57: const profileMenuPlan = document.getElementById("profileMenuPlan");
+   58: const upgradePlanButton = document.getElementById("upgradePlanButton");
+   59: const personalizationButton = document.getElementById("personalizationButton");
+   60: const helpMenuButton = document.getElementById("helpMenuButton");
+   61:
+   62: /* Profile modal */
+   63: const profileModal = document.getElementById("profileModal");
+   64: const closeProfileModal = document.getElementById("closeProfileModal");
+   65: const profileModalAvatar = document.getElementById("profileModalAvatar");
+   66: const profileModalName = document.getElementById("profileModalName");
+   67: const profileModalEmail = document.getElementById("profileModalEmail");
+   68: const profileDetailName = document.getElementById("profileDetailName");
+   69: const profileDetailEmail = document.getElementById("profileDetailEmail");
+   70: const profileDetailStatus = document.getElementById("profileDetailStatus");
+   71: const profileDetailCreated = document.getElementById("profileDetailCreated");
+   72: const profileModalLogoutButton = document.getElementById("profileModalLogoutButton");
+   73:
+   74: let authMode = "login";
+   75:
+   76: /* =========================================================
+   77:    SMALL UTILITIES
+   78:    ========================================================= */
+   79:
+   80: function closeProfileMenu() {
+   81:     profileMenu?.classList.remove("open");
+   82: }
+   83:
+   84: function openSettings() {
+   85:     settingsPanel?.classList.add("open");
+   86: }
+   87:
+   88: function closeSettingsPanel() {
+   89:     settingsPanel?.classList.remove("open");
+   90: }
+   91:
+   92: function openAccountModal() {
+   93:     accountModal?.classList.add("open");
+   94: }
+   95:
+   96: function closeAccountModalPanel() {
+   97:     accountModal?.classList.remove("open");
+   98: }
+   99:
+  100: function openProfileModal() {
+
+--- app.js lines 1090-1160 ---
+ 1090:
+ 1091:         if (sidebarAccountEmail) {
+ 1092:             sidebarAccountEmail.textContent = "Not signed in";
+ 1093:         }
+ 1094:
+ 1095:         if (sidebarAccountIcon) sidebarAccountIcon.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1096:         if (loginButton) loginButton.textContent = "Log In";
+ 1097:         if (signupButton) signupButton.style.display = "block";
+ 1098:
+ 1099:         return;
+ 1100:     }
+ 1101:
+ 1102:     const userName = auth.user?.name || "User";
+ 1103:     const userEmail = auth.user?.email || "Signed in";
+ 1104:
+ 1105:     if (accountName) accountName.textContent = userName;
+ 1106:     if (accountEmail) accountEmail.textContent = userEmail;
+ 1107:     if (sidebarAccountName) sidebarAccountName.textContent = userName;
+ 1108:     if (sidebarAccountEmail) sidebarAccountEmail.textContent = userEmail;
+ 1109:
+ 1110:     if (sidebarAccountIcon) {
+ 1111:         sidebarAccountIcon.textContent = getUserInitials(userName);
+ 1112:     }
+ 1113:
+ 1114:     if (loginButton) loginButton.textContent = "Log Out";
+ 1115:     if (signupButton) signupButton.style.display = "none";
+ 1116: }
+ 1117:
+ 1118: function updateProfileMenu() {
+ 1119:     if (!profileMenu) return;
+ 1120:     if (profileMenuPlan) profileMenuPlan.textContent = "Free plan";
+ 1121:
+ 1122:     const auth = getStoredAuth();
+ 1123:
+ 1124:     if (!auth) {
+ 1125:         if (profileMenuAvatar) profileMenuAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1126:         if (profileMenuName) profileMenuName.textContent = "Guest User";
+ 1127:         if (profileMenuEmail) profileMenuEmail.textContent = "Not signed in";
+ 1128:         return;
+ 1129:     }
+ 1130:
+ 1131:     const userName = auth.user?.name || "User";
+ 1132:
+ 1133:     if (profileMenuAvatar) {
+ 1134:         profileMenuAvatar.textContent = getUserInitials(userName);
+ 1135:     }
+ 1136:
+ 1137:     if (profileMenuName) {
+ 1138:         profileMenuName.textContent = userName;
+ 1139:     }
+ 1140:
+ 1141:     if (profileMenuEmail) {
+ 1142:         profileMenuEmail.textContent =
+ 1143:             auth.user?.email || "Signed in";
+ 1144:     }
+ 1145: }
+ 1146:
+ 1147: function updateProfileModal() {
+ 1148:     if (!profileModal) return;
+ 1149:
+ 1150:     const auth = getStoredAuth();
+ 1151:
+ 1152:     if (!auth) {
+ 1153:         if (profileModalAvatar) profileModalAvatar.textContent = "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤";
+ 1154:         if (profileModalName) profileModalName.textContent = "Guest User";
+ 1155:         if (profileModalEmail) profileModalEmail.textContent = "Not signed in";
+ 1156:         if (profileDetailName) profileDetailName.textContent = "Guest User";
+ 1157:         if (profileDetailEmail) profileDetailEmail.textContent = "Not signed in";
+ 1158:         if (profileDetailStatus) profileDetailStatus.textContent = "Signed out";
+ 1159:         if (profileDetailCreated) profileDetailCreated.textContent = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+ 1160:
+
+--- app.js lines 1360-1465 ---
+ 1360:     closeProfileModalPanel();
+ 1361:
+ 1362:     updateAccountUI();
+ 1363:     updateProfileMenu();
+ 1364:     updateProfileModal();
+ 1365: }
+ 1366:
+ 1367: function handleSocialAuth(provider) {
+ 1368:     alert(
+ 1369:         `${provider} authentication will be connected after OAuth is configured.`
+ 1370:     );
+ 1371: }
+ 1372:
+ 1373: /* =========================================================
+ 1374:    EVENT LISTENERS
+ 1375:    ========================================================= */
+ 1376:
+ 1377: /* Account menu */
+ 1378: accountButton?.addEventListener("click", (event) => {
+ 1379:     event.stopPropagation();
+ 1380:
+ 1381:     updateAccountUI();
+ 1382:     updateProfileMenu();
+ 1383:
+ 1384:     profileMenu?.classList.toggle("open");
+ 1385: });
+ 1386:
+ 1387: document.addEventListener("click", () => {
+ 1388:     closeProfileMenu();
+ 1389: });
+ 1390:
+ 1391: profileMenu?.addEventListener("click", (event) => {
+ 1392:     event.stopPropagation();
+ 1393: });
+ 1394:
+ 1395: const upgradePlanPanel = document.getElementById("upgradePlanPanel");
+ 1396: const closeUpgradePlan = document.getElementById("closeUpgradePlan");
+ 1397:
+ 1398: function openUpgradePlanPanel() {
+ 1399:     upgradePlanPanel?.classList.add("open");
+ 1400:     upgradePlanPanel?.setAttribute("aria-hidden", "false");
+ 1401: }
+ 1402:
+ 1403: function closeUpgradePlanPanel() {
+ 1404:     upgradePlanPanel?.classList.remove("open");
+ 1405:     upgradePlanPanel?.setAttribute("aria-hidden", "true");
+ 1406: }
+ 1407:
+ 1408: upgradePlanButton?.addEventListener("click", () => {
+ 1409:     closeProfileMenu();
+ 1410:     openUpgradePlanPanel();
+ 1411: });
+ 1412:
+ 1413: closeUpgradePlan?.addEventListener("click", closeUpgradePlanPanel);
+ 1414:
+ 1415: upgradePlanPanel?.addEventListener("click", (event) => {
+ 1416:     if (event.target === upgradePlanPanel) closeUpgradePlanPanel();
+ 1417: });
+ 1418:
+ 1419: personalizationButton?.addEventListener("click", () => {
+ 1420:     closeProfileMenu();
+ 1421:     openSettings();
+ 1422:     themeSelect?.focus();
+ 1423: });
+ 1424:
+ 1425: helpMenuButton?.addEventListener("click", () => {
+ 1426:     closeProfileMenu();
+ 1427:     window.alert("LORVYA Help is not configured yet.");
+ 1428: });
+ 1429: profileButton?.addEventListener("click", () => {
+ 1430:     closeProfileMenu();
+ 1431:     openProfileModal();
+ 1432: });
+ 1433:
+ 1434: profileSettingsButton?.addEventListener("click", () => {
+ 1435:     closeProfileMenu();
+ 1436:     openSettings();
+ 1437: });
+ 1438:
+ 1439: profileLogoutButton?.addEventListener("click", async () => {
+ 1440:     closeProfileMenu();
+ 1441:     await logout();
+ 1442: });
+ 1443:
+ 1444: /* Profile modal */
+ 1445: closeProfileModal?.addEventListener(
+ 1446:     "click",
+ 1447:     closeProfileModalPanel
+ 1448: );
+ 1449:
+ 1450: profileModal?.addEventListener("click", (event) => {
+ 1451:     if (event.target === profileModal) {
+ 1452:         closeProfileModalPanel();
+ 1453:     }
+ 1454: });
+ 1455:
+ 1456: profileModalLogoutButton?.addEventListener("click", async () => {
+ 1457:     await logout();
+ 1458: });
+ 1459:
+ 1460: /* Account modal */
+ 1461: closeAccountModal?.addEventListener(
+ 1462:     "click",
+ 1463:     closeAccountModalPanel
+ 1464: );
+ 1465:
+
+--- app.js lines 930-970 ---
+  930:     }
+  931: }
+  932:
+  933: /* =========================================================
+  934:    NOTIFICATIONS
+  935:    ========================================================= */
+  936:
+  937: function showNotification(message) {
+  938:     if (
+  939:         "Notification" in window &&
+  940:         Notification.permission === "granted"
+  941:     ) {
+  942:         new Notification("LORVYA", {
+  943:             body: message
+  944:         });
+  945:     }
+  946: }
+  947:
+  948: /* =========================================================
+  949:    THEME AND SETTINGS
+  950:    ========================================================= */
+  951:
+  952: function applyTheme(theme) {
+  953:     document.body.classList.toggle("light-theme", theme === "light");
+  954:     localStorage.setItem("theme", theme);
+  955: }
+  956:
+  957: function loadSettings() {
+  958:     const savedTheme = localStorage.getItem("theme") || "dark";
+  959:     const savedModel = localStorage.getItem("model") || "gemini";
+  960:     const savedNotifications = localStorage.getItem("notifications");
+  961:     const savedAutonomous = localStorage.getItem("autonomous");
+  962:     const savedAutoTests = localStorage.getItem("autoTests");
+  963:
+  964:     if (themeSelect) themeSelect.value = savedTheme;
+  965:     if (modelSelect) modelSelect.value = savedModel;
+  966:
+  967:     applyTheme(savedTheme);
+  968:
+  969:     if (savedNotifications !== null && notificationsToggle) {
+  970:         notificationsToggle.checked = savedNotifications === "true";
+
+=== EVENT HANDLER REGISTRATION COUNTS ===
+accountButton : 1 matching registration line(s)
+lorvyaProfileButton : 1 matching registration line(s)
+profileButton : 2 matching registration line(s)
+profileSettingsButton : 1 matching registration line(s)
+profileLogoutButton : 1 matching registration line(s)
+profileModalLogoutButton : 1 matching registration line(s)
+
+=== JAVASCRIPT SYNTAX ===
+
+PASS: app.js syntax
+
+No source files edited. No commits created.
+**********************
+Windows PowerShell transcript end
+End time: 20261025193048
+**********************

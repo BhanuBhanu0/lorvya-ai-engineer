@@ -1,0 +1,361 @@
+﻿LORVYA AI PROFILE ICON INSPECTION
+Time: 2026-10-25 19:47:49
+Mode: READ ONLY
+
+=== HTML SECTION ===
+
+                    <h2>About</h2>
+                    <p>LORVYA</p>
+                    <span>Local Agent ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ v1.0.0</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PROFILE MODAL -->
+        <div id="profileModal" class="profile-modal">
+
+            <div class="profile-modal-card">
+
+                <button
+                    id="closeProfileModal"
+                    class="profile-modal-close"
+                >
+                    Ã—
+                </button>
+
+                <div class="profile-modal-header">
+                    <div
+                        id="profileModalAvatar"
+                        class="profile-modal-avatar"
+                    >
+                        ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤
+                    </div>
+
+                    <h2 id="profileModalName">Guest User</h2>
+                    <p id="profileModalEmail">Not signed in</p>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Name</span>
+                    <strong id="profileDetailName">Guest User</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Email</span>
+                    <strong id="profileDetailEmail">Not signed in</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Account Status
+                    </span>
+                    <strong id="profileDetailStatus">
+                        Signed out
+                    </strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span class="profile-detail-label">
+                        Member Since
+                    </span>
+                    <strong id="profileDetailCreated">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</strong>
+                </div>
+
+                <div class="profile-modal-divider"></div>
+
+                <button
+                    id="profileModalLogoutButton"
+                    class="profile-modal-logout"
+                >
+                    Log Out
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ACCOUNT / AUTH MODAL -->
+        <div id="accountModal" class="account-modal">
+
+            <div class="account-modal-card">
+
+                <button
+                    id="closeAccountModal"
+                    class="modal-close"
+                >
+                    Ã—
+                </button>
+
+                <div class="login-view">
+
+                    <div class="login-logo">AI</div>
+
+                    <h2 id="authTitle">Welcome back</h2>
+
+                    <p id="authSubtitle">
+                        Sign in to your LORVYA account.
+                    </p>
+
+                    <input
+                        id="authName"
+                        class="auth-input"
+                        type="text"
+                        placeholder="Your name"
+                        style="display: none;"
+                    >
+
+                    <input
+                        id="authEmail"
+                        class="auth-input"
+                        type="email"
+                        placeholder="Email"
+                    >
+
+                    <input
+            
+
+=== SEARCH: closeProfileModal ===
+<div class="profile-modal-card">                  <button                     id="closeProfileModal"                     class="profile-modal-close"                 >                     Ã—                 </button>                  <div class="profile-modal-header">
+
+=== SEARCH: profile-modal ===
+</div>         </div>          <!-- PROFILE MODAL -->         <div id="profileModal" class="profile-modal">              <div class="profile-modal-card">                  <button                     id="closeProfileModal"                     class="profile-modal-close"
+>                     Ã—                 </button>                  <div class="profile-modal-header">                     <div                         id="profileModalAvatar"                         class="profile-modal-avatar"                     >
+<p id="profileModalEmail">Not signed in</p>                 </div>                  <div class="profile-modal-divider"></div>                  <div class="profile-detail">                     <span class="profile-detail-label">Name</span>                     <strong id="profileDetailN
+leDetailCreated">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</strong>                 </div>                  <div class="profile-modal-divider"></div>                  <button                     id="profileModalLogoutButton"                     class="profile-modal-logout"                 >
+
+=== SEARCH: profileModal ===
+</div>              </div>         </div>          <!-- PROFILE MODAL -->         <div id="profileModal" class="profile-modal">              <div class="profile-modal-card">                  <button                     id="closeProfileModal"                     class="profile-
+<div class="profile-modal-header">                     <div                         id="profileModalAvatar"                         class="profile-modal-avatar"                     >                         ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤                     </div>
+<h2 id="profileModalName">Guest User</h2>                     <p id="profileModalEmail">Not signed in</p>                 </div>                  <div class="profile-modal-divider"></div>                  <div class="profile-detail">                     <
+<div class="profile-modal-divider"></div>                  <button                     id="profileModalLogoutButton"                     class="profile-modal-logout"                 >                     Log Out                 </button>              </div>         </div>
+/* =========================
+
+   PROFILE MODAL
+
+========================= */
+
+.profile-modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.68);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    z-index: 2500;
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transition:
+
+        opacity 0.2s ease,
+
+        visibility 0.2s ease;
+
+}
+.profile-modal.open {
+
+    opacity: 1;
+
+    visibility: visible;
+
+    pointer-events: auto;
+
+}
+.profile-modal-card {
+
+    position: relative;
+
+    width: min(420px, 100%);
+
+    background: #15171c;
+
+    border: 1px solid #343841;
+
+    border-radius: 16px;
+
+    padding: 30px;
+
+    box-shadow:
+
+        0 25px 70px rgba(0, 0, 0, 0.55);
+
+    transform:
+
+        translateY(15px)
+
+        scale(0.98);
+
+    transition:
+
+        transform 0.2s ease;
+
+}
+.profile-modal.open .profile-modal-card {
+
+    transform:
+
+        translateY(0)
+
+        scale(1);
+
+}
+.profile-modal-close {
+
+    position: absolute;
+
+    top: 14px;
+
+    right: 14px;
+
+    width: 34px;
+
+    height: 34px;
+
+    border: 1px solid #343841;
+
+    border-radius: 8px;
+
+    background: #1c1f25;
+
+    color: #ffffff;
+
+    font-size: 22px;
+
+    cursor: pointer;
+
+}
+.profile-modal-close:hover {
+
+    background: #272a31;
+
+}
+.profile-modal-header {
+
+    text-align: center;
+
+    padding-top: 8px;
+
+}
+.profile-modal-avatar {
+
+    width: 72px;
+
+    height: 72px;
+
+    margin: 0 auto 14px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #292d35;
+
+    color: #ffffff;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+}
+.profile-modal-header h2 {
+
+    color: #ffffff;
+
+    font-size: 22px;
+
+    margin-bottom: 6px;
+
+}
+.profile-modal-header p {
+
+    color: #858b96;
+
+    font-size: 13px;
+
+    word-break: break-word;
+
+}
+.profile-modal-divider {
+
+    height: 1px;
+
+    background: #292c33;
+
+    margin: 22px 0;
+
+}
+.profile-modal-logout {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #633b3b;
+
+    border-radius: 9px;
+
+    background: #241719;
+
+    color: #ff8585;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+.profile-modal-logout:hover {
+
+    background: #351d20;
+
+}
+.modal-close {
+
+    position: absolute;
+
+    top: 14px;
+
+    right: 14px;
+
+    width: 36px;
+
+    height: 36px;
+
+    border: 1px solid #343841;
+
+    border-radius: 8px;
+
+    background: #1c1f25;
+
+    color: #ffffff;
+
+    font-size: 22px;
+
+    cursor: pointer;
+
+}
+.modal-close:hover {
+
+    background: #272a31;
+
+}

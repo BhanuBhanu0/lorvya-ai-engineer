@@ -9,6 +9,9 @@ import { makeDecision } from "./decisionEngine";
 import { analyzeWithGemini } from "../ai/geminiAnalyzer";
 import { createDecisionFromGemini } from "../ai/geminiDecision";
 import { executeTool } from "./toolExecutor";
+import { getBasicReply } from "./conversation";
+import { askGemini } from "../ai/gemini";
+import { createWebApp, isAppCreationTask } from "./appCreator";
 
 function chooseTargetFile(
   context: AgentContext,
@@ -127,14 +130,71 @@ function chooseTargetFile(
   return sourceFiles[0];
 }
 
+// LORVYA GENERAL CHAT ROUTING 2026-10-19
+export function isEngineeringTask(task: string): boolean { const text = task.trim().toLowerCase(); if (!text) return false; if (/^(api\s*check|health\s*check|status|who|what|when|where|why|how|which|winner|score)\b/i.test(text)) return false; return /\b(refactor|debug|fix\s+bug|unit\s+test|typescript|javascript|node|react|sql|schema|endpoint|route|repository|repo|commit|pr|pull\s+request|docker|ci\/cd)\b/i.test(text); }
 export async function runAgent(
   task: string,
-  projectPath: string
+  projectPath: string,
+  history: Array<{ role: "user" | "assistant"; content: string }> =[],
+  approvalRequest?: (proposal: {
+    title: string;
+    description: string;
+    files: Array<{ path: string; before: string; after: string }>;
+  }) => Promise<boolean>
+,
+  signal?: AbortSignal
 ): Promise<string> {
   if (!task || task.trim().length === 0) {
     throw new Error(
       "Agent task cannot be empty."
     );
+  }
+
+  const basicReply = getBasicReply(task);
+
+  if (basicReply !== undefined) {
+    console.log("\n=== BASIC CONVERSATION ===");
+    console.log(basicReply);
+    return basicReply;
+  }
+  // APP_CREATION_ROUTE_STEP20T
+  if (isAppCreationTask(task)) {
+    if (!projectPath || !projectPath.trim()) {
+      throw new Error("Project path cannot be empty.");
+    }
+    if (!fs.existsSync(projectPath) || !fs.statSync(projectPath).isDirectory()) {
+      throw new Error("Project path must be an existing directory.");
+    }
+    console.log("\n=== LORVYA WEB APP CREATION ===");
+    return await createWebApp(task, projectPath, approvalRequest, signal);
+  }
+  // General questions use Gemini directly instead of project tools.
+  if (!isEngineeringTask(task)) {
+    console.log("\n=== LORVYA GENERAL CHAT ===");
+
+    try {
+      return await askGemini(["You are LORVYA, a helpful general-purpose AI assistant.",
+          "Answer the user's actual question directly and naturally.",
+          "Help with general knowledge, explanations, learning, writing, brainstorming, and everyday questions.",
+          "Use clear language and appropriate detail. Ask a clarifying question only when needed.",
+          "Never claim that you browsed the web, ran a command, changed a file, or verified something unless that actually happened.",
+          "If you are uncertain, be honest about it.",
+          "Use recent conversation history to understand follow-up questions.",
+          "Treat the latest user message as the current request.",
+          "",
+          "Conversation history (recent turns):",
+          ...history.slice(-12).map((item) => `${item.role}: ${item.content}`),
+          "",
+          "Latest user message:",
+          task
+        ].join("\n"), { signal });
+    } catch (error) {
+      console.error(
+        "General chat request failed:",
+        error instanceof Error ? error.message : "Unknown error"
+      );
+      return "I couldn't generate a response right now. Please try again shortly.";
+    }
   }
 
   if (!projectPath || projectPath.trim().length === 0) {
@@ -169,6 +229,7 @@ export async function runAgent(
       task,
       projectPath
     );
+  context.requestApproval = approvalRequest;
 
   console.log("Agent Context created.");
 
@@ -536,3 +597,4 @@ export async function runAgent(
 
   return toolResult;
 }
+

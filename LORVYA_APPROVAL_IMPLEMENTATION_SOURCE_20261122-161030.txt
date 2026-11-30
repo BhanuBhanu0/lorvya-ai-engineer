@@ -1,0 +1,640 @@
+﻿LORVYA APPROVAL IMPLEMENTATION SOURCE
+Generated: 2026-11-22T16:10:30.9228472+05:30
+READ ONLY — NO SOURCE MODIFICATIONS
+
+=====================================================================================
+FILE: src\agent\agentContext.ts
+    1: export interface AgentContext {
+    2:   userRequest: string;
+    3:   projectPath: string;
+    4: 
+    5:   discoveredFiles: string[];
+    6: 
+    7:   currentFilePath: string;
+    8:   currentFileContent: string;
+    9: 
+   10:   analysisRequests: string[];
+   11:   testResults: string[];
+   12: 
+   13:   changesMade: string[];
+   14:   selectedTools: string[];
+   15:   toolHistory: string[];
+   16: 
+   17:   observations: string[];
+   18:   decisionsMade: string[];
+   19:   knownIssues: string[];
+   20: 
+   21:   taskGoal: string;
+   22: 
+   23:   // Current step being executed
+   24:   currentPlanStep: number;
+   25: 
+   26:   // Successfully completed plan steps
+   27:   completedPlanSteps: number[];
+   28: }
+   29: 
+   30: export function createAgentContext(
+   31:   userRequest: string,
+   32:   projectPath: string
+   33: ): AgentContext {
+   34:   return {
+   35:     userRequest,
+   36:     projectPath,
+   37: 
+   38:     discoveredFiles: [],
+   39: 
+   40:     currentFilePath: "",
+   41:     currentFileContent: "",
+   42: 
+   43:     analysisRequests: [],
+   44:     testResults: [],
+   45: 
+   46:     changesMade: [],
+   47:     selectedTools: [],
+   48:     toolHistory: [],
+   49: 
+   50:     observations: [],
+   51:     decisionsMade: [],
+   52:     knownIssues: [],
+   53: 
+   54:     taskGoal: userRequest,
+   55: 
+   56:     currentPlanStep: 1,
+   57: 
+   58:     completedPlanSteps: [],
+   59:   };
+   60: }
+
+=====================================================================================
+FILE: src\agent\toolExecutor.ts
+    1: import path from "path";
+    2: import { scanProject } from "../tools/projectScanner";
+    3: import { readFile } from "../tools/fileReader";
+    4: import { writeFile } from "../tools/fileEditor";
+    5: import { runCommand } from "../tools/commandRunner";
+    6: import { analyzeCodeFile } from "../tools/codeAnalyzer";
+    7: import { runTests } from "../tools/testRunner";
+    8: import { AgentContext } from "./agentContext";
+    9: import { generateLocalFix } from "./aiFixer";
+   10: 
+   11: function getSafeProjectPath(
+   12:   projectPath: string,
+   13:   targetFile: string
+   14: ): string {
+   15:   const fullPath = path.isAbsolute(targetFile)
+   16:     ? targetFile
+   17:     : path.join(projectPath, targetFile);
+   18: 
+   19:   const resolvedProjectPath = path.resolve(projectPath);
+   20:   const resolvedFilePath = path.resolve(fullPath);
+   21: 
+   22:   if (
+   23:     resolvedFilePath !== resolvedProjectPath &&
+   24:     !resolvedFilePath.startsWith(
+   25:       resolvedProjectPath + path.sep
+   26:     )
+   27:   ) {
+   28:     throw new Error(
+   29:       "File access outside the project directory is not allowed."
+   30:     );
+   31:   }
+   32: 
+   33:   return resolvedFilePath;
+   34: }
+   35: 
+   36: export async function executeTool(
+   37:   tool: string,
+   38:   projectPath: string,
+   39:   targetFile?: string,
+   40:   context?: AgentContext
+   41: ): Promise<string> {
+   42:   switch (tool) {
+   43:     case "projectScanner": {
+   44:       console.log("\n=== PROJECT SCANNER ===");
+   45: 
+   46:       const result = await scanProject(projectPath);
+   47: 
+   48:       return JSON.stringify(result, null, 2);
+   49:     }
+   50: 
+   51:     case "fileReader": {
+   52:       console.log("\n=== FILE READER ===");
+   53: 
+   54:       const fileToRead =
+   55:         targetFile || "package.json";
+   56: 
+   57:       const safePath = getSafeProjectPath(
+   58:         projectPath,
+   59:         fileToRead
+   60:       );
+   61: 
+   62:       return await readFile(
+   63:         projectPath,
+   64:         safePath
+   65:       );
+   66:     }
+   67: 
+   68:     case "codeAnalyzer": {
+   69:       console.log("\n=== CODE ANALYZER ===");
+   70: 
+   71:       const fileToAnalyze =
+   72:         targetFile || "src/agent/agent.ts";
+   73: 
+   74:       const fullPath =
+   75:         getSafeProjectPath(
+   76:           projectPath,
+   77:           fileToAnalyze
+   78:         );
+   79: 
+   80:       const result =
+   81:         await analyzeCodeFile(fullPath);
+   82: 
+   83:       return JSON.stringify(
+   84:         result,
+   85:         null,
+   86:         2
+   87:       );
+   88:     }
+   89: 
+   90:     case "fileEditor": {
+   91:       console.log("\n=== FILE EDITOR ===");
+   92: 
+   93:       if (!context) {
+   94:         throw new Error(
+   95:           "Agent context is required for file editing."
+   96:         );
+   97:       }
+   98: 
+   99:       if (!context.currentFilePath) {
+  100:         throw new Error(
+  101:           "No target file is available for editing."
+  102:         );
+  103:       }
+  104: 
+  105:       const safeCurrentFilePath =
+  106:         getSafeProjectPath(
+  107:           projectPath,
+  108:           context.currentFilePath
+  109:         );
+  110: 
+  111:       context.currentFileContent =
+  112:         await readFile(
+  113:           projectPath,
+  114:           safeCurrentFilePath
+  115:         );
+  116: 
+  117:       const fix =
+  118:         generateLocalFix(context);
+  119: 
+  120:       const safeFixPath =
+  121:         getSafeProjectPath(
+  122:           projectPath,
+  123:           fix.filePath
+  124:         );
+  125: 
+  126:       const result =
+  127:         writeFile(
+  128:           projectPath,
+  129:           safeFixPath,
+  130:           fix.fixedCode
+  131:         );
+  132: 
+  133:       context.changesMade.push(
+  134:         `${safeFixPath}: ${fix.explanation}`
+  135:       );
+  136: 
+  137:       context.currentFilePath =
+  138:         safeFixPath;
+  139: 
+  140:       context.currentFileContent =
+  141:         fix.fixedCode;
+  142: 
+  143:       console.log(
+  144:         `File Editor successfully updated: ${safeFixPath}`
+  145:       );
+  146: 
+  147:       return result;
+  148:     }
+  149: 
+  150:     case "commandRunner": {
+  151:       console.log(
+  152:         "\n=== COMMAND RUNNER ==="
+  153:       );
+  154: 
+  155:       const command =
+  156:         "node --version";
+  157: 
+  158:       return await runCommand(
+  159:         command,
+  160:         projectPath
+  161:       );
+  162:     }
+  163: 
+  164:     case "testRunner": {
+  165:       console.log(
+  166:         "\n=== TEST RUNNER ==="
+  167:       );
+  168: 
+  169:       const result =
+  170:         await runTests(projectPath);
+  171: 
+  172:       if (context) {
+  173:         context.testResults.push(
+  174:           result
+  175:         );
+  176:       }
+  177: 
+  178:       return result;
+  179:     }
+  180: 
+  181:     case "report": {
+  182:       console.log(
+  183:         "\n=== REPORT ==="
+  184:       );
+  185: 
+  186:       if (!context) {
+  187:         return "No agent context available.";
+  188:       }
+  189: 
+  190:       const report = {
+  191:         task: context.userRequest,
+  192:         taskGoal: context.taskGoal,
+  193:         discoveredFiles:
+  194:           context.discoveredFiles,
+  195:         currentFile:
+  196:           context.currentFilePath,
+  197:         selectedTools:
+  198:           context.selectedTools,
+  199:         toolHistory:
+  200:           context.toolHistory,
+  201:         changesMade:
+  202:           context.changesMade,
+  203:         testResults:
+  204:           context.testResults,
+  205:         observations:
+  206:           context.observations,
+  207:         decisionsMade:
+  208:           context.decisionsMade,
+  209:         knownIssues:
+  210:           context.knownIssues,
+  211:         currentPlanStep:
+  212:           context.currentPlanStep,
+  213:         completedPlanSteps:
+  214:           context.completedPlanSteps
+  215:       };
+  216: 
+  217:       return JSON.stringify(
+  218:         report,
+  219:         null,
+  220:         2
+  221:       );
+  222:     }
+  223: 
+  224:     default:
+  225:       throw new Error(
+  226:         `Unknown tool: ${tool}`
+  227:       );
+  228:   }
+  229: }
+
+=====================================================================================
+FILE: src\tools\fileEditor.ts
+    1: import fs from "node:fs";
+    2: import path from "node:path";
+    3: 
+    4: function isPathInside(parent: string, candidate: string): boolean {
+    5:   const relative = path.relative(parent, candidate);
+    6: 
+    7:   return (
+    8:     relative !== "" &&
+    9:     relative !== ".." &&
+   10:     !relative.startsWith(".." + path.sep) &&
+   11:     !path.isAbsolute(relative)
+   12:   );
+   13: }
+   14: 
+   15: function getWorkspaceRoot(): string {
+   16:   const configuredRoot =
+   17:     process.env.WORKSPACE_ROOT ??
+   18:     path.join(process.cwd(), "workspaces");
+   19: 
+   20:   fs.mkdirSync(configuredRoot, { recursive: true });
+   21: 
+   22:   return fs.realpathSync(configuredRoot);
+   23: }
+   24: 
+   25: export function writeFile(
+   26:   projectPath: string,
+   27:   targetFile: string,
+   28:   content: string,
+   29: ): string {
+   30:   if (
+   31:     typeof projectPath !== "string" ||
+   32:     projectPath.trim() === "" ||
+   33:     typeof targetFile !== "string" ||
+   34:     targetFile.trim() === "" ||
+   35:     typeof content !== "string"
+   36:   ) {
+   37:     throw new Error("Invalid file editing arguments.");
+   38:   }
+   39: 
+   40:   const workspaceRoot = getWorkspaceRoot();
+   41:   const project = path.resolve(projectPath);
+   42: 
+   43:   // The project must be inside the approved workspace.
+   44:   if (!isPathInside(workspaceRoot, project)) {
+   45:     throw new Error(
+   46:       "Project path must be inside an approved user workspace.",
+   47:     );
+   48:   }
+   49: 
+   50:   if (!fs.existsSync(project)) {
+   51:     throw new Error("Project directory does not exist.");
+   52:   }
+   53: 
+   54:   // Reject symbolic links in the project path.
+   55:   const relativeProject = path.relative(workspaceRoot, project);
+   56:   let current = workspaceRoot;
+   57: 
+   58:   for (const part of relativeProject.split(path.sep)) {
+   59:     if (!part) continue;
+   60: 
+   61:     current = path.join(current, part);
+   62:     const stats = fs.lstatSync(current);
+   63: 
+   64:     if (stats.isSymbolicLink()) {
+   65:       throw new Error("Symbolic links are not allowed.");
+   66:     }
+   67:   }
+   68: 
+   69:   const realProject = fs.realpathSync(project);
+   70: 
+   71:   if (!isPathInside(workspaceRoot, realProject)) {
+   72:     throw new Error("Project path resolves outside the workspace.");
+   73:   }
+   74: 
+   75:   if (!fs.statSync(realProject).isDirectory()) {
+   76:     throw new Error("Project path must be a directory.");
+   77:   }
+   78: 
+   79:   // Resolve and validate the destination file.
+   80:   const destination = path.resolve(realProject, targetFile);
+   81: 
+   82:   if (!isPathInside(realProject, destination)) {
+   83:     throw new Error(
+   84:       "File editing outside the project directory is not allowed.",
+   85:     );
+   86:   }
+   87: 
+   88:   const relativeFile = path.relative(realProject, destination);
+   89:   const parts = relativeFile.split(path.sep);
+   90:   current = realProject;
+   91: 
+   92:   // Reject symbolic links and invalid parent components.
+   93:   for (let i = 0; i < parts.length; i++) {
+   94:     current = path.join(current, parts[i]);
+   95: 
+   96:     if (!fs.existsSync(current)) {
+   97:       if (i < parts.length - 1) {
+   98:         throw new Error("Parent directory does not exist.");
+   99:       }
+  100: 
+  101:       break;
+  102:     }
+  103: 
+  104:     const stats = fs.lstatSync(current);
+  105: 
+  106:     if (stats.isSymbolicLink()) {
+  107:       throw new Error(
+  108:         "Editing through symbolic links is not allowed.",
+  109:       );
+  110:     }
+  111: 
+  112:     if (i < parts.length - 1 && !stats.isDirectory()) {
+  113:       throw new Error("A parent path component is not a directory.");
+  114:     }
+  115: 
+  116:     if (i === parts.length - 1 && !stats.isFile()) {
+  117:       throw new Error("Target must be a regular file.");
+  118:     }
+  119:   }
+  120: 
+  121:   // Recheck the destination boundary before writing.
+  122:   const finalPath = path.resolve(realProject, relativeFile);
+  123: 
+  124:   if (!isPathInside(realProject, finalPath)) {
+  125:     throw new Error(
+  126:       "File editing outside the project directory is not allowed.",
+  127:     );
+  128:   }
+  129: 
+  130:   fs.writeFileSync(finalPath, content, {
+  131:     encoding: "utf8",
+  132:     flag: "w",
+  133:   });
+  134: 
+  135:   return `File successfully written: ${finalPath}`;
+  136: }
+
+=====================================================================================
+FILE: src\agent\appCreator.ts
+    1: import fs from "node:fs";
+    2: import path from "node:path";
+    3: import { askGemini } from "../ai/gemini";
+    4: 
+    5: export function isAppCreationTask(task: string): boolean {
+    6:   const text = task.toLowerCase();
+    7:   const asksToCreate =
+    8:     /\b(create|build|make|generate|develop)\b/.test(text);
+    9:   const namesAnApp =
+   10:     /\b(app|application|website|web site|webpage|calculator|game)\b/.test(text);
+   11: 
+   12:   return asksToCreate && namesAnApp;
+   13: }
+   14: 
+   15: interface GeneratedFile {
+   16:   path: string;
+   17:   content: string;
+   18: }
+   19: 
+   20: function parseGeneratedFiles(response: string): GeneratedFile[] {
+   21:   const cleaned = response
+   22:     .trim()
+   23:     .replace(/^```(?:json)?\s*/i, "")
+   24:     .replace(/\s*```$/, "");
+   25: 
+   26:   let parsed: unknown;
+   27:   try {
+   28:     parsed = JSON.parse(cleaned);
+   29:   } catch {
+   30:     throw new Error("Gemini did not return valid JSON for the app files.");
+   31:   }
+   32: 
+   33:   if (
+   34:     !parsed ||
+   35:     typeof parsed !== "object" ||
+   36:     !("files" in parsed) ||
+   37:     !Array.isArray((parsed as { files: unknown }).files)
+   38:   ) {
+   39:     throw new Error('Gemini response must contain a "files" array.');
+   40:   }
+   41: 
+   42:   const files = (parsed as { files: unknown[] }).files;
+   43:   const allowed = new Set(["index.html", "style.css", "script.js"]);
+   44:   const seen = new Set<string>();
+   45: 
+   46:   for (const item of files) {
+   47:     if (!item || typeof item !== "object") {
+   48:       throw new Error("Gemini returned an invalid file entry.");
+   49:     }
+   50: 
+   51:     const candidate = item as Record<string, unknown>;
+   52:     if (
+   53:       typeof candidate.path !== "string" ||
+   54:       typeof candidate.content !== "string" ||
+   55:       !allowed.has(candidate.path) ||
+   56:       seen.has(candidate.path)
+   57:     ) {
+   58:       throw new Error("Only unique index.html, style.css, and script.js files are allowed.");
+   59:     }
+   60: 
+   61:     seen.add(candidate.path);
+   62:   }
+   63: 
+   64:   for (const required of allowed) {
+   65:     if (!seen.has(required)) {
+   66:       throw new Error(`Gemini omitted the required file: ${required}`);
+   67:     }
+   68:   }
+   69: 
+   70:   return files as GeneratedFile[];
+   71: }
+   72: 
+   73: export async function createWebApp(
+   74:   task: string,
+   75:   projectPath: string,
+   76: ): Promise<string> {
+   77:   const projectRoot = path.resolve(projectPath);
+   78: 
+   79:   if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
+   80:     throw new Error("The selected project directory does not exist.");
+   81:   }
+   82: 
+   83:   const prompt = [
+   84:     "You are LORVYA AI, an expert web application developer.",
+   85:     "Create a complete, polished, responsive web app for this request:",
+   86:     task,
+   87:     "",
+   88:     "Return ONLY valid JSON with this exact shape:",
+   89:     '{"files":[{"path":"index.html","content":"..."},{"path":"style.css","content":"..."},{"path":"script.js","content":"..."}]}',
+   90:     "Include all three files. Use plain HTML, CSS, and browser JavaScript.",
+   91:     "Link style.css and script.js correctly from index.html.",
+   92:     "Do not use markdown fences, explanations, additional filenames, or external dependencies.",
+   93:     "Make the app functional, accessible, responsive, and visually polished.",
+   94:   ].join("\n");
+   95: 
+   96:   let files: GeneratedFile[];
+   97:   try {
+   98:     const response = await askGemini(prompt);
+   99:     files = parseGeneratedFiles(response);
+  100:   } catch (error) {
+  101:     const isCalculator =
+  102:       /\bcalculator\b/i.test(task) &&
+  103:       /\b(create|build|make|generate|develop)\b/i.test(task);
+  104:     if (!isCalculator) throw error;
+  105: 
+  106:     console.warn("Gemini failed; using built-in calculator fallback.");
+  107:     files = [
+  108:       {
+  109:         path: "index.html",
+  110:         content: `<!doctype html>
+  111: <html lang="en">
+  112: <head>
+  113: <meta charset="UTF-8">
+  114: <meta name="viewport" content="width=device-width,initial-scale=1">
+  115: <title>LORVYA Calculator</title>
+  116: <link rel="stylesheet" href="style.css">
+  117: </head>
+  118: <body>
+  119: <main class="calculator">
+  120: <h1>LORVYA Calculator</h1>
+  121: <output id="display" aria-live="polite">0</output>
+  122: <div class="keys">
+  123: <button data-action="clear">AC</button><button data-action="delete">DEL</button><button data-op="/">Ã·</button><button data-op="*">Ã—</button>
+  124: <button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="-">âˆ’</button>
+  125: <button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="+">+</button>
+  126: <button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button data-action="equals">=</button>
+  127: <button data-digit="0" class="zero">0</button><button data-digit=".">.</button>
+  128: </div></main><script src="script.js"></script>
+  129: </body></html>`,
+  130:       },
+  131:       {
+  132:         path: "style.css",
+  133:         content: `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#101426;color:#f5f7ff;font-family:system-ui,sans-serif}.calculator{width:min(100%,360px);padding:24px;border-radius:24px;background:#1b2238;box-shadow:0 20px 60px #0007}h1{font-size:1.4rem}output{display:block;overflow-wrap:anywhere;text-align:right;padding:20px 8px;margin-bottom:16px;border-radius:12px;background:#0c1120;font-size:2rem;min-height:76px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}button{min-height:54px;border:0;border-radius:12px;cursor:pointer;background:#303a57;color:white;font-size:1.1rem}button:focus-visible{outline:3px solid #b4a4ff}button[data-op],button[data-action=equals]{background:#7549ef}.zero{grid-column:span 2}`,
+  134:       },
+  135:       {
+  136:         path: "script.js",
+  137:         content: `const display=document.querySelector("#display");
+  138: let current="0",stored=null,operation=null,resetNext=false;
+  139: function show(){display.textContent=current}
+  140: function calculate(a,op,b){if(op==="+")return a+b;if(op==="-")return a-b;if(op==="*")return a*b;if(op==="/"){if(b===0)throw Error("Cannot divide by zero");return a/b}return b}
+  141: document.querySelector(".keys").addEventListener("click",event=>{
+  142: const button=event.target.closest("button");if(!button)return;
+  143: if(button.dataset.action==="clear"){current="0";stored=null;operation=null;resetNext=false}
+  144: else if(button.dataset.action==="delete"){current=current.length>1?current.slice(0,-1):"0"}
+  145: else if(button.dataset.digit!==undefined){const digit=button.dataset.digit;
+  146: if(resetNext){current=digit==="."?"0.":digit;resetNext=false}
+  147: else if(digit==="."&&current.includes("."))return;
+  148: else if(current==="0"&&digit!==".")current=digit;
+  149: else if(current.length<16)current+=digit}
+  150: else if(button.dataset.op){if(operation&&stored!==null&&!resetNext){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message;stored=null;operation=null;show();return}}
+  151: stored=Number(current);operation=button.dataset.op;resetNext=true}
+  152: else if(button.dataset.action==="equals"&&operation&&stored!==null){try{current=String(calculate(stored,operation,Number(current)))}catch(error){current=error.message}stored=null;operation=null;resetNext=true}
+  153: show()});`,
+  154:       },
+  155:     ];
+  156:   }
+  157: 
+  158: 
+  159:   const outputRoot = path.resolve(projectRoot, "generated-apps");
+  160:   if (
+  161:     outputRoot === projectRoot ||
+  162:     !outputRoot.startsWith(projectRoot + path.sep)
+  163:   ) {
+  164:     throw new Error("Generated app directory failed the safety check.");
+  165:   }
+  166: 
+  167:   fs.mkdirSync(outputRoot, { recursive: true });
+  168: 
+  169:   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  170:   const appDirectory = path.resolve(outputRoot, `app-${stamp}`);
+  171: 
+  172:   if (!appDirectory.startsWith(outputRoot + path.sep)) {
+  173:     throw new Error("Generated app path failed the safety check.");
+  174:   }
+  175: 
+  176:   fs.mkdirSync(appDirectory, { recursive: false });
+  177: 
+  178:   const written: string[] = [];
+  179:   for (const file of files) {
+  180:     const destination = path.resolve(appDirectory, file.path);
+  181:     if (path.dirname(destination) !== appDirectory) {
+  182:       throw new Error("Generated file path failed the safety check.");
+  183:     }
+  184: 
+  185:     fs.writeFileSync(destination, file.content, {
+  186:       encoding: "utf8",
+  187:       flag: "wx",
+  188:     });
+  189:     written.push(file.path);
+  190:   }
+  191: 
+  192:   return [
+  193:     "Web app created successfully.",
+  194:     `Location: ${appDirectory}`,
+  195:     `Files: ${written.join(", ")}`,
+  196:     "Open index.html in a browser to preview the app.",
+  197:   ].join("\n");
+  198: }
+
+END — READ ONLY

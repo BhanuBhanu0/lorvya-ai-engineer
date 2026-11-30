@@ -1,0 +1,11 @@
+﻿{
+    "patches":  [
+                    {
+                        "oldText":  "  completedPlanSteps: number[];",
+                        "expectedMatches":  1,
+                        "newText":  "  completedPlanSteps: number[];\n  requestApproval?: (proposal: { title: string; description: string; files: Array\u003c{ path: string; before: string; after: string }\u003e }) =\u003e Promise\u003cboolean\u003e;",
+                        "file":  "src/agent/agentContext.ts"
+                    }
+                ],
+    "project":  "LORVYA AI"
+}

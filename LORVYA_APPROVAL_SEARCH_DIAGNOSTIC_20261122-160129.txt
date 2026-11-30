@@ -1,0 +1,219 @@
+﻿LORVYA APPROVAL SEARCH DIAGNOSTIC
+Generated: 2026-11-22T16:01:29.4693003+05:30
+
+PROJECT ROOT
+F:\Chrome\files\AI-Software-Engineer
+
+DIRECTORY CHECK
+src : True
+src\agent : True
+src\server : True
+src\tools : True
+src\web : True
+tests : True
+
+IMPORTANT SOURCE FILE CHECK
+FOUND | src\agent\agentContext.ts | 1088 bytes
+FOUND | src\agent\agent.ts | 15112 bytes
+FOUND | src\agent\toolExecutor.ts | 4776 bytes
+FOUND | src\agent\agentLoop.ts | 17195 bytes
+FOUND | src\tools\fileEditor.ts | 3529 bytes
+FOUND | src\server\server.ts | 21372 bytes
+FOUND | src\web\app.js | 97664 bytes
+FOUND | src\web\index.html | 32804 bytes
+FOUND | tests\server.test.ts | 3731 bytes
+FOUND | tests\toolExecutor.test.ts | 5175 bytes
+FOUND | tests\agentLoop.test.ts | 9987 bytes
+
+SOURCE SEARCH
+
+Searching F:\Chrome\files\AI-Software-Engineer\src — 46 source files
+src\agent\agentMemory.ts:23: fs.writeFileSync(
+src\agent\appCreator.ts:185: fs.writeFileSync(destination, file.content, {
+src\agent\decisionEngine.ts:13: | "fileEditor"
+src\agent\decisionEngine.ts:47: !completedTools.has("fileEditor")
+src\agent\decisionEngine.ts:79: context.toolHistory.at(-1) === "fileEditor" &&
+src\agent\decisionEngine.ts:111: !completedTools.has("fileEditor")
+src\agent\decisionEngine.ts:135: tool: "fileEditor",
+src\agent\decisionEngine.ts:424: !completedTools.has("fileEditor")
+src\agent\decisionEngine.ts:446: tool: "fileEditor",
+src\agent\decisionEngine.ts:458: !completedTools.has("fileEditor") &&
+src\agent\decisionEngine.ts:485: tool: "fileEditor",
+src\agent\decisionEngine.ts:850: !history.includes("fileEditor")
+src\agent\taskHistory.ts:43: fs.writeFileSync(
+src\agent\toolExecutor.ts:4: import { writeFile } from "../tools/fileEditor";
+src\agent\toolExecutor.ts:90: case "fileEditor": {
+src\agent\toolExecutor.ts:127: writeFile(
+src\agent\toolRegistry.ts:20: name: "fileEditor",
+src\agent\toolSelector.ts:7: | "fileEditor"
+src\agent\toolSelector.ts:118: !completedTools.has("fileEditor")
+src\agent\toolSelector.ts:120: return "fileEditor";
+src\auth\authSession.ts:36: fs.writeFileSync(
+src\auth\authSession.ts:67: fs.writeFileSync(
+src\auth\userStore.ts:32: fs.writeFileSync(
+src\auth\userStore.ts:57: fs.writeFileSync(
+src\server\conversationStore.ts:41: fs.writeFileSync(file, "[]", {
+src\server\conversationStore.ts:68: fs.writeFileSync(
+src\server\server.ts:527: "/api/agent",
+src\server\server.ts:661: res.status(403).json({ error: "Preview path rejected." });
+src\server\server.ts:673: res.status(403).json({ error: "Preview path rejected." });
+src\server\server.ts:679: res.status(403).json({ error: "Preview path rejected." });
+src\server\server.ts:691: res.status(403).json({ error: "Preview file rejected." });
+src\server\server.ts:697: res.status(403).json({ error: "Preview file rejected." });
+src\server\uploadHandler.ts:180: fs.writeFileSync(destinations[i], files[i].buffer, { flag: "wx" });
+src\tools\commandRunner.ts:36: // Reject the workspace root itself and paths outside it.
+src\tools\commandRunner.ts:46: "Project path must be inside an approved user workspace.",
+src\tools\commandRunner.ts:54: // Reject symbolic links in each path component.
+src\tools\commandRunner.ts:121: return new Promise((resolve, reject) => {
+src\tools\commandRunner.ts:125: reject(new Error("Command is not allowed."));
+src\tools\commandRunner.ts:150: reject(error);
+src\tools\commandRunner.ts:179: // Mount only the approved project workspace.
+src\tools\commandRunner.ts:206: reject(new Error(message));
+src\tools\fileEditor.ts:25: export function writeFile(
+src\tools\fileEditor.ts:43: // The project must be inside the approved workspace.
+src\tools\fileEditor.ts:46: "Project path must be inside an approved user workspace.",
+src\tools\fileEditor.ts:54: // Reject symbolic links in the project path.
+src\tools\fileEditor.ts:92: // Reject symbolic links and invalid parent components.
+src\tools\fileEditor.ts:130: fs.writeFileSync(finalPath, content, {
+src\tools\fileReader.ts:15: function getApprovedWorkspaceRoot(): string {
+src\tools\fileReader.ts:38: const workspaceRoot = getApprovedWorkspaceRoot();
+src\tools\fileReader.ts:43: "Project path must be inside an approved user workspace.",
+src\tools\fileReader.ts:51: // Reject symbolic links in the project path.
+src\tools\fileReader.ts:84: // Check each path component to reject symbolic links.
+src\web\app.js:22: const autonomousToggle = document.getElementById("autonomousToggle");
+src\web\app.js:23: const autoTestsToggle = document.getElementById("autoTestsToggle");
+src\web\app.js:1010: const response = await fetch("/api/agent", {
+src\web\app.js:1160: if (savedAutonomous !== null && autonomousToggle) {
+src\web\app.js:1161: autonomousToggle.checked = savedAutonomous === "true";
+src\web\app.js:1164: if (savedAutoTests !== null && autoTestsToggle) {
+src\web\app.js:1165: autoTestsToggle.checked = savedAutoTests === "true";
+src\web\app.js:1193: autonomousToggle?.addEventListener("change", () => {
+src\web\app.js:1194: localStorage.setItem("autonomous", autonomousToggle.checked);
+src\web\app.js:1197: autoTestsToggle?.addEventListener("change", () => {
+src\web\app.js:1198: localStorage.setItem("autoTests", autoTestsToggle.checked);
+src\web\app.js:1572: return new Promise((resolve, reject) => {
+src\web\app.js:1578: reject(new Error("Google sign-in took too long to load."));
+src\web\app.js:1585: reject(error);
+src\web\app.js:1589: reject(new Error("Google sign-in could not be initialized."));
+src\web\index.html:438: id="autonomousToggle"
+src\web\index.html:459: id="autoTestsToggle"
+
+Searching F:\Chrome\files\AI-Software-Engineer\tests — 40 source files
+tests\agent-run.test.ts:33: it("rejects an empty task", async () => {
+tests\agent-run.test.ts:39: ).rejects.toThrow();
+tests\agent-run.test.ts:42: it("rejects a whitespace-only task", async () => {
+tests\agent-run.test.ts:48: ).rejects.toThrow();
+tests\agent-run.test.ts:51: it("rejects an empty project path", async () => {
+tests\agent-run.test.ts:57: ).rejects.toThrow();
+tests\agent-run.test.ts:60: it("rejects a non-existent project path", async () => {
+tests\agent-run.test.ts:66: ).rejects.toThrow(
+tests\agent-run.test.ts:71: it("rejects a project path that points to a file", async () => {
+tests\agent-run.test.ts:77: ).rejects.toThrow(
+tests\agentLoop-failure.test.ts:28: executeToolMock.mockRejectedValue(
+tests\agentLoop.test.ts:268: tool: "fileEditor",
+tests\agentLoop.test.ts:325: "fileEditor",
+tests\aiFixer.test.ts:217: it("rejects a path traversal attempt", () => {
+tests\aiFixer.test.ts:236: it("rejects an absolute path outside the project", () => {
+tests\auth.test.ts:56: it("rejects an incorrect password", async () => {
+tests\auth.test.ts:93: it("rejects an expired session", () => {
+tests\auth.test.ts:99: fs.writeFileSync(sessionsFile, JSON.stringify(sessions, null, 2));
+tests\authRoutes.test.ts:42: it("rejects signup when required fields are missing", async () => {
+tests\authRoutes.test.ts:51: it("rejects a name shorter than two characters", async () => {
+tests\authRoutes.test.ts:62: it("rejects an invalid email address", async () => {
+tests\authRoutes.test.ts:73: it("rejects a password shorter than eight characters", async () => {
+tests\authRoutes.test.ts:96: it("rejects duplicate signup", async () => {
+tests\authRoutes.test.ts:125: it("rejects login with an incorrect password", async () => {
+tests\authRoutes.test.ts:139: it("rejects login when required fields are missing", async () => {
+tests\authRoutes.test.ts:168: it("rejects an unauthenticated request for the current user", async () => {
+tests\commandRunner.security.test.ts:29: it("rejects test commands when package.json is missing", async () => {
+tests\commandRunner.security.test.ts:34: ).rejects.toThrow(
+tests\commandRunner.security.test.ts:39: it("rejects an empty project path", async () => {
+tests\commandRunner.security.test.ts:44: ).rejects.toThrow("Project path must be a valid directory.");
+tests\commandRunner.security.test.ts:47: it("rejects a nonexistent project directory", async () => {
+tests\commandRunner.security.test.ts:52: ).rejects.toThrow("Project directory does not exist.");
+tests\commandRunner.security.test.ts:55: it("rejects a project path outside the workspace", async () => {
+tests\commandRunner.security.test.ts:62: ).rejects.toThrow("Project path must be inside an approved user workspace.");
+tests\commandRunner.security.test.ts:65: it("rejects the workspace root itself", async () => {
+tests\commandRunner.security.test.ts:70: ).rejects.toThrow("Project path must be inside an approved user workspace.");
+tests\commandRunner.security.test.ts:73: it("rejects a regular file as the project path", async () => {
+tests\commandRunner.security.test.ts:76: fs.writeFileSync(filePath, "test");
+tests\commandRunner.security.test.ts:80: ).rejects.toThrow("Project path must be a directory.");
+tests\commandRunner.symlink.test.ts:31: it("rejects a symbolic link inside the workspace", async () => {
+tests\commandRunner.symlink.test.ts:50: ).rejects.toThrow("Symbolic links are not allowed in workspace paths.");
+tests\commandRunner.test.ts:61: it("rejects disallowed commands", async () => {
+tests\commandRunner.test.ts:68: ).rejects.toThrow("Command is not allowed");
+tests\conversationRoutes.test.ts:105: it("rejects invalid conversation messages", async () => {
+tests\conversationStore.test.ts:139: it("rejects invalid messages and invalid user IDs", () => {
+tests\decisionEngine.test.ts:105: "fileEditor"
+tests\decisionEngine.test.ts:121: it("chooses fileEditor when the task requires a code change", () => {
+tests\decisionEngine.test.ts:142: expect(decision.tool).toBe("fileEditor");
+tests\decisionEngine.test.ts:148: it("chooses fileEditor after recovery investigation", () => {
+tests\decisionEngine.test.ts:179: expect(decision.tool).toBe("fileEditor");
+tests\decisionEngine.test.ts:200: "fileEditor"
+tests\decisionEngine.test.ts:238: "fileEditor",
+tests\decisionEngine.test.ts:333: expect(decision.tool).toBe("fileEditor");
+tests\fileEditor.test.ts:10: import { writeFile } from "../src/tools/fileEditor";
+tests\fileEditor.test.ts:44: it("writes a file inside an approved workspace", () => {
+tests\fileEditor.test.ts:49: const result = writeFile(
+tests\fileEditor.test.ts:62: it("rejects writing outside the project directory", () => {
+tests\fileEditor.test.ts:66: writeFile(projectPath, "../outside.txt", "unsafe"),
+tests\fileEditor.test.ts:76: it("rejects projects outside the approved workspace", () => {
+tests\fileEditor.test.ts:83: writeFile(outsideProject, "test.txt", "unsafe"),
+tests\fileEditor.test.ts:85: "Project path must be inside an approved user workspace.",
+tests\fileReader.test.ts:26: it("can read package.json inside an approved workspace", async () => {
+tests\fileReader.test.ts:36: fs.writeFileSync(
+tests\geminiAnalyzer.test.ts:25: vi.mocked(askGemini).mockRejectedValue(
+tests\planParser.test.ts:107: it("rejects duplicate step numbers", () => {
+tests\planParser.test.ts:119: it("rejects numbered steps with empty descriptions", () => {
+tests\runTestsRoute.test.ts:66: it("rejects requests without authentication", async () => {
+tests\runTestsRoute.test.ts:88: fs.writeFileSync(
+tests\runTestsRoute.test.ts:171: it("rejects path traversal in local project previews", async () => {
+tests\runTestsRoute.test.ts:189: it("rejects local preview requests with an invalid Host header", async () => {
+tests\runTestsRoute.test.ts:198: it("rejects local project file requests with an invalid Host header", async () => {
+tests\runTestsRoute.test.ts:206: it("rejects local test requests with an invalid Host header", async () => {
+tests\server.test.ts:38: it("rejects an unauthenticated agent request", async () => {
+tests\server.test.ts:40: .post("/api/agent")
+tests\server.test.ts:47: it("rejects an invalid session token", async () => {
+tests\server.test.ts:49: .post("/api/agent")
+tests\server.test.ts:57: it("rejects an empty task for an authenticated user", async () => {
+tests\server.test.ts:63: .post("/api/agent")
+tests\server.test.ts:77: .post("/api/agent")
+tests\server.test.ts:102: .post("/api/agent")
+tests\server.test.ts:107: .post("/api/agent")
+tests\server.test.ts:115: it("rejects an unauthenticated preview request", async () => {
+tests\testRunner.test.ts:19: await runTests("C:/approved/workspaces/test-project"),
+tests\testRunner.test.ts:24: "C:/approved/workspaces/test-project",
+tests\testRunner.test.ts:32: vi.mocked(runCommand).mockRejectedValue(
+tests\testRunner.test.ts:37: await runTests("C:/approved/workspaces/test-project"),
+tests\toolExecutor.test.ts:6: writeFile: vi.fn(),
+tests\toolExecutor.test.ts:21: vi.mock("../src/tools/fileEditor", () => ({
+tests\toolExecutor.test.ts:22: writeFile: mocks.writeFile,
+tests\toolExecutor.test.ts:50: it("rejects file access outside the project directory", async () => {
+tests\toolExecutor.test.ts:53: ).rejects.toThrow(
+tests\toolExecutor.test.ts:58: it("rejects unknown tools", async () => {
+tests\toolExecutor.test.ts:61: ).rejects.toThrow("Unknown tool: unknownTool");
+tests\toolExecutor.test.ts:64: it("rejects file editing without agent context", async () => {
+tests\toolExecutor.test.ts:66: executeTool("fileEditor", projectPath),
+tests\toolExecutor.test.ts:67: ).rejects.toThrow("Agent context is required for file editing.");
+tests\toolExecutor.test.ts:93: it("rejects absolute paths outside the project", async () => {
+tests\toolExecutor.test.ts:96: ).rejects.toThrow(
+tests\toolExecutor.test.ts:122: executeTool("fileEditor", projectPath, undefined, context),
+tests\toolExecutor.test.ts:123: ).rejects.toThrow("No target file is available for editing.");
+tests\toolExecutor.test.ts:125: expect(mocks.writeFile).not.toHaveBeenCalled();
+tests\uploadHandler.test.ts:44: it("rejects unauthenticated uploads", async () => {
+tests\uploadHandler.test.ts:66: fs.writeFileSync(path.join(workspace, "hello.txt"), "original content");
+tests\uploadHandler.test.ts:98: fs.writeFileSync(path.join(workspace, "Hello.txt"), "original content");
+tests\uploadHandler.test.ts:113: it("rejects blocked executable file types", async () => {
+tests\uploadHandler.test.ts:121: it("rejects an upload destination that is a symbolic link outside the workspace", async () => {
+tests\uploadHandler.test.ts:127: fs.writeFileSync(externalFile, "original external content");
+tests\uploadHandler.test.ts:161: fs.writeFileSync(existingFile, "preserve this content");
+tests\uploadHandler.test.ts:163: const originalWriteFileSync = fs.writeFileSync;
+tests\uploadHandler.test.ts:164: const writeSpy = vi.spyOn(fs, "writeFileSync");
+tests\uploadHandler.test.ts:167: writeSpy.mockImplementation((...args: Parameters<typeof fs.writeFileSync>) => {
+tests\uploadHandler.test.ts:183: return originalWriteFileSync(...args);
+tests\uploadHandler.test.ts:198: it("rejects an upload with no files", async () => {
+tests\workspaceManager.test.ts:50: it("rejects an invalid user ID", async () => {
+tests\workspaceManager.test.ts:60: it("rejects a symbolic-link workspace", async () => {
+
+END — READ ONLY
+No source files modified. No credentials accessed.

@@ -1,0 +1,1100 @@
+
+============================================================================
+A. NAVIGATION AND SETTINGS HANDLERS
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\app.js | LINES: 640-710
+============================================================================
+  640:                 document.querySelectorAll(".sidebar-recent-item").forEach((item) => {
+  641:                     item.classList.remove("active");
+  642:                     item.removeAttribute("aria-current");
+  643:                 });
+  644:                 updateAccountUI();
+  645:                 updateProfileMenu();
+  646:                 updateProfileModal();
+  647:                 return;
+  648:             }
+  649:             throw new Error("Could not load saved conversations.");
+  650:         }
+  651: 
+  652:         const data = await response.json();
+  653:         const conversations = Array.isArray(data.conversations)
+  654:             ? data.conversations
+  655:             : Array.isArray(data)
+  656:                 ? data
+  657:                 : [];
+  658: 
+  659:         list.replaceChildren();
+  660: 
+  661:         if (!conversations.length) {
+  662:             empty.textContent = "No saved conversations yet.";
+  663:             empty.hidden = false;
+  664:             return;
+  665:         }
+  666: 
+  667:         empty.hidden = true;
+  668: 
+  669:         conversations.forEach((conversation) => {
+  670:             if (!conversation || typeof conversation.id !== "string") return;
+  671: 
+  672:             const button = document.createElement("button");
+  673:             button.type = "button";
+  674:             button.className = "sidebar-recent-item";
+  675:             button.dataset.conversationId = conversation.id;
+  676:             const active = conversation.id === window.lorvyaCurrentConversationId;
+  677:             button.classList.toggle("active", active);
+  678:             if (active) button.setAttribute("aria-current", "page");
+  679:             button.textContent =
+  680:                 typeof conversation.title === "string" && conversation.title.trim()
+  681:                     ? conversation.title
+  682:                     : "Untitled conversation";
+  683:             button.addEventListener("click", () => {
+  684:                 if (typeof window.lorvyaOpenConversation !== "function") {
+  685:                     window.alert("Diagnostic: Conversation-opening function is unavailable.");
+  686:                     return;
+  687:                 }
+  688:                 if (!getStoredAuth()?.token) {
+  689:                     window.alert("Diagnostic: Authentication token is unavailable. Please log in again.");
+  690:                     return;
+  691:                 }
+  692:                 window.lorvyaOpenConversation(conversation.id);
+  693:             });
+  694:             list.appendChild(button);
+  695:         });
+  696: 
+  697:         if (!list.children.length) {
+  698:             empty.textContent = "No saved conversations yet.";
+  699:             empty.hidden = false;
+  700:         }
+  701:     } catch (error) {
+  702:         console.error("Recent Chats loading failed:", error);
+  703:         empty.textContent = "Could not load conversations. Try again later.";
+  704:         empty.hidden = false;
+  705:     }
+  706: }
+  707: /* END STEP 221 */
+  708: /* STEP 222 - Open a saved conversation */
+  709: window.lorvyaOpenConversation = async function (conversationId) {
+  710:     const auth = getStoredAuth();
+
+============================================================================
+B. SETTINGS PERSISTENCE AND CLEAR ACTIONS
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\app.js | LINES: 1135-1220
+============================================================================
+ 1135: /* =========================================================
+ 1136:    THEME AND SETTINGS
+ 1137:    ========================================================= */
+ 1138: 
+ 1139: function applyTheme(theme) {
+ 1140:     document.body.classList.toggle("light-theme", theme === "light");
+ 1141:     localStorage.setItem("theme", theme);
+ 1142: }
+ 1143: 
+ 1144: function loadSettings() {
+ 1145:     const savedTheme = localStorage.getItem("theme") || "dark";
+ 1146:     const savedModel = localStorage.getItem("model") || "gemini";
+ 1147:     const savedNotifications = localStorage.getItem("notifications");
+ 1148:     const savedAutonomous = localStorage.getItem("autonomous");
+ 1149:     const savedAutoTests = localStorage.getItem("autoTests");
+ 1150: 
+ 1151:     if (themeSelect) themeSelect.value = savedTheme;
+ 1152:     if (modelSelect) modelSelect.value = savedModel;
+ 1153: 
+ 1154:     applyTheme(savedTheme);
+ 1155: 
+ 1156:     if (savedNotifications !== null && notificationsToggle) {
+ 1157:         notificationsToggle.checked = savedNotifications === "true";
+ 1158:     }
+ 1159: 
+ 1160:     if (savedAutonomous !== null && autonomousToggle) {
+ 1161:         autonomousToggle.checked = savedAutonomous === "true";
+ 1162:     }
+ 1163: 
+ 1164:     if (savedAutoTests !== null && autoTestsToggle) {
+ 1165:         autoTestsToggle.checked = savedAutoTests === "true";
+ 1166:     }
+ 1167: }
+ 1168: 
+ 1169: /* Settings events */
+ 1170: settingsButton?.addEventListener("click", openSettings);
+ 1171: closeSettings?.addEventListener("click", closeSettingsPanel);
+ 1172: 
+ 1173: themeSelect?.addEventListener("change", () => {
+ 1174:     applyTheme(themeSelect.value);
+ 1175: });
+ 1176: 
+ 1177: modelSelect?.addEventListener("change", () => {
+ 1178:     localStorage.setItem("model", modelSelect.value);
+ 1179: });
+ 1180: 
+ 1181: notificationsToggle?.addEventListener("change", () => {
+ 1182:     localStorage.setItem("notifications", notificationsToggle.checked);
+ 1183: 
+ 1184:     if (
+ 1185:         notificationsToggle.checked &&
+ 1186:         "Notification" in window &&
+ 1187:         Notification.permission === "default"
+ 1188:     ) {
+ 1189:         Notification.requestPermission();
+ 1190:     }
+ 1191: });
+ 1192: 
+ 1193: autonomousToggle?.addEventListener("change", () => {
+ 1194:     localStorage.setItem("autonomous", autonomousToggle.checked);
+ 1195: });
+ 1196: 
+ 1197: autoTestsToggle?.addEventListener("change", () => {
+ 1198:     localStorage.setItem("autoTests", autoTestsToggle.checked);
+ 1199: });
+ 1200: 
+ 1201: clearChatButton?.addEventListener("click", clearChat);
+ 1202: 
+ 1203: clearDataButton?.addEventListener("click", () => {
+ 1204:     const confirmed = window.confirm(
+ 1205:         "Reset LORVYA preferences? Your account and conversations will be preserved."
+ 1206:     );
+ 1207: 
+ 1208:     if (!confirmed) return;
+ 1209: 
+ 1210:     const preferenceKeys = [
+ 1211:         "theme",
+ 1212:         "model",
+ 1213:         "notifications",
+ 1214:         "autonomous",
+ 1215:         "autoTests"
+ 1216:     ];
+ 1217: 
+ 1218:     preferenceKeys.forEach((key) => {
+ 1219:         localStorage.removeItem(key);
+ 1220:     });
+
+============================================================================
+C. PRIMARY NAVIGATION HANDLERS
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\app.js | LINES: 1920-2010
+============================================================================
+ 1920:             uploadButton.textContent = "+";
+ 1921:         }
+ 1922:     }
+ 1923: }
+ 1924: 
+ 1925: /* STEP 176: Plus click is handled by the menu. */
+ 1926: 
+ 1927: fileInput?.addEventListener("change", displaySelectedFiles);
+ 1928: 
+ 1929: /* Main controls */
+ 1930: sendButton?.addEventListener("click", sendTask);
+ 1931: 
+ 1932: taskInput?.addEventListener("keydown", (event) => {
+ 1933:     if (event.key === "Enter" && !event.shiftKey) {
+ 1934:         event.preventDefault();
+ 1935:         sendTask();
+ 1936:     }
+ 1937: });
+ 1938: 
+ 1939: newTaskButton?.addEventListener("click", clearChat);
+ 1940: 
+ 1941: // STEP 187 - Sidebar Navigation Actions
+ 1942: (() => {
+ 1943:     const navButtons = document.querySelectorAll(".sidebar-nav-item");
+ 1944:     const chatPanel = document.getElementById("chat");
+ 1945:     const recentProjects = document.querySelector(".recent-projects");
+ 1946: 
+ 1947:     if (!navButtons.length || !chatPanel) return;
+ 1948: 
+ 1949:     function showNotice(title, message) {
+ 1950:         let notice = document.getElementById("navigationNotice");
+ 1951:         if (!notice) {
+ 1952:             notice = document.createElement("div");
+ 1953:             notice.id = "navigationNotice";
+ 1954:             notice.className = "navigation-notice";
+ 1955:             notice.setAttribute("role", "status");
+ 1956:             chatPanel.prepend(notice);
+ 1957:         }
+ 1958:         notice.replaceChildren();
+ 1959: 
+ 1960:         const heading = document.createElement("h2");
+ 1961:         heading.textContent = title;
+ 1962:         const description = document.createElement("p");
+ 1963:         description.textContent = message;
+ 1964: 
+ 1965:         notice.append(heading, description);
+ 1966:     }
+ 1967: 
+ 1968:     navButtons.forEach((button) => {
+ 1969:         button.addEventListener("click", () => {
+ 1970:             const page = button.dataset.navPage;
+ 1971:             navButtons.forEach((item) => {
+ 1972:                 const active = item === button;
+ 1973:                 item.classList.toggle("active", active);
+ 1974:                 if (active) item.setAttribute("aria-current", "page");
+ 1975:                 else item.removeAttribute("aria-current");
+ 1976:             });
+ 1977: 
+ 1978:             if (page === "Home") {
+ 1979:                 document.getElementById("navigationNotice")?.remove();
+ 1980:                 if (recentProjects) recentProjects.hidden = false;
+ 1981:                 chatPanel.hidden = false;
+ 1982:                 return;
+ 1983:             }
+ 1984: 
+ 1985:             if (recentProjects) recentProjects.hidden = true;
+ 1986:             chatPanel.hidden = false;
+ 1987: 
+ 1988:             if (page === "Chats") {
+ 1989:                 document.getElementById("navigationNotice")?.remove();
+ 1990:                 loadRecentConversations();
+ 1991:                 return;
+ 1992:             }
+ 1993: 
+ 1994:             showNotice(
+ 1995:                 page + " Ã¢â‚¬â€ " +
+ 1996:                 "This section is not connected yet. Your existing chat and project features remain available from Home."
+ 1997:             );
+ 1998:         });
+ 1999:     });
+ 2000: })();
+ 2001: // END STEP 187
+ 2002: 
+ 2003: /* Close open panels with Escape */
+ 2004: document.addEventListener("keydown", (event) => {
+ 2005:     if (event.key !== "Escape") return;
+ 2006: 
+ 2007:     closeSettingsPanel();
+ 2008:     closeAccountModalPanel();
+ 2009:     closeProfileModalPanel();
+ 2010:     closeProfileMenu();
+
+============================================================================
+D. HEADER, NOTIFICATION, PROJECT AND TOOL HANDLERS
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\app.js | LINES: 2135-2335
+============================================================================
+ 2135: 
+ 2136:     suggestOption.addEventListener("click", () => {
+ 2137:         closeMenu();
+ 2138:         if (!promptBox.value.trim()) {
+ 2139:             promptBox.value = "Help me plan the next steps for my project.";
+ 2140:         }
+ 2141:         promptBox.focus();
+ 2142:         promptBox.dispatchEvent(new Event("input", { bubbles: true }));
+ 2143:     });
+ 2144: })();
+ 2145: /* STEP 189 - Clean Navigation Views */
+ 2146: (() => {
+ 2147:     const originalWelcome = document.querySelector("#chat .welcome");
+ 2148:     const originalSuggestions = document.querySelector("#chat .suggestions");
+ 2149:     const navButtons = document.querySelectorAll(".sidebar-nav-item");
+ 2150: 
+ 2151:     navButtons.forEach((button) => {
+ 2152:         button.addEventListener("click", () => {
+ 2153:             const home = button.dataset.navPage === "Home";
+ 2154: 
+ 2155:             if (originalWelcome) originalWelcome.hidden = !home;
+ 2156:             if (originalSuggestions) originalSuggestions.hidden = !home;
+ 2157: 
+ 2158:             const notice = document.getElementById("navigationNotice");
+ 2159:             if (notice && home) notice.remove();
+ 2160:         });
+ 2161:     });
+ 2162: })();
+ 2163: /* END STEP 189 */
+ 2164: // STEP 243T - Header shortcuts
+ 2165: document.getElementById("lorvyaSearchButton")?.addEventListener("click", () => document.getElementById("taskInput")?.focus());
+ 2166: document.getElementById("lorvyaWorkspaceButton")?.addEventListener("click", () => document.querySelector(".lorvya-current-project")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+ 2167: document.getElementById("lorvyaThemeButton")?.addEventListener("click", () => {
+ 2168:     const selector = document.getElementById("themeSelect");
+ 2169:     if (!selector) return;
+ 2170:     selector.value = selector.value === "dark" ? "light" : "dark";
+ 2171:     selector.dispatchEvent(new Event("change", { bubbles: true }));
+ 2172: });
+ 2173: document.getElementById("lorvyaNotificationsButton")?.addEventListener("click", () => {
+ 2174:     openSettings();
+ 2175:     document.getElementById("notificationsToggle")?.scrollIntoView({ behavior: "smooth", block: "center" });
+ 2176: });
+ 2177: document.getElementById("lorvyaProfileButton")?.addEventListener("click", () => { closeProfileMenu(); openProfileModal(); });
+ 2178: 
+ 2179: 
+ 2180: // STEP 243V - Create Project shortcut
+ 2181: document.getElementById("lorvyaCreateProjectButton")?.addEventListener("click", () => {
+ 2182:     const input = document.getElementById("taskInput");
+ 2183:     if (!input) return;
+ 2184:     input.value = "Help me create a new software project. First ask me for the project name, purpose, preferred technology, and required features. Then propose a safe implementation plan before making changes.";
+ 2185:     input.focus();
+ 2186:     input.dispatchEvent(new Event("input", { bubbles: true }));
+ 2187: });
+ 2188: 
+ 2189: // STEP 243W - Analyze Code shortcut
+ 2190: document.getElementById("lorvyaAnalyzeCodeButton")?.addEventListener("click", () => {
+ 2191:     const input = document.getElementById("taskInput");
+ 2192:     if (!input) return;
+ 2193:     input.value = "Analyze my software project. Review its architecture, identify potential bugs and security risks, and recommend improvements. Explain findings clearly before suggesting code changes.";
+ 2194:     input.focus();
+ 2195:     input.dispatchEvent(new Event("input", { bubbles: true }));
+ 2196: });
+ 2197: 
+ 2198: // STEP 243BC - Run Tests API integration
+ 2199: document.getElementById("lorvyaRunTestsButton")?.addEventListener("click", async (event) => {
+ 2200:     const button = event.currentTarget;
+ 2201:     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+ 2202: 
+ 2203:     const auth = getStoredAuth();
+ 2204: 
+ 2205:     if (!auth?.token) {
+ 2206:         addMessage("Please log in before running project tests.", "agent");
+ 2207:         setAuthMode("login");
+ 2208:         openAccountModal();
+ 2209:         return;
+ 2210:     }
+ 2211: 
+ 2212:     if (!window.confirm("Run the tests for your current LORVYA AI project? Tests will execute in the configured sandbox.")) {
+ 2213:         return;
+ 2214:     }
+ 2215: 
+ 2216:     button.disabled = true;
+ 2217:     button.setAttribute("aria-busy", "true");
+ 2218:     addMessage("Running project tests in the sandbox. Please wait...", "agent");
+ 2219: 
+ 2220:     try {
+ 2221:         const response = await fetch("/api/tools/run-tests", {
+ 2222:             method: "POST",
+ 2223:             headers: {
+ 2224:                 Authorization: `Bearer ${auth.token}`,
+ 2225:                 "Content-Type": "application/json"
+ 2226:             },
+ 2227:             body: JSON.stringify({})
+ 2228:         });
+ 2229: 
+ 2230:         let data;
+ 2231:         try {
+ 2232:             data = await response.json();
+ 2233:         } catch {
+ 2234:             data = {};
+ 2235:         }
+ 2236: 
+ 2237:         if (response.status === 401) {
+ 2238:             addMessage("Your session has expired. Please log in again before running tests.", "agent");
+ 2239:             setAuthMode("login");
+ 2240:             openAccountModal();
+ 2241:             return;
+ 2242:         }
+ 2243: 
+ 2244:         if (!response.ok || !data?.success) {
+ 2245:             addMessage(
+ 2246:                 `Could not run project tests: ${data?.error || `HTTP ${response.status}`}`,
+ 2247:                 "agent"
+ 2248:             );
+ 2249:             return;
+ 2250:         }
+ 2251: 
+ 2252:         const result = data.result;
+ 2253:         if (!result || typeof result !== "object") {
+ 2254:             addMessage("The server returned an invalid test result.", "agent");
+ 2255:             return;
+ 2256:         }
+ 2257: 
+ 2258:         const passed = result.success === true;
+ 2259:         const output = [
+ 2260:             `Project tests ${passed ? "completed successfully" : "finished with failures"}.`,
+ 2261:             `Command: ${result.command || "Not reported"}`,
+ 2262:             `Exit code: ${result.exitCode ?? "Not reported"}`,
+ 2263:             "",
+ 2264:             "Standard output:",
+ 2265:             String(result.stdout || "(no output)"),
+ 2266:             "",
+ 2267:             "Errors:",
+ 2268:             String(result.stderr || "(none reported)")
+ 2269:         ].join("\n");
+ 2270: 
+ 2271:         addMessage(output, "agent");
+ 2272:     } catch (error) {
+ 2273:         addMessage(
+ 2274:             `Unable to contact the test service: ${
+ 2275:                 error instanceof Error ? error.message : "Unknown network error."
+ 2276:             }`,
+ 2277:             "agent"
+ 2278:         );
+ 2279:     } finally {
+ 2280:         button.disabled = false;
+ 2281:         button.removeAttribute("aria-busy");
+ 2282:     }
+ 2283: });
+ 2284: // STEP 243Y - Explain Code shortcut
+ 2285: document.getElementById("lorvyaExplainCodeButton")?.addEventListener("click", () => {
+ 2286:     const input = document.getElementById("taskInput");
+ 2287:     if (!input) return;
+ 2288:     input.value = "Explain my LORVYA AI codebase step by step. Start with the main application flow, describe the important files and their responsibilities, and explain technical terms clearly. Do not modify files.";
+ 2289:     input.focus();
+ 2290:     input.dispatchEvent(new Event("input", { bubbles: true }));
+ 2291: });
+ 2292: 
+ 2293: // STEP 243Z - Generate Image shortcut
+ 2294: document.getElementById("lorvyaGenerateImageButton")?.addEventListener("click", () => {
+ 2295:     const input = document.getElementById("taskInput");
+ 2296:     if (!input) return;
+ 2297:     input.value = "Help me create an image. Ask me for the subject, visual style, aspect ratio, and any text to include. Then prepare a detailed image-generation prompt.";
+ 2298:     input.focus();
+ 2299:     input.dispatchEvent(new Event("input", { bubbles: true }));
+ 2300: });
+ 2301: 
+ 2302: // STEP 243AA - Web Search shortcut
+ 2303: document.getElementById("lorvyaWebSearchButton")?.addEventListener("click", () => {
+ 2304:     const input = document.getElementById("taskInput");
+ 2305:     if (!input) return;
+ 2306:     input.value = "Help me research a topic using web search. Ask me what I want to investigate, then identify reliable sources, summarize the findings, and include source links. Do not invent search results.";
+ 2307:     input.focus();
+ 2308:     input.dispatchEvent(new Event("input", { bubbles: true }));
+ 2309: });
+ 2310: 
+ 2311: 
+ 2312: /* LORVYA-ULTRAFLASH-COMPOSER-STEP19B */
+ 2313: (() => {
+ 2314:     const root = document.querySelector(".composer-shell");
+ 2315:     if (!root || root.dataset.toolbarReady === "true") return;
+ 2316:     root.dataset.toolbarReady = "true";
+ 2317: 
+ 2318:     const input = document.getElementById("taskInput");
+ 2319:     const picker = document.getElementById("fileInput");
+ 2320:     const plus = document.getElementById("uploadButton");
+ 2321:     const menu = document.getElementById("plusMenu");
+ 2322:     const attach = document.getElementById("composerAttachButton");
+ 2323:     const tools = document.getElementById("composerToolsButton");
+ 2324:     const modeButtons = Array.from(
+ 2325:         root.querySelectorAll("[data-composer-mode]")
+ 2326:     );
+ 2327: 
+ 2328:     attach?.addEventListener("click", () => picker?.click());
+ 2329: 
+ 2330:     tools?.addEventListener("click", () => {
+ 2331:         if (!menu || !plus) return;
+ 2332:         menu.hidden = !menu.hidden;
+ 2333:         plus.setAttribute("aria-expanded", String(!menu.hidden));
+ 2334:     });
+ 2335: 
+
+============================================================================
+E. WORKSPACE, PREVIEW, FILES AND CHAT TAB HANDLERS
+FILE: F:\Chrome\files\AI-Software-Engineer\src\web\app.js | LINES: 2320-2405
+============================================================================
+ 2320:     const plus = document.getElementById("uploadButton");
+ 2321:     const menu = document.getElementById("plusMenu");
+ 2322:     const attach = document.getElementById("composerAttachButton");
+ 2323:     const tools = document.getElementById("composerToolsButton");
+ 2324:     const modeButtons = Array.from(
+ 2325:         root.querySelectorAll("[data-composer-mode]")
+ 2326:     );
+ 2327: 
+ 2328:     attach?.addEventListener("click", () => picker?.click());
+ 2329: 
+ 2330:     tools?.addEventListener("click", () => {
+ 2331:         if (!menu || !plus) return;
+ 2332:         menu.hidden = !menu.hidden;
+ 2333:         plus.setAttribute("aria-expanded", String(!menu.hidden));
+ 2334:     });
+ 2335: 
+ 2336:     modeButtons.forEach((button) => {
+ 2337:         button.addEventListener("click", () => {
+ 2338:             const mode = button.dataset.composerMode;
+ 2339:             const wasActive = button.classList.contains("is-active");
+ 2340: 
+ 2341:             modeButtons.forEach((item) => {
+ 2342:                 item.classList.remove("is-active");
+ 2343:                 item.setAttribute("aria-pressed", "false");
+ 2344:             });
+ 2345: 
+ 2346:             if (wasActive) {
+ 2347:                 root.dataset.composerMode = "";
+ 2348:                 if (input) input.placeholder = "Ask LORVYA AI...";
+ 2349:                 return;
+ 2350:             }
+ 2351: 
+ 2352:             button.classList.add("is-active");
+ 2353:             button.setAttribute("aria-pressed", "true");
+ 2354:             root.dataset.composerMode = mode;
+ 2355: 
+ 2356:             const placeholders = {
+ 2357:                 "web-search": "Describe what you want to search for...",
+ 2358:                 "code": "Describe the code you want to create or change...",
+ 2359:                 "image": "Describe the image you want to generate..."
+ 2360:             };
+ 2361: 
+ 2362:             if (input) {
+ 2363:                 input.placeholder = placeholders[mode] || "Ask LORVYA AI...";
+ 2364:                 input.focus();
+ 2365:             }
+ 2366:         });
+ 2367:     });
+ 2368: })();
+ 2369: 
+ 2370: // STEP 244W - Current Project Integration
+ 2371: (() => {
+ 2372:     const initializeCurrentProject = () => {
+ 2373:         const card = document.getElementById("lorvyaCurrentProject");
+ 2374:         if (!card || card.dataset.initialized === "true") return;
+ 2375: 
+ 2376:         card.dataset.initialized = "true";
+ 2377: 
+ 2378:         const name = document.getElementById("lorvyaProjectName");
+ 2379:         const projectPath = document.getElementById("lorvyaProjectPath");
+ 2380:         const files = document.getElementById("lorvyaProjectFiles");
+ 2381:         const tests = document.getElementById("lorvyaProjectTests");
+ 2382:         const status = document.getElementById("lorvyaProjectStatus");
+ 2383:         const live = document.getElementById("lorvyaProjectLive");
+ 2384:         const openButton = document.getElementById("lorvyaProjectOpen");
+ 2385:         const runButton = document.getElementById("lorvyaProjectRun");
+ 2386:         const resultBox = document.getElementById("lorvyaProjectResult");
+ 2387: 
+ 2388:         let currentPath = "";
+ 2389: 
+ 2390:         const showResult = (message, type) => {
+ 2391:             resultBox.hidden = false;
+ 2392:             resultBox.textContent = message;
+ 2393:             resultBox.dataset.state = type;
+ 2394:         };
+ 2395: 
+ 2396:         const loadProject = async () => {
+ 2397:             try {
+ 2398:                 const response = await fetch("/api/local-project", {
+ 2399:                     method: "GET",
+ 2400:                     cache: "no-store",
+ 2401:                     credentials: "same-origin"
+ 2402:                 });
+ 2403: 
+ 2404:                 if (!response.ok) throw new Error("Local project information is unavailable.");
+ 2405: 
+
+============================================================================
+F. SERVER ROUTES: UPLOAD AND AGENT APIs
+FILE: F:\Chrome\files\AI-Software-Engineer\src\server\server.ts | LINES: 450-660
+============================================================================
+  450:   try {
+  451:     if (!req.userId) {
+  452:       return res.status(401).json({ success: false, error: "Authentication required." });
+  453:     }
+  454:     const conversationId = req.params.id;
+  455:     if (typeof conversationId !== "string") {
+  456:       return res.status(400).json({ success: false, error: "Invalid conversation ID." });
+  457:     }
+  458: 
+  459:     const deleted = deleteConversation(req.userId, conversationId);
+  460:     if (!deleted) {
+  461:       return res.status(404).json({ success: false, error: "Conversation not found." });
+  462:     }
+  463:     return res.json({ success: true });
+  464:   } catch (error) {
+  465:     console.error("Conversation deletion failed:", error instanceof Error ? error.message : "Unknown error.");
+  466:     return res.status(500).json({ success: false, error: "Could not delete conversation." });
+  467:   }
+  468: });
+  469: /* Authenticated project file uploads */
+  470: app.post("/api/upload", uploadRateLimit, ...uploadHandler);
+  471: /* Authenticated project test runner */
+  472: app.post(
+  473:   "/api/tools/run-tests",
+  474:   requireAuth,
+  475:   agentRateLimit,
+  476:   async (req: AuthenticatedRequest, res) => {
+  477:     try {
+  478:       if (!req.userId) {
+  479:         return res.status(401).json({
+  480:           success: false,
+  481:           error: "Authentication required.",
+  482:         });
+  483:       }
+  484: 
+  485:       const projectPath = getUserWorkspace(req.userId);
+  486:       const packageFile = path.join(projectPath, "package.json");
+  487: 
+  488:       if (
+  489:         !fs.existsSync(projectPath) ||
+  490:         !fs.statSync(projectPath).isDirectory() ||
+  491:         !fs.existsSync(packageFile) ||
+  492:         !fs.statSync(packageFile).isFile()
+  493:       ) {
+  494:         return res.status(400).json({
+  495:           success: false,
+  496:           error: "No project package.json found in your workspace. Upload or create a project first.",
+  497:         });
+  498:       }
+  499: 
+  500:       const rawResult = await runTests(projectPath);
+  501:       let result: unknown;
+  502: 
+  503:       try {
+  504:         result = JSON.parse(rawResult);
+  505:       } catch {
+  506:         return res.status(500).json({
+  507:           success: false,
+  508:           error: "The test runner returned an invalid response.",
+  509:         });
+  510:       }
+  511: 
+  512:       return res.json({ success: true, result });
+  513:     } catch (error) {
+  514:       console.error(
+  515:         "Project test request failed:",
+  516:         error instanceof Error ? error.message : "Unknown server error.",
+  517:       );
+  518:       return res.status(500).json({
+  519:         success: false,
+  520:         error: "Could not run project tests.",
+  521:       });
+  522:     }
+  523:   },
+  524: );
+  525: /* AI Agent */
+  526: app.post(
+  527:   "/api/agent",
+  528:   requireAuth,
+  529:   agentRateLimit,
+  530:   async (req: AuthenticatedRequest, res) => {
+  531:     try {
+  532:       const { task } = req.body ?? {};
+  533: 
+  534:       if (
+  535:         typeof task !== "string" ||
+  536:         task.trim().length === 0
+  537:       ) {
+  538:         return res.status(400).json({
+  539:           success: false,
+  540:           error: "A non-empty task is required.",
+  541:         });
+  542:       }
+  543: 
+  544:       if (task.length > MAX_TASK_LENGTH) {
+  545:         return res.status(400).json({
+  546:           success: false,
+  547:           error: `Task must not exceed ${MAX_TASK_LENGTH} characters.`,
+  548:         });
+  549:       }
+  550: 
+  551:       if (!req.userId) {
+  552:         return res.status(401).json({
+  553:           success: false,
+  554:           error: "Authentication required.",
+  555:         });
+  556:       }
+  557: 
+  558:       // Always select the workspace using the authenticated user.
+  559:       // Never trust a project path supplied by the browser.
+  560:       const projectPath = getUserWorkspace(req.userId);
+  561: 
+  562:       const conversationHistory = Array.isArray(req.body?.history)
+  563: 
+  564:         ? req.body.history
+  565: 
+  566:             .filter((item: unknown): item is { role: "user" | "assistant"; content: string } => {
+  567: 
+  568:               if (!item || typeof item !== "object") return false;
+  569: 
+  570:               const entry = item as { role?: unknown; content?: unknown };
+  571: 
+  572:               return (
+  573: 
+  574:                 (entry.role === "user" || entry.role === "assistant") &&
+  575: 
+  576:                 typeof entry.content === "string" &&
+  577: 
+  578:                 entry.content.length <= 4000
+  579: 
+  580:               );
+  581: 
+  582:             })
+  583: 
+  584:             .slice(-12)
+  585: 
+  586:         : [];
+  587: 
+  588:       const result = await runAgent(
+  589: 
+  590:         task.trim(),
+  591: 
+  592:         projectPath,
+  593: 
+  594:         conversationHistory
+  595: 
+  596:       );
+  597: 
+  598:       return res.json({
+  599:         success: true,
+  600:         result,
+  601:       });
+  602:     } catch (error) {
+  603:       console.error(
+  604:         "Agent request failed:",
+  605:         error instanceof Error
+  606:           ? error.message
+  607:           : "Unknown server error.",
+  608:       );
+  609: 
+  610:       return res.status(500).json({
+  611:         success: false,
+  612:         error: "The agent could not complete the request.",
+  613:       });
+  614:     }
+  615:   },
+  616: );
+  617: 
+  618: 
+  619: /* Authenticated, workspace-isolated generated-app preview files */
+  620: app.get(
+  621:   "/api/preview/:appId/:filename",
+  622:   requireAuth,
+  623:   (req: AuthenticatedRequest, res) => {
+  624:     try {
+  625:       const userId = req.userId;
+  626:       const appId = String(req.params.appId ?? "");
+  627:       const filename = String(req.params.filename ?? "");
+  628: 
+  629:       if (!userId) {
+  630:         res.status(401).json({ error: "Authentication required." });
+  631:         return;
+  632:       }
+  633: 
+  634:       if (!/^app-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(appId)) {
+  635:         res.status(400).json({ error: "Invalid app ID." });
+  636:         return;
+  637:       }
+  638: 
+  639:       const contentTypes: Record<string, string> = {
+  640:         "index.html": "text/html; charset=utf-8",
+  641:         "style.css": "text/css; charset=utf-8",
+  642:         "script.js": "text/javascript; charset=utf-8",
+  643:       };
+  644: 
+  645:       if (!Object.prototype.hasOwnProperty.call(contentTypes, filename)) {
+  646:         res.status(400).json({ error: "Unsupported preview filename." });
+  647:         return;
+  648:       }
+  649: 
+  650:       const workspace = getUserWorkspace(userId);
+  651:       const workspaceReal = fs.realpathSync(workspace);
+  652:       const generatedRoot = path.resolve(workspaceReal, "generated-apps");
+  653: 
+  654:       if (!fs.existsSync(generatedRoot) || fs.lstatSync(generatedRoot).isSymbolicLink()) {
+  655:         res.status(404).json({ error: "Generated app not found." });
+  656:         return;
+  657:       }
+  658: 
+  659:       const generatedReal = fs.realpathSync(generatedRoot);
+  660:       if (path.dirname(generatedReal) !== workspaceReal) {
+
+============================================================================
+G. HTML CONTEXT FOR NAVIGATION AND WORKSPACE
+============================================================================
+
+--- HTML lines 34-51 (match: sidebar-nav-item) ---
+   34:             <button id="newTaskButton" class="new-task">
+   35:                 + New Task
+   36:             </button>
+   37: <!-- STEP 184 - Sidebar Navigation -->
+   38: <nav class="sidebar-navigation" aria-label="Main navigation">
+   39:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+
+--- HTML lines 35-52 (match: sidebar-nav-item) ---
+   35:                 + New Task
+   36:             </button>
+   37: <!-- STEP 184 - Sidebar Navigation -->
+   38: <nav class="sidebar-navigation" aria-label="Main navigation">
+   39:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+   52: <!-- END STEP 184 -->
+
+--- HTML lines 36-53 (match: sidebar-nav-item) ---
+   36:             </button>
+   37: <!-- STEP 184 - Sidebar Navigation -->
+   38: <nav class="sidebar-navigation" aria-label="Main navigation">
+   39:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+   52: <!-- END STEP 184 -->
+   53: 
+
+--- HTML lines 37-54 (match: sidebar-nav-item) ---
+   37: <!-- STEP 184 - Sidebar Navigation -->
+   38: <nav class="sidebar-navigation" aria-label="Main navigation">
+   39:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+   52: <!-- END STEP 184 -->
+   53: 
+   54:             <div class="sidebar-bottom">
+
+--- HTML lines 38-55 (match: sidebar-nav-item) ---
+   38: <nav class="sidebar-navigation" aria-label="Main navigation">
+   39:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+   52: <!-- END STEP 184 -->
+   53: 
+   54:             <div class="sidebar-bottom">
+   55: 
+
+--- HTML lines 39-56 (match: sidebar-nav-item) ---
+   39:     <button class="sidebar-nav-item active" type="button" data-nav-page="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>Home</button>
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+   52: <!-- END STEP 184 -->
+   53: 
+   54:             <div class="sidebar-bottom">
+   55: 
+   56:                 <button
+
+--- HTML lines 40-57 (match: sidebar-nav-item) ---
+   40:     <button class="sidebar-nav-item" type="button" data-nav-page="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.8L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h8M8 14h5"/></svg>Chats</button>
+   41:     <button class="sidebar-nav-item" type="button" data-nav-page="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v10H3Z"/><path d="M3 7.5v-2h7l2 2"/></svg>Projects</button>
+   42:     <button class="sidebar-nav-item" type="button" data-nav-page="Templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 12h8M12 8v8"/></svg>Templates</button>
+   43:     <button class="sidebar-nav-item" type="button" data-nav-page="Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4Z"/></svg>Tools</button>
+   44:     <button class="sidebar-nav-item" type="button" data-nav-page="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M13.5 7.5l-2 5-5 2 2-5Z"/></svg>Explore</button>
+   45:     <button class="sidebar-nav-item" type="button" data-nav-page="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Settings</button>
+   46: </nav>
+   47: <section class="sidebar-recent-chats" aria-label="Recent chats">
+   48:     <div class="sidebar-section-heading"><span>Recent Chats</span></div>
+   49:     <p class="sidebar-recent-empty" id="recentChatsEmpty">Log in to see your saved conversations.</p>
+   50:     <div class="sidebar-recent-list" id="recentChatsList" aria-live="polite"></div>
+   51: </section>
+   52: <!-- END STEP 184 -->
+   53: 
+   54:             <div class="sidebar-bottom">
+   55: 
+   56:                 <button
+   57:                     id="accountButton"
+
+--- HTML lines 125-142 (match: lorvyaNotificationsButton) ---
+  125: </div>
+  126: <div class="lorvya-header-actions">
+  127: 
+  128: 
+  129: 
+  130: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+  131: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  132: <span id="status">Offline</span>
+  133: </div>
+  134: </header>
+  135: 
+  136:             <!-- CHAT -->
+  137:                 <section class="recent-projects" aria-label="Recent projects">
+  138:                     <div class="recent-projects-heading">
+  139:                         <h2>Recent projects</h2>
+  140:                         <span>Pick up where you left off</span>
+  141:                     </div>
+  142:                     <div class="recent-projects-grid">
+
+--- HTML lines 126-143 (match: lorvyaProfileButton) ---
+  126: <div class="lorvya-header-actions">
+  127: 
+  128: 
+  129: 
+  130: <button id="lorvyaNotificationsButton" class="lorvya-header-button" type="button" aria-label="Notification settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+  131: <button id="lorvyaProfileButton" class="lorvya-profile-button" type="button" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  132: <span id="status">Offline</span>
+  133: </div>
+  134: </header>
+  135: 
+  136:             <!-- CHAT -->
+  137:                 <section class="recent-projects" aria-label="Recent projects">
+  138:                     <div class="recent-projects-heading">
+  139:                         <h2>Recent projects</h2>
+  140:                         <span>Pick up where you left off</span>
+  141:                     </div>
+  142:                     <div class="recent-projects-grid">
+  143:                         <button class="recent-project-card" type="button" data-prompt="Help me plan and build a software project.">
+
+--- HTML lines 197-214 (match: taskInput) ---
+  197: </div>
+  198: </section>
+  199: <!-- LORVYA-ULTRAFLASH-COMPOSER-STEP19B -->
+  200: <div class="input-area">
+  201:     <div class="composer-shell">
+  202:         <textarea id="taskInput"
+  203:             placeholder="Ask LORVYA AI..."
+  204:             rows="1"
+  205:             aria-label="Message LORVYA AI"></textarea>
+  206: 
+  207:         <div class="composer-toolbar">
+  208:             <div class="composer-actions">
+  209:                 <div class="composer-plus-wrap">
+  210:                     <button id="uploadButton" type="button"
+  211:                         aria-label="Open attachment and tools menu"
+  212:                         aria-expanded="false" aria-controls="plusMenu">+</button>
+  213:                     <div id="plusMenu" class="composer-plus-menu" hidden>
+  214:                         <button id="plusAttachFiles" type="button">Attach files</button>
+
+--- HTML lines 205-222 (match: uploadButton) ---
+  205:             aria-label="Message LORVYA AI"></textarea>
+  206: 
+  207:         <div class="composer-toolbar">
+  208:             <div class="composer-actions">
+  209:                 <div class="composer-plus-wrap">
+  210:                     <button id="uploadButton" type="button"
+  211:                         aria-label="Open attachment and tools menu"
+  212:                         aria-expanded="false" aria-controls="plusMenu">+</button>
+  213:                     <div id="plusMenu" class="composer-plus-menu" hidden>
+  214:                         <button id="plusAttachFiles" type="button">Attach files</button>
+  215:                         <button id="plusSuggestPrompt" type="button">Suggest a prompt</button>
+  216:                     </div>
+  217:                 </div>
+  218: 
+  219:                 <button class="composer-action" id="composerAttachButton"
+  220:                     type="button" title="Attach files">
+  221:                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12.5 6.8-6.8a4 4 0 0 1 5.7 5.7l-8.8 8.8a6 6 0 0 1-8.5-8.5l8.5-8.5"/></svg>
+  222:                     <span>Attach</span>
+
+--- HTML lines 258-275 (match: lorvyaToolsPanel) ---
+  258:         <div id="selectedFiles" class="selected-files" aria-live="polite"></div>
+  259:     </div>
+  260: </div></main>
+  261: 
+  262:         <!-- LORVYA TOOLS PANEL: STEP 243M -->
+  263:         <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+  264:             <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+  265:     <button type="button" class="lorvya-panel-tab is-active" role="tab"
+  266:         aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">Code</button>
+  267:     <button type="button" class="lorvya-panel-tab" role="tab"
+  268:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+  269:     <button type="button" class="lorvya-panel-tab" role="tab"
+  270:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+  271:     <button type="button" class="lorvya-panel-tab" role="tab"
+  272:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+  273: </div>
+  274:             <div class="lorvya-tools-heading">
+  275:                 <div>
+
+--- HTML lines 263-280 (match: Preview) ---
+  263:         <aside id="lorvyaToolsPanel" class="lorvya-tools-panel" aria-label="LORVYA Workspace">
+  264:             <div id="lorvyaPanelTabs" class="lorvya-panel-tabs" role="tablist" aria-label="Workspace views">
+  265:     <button type="button" class="lorvya-panel-tab is-active" role="tab"
+  266:         aria-selected="true" tabindex="0" data-lorvya-panel-tab="code">Code</button>
+  267:     <button type="button" class="lorvya-panel-tab" role="tab"
+  268:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="preview">Preview</button>
+  269:     <button type="button" class="lorvya-panel-tab" role="tab"
+  270:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="files">Files</button>
+  271:     <button type="button" class="lorvya-panel-tab" role="tab"
+  272:         aria-selected="false" tabindex="-1" data-lorvya-panel-tab="chat">Chat</button>
+  273: </div>
+  274:             <div class="lorvya-tools-heading">
+  275:                 <div>
+  276:                     <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+  277:                     <h2>Workspace</h2>
+  278:                 </div>
+  279:                 <span class="lorvya-tools-status">PREVIEW</span>
+  280:             </div>
+
+--- HTML lines 274-291 (match: Preview) ---
+  274:             <div class="lorvya-tools-heading">
+  275:                 <div>
+  276:                     <p class="lorvya-tools-eyebrow">WORKSPACE</p>
+  277:                     <h2>Workspace</h2>
+  278:                 </div>
+  279:                 <span class="lorvya-tools-status">PREVIEW</span>
+  280:             </div>
+  281: 
+  282:             <p class="lorvya-tools-description">Your AI development toolkit, all in one place.</p>
+  283: 
+  284:             <div class="lorvya-tools-grid">
+  285:                 <button id="lorvyaCreateProjectButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+  286: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 21 7.7v8.6L12 21.2 3 16.3V7.7Z"/><path d="m3.4 7.9 8.6 5 8.6-5M12 13v8"/></svg>
+  287: </span>
+  288:                     <strong>Create Project</strong>
+  289:                     <small>Start a new workspace</small>
+  290:                 </button>
+  291:                 <button id="lorvyaAnalyzeCodeButton" type="button" class="lorvya-tool-card"><span class="lorvya-tool-icon">
+
+--- HTML lines 666-683 (match: Explore) ---
+  666:                 <h2>Choose your plan</h2>
+  667:             </div>
+  668:             <button id="closeUpgradePlan" type="button" aria-label="Close upgrade plan">X</button>
+  669:         </div>
+  670:         <div class="upgrade-pricing-content">
+  671:             <p class="upgrade-plan-intro">Start free. Explore the plans designed for your workflow.</p>
+  672:             <div class="upgrade-pricing-grid">
+  673:                 <article class="upgrade-plan-card">
+  674:                     <p class="upgrade-plan-label">GET STARTED</p>
+  675:                     <h3>Free</h3>
+  676:                     <p class="upgrade-plan-price">ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹0 <span>/ month</span></p>
+  677:                     <p>Explore the core LORVYA AI experience.</p>
+  678:                     <ul>
+  679:                         <li>Access to currently available features</li>
+  680:                         <li>Try AI-assisted workflows</li>
+  681:                         <li>No subscription payment</li>
+  682:                     </ul>
+  683:                     <span class="upgrade-plan-status">Current plan</span>
+
+--- HTML lines 672-689 (match: Explore) ---
+  672:             <div class="upgrade-pricing-grid">
+  673:                 <article class="upgrade-plan-card">
+  674:                     <p class="upgrade-plan-label">GET STARTED</p>
+  675:                     <h3>Free</h3>
+  676:                     <p class="upgrade-plan-price">ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹0 <span>/ month</span></p>
+  677:                     <p>Explore the core LORVYA AI experience.</p>
+  678:                     <ul>
+  679:                         <li>Access to currently available features</li>
+  680:                         <li>Try AI-assisted workflows</li>
+  681:                         <li>No subscription payment</li>
+  682:                     </ul>
+  683:                     <span class="upgrade-plan-status">Current plan</span>
+  684:                 </article>
+  685:                 <article class="upgrade-plan-card">
+  686:                     <p class="upgrade-plan-label">FOR CREATORS</p>
+  687:                     <h3>Plus</h3>
+  688:                     <p class="upgrade-plan-price">TBA <span>/ month</span></p>
+  689:                     <p>For regular creators and productivity tasks.</p>
